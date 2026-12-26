@@ -1,3 +1,40 @@
+// Open Library fournit des sujets libres en anglais : on les ramène à quelques genres.
+const FICTION_GENRES = [
+  ["Bande dessinée", /comic|graphic novel|bandes dessinées|manga/i],
+  ["Science-fiction", /science fiction|science-fiction|dystopia/i],
+  ["Fantasy", /fantasy/i],
+  ["Policier", /detective|mystery|crime fiction|police/i],
+  ["Thriller", /thriller|suspense/i],
+  ["Horreur", /horror/i],
+  ["Romance", /love stories|romance fiction|fiction, romance/i],
+  ["Roman historique", /historical fiction|fiction, historical/i],
+  ["Poésie", /poetry|poésie/i],
+  ["Théâtre", /^drama$|plays|théâtre/i],
+];
+const NONFICTION_GENRES = [
+  ["Biographie", /biography|autobiography|memoirs/i],
+  ["Philosophie", /philosophy|philosophie/i],
+  ["Psychologie", /psychology|psychologie/i],
+  ["Histoire", /^history|histoire/i],
+  ["Sciences", /^science$|physics|biology|mathematics|astronomy/i],
+];
+
+function bookGenre(subjects = []) {
+  const rank = (genres) =>
+    genres
+      .map(([name, re]) => [name, subjects.filter((s) => re.test(s)).length])
+      .filter(([, hits]) => hits > 0)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 2)
+      .map(([name]) => name);
+  let found = rank(FICTION_GENRES);
+  if (!found.length && !subjects.some((s) => /(^|[^-])\bfiction\b/i.test(s) && !/non-?fiction/i.test(s))) {
+    found = rank(NONFICTION_GENRES);
+  }
+  if (!found.length && subjects.some((s) => /^fiction/i.test(s))) return "Roman";
+  return found.join(", ");
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -35,7 +72,7 @@ export default {
         olUrl.searchParams.set("limit", "6");
         olUrl.searchParams.set(
           "fields",
-          "key,title,author_name,first_publish_year,number_of_pages_median,cover_i"
+          "key,title,author_name,first_publish_year,number_of_pages_median,cover_i,subject"
         );
 
         const res = await fetch(olUrl.toString(), {
@@ -59,6 +96,7 @@ export default {
             ? `https://covers.openlibrary.org/b/id/${doc.cover_i}-L.jpg`
             : "",
           sourceUrl: doc.key ? `https://openlibrary.org${doc.key}` : "",
+          genre: bookGenre(doc.subject),
         }));
 
         return Response.json({ results: items });
@@ -131,7 +169,13 @@ export default {
       if (path === "/api/reflections") {
         if (request.method === "GET") {
           const workId = url.searchParams.get("workId");
-          if (!workId) return Response.json({ error: "workId manquant" }, { status: 400 });
+          if (!workId) {
+            // Journal : toutes les réflexions, avec leur œuvre.
+            const { results } = await env.DB.prepare(
+              "SELECT r.id, r.work_id, r.content, r.created_at, w.title, w.universe FROM reflections r JOIN works w ON w.id = r.work_id ORDER BY r.created_at DESC"
+            ).all();
+            return Response.json(results);
+          }
           const { results } = await env.DB.prepare(
             "SELECT * FROM reflections WHERE work_id = ? ORDER BY created_at DESC"
           )

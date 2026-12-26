@@ -114,6 +114,7 @@ document.getElementById("form-quick-progress").addEventListener("submit", async 
     rating: Number(document.getElementById("quick-rating").value) || 0,
     creators: meta.creators,
   };
+  const previous = state.activeWork.status;
   try {
     await saveWork(updated);
     state.activeWork = { ...state.activeWork, status: updated.status, progress: updated.progress, data_json: JSON.stringify(updated) };
@@ -126,6 +127,11 @@ document.getElementById("form-quick-progress").addEventListener("submit", async 
     state.showProfile = false;
     notify(`Mis à jour : ${statusLabel(updated.status)}`);
     await loadWorks();
+    // La fiche se ferme pour laisser voir l'invitation du coach.
+    if (updated.status === "termine" && previous !== "termine") {
+      modalDetail.close();
+      document.dispatchEvent(new CustomEvent("work-finished", { detail: updated }));
+    }
   } catch (err) {
     notify(err.message, true);
   }

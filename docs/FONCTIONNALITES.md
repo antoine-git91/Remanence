@@ -13,6 +13,12 @@
 
 Le formulaire change selon qu'il s'agit d'un film ou d'un livre.
 
+## Relances du coach
+- **Fin d'une œuvre :** quand un film ou un livre passe en « Terminé », un bandeau propose d'en parler avec le coach.
+- **Livre à l'arrêt :** sans mise à jour depuis 7 jours, le coach pose une question vers 19 h (heure de Paris). Une seule relance par soir, une par livre et par semaine, deux au maximum sans réponse.
+- **Activation :** 🔔 puis « Activer les relances du coach », sur chaque appareil. « Tester » envoie une notification d'essai. Sur iPhone, ajouter d'abord l'app à l'écran d'accueil.
+- Les messages de relance sont des phrases fixes (pas d'IA, donc pas de risque de spoil) ; la discussion qui suit passe par Gemini.
+
 ## Suivi de l'import par photo
 Un bandeau affiche la photo, l'avancement et les œuvres trouvées, sans bloquer l'app. À la fin, « Voir » mène aux œuvres ajoutées. Fermer ou recharger la page interrompt l'import.
 
@@ -34,8 +40,6 @@ Le coach a pour consigne de ne rien révéler au-delà de la progression enregis
 Une œuvre « En cours » sans mise à jour depuis plus de 3 jours est signalée à l'ouverture de l'application.
 
 ## Pas encore fait
-- Notifications envoyées quand l'application est fermée.
-- Coach qui cherche de lui-même pourquoi une lecture traîne.
 - Propositions hebdomadaires automatiques.
 
 ## Données et services

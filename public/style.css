@@ -340,6 +340,7 @@ input, select, textarea {
   background: var(--surface-2);
   box-shadow: 0 8px 24px rgb(0 0 0 / 0.5);
 }
+.finish { position: static; }
 .import__head { display: flex; align-items: center; gap: 0.7rem; }
 .import__text { flex: 1; min-width: 0; }
 .import__head .btn { padding: 0.35rem 0.5rem; }

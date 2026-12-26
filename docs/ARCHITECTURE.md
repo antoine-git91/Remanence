@@ -4,7 +4,7 @@ Un worker Cloudflare sert le site et l'API. JavaScript sans étape de constructi
 
 ```
 public/                 site (servi tel quel)
-  index.html, style.css, sw.js, logo.svg
+  index.html, style.css, sw.js, logo.svg, manifest, icônes
   js/
     main.js             point d'entrée
     state.js            état partagé
@@ -24,11 +24,15 @@ public/                 site (servi tel quel)
       reco.js           propositions
       journal.js        journal
       stats.js          stats et profil
-      reminders.js      rappels
+      reminders.js      rappels et abonnement aux relances
+      finished.js       invitation du coach après une œuvre terminée
 src/                    worker
   index.js              aiguillage
   auth.js               mot de passe
   book-genre.js         genres des livres
+  relances.js           relance du coach (cron du soir)
+  notifications.js      abonnements et envoi
+  webpush.js            signature et chiffrement Web Push
   routes/               une route par fichier
 ```
 

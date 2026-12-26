@@ -1,5 +1,8 @@
 // Point d'entrée : chaque module branche ses propres boutons.
 import { loadWorks } from "./library.js";
+import { openDetail } from "./features/detail.js";
+import { state } from "./state.js";
+import "./features/finished.js";
 import "./features/stats.js";
 import "./features/journal.js";
 import "./features/reco.js";
@@ -12,4 +15,14 @@ import "./features/detail.js";
 import "./features/reflections.js";
 import "./features/coach.js";
 
-loadWorks();
+// « ?coach=id » : ouverture depuis une notification.
+async function start() {
+  await loadWorks();
+  const id = new URLSearchParams(location.search).get("coach");
+  if (!id) return;
+  history.replaceState(null, "", "/");
+  const work = state.allWorks.find((w) => w.id === id);
+  if (work) openDetail(work, "coach");
+}
+
+start();

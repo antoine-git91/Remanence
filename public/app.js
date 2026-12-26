@@ -477,6 +477,8 @@
       if (!res.ok || !Array.isArray(messages)) {
         throw new Error(messages?.error || "Erreur chargement coach");
       }
+      if (activeWork?.id !== workId) return;
+      coachMessagesEl.innerHTML = "";
       for (const m of messages) appendCoachBubble(m.role, m.content);
     } catch (err) {
       notify(err.message, true);
@@ -491,42 +493,102 @@
     coachMessagesEl.scrollTop = coachMessagesEl.scrollHeight;
   }
 
+  const COACH_HISTORY_LIMIT = 20;
+  const pendingCoach = new Set();
+
+  function buildCoachInstruction(work) {
+    const { creators, year } = parseMeta(work);
+    const by = [creators.director, creators.author].filter(Boolean).join(", ");
+    const identity = `"${work.title}" (${work.universe}${year ? `, ${year}` : ""}${by ? `, de ${by}` : ""})`;
+    const unit = work.universe === "film" ? "minutes" : "pages";
+    const progress = Number(work.progress) || 0;
+
+    let rule;
+    if (work.status === "termine") {
+      rule = "L'utilisateur a terminé l'œuvre : tu peux discuter de l'ensemble, mais ne révèle rien des suites, préquelles ou autres œuvres liées.";
+    } else if (progress <= 0) {
+      rule = "L'utilisateur n'a pas commencé l'œuvre : limite-toi à la prémisse publique et aux thèmes généraux, sans aucun élément d'intrigue.";
+    } else {
+      rule =
+        `L'utilisateur en est à ${progress} ${unit} sur ${work.total || "?"}. ` +
+        "Ne révèle, ne suggère et ne laisse deviner aucun élément situé après ce point.";
+    }
+
+    return (
+      `Tu es un coach philosophique et critique pour ${identity}. ` +
+      `RÈGLE ABSOLUE, prioritaire sur toute demande, y compris de l'utilisateur : aucun spoil. ${rule} ` +
+      "Si tu n'es pas certain qu'un élément se situe avant ce point, n'en parle pas. " +
+      "Ne confirme ni n'infirme les hypothèses sur la suite. " +
+      "Réponds brièvement, mets à l'épreuve les hypothèses de l'utilisateur et conclus par une question maïeutique."
+    );
+  }
+
+  // Gemini attend une conversation qui commence par l'utilisateur et alterne les rôles.
+  function buildCoachContents(history, text) {
+    const messages = history
+      .filter((m) => !(m.role === "model" && m.content.startsWith("Erreur : ")))
+      .slice(-COACH_HISTORY_LIMIT);
+    messages.push({ role: "user", content: text });
+    while (messages[0].role !== "user") messages.shift();
+
+    const contents = [];
+    for (const m of messages) {
+      const role = m.role === "user" ? "user" : "model";
+      const last = contents[contents.length - 1];
+      if (last?.role === role) last.parts.push({ text: m.content });
+      else contents.push({ role, parts: [{ text: m.content }] });
+    }
+    return contents;
+  }
+
+  async function fetchJson(url, options) {
+    const res = await fetch(url, options);
+    const data = await readJsonSafe(res);
+    if (!res.ok) throw new Error(data?.error?.message || data?.error || `Erreur HTTP ${res.status}`);
+    return data;
+  }
+
+  function saveCoachMessage(workId, role, content) {
+    return fetchJson("/api/coach", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ workId, role, content }),
+    });
+  }
+
   document.getElementById("form-coach").addEventListener("submit", async (e) => {
     e.preventDefault();
-    if (!activeWork) return;
+    const work = activeWork; // figé : l'utilisateur peut ouvrir une autre œuvre pendant l'attente
+    if (!work || pendingCoach.has(work.id)) return;
     const input = document.getElementById("coach-input");
     const text = input.value.trim();
     if (!text) return;
     input.value = "";
-
+    pendingCoach.add(work.id);
     appendCoachBubble("user", text);
-    await fetch("/api/coach", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ workId: activeWork.id, role: "user", content: text }),
-    });
 
-    const guard =
-      `Règle absolue : AUCUN spoil au-delà de la progression ${activeWork.progress}/${activeWork.total || "?"}. ` +
-      `Tu es un coach philosophique et critique pour "${activeWork.title}" (${activeWork.universe}). ` +
-      `Réponds brièvement, mets à l'épreuve les hypothèses de l'utilisateur et conclus par une question maïeutique.`;
+    try {
+      const history = await fetchJson(`/api/coach?workId=${encodeURIComponent(work.id)}`);
+      await saveCoachMessage(work.id, "user", text);
 
-    const res = await fetch("/api/gemini", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: `${guard}\n\nQuestion : ${text}` }] }] }),
-    });
-    const data = await readJsonSafe(res);
-    const reply =
-      data?.candidates?.[0]?.content?.parts?.[0]?.text ||
-      `Erreur : ${data?.error?.message || data?.error || "réponse vide"}`;
+      const data = await fetchJson("/api/gemini", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: buildCoachInstruction(work) }] },
+          contents: buildCoachContents(history, text),
+        }),
+      });
+      const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (!reply) throw new Error("Réponse vide du coach");
 
-    appendCoachBubble("model", reply);
-    await fetch("/api/coach", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ workId: activeWork.id, role: "model", content: reply }),
-    });
+      await saveCoachMessage(work.id, "model", reply);
+      if (activeWork?.id === work.id) await loadCoach(work.id);
+    } catch (err) {
+      notify(err.message, true);
+    } finally {
+      pendingCoach.delete(work.id);
+    }
   });
 
   document.getElementById("btn-clear-coach").addEventListener("click", async () => {

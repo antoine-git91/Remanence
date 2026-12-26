@@ -10,6 +10,20 @@ import { notify } from "../ui.js";
 import { escapeHtml, parseMeta, statusLabel } from "../utils.js";
 
 // --- Détail & Fiche technique ---
+// Une œuvre « À découvrir » n'a pas encore de note ni de réflexions.
+const hasStarted = (status) => status !== "a_voir";
+
+function toggleQuickRating() {
+  const status = document.getElementById("quick-status").value;
+  document.getElementById("quick-rating").classList.toggle("hidden", !hasStarted(status));
+}
+document.getElementById("quick-status").addEventListener("change", toggleQuickRating);
+
+// Suit le statut enregistré, pas celui en cours de choix dans la liste.
+function toggleReflectionsTab(status) {
+  document.querySelector('[data-tab="reflexions"]').classList.toggle("hidden", !hasStarted(status));
+}
+
 export function showDetailTab(name) {
   for (const tab of document.querySelectorAll("[data-tab]")) {
     tab.setAttribute("aria-selected", String(tab.dataset.tab === name));
@@ -71,7 +85,9 @@ export async function openDetail(work, tab = "fiche") {
   }
 
   modalDetail.showModal();
-  showDetailTab(tab);
+  toggleQuickRating();
+  toggleReflectionsTab(work.status);
+  showDetailTab(hasStarted(work.status) || tab !== "reflexions" ? tab : "fiche");
   await Promise.all([loadReflections(work.id), loadCoach(work.id)]);
 }
 
@@ -103,7 +119,12 @@ document.getElementById("form-quick-progress").addEventListener("submit", async 
     state.activeWork = { ...state.activeWork, status: updated.status, progress: updated.progress, data_json: JSON.stringify(updated) };
     document.getElementById("detail-meta").textContent =
       `${updated.universe === "film" ? "Film" : "Livre"} · ${statusLabel(updated.status)}`;
-    notify("Progression mise à jour");
+    toggleReflectionsTab(updated.status);
+    // La liste derrière la fiche suit l'œuvre dans son nouvel onglet.
+    state.universe = updated.universe;
+    state.view = updated.status;
+    state.showProfile = false;
+    notify(`Mis à jour : ${statusLabel(updated.status)}`);
     await loadWorks();
   } catch (err) {
     notify(err.message, true);

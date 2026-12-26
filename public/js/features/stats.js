@@ -21,7 +21,7 @@ function universeStats(universe) {
   const s = summarize(universe);
   const started = s.enCours + s.termine;
   const list = state.allWorks.filter((w) => w.universe === universe);
-  const ratings = list.map((w) => parseMeta(w).rating).filter((r) => r > 0);
+  const ratings = list.filter((w) => w.status !== "a_voir").map((w) => parseMeta(w).rating).filter((r) => r > 0);
   const average = ratings.length ? `${(ratings.reduce((x, y) => x + y, 0) / ratings.length).toFixed(1).replace(".", ",")} / 5` : "—";
   const genres = new Map();
   for (const w of list) {

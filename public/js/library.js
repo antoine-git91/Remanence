@@ -60,7 +60,7 @@ function renderWorks() {
         <p class="card__meta">${year ? `${escapeHtml(year)} · ` : ""}${escapeHtml(statusLabel(work.status))}${progressText}</p>
         ${creatorLine ? `<p class="card__meta">${escapeHtml(creatorLine)}</p>` : ""}
         ${genre ? `<p class="card__meta">${escapeHtml(genre)}</p>` : ""}
-        ${rating ? `<p class="card__stars" aria-label="Note : ${rating} sur 5">${stars(rating)}</p>` : ""}
+        ${rating && work.status !== "a_voir" ? `<p class="card__stars" aria-label="Note : ${rating} sur 5">${stars(rating)}</p>` : ""}
       </div>
     `;
     card.addEventListener("click", () => openDetail(work));

@@ -46,16 +46,27 @@
     }
   }
 
+  async function readJsonSafe(res) {
+    const text = await res.text();
+    try {
+      return text ? JSON.parse(text) : {};
+    } catch {
+      return { error: text || `Erreur HTTP ${res.status}` };
+    }
+  }
+
   async function loadWorks() {
     try {
-      const res = await fetch(`/api/works?universe=${currentUniverse}`);
-      const data = await res.json();
+      const res = await fetch(`/api/works?universe=${encodeURIComponent(currentUniverse)}`);
+      const data = await readJsonSafe(res);
       if (!res.ok) throw new Error(data?.error || "Erreur chargement D1");
       works = Array.isArray(data) ? data : [];
       renderWorks();
       renderReminders();
     } catch (err) {
-      notify(err.message, true);
+      works = [];
+      renderWorks();
+      notify(err.message || "Erreur chargement", true);
     }
   }
 
@@ -72,10 +83,10 @@
       const card = document.createElement("article");
       card.className = "card";
       card.innerHTML = `
-        ${work.poster_url ? `<img class="card__poster" src="${work.poster_url}" alt="${escapeHtml(work.title)}" loading="lazy" />` : `<div class="card__poster"></div>`}
+        ${work.poster_url ? `<img class="card__poster" src="${escapeHtml(work.poster_url)}" alt="${escapeHtml(work.title)}" loading="lazy" />` : `<div class="card__poster"></div>`}
         <div class="card__body">
           <h3 class="card__title">${escapeHtml(work.title)}</h3>
-          <p class="card__meta">${year ? `${year} · ` : ""}${work.status}${progressText}</p>
+          <p class="card__meta">${year ? `${escapeHtml(year)} · ` : ""}${escapeHtml(work.status || "")}${progressText}</p>
           ${creatorLine ? `<p class="card__meta">${escapeHtml(creatorLine)}</p>` : ""}
         </div>
       `;
@@ -147,9 +158,13 @@
           ],
         }),
       });
-      const data = await res.json();
+      const data = await readJsonSafe(res);
+      if (!res.ok || data?.error) {
+        throw new Error(data?.error?.message || data?.error || "Erreur Gemini");
+      }
       const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
-      const match = raw.match(/\{[\s\S]*\}/);
+      const cleaned = raw.replace(/```json|```/gi, "").trim();
+      const match = cleaned.match(/\{[\s\S]*\}/);
       if (!match) throw new Error("Aucune œuvre détectée");
       const info = JSON.parse(match[0]);
 
@@ -169,7 +184,7 @@
       scanStatusEl.textContent = `Détecté : ${info.title || "œuvre"}.`;
     } catch (err) {
       scanStatusEl.textContent = "";
-      notify(err.message, true);
+      notify(err.message || "Erreur analyse image", true);
     }
   }
 
@@ -190,25 +205,36 @@
     const q = document.getElementById("tmdb-query").value.trim();
     if (!q) return;
     tmdbResultsEl.innerHTML = "<li>Recherche...</li>";
-    const res = await fetch(`/api/tmdb/search/movie?query=${encodeURIComponent(q)}`);
-    const data = await res.json();
-    tmdbResultsEl.innerHTML = "";
-    for (const movie of (data.results || []).slice(0, 6)) {
-      const li = document.createElement("li");
-      const year = (movie.release_date || "").slice(0, 4);
-      li.textContent = `${movie.title}${year ? ` (${year})` : ""}`;
-      li.addEventListener("click", () => {
-        document.getElementById("work-title").value = movie.title;
-        document.getElementById("work-year").value = year;
-        document.getElementById("work-synopsis").value = movie.overview || "";
-        document.getElementById("work-tmdb-id").value = movie.id;
-        document.getElementById("work-tmdb-url").value = `https://www.themoviedb.org/movie/${movie.id}`;
-        document.getElementById("work-poster-url").value = movie.poster_path
-          ? `https://image.tmdb.org/t/p/w500${movie.poster_path}`
-          : "";
-        tmdbResultsEl.innerHTML = "";
-      });
-      tmdbResultsEl.appendChild(li);
+    try {
+      const res = await fetch(`/api/tmdb/search/movie?query=${encodeURIComponent(q)}`);
+      const data = await readJsonSafe(res);
+      if (!res.ok) throw new Error(data?.status_message || data?.error || "Erreur TMDb");
+      tmdbResultsEl.innerHTML = "";
+      const list = (data.results || []).slice(0, 6);
+      if (!list.length) {
+        tmdbResultsEl.innerHTML = "<li>Aucun résultat.</li>";
+        return;
+      }
+      for (const movie of list) {
+        const li = document.createElement("li");
+        const year = (movie.release_date || "").slice(0, 4);
+        li.textContent = `${movie.title}${year ? ` (${year})` : ""}`;
+        li.addEventListener("click", () => {
+          document.getElementById("work-title").value = movie.title;
+          document.getElementById("work-year").value = year;
+          document.getElementById("work-synopsis").value = movie.overview || "";
+          document.getElementById("work-tmdb-id").value = movie.id;
+          document.getElementById("work-tmdb-url").value = `https://www.themoviedb.org/movie/${movie.id}`;
+          document.getElementById("work-poster-url").value = movie.poster_path
+            ? `https://image.tmdb.org/t/p/w500${movie.poster_path}`
+            : "";
+          tmdbResultsEl.innerHTML = "";
+        });
+        tmdbResultsEl.appendChild(li);
+      }
+    } catch (err) {
+      tmdbResultsEl.innerHTML = "";
+      notify(err.message || "Erreur TMDb", true);
     }
   });
 
@@ -219,7 +245,7 @@
     booksResultsEl.innerHTML = "<li>Recherche...</li>";
     try {
       const res = await fetch(`/api/books/search?q=${encodeURIComponent(q)}`);
-      const data = await res.json();
+      const data = await readJsonSafe(res);
       if (!res.ok) throw new Error(data?.error || "Erreur recherche livres");
 
       booksResultsEl.innerHTML = "";
@@ -245,7 +271,7 @@
       }
     } catch (err) {
       booksResultsEl.innerHTML = "";
-      notify(err.message, true);
+      notify(err.message || "Erreur Open Library", true);
     }
   });
 
@@ -256,7 +282,7 @@
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
     });
-    const data = await res.json();
+    const data = await readJsonSafe(res);
     if (!res.ok) throw new Error(data?.error || "Échec sauvegarde D1");
     return data;
   }
@@ -303,16 +329,16 @@
     document.getElementById("detail-meta").textContent = `${work.universe === "film" ? "Film" : "Livre"} · ${work.status}`;
 
     const rows = [
-      ["Année", meta.year || "—"],
-      ["Format", meta.format || "—"],
-      ["Réalisateur", meta.creators.director || "—"],
-      ["Auteur", meta.creators.author || "—"],
-      ["Illustrateur", meta.creators.illustrator || "—"],
-      ["Coloriste", meta.creators.colorist || "—"],
+      ["Année", escapeHtml(meta.year || "—")],
+      ["Format", escapeHtml(meta.format || "—")],
+      ["Réalisateur", escapeHtml(meta.creators.director || "—")],
+      ["Auteur", escapeHtml(meta.creators.author || "—")],
+      ["Illustrateur", escapeHtml(meta.creators.illustrator || "—")],
+      ["Coloriste", escapeHtml(meta.creators.colorist || "—")],
       [
         "Source",
         work.tmdb_url
-          ? `<a href="${work.tmdb_url}" target="_blank" rel="noopener">${work.universe === "film" ? "Fiche TMDb" : "Fiche Open Library"}</a>`
+          ? `<a href="${escapeHtml(work.tmdb_url)}" target="_blank" rel="noopener">${work.universe === "film" ? "Fiche TMDb" : "Fiche Open Library"}</a>`
           : "Saisie / Photo",
       ],
     ];
@@ -379,31 +405,44 @@
 
   document.getElementById("btn-delete-work").addEventListener("click", async () => {
     if (!activeWork || !confirm(`Supprimer « ${activeWork.title} » ?`)) return;
-    await fetch(`/api/works?id=${encodeURIComponent(activeWork.id)}`, { method: "DELETE" });
-    modalDetail.close();
-    activeWork = null;
-    notify("Œuvre supprimée");
-    await loadWorks();
+    try {
+      const res = await fetch(`/api/works?id=${encodeURIComponent(activeWork.id)}`, { method: "DELETE" });
+      const data = await readJsonSafe(res);
+      if (!res.ok) throw new Error(data?.error || "Erreur suppression");
+      modalDetail.close();
+      activeWork = null;
+      notify("Œuvre supprimée");
+      await loadWorks();
+    } catch (err) {
+      notify(err.message, true);
+    }
   });
 
   // --- Réflexions ---
   async function loadReflections(workId) {
-    const res = await fetch(`/api/reflections?workId=${encodeURIComponent(workId)}`);
-    const notes = await res.json();
     reflectionsListEl.innerHTML = "";
-    for (const note of notes) {
-      const li = document.createElement("li");
-      li.className = "note";
-      li.innerHTML = `<span>${escapeHtml(note.content)}</span>`;
-      const btn = document.createElement("button");
-      btn.className = "btn btn--ghost";
-      btn.textContent = "✕";
-      btn.addEventListener("click", async () => {
-        await fetch(`/api/reflections?id=${encodeURIComponent(note.id)}`, { method: "DELETE" });
-        await loadReflections(workId);
-      });
-      li.appendChild(btn);
-      reflectionsListEl.appendChild(li);
+    try {
+      const res = await fetch(`/api/reflections?workId=${encodeURIComponent(workId)}`);
+      const notes = await readJsonSafe(res);
+      if (!res.ok || !Array.isArray(notes)) {
+        throw new Error(notes?.error || "Erreur chargement réflexions");
+      }
+      for (const note of notes) {
+        const li = document.createElement("li");
+        li.className = "note";
+        li.innerHTML = `<span>${escapeHtml(note.content)}</span>`;
+        const btn = document.createElement("button");
+        btn.className = "btn btn--ghost";
+        btn.textContent = "✕";
+        btn.addEventListener("click", async () => {
+          await fetch(`/api/reflections?id=${encodeURIComponent(note.id)}`, { method: "DELETE" });
+          await loadReflections(workId);
+        });
+        li.appendChild(btn);
+        reflectionsListEl.appendChild(li);
+      }
+    } catch (err) {
+      notify(err.message, true);
     }
   }
 
@@ -413,22 +452,35 @@
     const input = document.getElementById("reflection-content");
     const content = input.value.trim();
     if (!content) return;
-    await fetch("/api/reflections", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ workId: activeWork.id, content }),
-    });
-    input.value = "";
-    notify("Réflexion enregistrée");
-    await loadReflections(activeWork.id);
+    try {
+      const res = await fetch("/api/reflections", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ workId: activeWork.id, content }),
+      });
+      const data = await readJsonSafe(res);
+      if (!res.ok) throw new Error(data?.error || "Erreur enregistrement note");
+      input.value = "";
+      notify("Réflexion enregistrée");
+      await loadReflections(activeWork.id);
+    } catch (err) {
+      notify(err.message, true);
+    }
   });
 
   // --- Coach Gemini cadré ---
   async function loadCoach(workId) {
-    const res = await fetch(`/api/coach?workId=${encodeURIComponent(workId)}`);
-    const messages = await res.json();
     coachMessagesEl.innerHTML = "";
-    for (const m of messages) appendCoachBubble(m.role, m.content);
+    try {
+      const res = await fetch(`/api/coach?workId=${encodeURIComponent(workId)}`);
+      const messages = await readJsonSafe(res);
+      if (!res.ok || !Array.isArray(messages)) {
+        throw new Error(messages?.error || "Erreur chargement coach");
+      }
+      for (const m of messages) appendCoachBubble(m.role, m.content);
+    } catch (err) {
+      notify(err.message, true);
+    }
   }
 
   function appendCoachBubble(role, text) {
@@ -464,8 +516,10 @@
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: `${guard}\n\nQuestion : ${text}` }] }] }),
     });
-    const data = await res.json();
-    const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || `Erreur : ${data?.error?.message || "réponse vide"}`;
+    const data = await readJsonSafe(res);
+    const reply =
+      data?.candidates?.[0]?.content?.parts?.[0]?.text ||
+      `Erreur : ${data?.error?.message || data?.error || "réponse vide"}`;
 
     appendCoachBubble("model", reply);
     await fetch("/api/coach", {
@@ -497,4 +551,59 @@
     toggleSearchBlocks();
     document.getElementById("work-title").value = data.title || "";
     document.getElementById("work-year").value = data.year || "";
-    document.getElementB
+    document.getElementById("work-format").value = data.format || "";
+    document.getElementById("work-synopsis").value = data.synopsis || "";
+    document.getElementById("work-status").value = data.status || "en_cours";
+    document.getElementById("work-progress").value = data.progress ?? 0;
+    document.getElementById("work-total").value = data.total ?? 0;
+    document.getElementById("work-tmdb-id").value = data.tmdbId || "";
+    document.getElementById("work-tmdb-url").value = data.tmdbUrl || "";
+    document.getElementById("work-poster-url").value = data.posterUrl || "";
+    document.getElementById("creator-director").value = data.creators?.director || "";
+    document.getElementById("creator-author").value = data.creators?.author || "";
+    document.getElementById("creator-illustrator").value = data.creators?.illustrator || "";
+    document.getElementById("creator-colorist").value = data.creators?.colorist || "";
+    tmdbResultsEl.innerHTML = "";
+    booksResultsEl.innerHTML = "";
+    modalAdd.showModal();
+  }
+
+  function syncTabs() {
+    document.querySelectorAll(".tabs__btn").forEach((b) => {
+      b.classList.toggle("tabs__btn--active", b.dataset.universe === currentUniverse);
+    });
+  }
+
+  function fileToBase64(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result).split(",")[1] || "");
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, (c) => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;",
+    }[c]));
+  }
+
+  document.querySelectorAll(".tabs__btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      currentUniverse = btn.dataset.universe;
+      syncTabs();
+      loadWorks();
+    });
+  });
+
+  document.getElementById("btn-open-add").addEventListener("click", () => openAddModal({ universe: currentUniverse }));
+  addUniverseSelect.addEventListener("change", toggleSearchBlocks);
+
+  syncTabs();
+  loadWorks();
+})();

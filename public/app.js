@@ -8,7 +8,8 @@
 
   const gridEl = document.getElementById("works-grid");
   const scanStatusEl = document.getElementById("scan-status");
-  const photoInput = document.getElementById("photo-scan-input");
+  const cameraInput = document.getElementById("photo-camera-input");
+  const uploadInput = document.getElementById("photo-upload-input");
   const remindersPanel = document.getElementById("reminders-panel");
   const remindersListEl = document.getElementById("reminders-list");
   const notifBadgeEl = document.getElementById("notif-badge");
@@ -18,6 +19,8 @@
   const addUniverseSelect = document.getElementById("add-universe");
   const tmdbSearchBlock = document.getElementById("tmdb-search-block");
   const tmdbResultsEl = document.getElementById("tmdb-results");
+  const booksSearchBlock = document.getElementById("books-search-block");
+  const booksResultsEl = document.getElementById("books-results");
   const reflectionsListEl = document.getElementById("reflections-list");
   const coachMessagesEl = document.getElementById("coach-messages");
 
@@ -88,7 +91,7 @@
       .filter((w) => w.status === "en_cours")
       .filter((w) => {
         const updated = Date.parse(w.updated_at || "");
-        return Number.isNaN(updated) || (now - updated) > 3 * 86400 * 1000;
+        return Number.isNaN(updated) || now - updated > 3 * 86400 * 1000;
       })
       .map((w) => `Reprendre « ${w.title} » (${w.progress}/${w.total || "?"})`);
   }
@@ -120,11 +123,10 @@
     notify(`${items.length} rappel(s) affiché(s)`);
   });
 
-  // --- Scan / Upload photo vers /api/gemini ---
-  photoInput.addEventListener("change", async (e) => {
-    const file = e.target.files?.[0];
+  // --- Prise de photo & upload vers /api/gemini ---
+  async function analyzeImageFile(file, sourceLabel) {
     if (!file) return;
-    scanStatusEl.textContent = "Analyse de l'image en cours...";
+    scanStatusEl.textContent = `${sourceLabel} en cours...`;
     try {
       const base64 = await fileToBase64(file);
       const prompt =
@@ -134,13 +136,15 @@
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          contents: [{
-            role: "user",
-            parts: [
-              { text: prompt },
-              { inlineData: { mimeType: file.type || "image/jpeg", data: base64 } },
-            ],
-          }],
+          contents: [
+            {
+              role: "user",
+              parts: [
+                { text: prompt },
+                { inlineData: { mimeType: file.type || "image/jpeg", data: base64 } },
+              ],
+            },
+          ],
         }),
       });
       const data = await res.json();
@@ -166,12 +170,22 @@
     } catch (err) {
       scanStatusEl.textContent = "";
       notify(err.message, true);
-    } finally {
-      photoInput.value = "";
     }
+  }
+
+  cameraInput.addEventListener("change", async (e) => {
+    const file = e.target.files?.[0];
+    await analyzeImageFile(file, "Capture photo");
+    cameraInput.value = "";
   });
 
-  // --- Recherche TMDb ---
+  uploadInput.addEventListener("change", async (e) => {
+    const file = e.target.files?.[0];
+    await analyzeImageFile(file, "Import photo");
+    uploadInput.value = "";
+  });
+
+  // --- Recherche Films (TMDb) ---
   document.getElementById("btn-tmdb-search").addEventListener("click", async () => {
     const q = document.getElementById("tmdb-query").value.trim();
     if (!q) return;
@@ -195,6 +209,43 @@
         tmdbResultsEl.innerHTML = "";
       });
       tmdbResultsEl.appendChild(li);
+    }
+  });
+
+  // --- Recherche Livres (Open Library) ---
+  document.getElementById("btn-books-search").addEventListener("click", async () => {
+    const q = document.getElementById("books-query").value.trim();
+    if (!q) return;
+    booksResultsEl.innerHTML = "<li>Recherche...</li>";
+    try {
+      const res = await fetch(`/api/books/search?q=${encodeURIComponent(q)}`);
+      const data = await res.json();
+      if (!res.ok) throw new Error(data?.error || "Erreur recherche livres");
+
+      booksResultsEl.innerHTML = "";
+      if (!data.results?.length) {
+        booksResultsEl.innerHTML = "<li>Aucun résultat.</li>";
+        return;
+      }
+
+      for (const book of data.results) {
+        const li = document.createElement("li");
+        const meta = [book.author, book.year].filter(Boolean).join(" · ");
+        li.textContent = meta ? `${book.title} (${meta})` : book.title;
+        li.addEventListener("click", () => {
+          document.getElementById("work-title").value = book.title;
+          document.getElementById("creator-author").value = book.author || "";
+          document.getElementById("work-year").value = book.year || "";
+          document.getElementById("work-total").value = book.pages || 0;
+          document.getElementById("work-poster-url").value = book.posterUrl || "";
+          document.getElementById("work-tmdb-url").value = book.sourceUrl || "";
+          booksResultsEl.innerHTML = "";
+        });
+        booksResultsEl.appendChild(li);
+      }
+    } catch (err) {
+      booksResultsEl.innerHTML = "";
+      notify(err.message, true);
     }
   });
 
@@ -258,7 +309,12 @@
       ["Auteur", meta.creators.author || "—"],
       ["Illustrateur", meta.creators.illustrator || "—"],
       ["Coloriste", meta.creators.colorist || "—"],
-      ["Source", work.tmdb_url ? `<a href="${work.tmdb_url}" target="_blank" rel="noopener">Fiche TMDb</a>` : "Saisie / Scan"],
+      [
+        "Source",
+        work.tmdb_url
+          ? `<a href="${work.tmdb_url}" target="_blank" rel="noopener">${work.universe === "film" ? "Fiche TMDb" : "Fiche Open Library"}</a>`
+          : "Saisie / Photo",
+      ],
     ];
 
     document.getElementById("detail-sheet").innerHTML = `
@@ -427,64 +483,18 @@
   });
 
   // --- Helpers ---
+  function toggleSearchBlocks() {
+    const isFilm = addUniverseSelect.value === "film";
+    tmdbSearchBlock.classList.toggle("hidden", !isFilm);
+    booksSearchBlock.classList.toggle("hidden", isFilm);
+  }
+
   function openAddModal(data = {}) {
     document.getElementById("form-add-work").reset();
     document.getElementById("modal-add-title").textContent = data.id ? "Modifier l'œuvre" : "Ajouter une œuvre";
     document.getElementById("work-id").value = data.id || "";
     addUniverseSelect.value = data.universe || currentUniverse;
-    tmdbSearchBlock.style.display = addUniverseSelect.value === "film" ? "block" : "none";
+    toggleSearchBlocks();
     document.getElementById("work-title").value = data.title || "";
     document.getElementById("work-year").value = data.year || "";
-    document.getElementById("work-format").value = data.format || "";
-    document.getElementById("work-synopsis").value = data.synopsis || "";
-    document.getElementById("work-status").value = data.status || "en_cours";
-    document.getElementById("work-progress").value = data.progress ?? 0;
-    document.getElementById("work-total").value = data.total ?? 0;
-    document.getElementById("work-tmdb-id").value = data.tmdbId || "";
-    document.getElementById("work-tmdb-url").value = data.tmdbUrl || "";
-    document.getElementById("work-poster-url").value = data.posterUrl || "";
-    document.getElementById("creator-director").value = data.creators?.director || "";
-    document.getElementById("creator-author").value = data.creators?.author || "";
-    document.getElementById("creator-illustrator").value = data.creators?.illustrator || "";
-    document.getElementById("creator-colorist").value = data.creators?.colorist || "";
-    tmdbResultsEl.innerHTML = "";
-    modalAdd.showModal();
-  }
-
-  function syncTabs() {
-    document.querySelectorAll(".tabs__btn").forEach((b) => {
-      b.classList.toggle("tabs__btn--active", b.dataset.universe === currentUniverse);
-    });
-  }
-
-  function fileToBase64(file) {
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => resolve(String(reader.result).split(",")[1] || "");
-      reader.onerror = reject;
-      reader.readAsDataURL(file);
-    });
-  }
-
-  function escapeHtml(str) {
-    return String(str).replace(/[&<>"']/g, (c) => ({
-      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
-    }[c]));
-  }
-
-  document.querySelectorAll(".tabs__btn").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      currentUniverse = btn.dataset.universe;
-      syncTabs();
-      loadWorks();
-    });
-  });
-
-  document.getElementById("btn-open-add").addEventListener("click", () => openAddModal({ universe: currentUniverse }));
-  addUniverseSelect.addEventListener("change", () => {
-    tmdbSearchBlock.style.display = addUniverseSelect.value === "film" ? "block" : "none";
-  });
-
-  syncTabs();
-  loadWorks();
-})();
+    document.getElementB

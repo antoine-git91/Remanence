@@ -150,7 +150,7 @@ export default {
       // --- /api/gemini ---
       if (path === "/api/gemini" && request.method === "POST") {
         const body = await request.text();
-        const model = env.GEMINI_MODEL || "gemini-2.5-flash";
+        const model = env.GEMINI_MODEL || "gemini-3.5-flash-lite";
         const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${env.GEMINI_API_KEY}`;
         const res = await fetch(geminiUrl, {
           method: "POST",

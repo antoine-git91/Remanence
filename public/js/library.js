@@ -2,6 +2,7 @@
 import { readJsonSafe } from "./api.js";
 import { gridEl, statsEl } from "./dom.js";
 import { openDetail } from "./features/detail.js";
+import { renderHome } from "./features/home.js";
 import { renderJournal } from "./features/journal.js";
 import { renderReco } from "./features/reco.js";
 import { renderReminders } from "./features/reminders.js";
@@ -43,6 +44,7 @@ function render() {
 
 function renderWorks() {
   gridEl.innerHTML = "";
+  if (!state.works.length && state.view === "en_cours") return renderHome();
   if (!state.works.length) {
     gridEl.innerHTML = `<p class="muted">Aucune œuvre dans « ${state.universe === "film" ? "Films" : "Livres"} · ${statusLabel(state.view)} ».</p>`;
     return;

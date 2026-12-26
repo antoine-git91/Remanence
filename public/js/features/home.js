@@ -1,0 +1,123 @@
+// Onglet « En cours » vide : au lieu d'un écran blanc, de quoi repartir.
+import { fetchJson, saveWork } from "../api.js";
+import { cameraInput, gridEl } from "../dom.js";
+import { openDetail } from "./detail.js";
+import { talkAbout } from "./finished.js";
+import { loadWorks } from "../library.js";
+import { state } from "../state.js";
+import { notify } from "../ui.js";
+import { escapeHtml, formatDate, parseMeta, toPayload } from "../utils.js";
+
+const DAY = 86400 * 1000;
+
+function element(tag, className, html = "") {
+  const node = document.createElement(tag);
+  node.className = className;
+  node.innerHTML = html;
+  return node;
+}
+
+function button(label, onClick, className = "btn") {
+  const node = element("button", className);
+  node.type = "button";
+  node.textContent = label;
+  node.addEventListener("click", onClick);
+  return node;
+}
+
+const poster = (work) =>
+  work.poster_url
+    ? `<img class="home__poster" src="${escapeHtml(work.poster_url)}" alt="" />`
+    : `<div class="home__poster"></div>`;
+
+function workRow(work, actionLabel, onAction) {
+  const { creators, year } = parseMeta(work);
+  const by = creators.author || creators.director;
+  const row = element("div", "home__row");
+  row.innerHTML = `${poster(work)}<button type="button" class="home__title"><strong>${escapeHtml(work.title)}</strong>
+    <span class="muted">${escapeHtml([by, year].filter(Boolean).join(" · "))}</span></button>`;
+  row.querySelector(".home__title").addEventListener("click", () => openDetail(work));
+  row.appendChild(button(actionLabel, onAction, "btn btn--primary"));
+  return row;
+}
+
+async function start(work, row) {
+  for (const b of row.querySelectorAll("button")) b.disabled = true;
+  try {
+    await saveWork({ ...toPayload(work), status: "en_cours" });
+    notify(`« ${work.title} » est en cours`);
+    await loadWorks();
+  } catch (err) {
+    for (const b of row.querySelectorAll("button")) b.disabled = false;
+    notify(err.message, true);
+  }
+}
+
+function startSection(list) {
+  const film = state.universe === "film";
+  const section = element(
+    "section",
+    "home__block",
+    `<h2 class="home__heading">${film ? "Qu'est-ce que tu regardes ?" : "Qu'est-ce que tu commences ?"}</h2>`
+  );
+  if (list.length) {
+    for (const work of list) {
+      const row = workRow(work, "Commencer", () => start(work, row));
+      section.appendChild(row);
+    }
+    return section;
+  }
+  const actions = element("div", "home__actions");
+  actions.append(
+    button("📷 Prendre une photo", () => cameraInput.click()),
+    button("🔎 Chercher un titre", () => document.getElementById("btn-open-add").click()),
+    button("✨ Me proposer", () => {
+      document.querySelector('.subtabs__btn[data-view="a_voir"]').click();
+      document.getElementById("btn-reco").click();
+    })
+  );
+  section.appendChild(actions);
+  return section;
+}
+
+// Une note d'au moins une semaine si possible ; elle change chaque jour.
+async function addOldNote(container, universe) {
+  const notes = await fetchJson("/api/reflections");
+  const mine = notes.filter((n) => n.universe === universe);
+  const old = mine.filter((n) => Date.now() - Date.parse(`${n.created_at.replace(" ", "T")}Z`) > 7 * DAY);
+  const pool = old.length ? old : mine;
+  if (!pool.length || !container.isConnected) return;
+  const note = pool[Math.floor(Date.now() / DAY) % pool.length];
+  const work = state.allWorks.find((w) => w.id === note.work_id);
+  if (!work || work.status === "a_voir") return;
+  const section = element("section", "home__block", `<h2 class="home__heading">Tu avais noté</h2>`);
+  const quote = element(
+    "button",
+    "entry",
+    `<span>${escapeHtml(note.content)}</span><span class="muted">${escapeHtml(note.title)} · ${escapeHtml(formatDate(note.created_at))}</span>`
+  );
+  quote.type = "button";
+  quote.addEventListener("click", () => openDetail(work, "reflexions"));
+  section.appendChild(quote);
+  container.appendChild(section);
+}
+
+export function renderHome() {
+  const universe = state.universe;
+  const mine = state.allWorks.filter((w) => w.universe === universe);
+  const container = element("div", "home");
+  container.appendChild(startSection(mine.filter((w) => w.status === "a_voir").slice(0, 3)));
+
+  // La liste arrive triée de la plus récente à la plus ancienne.
+  const last = mine.find((w) => w.status === "termine");
+  if (last) {
+    const heading = universe === "film" ? "Dernier film vu" : "Dernier livre terminé";
+    const section = element("section", "home__block", `<h2 class="home__heading">${heading}</h2>`);
+    section.appendChild(workRow(last, "En parler", () => talkAbout(last)));
+    container.appendChild(section);
+  }
+
+  gridEl.appendChild(container);
+  // Complément facultatif : un échec ne doit pas gêner le reste de l'écran.
+  addOldNote(container, universe).catch(() => {});
+}

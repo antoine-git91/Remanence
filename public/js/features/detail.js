@@ -7,7 +7,7 @@ import { loadReflections } from "./reflections.js";
 import { loadWorks } from "../library.js";
 import { state } from "../state.js";
 import { notify } from "../ui.js";
-import { escapeHtml, parseMeta, statusLabel } from "../utils.js";
+import { escapeHtml, parseMeta, statusLabel, toPayload } from "../utils.js";
 
 // --- Détail & Fiche technique ---
 // Une œuvre « À découvrir » n'a pas encore de note ni de réflexions.
@@ -94,25 +94,11 @@ export async function openDetail(work, tab = "fiche") {
 document.getElementById("form-quick-progress").addEventListener("submit", async (e) => {
   e.preventDefault();
   if (!state.activeWork) return;
-  const meta = parseMeta(state.activeWork);
   const updated = {
-    id: state.activeWork.id,
-    universe: state.activeWork.universe,
-    title: state.activeWork.title,
+    ...toPayload(state.activeWork),
     status: document.getElementById("quick-status").value,
     progress: Number(document.getElementById("quick-progress").value) || 0,
-    total: Number(state.activeWork.total) || 0,
-    tmdbId: state.activeWork.tmdb_id,
-    tmdbUrl: state.activeWork.tmdb_url,
-    posterUrl: state.activeWork.poster_url,
-    year: meta.year,
-    format: meta.format,
-    synopsis: meta.synopsis,
-    genre: meta.genre,
-    publisher: meta.publisher,
-    isbn: meta.isbn,
     rating: Number(document.getElementById("quick-rating").value) || 0,
-    creators: meta.creators,
   };
   const previous = state.activeWork.status;
   try {

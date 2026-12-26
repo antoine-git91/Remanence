@@ -5,29 +5,52 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Rémanence — Films &amp; Livres</title>
   <link rel="stylesheet" href="/style.css" />
+  <link rel="icon" href="/logo.svg" type="image/svg+xml" />
 </head>
-<body>
+<body data-universe="film">
   <header class="header">
     <div class="header__inner">
-      <h1 class="header__title">Rémanence</h1>
-      <nav class="tabs" aria-label="Univers">
-        <button class="tabs__btn tabs__btn--active" data-universe="film" type="button">Films</button>
-        <button class="tabs__btn" data-universe="livre" type="button">Livres</button>
-      </nav>
+      <h1 class="logo">
+        <svg viewBox="0 0 40 40" role="img" aria-label="Rémanence" width="40" height="40" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+          <circle cx="14" cy="20" r="5" fill="currentColor" stroke="none" />
+          <path d="M20 11a11 11 0 0 1 0 18" />
+          <path d="M25 6a18 18 0 0 1 0 28" opacity="0.6" />
+          <path d="M31 3a25 25 0 0 1 0 34" opacity="0.3" />
+        </svg>
+      </h1>
       <div class="row">
-        <label class="btn" for="photo-camera-input">Photo</label>
-        <input id="photo-camera-input" type="file" accept="image/*" capture="environment" hidden />
-        <label class="btn" for="photo-upload-input">Importer</label>
-        <input id="photo-upload-input" type="file" accept="image/*" hidden />
-        <button id="btn-notifications" class="btn" type="button">
-          Rappels <span id="notif-badge" class="badge">0</span>
+        <div class="menu">
+          <button id="btn-photo" class="btn btn--icon" type="button" aria-label="Ajouter par photo" aria-haspopup="true" aria-expanded="false">📷</button>
+          <div id="photo-menu" class="menu__list hidden">
+            <label class="btn btn--ghost" for="photo-camera-input">Prendre une photo</label>
+            <label class="btn btn--ghost" for="photo-upload-input">Importer une image</label>
+          </div>
+          <input id="photo-camera-input" type="file" accept="image/*" capture="environment" hidden />
+          <input id="photo-upload-input" type="file" accept="image/*" hidden />
+        </div>
+        <button id="btn-notifications" class="btn btn--icon" type="button" aria-label="Rappels">
+          🔔 <span id="notif-badge" class="badge">0</span>
         </button>
-        <button id="btn-open-add" class="btn btn--primary" type="button">+ Ajouter</button>
+        <button id="btn-profile" class="btn btn--icon" type="button" aria-label="Profil" aria-pressed="false">👤</button>
       </div>
     </div>
+    <nav class="tabs" aria-label="Univers">
+      <button class="tabs__btn tabs__btn--active" data-universe="film" type="button">Films</button>
+      <button class="tabs__btn" data-universe="livre" type="button">Livres</button>
+    </nav>
   </header>
 
   <main class="container">
+    <div id="toolbar" class="toolbar">
+      <nav class="subtabs" aria-label="Rubriques">
+        <button class="subtabs__btn subtabs__btn--active" data-view="en_cours" type="button">En cours</button>
+        <button class="subtabs__btn" data-view="a_voir" type="button">À découvrir</button>
+        <button class="subtabs__btn" data-view="termine" type="button">Terminés</button>
+        <button class="subtabs__btn" data-view="stats" type="button">Stats</button>
+      </nav>
+      <button id="btn-open-add" class="btn btn--primary" type="button">+ Ajouter</button>
+    </div>
+
     <section id="reminders-panel" class="reminders hidden" aria-live="polite">
       <div class="row row--between">
         <h2 class="panel__title">Rappels &amp; notifications</h2>
@@ -41,9 +64,10 @@
 
     <p id="scan-status" class="muted" aria-live="polite"></p>
     <section id="works-grid" class="grid" aria-live="polite"></section>
+    <section id="stats-panel" class="hidden" aria-live="polite"></section>
   </main>
 
-  <div id="toast-container" class="toasts" aria-live="polite"></div>
+  <div id="toast-container" class="toasts" popover="manual" aria-live="polite"></div>
 
   <!-- Modale : Ajouter / Modifier une œuvre -->
   <dialog id="modal-add" class="modal">
@@ -53,7 +77,7 @@
     </form>
 
     <div class="modal__body">
-      <div class="field">
+      <div class="field hidden">
         <label for="add-universe">Univers</label>
         <select id="add-universe">
           <option value="film">Film</option>

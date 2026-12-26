@@ -61,10 +61,12 @@
         format: parsed.format || "",
         synopsis: parsed.synopsis || "",
         genre: parsed.genre || "",
+        publisher: parsed.publisher || "",
+        isbn: parsed.isbn || "",
         rating: Number(parsed.rating) || 0,
       };
     } catch {
-      return { creators: {}, year: "", format: "", synopsis: "", genre: "", rating: 0 };
+      return { creators: {}, year: "", format: "", synopsis: "", genre: "", publisher: "", isbn: "", rating: 0 };
     }
   }
 
@@ -278,14 +280,52 @@
   });
 
   // --- Prise de photo & upload vers /api/gemini ---
+  const modalDetected = document.getElementById("modal-detected");
+  const detectedListEl = document.getElementById("detected-list");
+  let detected = [];
+
+  // Réduit l'image : envoi plus léger à Gemini, couverture assez petite pour la base.
+  async function shrinkImage(file, maxSize, quality = 0.82) {
+    const bitmap = await createImageBitmap(file);
+    const scale = Math.min(1, maxSize / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(bitmap.width * scale);
+    canvas.height = Math.round(bitmap.height * scale);
+    canvas.getContext("2d").drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    return canvas.toDataURL("image/jpeg", quality);
+  }
+
+  const PHOTO_PROMPT =
+    "Identifie TOUTES les œuvres (livres, BD, films) lisibles sur cette image : chaque couverture, tranche ou boîtier compte, " +
+    "et chaque tome d'une série est une entrée distincte. N'ajoute aucune œuvre qui n'est pas visible. " +
+    "Ne remplis « publisher » et « isbn » que s'ils sont lisibles sur l'image. " +
+    "Réponds UNIQUEMENT avec un tableau JSON : " +
+    '[{"title":"","universe":"livre|film","volume":"","year":"","format":"","publisher":"","isbn":"","author":"","director":"","illustrator":"","colorist":"","synopsis":"sans spoil","genre":"genre principal en français"}]';
+
+  function toWork(info) {
+    return {
+      universe: info.universe === "film" ? "film" : "livre",
+      title: String(info.title || ""),
+      year: String(info.year || ""),
+      format: info.format || "",
+      publisher: info.publisher || "",
+      isbn: String(info.isbn || ""),
+      synopsis: info.synopsis || "",
+      genre: info.genre || "",
+      creators: {
+        director: info.director || "",
+        author: info.author || "",
+        illustrator: info.illustrator || "",
+        colorist: info.colorist || "",
+      },
+    };
+  }
+
   async function analyzeImageFile(file, sourceLabel) {
     if (!file) return;
     scanStatusEl.textContent = `${sourceLabel} en cours...`;
     try {
-      const base64 = await fileToBase64(file);
-      const prompt =
-        "Identifie l'œuvre principale (livre, BD, film) sur cette image. Réponds UNIQUEMENT en JSON valide : " +
-        '{"title":"","universe":"livre|film","year":"","format":"","author":"","director":"","illustrator":"","colorist":"","synopsis":"","genre":"genre principal en français"}';
+      const image = await shrinkImage(file, 2048);
       const res = await fetch("/api/gemini", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -293,12 +333,10 @@
           contents: [
             {
               role: "user",
-              parts: [
-                { text: prompt },
-                { inlineData: { mimeType: file.type || "image/jpeg", data: base64 } },
-              ],
+              parts: [{ text: PHOTO_PROMPT }, { inlineData: { mimeType: "image/jpeg", data: image.split(",")[1] } }],
             },
           ],
+          generationConfig: { responseMimeType: "application/json" },
         }),
       });
       const data = await readJsonSafe(res);
@@ -306,31 +344,167 @@
         throw new Error(data?.error?.message || data?.error || "Erreur Gemini");
       }
       const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
-      const cleaned = raw.replace(/```json|```/gi, "").trim();
-      const match = cleaned.match(/\{[\s\S]*\}/);
-      if (!match) throw new Error("Aucune œuvre détectée");
-      const info = JSON.parse(match[0]);
+      const parsed = JSON.parse(raw.replace(/```json|```/gi, "").trim() || "[]");
+      const found = (Array.isArray(parsed) ? parsed : [parsed]).filter((x) => x?.title).map(toWork);
+      if (!found.length) throw new Error("Aucune œuvre détectée");
 
-      openAddModal({
-        universe: info.universe === "film" ? "film" : "livre",
-        title: info.title || "",
-        year: info.year || "",
-        format: info.format || "",
-        synopsis: info.synopsis || "",
-        genre: info.genre || "",
-        creators: {
-          director: info.director || "",
-          author: info.author || "",
-          illustrator: info.illustrator || "",
-          colorist: info.colorist || "",
-        },
-      });
-      scanStatusEl.textContent = `Détecté : ${info.title || "œuvre"}.`;
+      scanStatusEl.textContent = "";
+      if (found.length === 1) openAddModal(found[0]);
+      else openDetected(found);
     } catch (err) {
       scanStatusEl.textContent = "";
       notify(err.message || "Erreur analyse image", true);
     }
   }
+
+  const normalize = (text) =>
+    String(text || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+
+  const alreadyOwned = (item) =>
+    allWorks.some((w) => w.universe === item.universe && normalize(w.title) === normalize(item.title));
+
+  function openDetected(found) {
+    detected = found;
+    document.getElementById("detected-title").textContent = `${found.length} œuvres détectées`;
+    detectedListEl.innerHTML = found
+      .map((item, i) => {
+        const owned = alreadyOwned(item);
+        const meta = [item.creators.author || item.creators.director, item.publisher, owned ? "déjà dans ta liste" : ""]
+          .filter(Boolean)
+          .join(" · ");
+        return `<li><label><input type="checkbox" value="${i}" ${owned ? "" : "checked"} />
+          <span>${escapeHtml(item.title)}<small class="muted">${escapeHtml(meta)}</small></span></label></li>`;
+      })
+      .join("");
+    modalDetected.showModal();
+  }
+
+  // Complète une œuvre détectée avec Open Library ou TMDb, sans remplacer ce qui a été lu sur la photo.
+  // Un résultat dont le titre diffère est ignoré : mieux vaut pas de couverture qu'une mauvaise.
+  async function enrich(item) {
+    const work = { ...item, creators: { ...item.creators } };
+    const sameTitle = (title) => normalize(title) === normalize(work.title);
+    try {
+      if (work.universe === "film") {
+        const data = await fetchJson(`/api/tmdb/search/movie?query=${encodeURIComponent(work.title)}`);
+        const movie = (data.results || []).find(
+          (m) => sameTitle(m.title) && (!work.year || String(m.release_date).startsWith(work.year))
+        );
+        if (!movie) return work;
+        const details = await fetchJson(`/api/tmdb/movie/${movie.id}?append_to_response=credits`);
+        work.tmdbId = movie.id;
+        work.tmdbUrl = `https://www.themoviedb.org/movie/${movie.id}`;
+        work.posterUrl = movie.poster_path ? `https://image.tmdb.org/t/p/w500${movie.poster_path}` : "";
+        work.year = work.year || String(movie.release_date || "").slice(0, 4);
+        work.total = details.runtime || 0;
+        work.genre = (details.genres || []).map((g) => g.name).join(", ") || work.genre;
+        work.creators.director =
+          (details.credits?.crew || []).filter((p) => p.job === "Director").map((p) => p.name).join(", ") || work.creators.director;
+        return work;
+      }
+
+      const byIsbn = work.isbn
+        ? await fetchJson(`/api/books/isbn?isbn=${encodeURIComponent(work.isbn)}`).catch(() => null)
+        : null;
+      let book = byIsbn;
+      if (!book) {
+        const query = `${work.title} ${work.creators.author}`.trim();
+        const data = await fetchJson(`/api/books/search?q=${encodeURIComponent(query)}`);
+        book = (data.results || []).find((b) => sameTitle(b.title));
+      }
+      if (!book) return work;
+      work.posterUrl = book.posterUrl || "";
+      work.tmdbUrl = book.sourceUrl || "";
+      work.total = book.pages || 0;
+      work.year = work.year || String(book.year || "");
+      work.genre = book.genre || work.genre;
+      work.publisher = work.publisher || book.publisher || "";
+      work.creators.author = work.creators.author || book.author || "";
+    } catch {
+      // Sources indisponibles : on garde les informations lues sur la photo.
+    }
+    return work;
+  }
+
+  document.getElementById("form-detected").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const boxes = [...detectedListEl.querySelectorAll("input:checked")];
+    if (!boxes.length) return notify("Coche au moins une œuvre", true);
+    const button = document.getElementById("btn-add-detected");
+    const status = document.getElementById("detected-status").value;
+    button.disabled = true;
+
+    let added = 0;
+    let universe = currentUniverse;
+    for (const [index, box] of boxes.entries()) {
+      button.textContent = `Ajout ${index + 1} sur ${boxes.length}...`;
+      try {
+        const work = await enrich(detected[Number(box.value)]);
+        await saveWork({ ...work, status, progress: 0, total: work.total || 0 });
+        universe = work.universe;
+        added += 1;
+        // Décochée et grisée : un nouvel essai ne créera pas de doublon.
+        box.checked = false;
+        box.disabled = true;
+      } catch (err) {
+        notify(`${detected[Number(box.value)].title} : ${err.message}`, true);
+      }
+    }
+
+    button.disabled = false;
+    button.textContent = "Ajouter la sélection";
+    if (added === boxes.length) modalDetected.close();
+    if (added) {
+      notify(`${added} œuvre(s) ajoutée(s)`);
+      currentUniverse = universe;
+      currentView = status;
+      showProfile = false;
+      await loadWorks();
+    }
+  });
+
+  // --- Couverture et ISBN ---
+  function showCover() {
+    const src = document.getElementById("work-poster-url").value;
+    const preview = document.getElementById("cover-preview");
+    preview.classList.toggle("hidden", !src);
+    if (src) preview.src = src;
+    else preview.removeAttribute("src");
+  }
+
+  document.getElementById("work-cover").addEventListener("change", async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      document.getElementById("work-poster-url").value = await shrinkImage(file, 480, 0.75);
+      showCover();
+    } catch {
+      notify("Image illisible", true);
+    }
+  });
+
+  document.getElementById("btn-isbn").addEventListener("click", async () => {
+    const isbn = document.getElementById("work-isbn").value.trim();
+    if (!isbn) return;
+    try {
+      const book = await fetchJson(`/api/books/isbn?isbn=${encodeURIComponent(isbn)}`);
+      const fill = (id, value) => {
+        if (value) document.getElementById(id).value = value;
+      };
+      fill("work-title", book.title);
+      fill("creator-author", book.author);
+      fill("work-publisher", book.publisher);
+      fill("work-year", book.year);
+      fill("work-total", book.pages);
+      fill("work-genre", book.genre);
+      fill("work-poster-url", book.posterUrl);
+      fill("work-tmdb-url", book.sourceUrl);
+      showCover();
+      notify("Édition trouvée");
+    } catch (err) {
+      notify(err.message, true);
+    }
+  });
 
   cameraInput.addEventListener("change", async (e) => {
     const file = e.target.files?.[0];
@@ -375,6 +549,7 @@
           document.getElementById("work-poster-url").value = movie.poster_path
             ? `https://image.tmdb.org/t/p/w500${movie.poster_path}`
             : "";
+          showCover();
           tmdbResultsEl.innerHTML = "";
 
           try {
@@ -427,6 +602,9 @@
           document.getElementById("work-genre").value = book.genre || "";
           document.getElementById("work-poster-url").value = book.posterUrl || "";
           document.getElementById("work-tmdb-url").value = book.sourceUrl || "";
+          document.getElementById("work-isbn").value = "";
+          document.getElementById("work-publisher").value = "";
+          showCover();
           booksResultsEl.innerHTML = "";
         });
         booksResultsEl.appendChild(li);
@@ -460,6 +638,8 @@
         format: document.getElementById("work-format").value.trim(),
         synopsis: document.getElementById("work-synopsis").value.trim(),
         genre: document.getElementById("work-genre").value.trim(),
+        publisher: document.getElementById("work-publisher").value.trim(),
+        isbn: document.getElementById("work-isbn").value.trim(),
         rating: Number(document.getElementById("work-rating").value) || 0,
         status: document.getElementById("work-status").value,
         progress: Number(document.getElementById("work-progress").value) || 0,
@@ -496,6 +676,7 @@
     const rows = [
       ["Année", escapeHtml(meta.year || "—")],
       ["Format", escapeHtml(meta.format || "—")],
+      ["Édition", escapeHtml(meta.publisher || "—")],
       ["Genre", escapeHtml(meta.genre || "—")],
       ["Réalisateur", escapeHtml(meta.creators.director || "—")],
       ["Auteur", escapeHtml(meta.creators.author || "—")],
@@ -541,6 +722,8 @@
       format: meta.format,
       synopsis: meta.synopsis,
       genre: meta.genre,
+      publisher: meta.publisher,
+      isbn: meta.isbn,
       rating: Number(document.getElementById("quick-rating").value) || 0,
       creators: meta.creators,
     };
@@ -787,6 +970,8 @@
     document.getElementById("work-format").value = data.format || "";
     document.getElementById("work-synopsis").value = data.synopsis || "";
     document.getElementById("work-genre").value = data.genre || "";
+    document.getElementById("work-publisher").value = data.publisher || "";
+    document.getElementById("work-isbn").value = data.isbn || "";
     document.getElementById("work-rating").value = String(data.rating || 0);
     document.getElementById("work-status").value = data.status || "en_cours";
     document.getElementById("work-progress").value = data.progress ?? 0;
@@ -794,6 +979,7 @@
     document.getElementById("work-tmdb-id").value = data.tmdbId || "";
     document.getElementById("work-tmdb-url").value = data.tmdbUrl || "";
     document.getElementById("work-poster-url").value = data.posterUrl || "";
+    showCover();
     document.getElementById("creator-director").value = data.creators?.director || "";
     document.getElementById("creator-author").value = data.creators?.author || "";
     document.getElementById("creator-illustrator").value = data.creators?.illustrator || "";
@@ -809,15 +995,6 @@
     });
     document.querySelectorAll(".subtabs__btn").forEach((b) => {
       b.classList.toggle("subtabs__btn--active", b.dataset.view === currentView);
-    });
-  }
-
-  function fileToBase64(file) {
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => resolve(String(reader.result).split(",")[1] || "");
-      reader.onerror = reject;
-      reader.readAsDataURL(file);
     });
   }
 

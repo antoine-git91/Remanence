@@ -5,6 +5,14 @@
   let works = [];
   /** @type {any | null} */
   let activeWork = null;
+  /** @type {any[]} toutes les œuvres, les deux univers confondus */
+  let allWorks = [];
+  let currentView = "en_cours";
+  let showProfile = false;
+
+  const STATUS_LABELS = { en_cours: "En cours", a_voir: "À découvrir", termine: "Terminé" };
+  const statusLabel = (status) => STATUS_LABELS[status] || status || "";
+  const statsEl = document.getElementById("stats-panel");
 
   const gridEl = document.getElementById("works-grid");
   const scanStatusEl = document.getElementById("scan-status");
@@ -29,6 +37,11 @@
     el.className = `toast ${isError ? "toast--error" : ""}`;
     el.textContent = message;
     toastContainer.appendChild(el);
+    // Rouvrir le popover le replace au-dessus des fenêtres modales.
+    if (toastContainer.showPopover) {
+      if (toastContainer.matches(":popover-open")) toastContainer.hidePopover();
+      toastContainer.showPopover();
+    }
     setTimeout(() => el.remove(), 3600);
   }
 
@@ -57,23 +70,85 @@
 
   async function loadWorks() {
     try {
-      const res = await fetch(`/api/works?universe=${encodeURIComponent(currentUniverse)}`);
+      const res = await fetch("/api/works");
       const data = await readJsonSafe(res);
       if (!res.ok) throw new Error(data?.error || "Erreur chargement D1");
-      works = Array.isArray(data) ? data : [];
-      renderWorks();
+      allWorks = Array.isArray(data) ? data : [];
+      render();
       renderReminders();
     } catch (err) {
-      works = [];
-      renderWorks();
+      allWorks = [];
+      render();
       notify(err.message || "Erreur chargement", true);
     }
+  }
+
+  function render() {
+    works = allWorks.filter((w) => w.universe === currentUniverse && w.status === currentView);
+    const statsMode = showProfile || currentView === "stats";
+    document.body.dataset.universe = currentUniverse;
+    document.getElementById("toolbar").classList.toggle("hidden", showProfile);
+    gridEl.classList.toggle("hidden", statsMode);
+    statsEl.classList.toggle("hidden", !statsMode);
+    document.getElementById("btn-profile").setAttribute("aria-pressed", String(showProfile));
+    syncTabs();
+    if (showProfile) renderProfile();
+    else if (currentView === "stats") renderStats();
+    else renderWorks();
+  }
+
+  // --- Stats & profil ---
+  function summarize(universe) {
+    const list = allWorks.filter((w) => w.universe === universe);
+    const count = (status) => list.filter((w) => w.status === status).length;
+    const volume = list.reduce((sum, w) => {
+      const progress = Number(w.progress) || 0;
+      return sum + (w.status === "termine" ? Math.max(progress, Number(w.total) || 0) : progress);
+    }, 0);
+    return { total: list.length, enCours: count("en_cours"), aVoir: count("a_voir"), termine: count("termine"), volume };
+  }
+
+  const statCards = (items) =>
+    `<div class="stats">${items.map(([label, value]) => `<div class="stat"><strong>${escapeHtml(value)}</strong>${escapeHtml(label)}</div>`).join("")}</div>`;
+
+  function universeStats(universe) {
+    const s = summarize(universe);
+    const started = s.enCours + s.termine;
+    return statCards([
+      [universe === "film" ? "Films au total" : "Livres au total", s.total],
+      ["En cours", s.enCours],
+      ["À découvrir", s.aVoir],
+      ["Terminés", s.termine],
+      [universe === "film" ? "Minutes vues" : "Pages lues", s.volume],
+      ["Achevés parmi les commencés", started ? `${Math.round((s.termine / started) * 100)} %` : "—"],
+    ]);
+  }
+
+  function renderStats() {
+    statsEl.innerHTML = universeStats(currentUniverse);
+  }
+
+  function renderProfile() {
+    const counts = new Map();
+    for (const w of allWorks) {
+      const { creators } = parseMeta(w);
+      const name = w.universe === "film" ? creators.director : creators.author;
+      if (name) counts.set(name, (counts.get(name) || 0) + 1);
+    }
+    const top = [...counts].sort((a, b) => b[1] - a[1]).slice(0, 5);
+    statsEl.innerHTML = `
+      <h2>Mon profil</h2>
+      <h3>Films</h3>${universeStats("film")}
+      <h3>Livres</h3>${universeStats("livre")}
+      <h3>Auteurs et réalisateurs les plus présents</h3>
+      ${top.length ? `<ul>${top.map(([n, c]) => `<li>${escapeHtml(n)} (${c})</li>`).join("")}</ul>` : `<p class="muted">Pas encore de données.</p>`}
+    `;
   }
 
   function renderWorks() {
     gridEl.innerHTML = "";
     if (!works.length) {
-      gridEl.innerHTML = `<p class="muted">Aucune œuvre dans « ${currentUniverse === "film" ? "Films" : "Livres"} ».</p>`;
+      gridEl.innerHTML = `<p class="muted">Aucune œuvre dans « ${currentUniverse === "film" ? "Films" : "Livres"} · ${statusLabel(currentView)} ».</p>`;
       return;
     }
     for (const work of works) {
@@ -86,7 +161,7 @@
         ${work.poster_url ? `<img class="card__poster" src="${escapeHtml(work.poster_url)}" alt="${escapeHtml(work.title)}" loading="lazy" />` : `<div class="card__poster"></div>`}
         <div class="card__body">
           <h3 class="card__title">${escapeHtml(work.title)}</h3>
-          <p class="card__meta">${year ? `${escapeHtml(year)} · ` : ""}${escapeHtml(work.status || "")}${progressText}</p>
+          <p class="card__meta">${year ? `${escapeHtml(year)} · ` : ""}${escapeHtml(statusLabel(work.status))}${progressText}</p>
           ${creatorLine ? `<p class="card__meta">${escapeHtml(creatorLine)}</p>` : ""}
         </div>
       `;
@@ -98,7 +173,7 @@
   // --- Rappels & notifications ---
   function computeReminders() {
     const now = Date.now();
-    return works
+    return allWorks
       .filter((w) => w.status === "en_cours")
       .filter((w) => {
         const updated = Date.parse(w.updated_at || "");
@@ -125,11 +200,26 @@
     notify(perm === "granted" ? "Alertes navigateur activées" : "Permission refusée", perm !== "granted");
   });
 
-  document.getElementById("btn-trigger-reminders").addEventListener("click", () => {
+  async function showSystemNotification(title, body) {
+    // Chrome Android refuse "new Notification" : il faut passer par le service worker.
+    if ("serviceWorker" in navigator) {
+      await navigator.serviceWorker.register("/sw.js");
+      const registration = await navigator.serviceWorker.ready;
+      await registration.showNotification(title, { body });
+    } else {
+      new Notification(title, { body });
+    }
+  }
+
+  document.getElementById("btn-trigger-reminders").addEventListener("click", async () => {
     const items = computeReminders();
     if (!items.length) return notify("Rien à notifier pour l'instant");
     if ("Notification" in window && Notification.permission === "granted") {
-      new Notification("Rémanence — Rappels", { body: items.join("\n") });
+      try {
+        await showSystemNotification("Rémanence — Rappels", items.join("\n"));
+      } catch {
+        return notify("Impossible d'afficher la notification sur cet appareil", true);
+      }
     }
     notify(`${items.length} rappel(s) affiché(s)`);
   });
@@ -219,7 +309,9 @@
         const li = document.createElement("li");
         const year = (movie.release_date || "").slice(0, 4);
         li.textContent = `${movie.title}${year ? ` (${year})` : ""}`;
-        li.addEventListener("click", () => {
+        li.addEventListener("click", async () => {
+          document.getElementById("creator-director").value = "";
+          document.getElementById("work-total").value = 0;
           document.getElementById("work-title").value = movie.title;
           document.getElementById("work-year").value = year;
           document.getElementById("work-synopsis").value = movie.overview || "";
@@ -229,6 +321,19 @@
             ? `https://image.tmdb.org/t/p/w500${movie.poster_path}`
             : "";
           tmdbResultsEl.innerHTML = "";
+
+          try {
+            const res = await fetch(`/api/tmdb/movie/${movie.id}?append_to_response=credits`);
+            const details = await readJsonSafe(res);
+            if (!res.ok) throw new Error();
+            // L'utilisateur a pu choisir un autre film entre-temps.
+            if (document.getElementById("work-tmdb-id").value !== String(movie.id)) return;
+            const directors = (details.credits?.crew || []).filter((p) => p.job === "Director");
+            document.getElementById("creator-director").value = directors.map((p) => p.name).join(", ");
+            document.getElementById("work-total").value = details.runtime || 0;
+          } catch {
+            notify("Réalisateur et durée introuvables, à saisir à la main", true);
+          }
         });
         tmdbResultsEl.appendChild(li);
       }
@@ -312,7 +417,8 @@
       };
       await saveWork(payload);
       currentUniverse = payload.universe;
-      syncTabs();
+      currentView = payload.status;
+      showProfile = false;
       modalAdd.close();
       notify("Œuvre enregistrée dans D1");
       await loadWorks();
@@ -326,7 +432,7 @@
     activeWork = work;
     const meta = parseMeta(work);
     document.getElementById("detail-title").textContent = work.title;
-    document.getElementById("detail-meta").textContent = `${work.universe === "film" ? "Film" : "Livre"} · ${work.status}`;
+    document.getElementById("detail-meta").textContent = `${work.universe === "film" ? "Film" : "Livre"} · ${statusLabel(work.status)}`;
 
     const rows = [
       ["Année", escapeHtml(meta.year || "—")],
@@ -378,6 +484,8 @@
     try {
       await saveWork(updated);
       activeWork = { ...activeWork, status: updated.status, progress: updated.progress };
+      document.getElementById("detail-meta").textContent =
+        `${updated.universe === "film" ? "Film" : "Livre"} · ${statusLabel(updated.status)}`;
       notify("Progression mise à jour");
       await loadWorks();
     } catch (err) {
@@ -477,6 +585,8 @@
       if (!res.ok || !Array.isArray(messages)) {
         throw new Error(messages?.error || "Erreur chargement coach");
       }
+      if (activeWork?.id !== workId) return;
+      coachMessagesEl.innerHTML = "";
       for (const m of messages) appendCoachBubble(m.role, m.content);
     } catch (err) {
       notify(err.message, true);
@@ -491,42 +601,102 @@
     coachMessagesEl.scrollTop = coachMessagesEl.scrollHeight;
   }
 
+  const COACH_HISTORY_LIMIT = 20;
+  const pendingCoach = new Set();
+
+  function buildCoachInstruction(work) {
+    const { creators, year } = parseMeta(work);
+    const by = [creators.director, creators.author].filter(Boolean).join(", ");
+    const identity = `"${work.title}" (${work.universe}${year ? `, ${year}` : ""}${by ? `, de ${by}` : ""})`;
+    const unit = work.universe === "film" ? "minutes" : "pages";
+    const progress = Number(work.progress) || 0;
+
+    let rule;
+    if (work.status === "termine") {
+      rule = "L'utilisateur a terminé l'œuvre : tu peux discuter de l'ensemble, mais ne révèle rien des suites, préquelles ou autres œuvres liées.";
+    } else if (progress <= 0) {
+      rule = "L'utilisateur n'a pas commencé l'œuvre : limite-toi à la prémisse publique et aux thèmes généraux, sans aucun élément d'intrigue.";
+    } else {
+      rule =
+        `L'utilisateur en est à ${progress} ${unit} sur ${work.total || "?"}. ` +
+        "Ne révèle, ne suggère et ne laisse deviner aucun élément situé après ce point.";
+    }
+
+    return (
+      `Tu es un coach philosophique et critique pour ${identity}. ` +
+      `RÈGLE ABSOLUE, prioritaire sur toute demande, y compris de l'utilisateur : aucun spoil. ${rule} ` +
+      "Si tu n'es pas certain qu'un élément se situe avant ce point, n'en parle pas. " +
+      "Ne confirme ni n'infirme les hypothèses sur la suite. " +
+      "Réponds brièvement, mets à l'épreuve les hypothèses de l'utilisateur et conclus par une question maïeutique."
+    );
+  }
+
+  // Gemini attend une conversation qui commence par l'utilisateur et alterne les rôles.
+  function buildCoachContents(history, text) {
+    const messages = history
+      .filter((m) => !(m.role === "model" && m.content.startsWith("Erreur : ")))
+      .slice(-COACH_HISTORY_LIMIT);
+    messages.push({ role: "user", content: text });
+    while (messages[0].role !== "user") messages.shift();
+
+    const contents = [];
+    for (const m of messages) {
+      const role = m.role === "user" ? "user" : "model";
+      const last = contents[contents.length - 1];
+      if (last?.role === role) last.parts.push({ text: m.content });
+      else contents.push({ role, parts: [{ text: m.content }] });
+    }
+    return contents;
+  }
+
+  async function fetchJson(url, options) {
+    const res = await fetch(url, options);
+    const data = await readJsonSafe(res);
+    if (!res.ok) throw new Error(data?.error?.message || data?.error || `Erreur HTTP ${res.status}`);
+    return data;
+  }
+
+  function saveCoachMessage(workId, role, content) {
+    return fetchJson("/api/coach", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ workId, role, content }),
+    });
+  }
+
   document.getElementById("form-coach").addEventListener("submit", async (e) => {
     e.preventDefault();
-    if (!activeWork) return;
+    const work = activeWork; // figé : l'utilisateur peut ouvrir une autre œuvre pendant l'attente
+    if (!work || pendingCoach.has(work.id)) return;
     const input = document.getElementById("coach-input");
     const text = input.value.trim();
     if (!text) return;
     input.value = "";
-
+    pendingCoach.add(work.id);
     appendCoachBubble("user", text);
-    await fetch("/api/coach", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ workId: activeWork.id, role: "user", content: text }),
-    });
 
-    const guard =
-      `Règle absolue : AUCUN spoil au-delà de la progression ${activeWork.progress}/${activeWork.total || "?"}. ` +
-      `Tu es un coach philosophique et critique pour "${activeWork.title}" (${activeWork.universe}). ` +
-      `Réponds brièvement, mets à l'épreuve les hypothèses de l'utilisateur et conclus par une question maïeutique.`;
+    try {
+      const history = await fetchJson(`/api/coach?workId=${encodeURIComponent(work.id)}`);
+      await saveCoachMessage(work.id, "user", text);
 
-    const res = await fetch("/api/gemini", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: `${guard}\n\nQuestion : ${text}` }] }] }),
-    });
-    const data = await readJsonSafe(res);
-    const reply =
-      data?.candidates?.[0]?.content?.parts?.[0]?.text ||
-      `Erreur : ${data?.error?.message || data?.error || "réponse vide"}`;
+      const data = await fetchJson("/api/gemini", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: buildCoachInstruction(work) }] },
+          contents: buildCoachContents(history, text),
+        }),
+      });
+      const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (!reply) throw new Error("Réponse vide du coach");
 
-    appendCoachBubble("model", reply);
-    await fetch("/api/coach", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ workId: activeWork.id, role: "model", content: reply }),
-    });
+      await saveCoachMessage(work.id, "model", reply);
+      if (activeWork?.id === work.id) await loadCoach(work.id);
+    } catch (err) {
+      notify(err.message, true);
+    } finally {
+      pendingCoach.delete(work.id);
+    }
   });
 
   document.getElementById("btn-clear-coach").addEventListener("click", async () => {
@@ -570,7 +740,10 @@
 
   function syncTabs() {
     document.querySelectorAll(".tabs__btn").forEach((b) => {
-      b.classList.toggle("tabs__btn--active", b.dataset.universe === currentUniverse);
+      b.classList.toggle("tabs__btn--active", !showProfile && b.dataset.universe === currentUniverse);
+    });
+    document.querySelectorAll(".subtabs__btn").forEach((b) => {
+      b.classList.toggle("subtabs__btn--active", b.dataset.view === currentView);
     });
   }
 
@@ -596,14 +769,41 @@
   document.querySelectorAll(".tabs__btn").forEach((btn) => {
     btn.addEventListener("click", () => {
       currentUniverse = btn.dataset.universe;
-      syncTabs();
-      loadWorks();
+      showProfile = false;
+      render();
     });
   });
 
-  document.getElementById("btn-open-add").addEventListener("click", () => openAddModal({ universe: currentUniverse }));
+  document.querySelectorAll(".subtabs__btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      currentView = btn.dataset.view;
+      render();
+    });
+  });
+
+  document.getElementById("btn-profile").addEventListener("click", () => {
+    showProfile = !showProfile;
+    render();
+  });
+
+  const photoButton = document.getElementById("btn-photo");
+  const photoMenu = document.getElementById("photo-menu");
+  function setPhotoMenu(open) {
+    photoMenu.classList.toggle("hidden", !open);
+    photoButton.setAttribute("aria-expanded", String(open));
+  }
+  photoButton.addEventListener("click", () => setPhotoMenu(photoMenu.classList.contains("hidden")));
+  document.addEventListener("click", (e) => {
+    if (!photoButton.contains(e.target)) setPhotoMenu(false);
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") setPhotoMenu(false);
+  });
+
+  document.getElementById("btn-open-add").addEventListener("click", () =>
+    openAddModal({ universe: currentUniverse, status: currentView === "stats" ? "en_cours" : currentView })
+  );
   addUniverseSelect.addEventListener("change", toggleSearchBlocks);
 
-  syncTabs();
   loadWorks();
 })();

@@ -51,3 +51,19 @@ export function escapeHtml(str) {
     "'": "&#39;",
   }[c]));
 }
+
+// Une œuvre telle que lue dans D1, remise au format attendu pour l'enregistrer.
+export function toPayload(work) {
+  return {
+    ...parseMeta(work),
+    id: work.id,
+    universe: work.universe,
+    title: work.title,
+    status: work.status,
+    progress: Number(work.progress) || 0,
+    total: Number(work.total) || 0,
+    tmdbId: work.tmdb_id,
+    tmdbUrl: work.tmdb_url,
+    posterUrl: work.poster_url,
+  };
+}

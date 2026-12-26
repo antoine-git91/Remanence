@@ -25,6 +25,7 @@ public/                 site (servi tel quel)
       journal.js        journal
       stats.js          stats et profil
       reminders.js      rappels et abonnement aux relances
+      home.js           onglet « En cours » vide
       finished.js       invitation du coach après une œuvre terminée
 src/                    worker
   index.js              aiguillage

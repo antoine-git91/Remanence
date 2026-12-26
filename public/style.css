@@ -379,3 +379,13 @@ input, select, textarea {
 .reco__item img { width: 70px; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 6px; align-self: flex-start; }
 .reco__item strong, .reco__item span { display: block; }
 .reco__item p { margin: 0.4rem 0 0.6rem; font-size: 0.88rem; }
+
+/* Onglet « En cours » vide */
+.home { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 1.5rem; max-width: 40rem; width: 100%; }
+.home__block { display: flex; flex-direction: column; gap: 0.6rem; }
+.home__heading { margin: 0; font-size: 1.1rem; }
+.home__row { display: flex; align-items: center; gap: 0.8rem; padding: 0.6rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+.home__poster { width: 48px; height: 70px; flex: none; object-fit: cover; border-radius: 6px; background: var(--surface-2); }
+.home__title { flex: 1; min-width: 0; display: flex; flex-direction: column; text-align: left; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.home__actions { display: flex; flex-direction: column; gap: 0.6rem; }
+.home__actions .btn { padding: 0.9rem; }

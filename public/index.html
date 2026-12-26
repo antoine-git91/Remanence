@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Rémanence — Bibliothèque &amp; Réflexions</title>
+  <title>Rémanence — Films &amp; Livres</title>
   <link rel="stylesheet" href="/style.css" />
 </head>
 <body>
@@ -11,22 +11,42 @@
     <div class="header__inner">
       <h1 class="header__title">Rémanence</h1>
       <nav class="tabs" aria-label="Univers">
-        <button class="tabs__btn tabs__btn--active" data-universe="all" type="button">Tout</button>
-        <button class="tabs__btn" data-universe="film" type="button">Films</button>
+        <button class="tabs__btn tabs__btn--active" data-universe="film" type="button">Films</button>
         <button class="tabs__btn" data-universe="livre" type="button">Livres</button>
       </nav>
-      <button id="btn-open-add" class="btn btn--primary" type="button">+ Ajouter</button>
+      <div class="row">
+        <label class="btn" for="photo-scan-input">Scanner / Photo</label>
+        <input id="photo-scan-input" type="file" accept="image/*" capture="environment" hidden />
+        <button id="btn-notifications" class="btn" type="button">
+          Rappels <span id="notif-badge" class="badge">0</span>
+        </button>
+        <button id="btn-open-add" class="btn btn--primary" type="button">+ Ajouter</button>
+      </div>
     </div>
   </header>
 
   <main class="container">
+    <section id="reminders-panel" class="reminders hidden" aria-live="polite">
+      <div class="row row--between">
+        <h2 class="panel__title">Rappels &amp; notifications</h2>
+        <div class="row">
+          <button id="btn-enable-push" class="btn" type="button">Activer alertes navigateur</button>
+          <button id="btn-trigger-reminders" class="btn" type="button">Notifier maintenant</button>
+        </div>
+      </div>
+      <ul id="reminders-list" class="reminders__list"></ul>
+    </section>
+
+    <p id="scan-status" class="muted" aria-live="polite"></p>
     <section id="works-grid" class="grid" aria-live="polite"></section>
   </main>
 
-  <!-- Modale : Ajouter une œuvre -->
+  <div id="toast-container" class="toasts" aria-live="polite"></div>
+
+  <!-- Modale : Ajouter / Modifier une œuvre -->
   <dialog id="modal-add" class="modal">
     <form method="dialog" class="modal__header">
-      <h2 class="modal__title">Ajouter une œuvre</h2>
+      <h2 id="modal-add-title" class="modal__title">Ajouter une œuvre</h2>
       <button class="btn btn--ghost" value="cancel" aria-label="Fermer">✕</button>
     </form>
 
@@ -49,13 +69,47 @@
       </div>
 
       <form id="form-add-work" class="stack">
+        <input type="hidden" id="work-id" />
         <input type="hidden" id="work-tmdb-id" />
         <input type="hidden" id="work-tmdb-url" />
         <input type="hidden" id="work-poster-url" />
 
         <div class="field">
           <label for="work-title">Titre</label>
-          <input id="work-title" type="text" required placeholder="Titre de l'œuvre" />
+          <input id="work-title" type="text" required />
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label for="work-year">Année</label>
+            <input id="work-year" type="number" min="1800" max="2100" placeholder="Ex : 1982" />
+          </div>
+          <div class="field">
+            <label for="work-format">Format / Édition</label>
+            <input id="work-format" type="text" placeholder="Ex : Poche, Grand format, 4K" />
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label for="creator-director">Réalisateur</label>
+            <input id="creator-director" type="text" />
+          </div>
+          <div class="field">
+            <label for="creator-author">Auteur</label>
+            <input id="creator-author" type="text" />
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label for="creator-illustrator">Illustrateur</label>
+            <input id="creator-illustrator" type="text" />
+          </div>
+          <div class="field">
+            <label for="creator-colorist">Coloriste</label>
+            <input id="creator-colorist" type="text" />
+          </div>
         </div>
 
         <div class="field">
@@ -78,12 +132,17 @@
           </div>
         </div>
 
+        <div class="field">
+          <label for="work-synopsis">Synopsis / Cadrage</label>
+          <textarea id="work-synopsis" rows="3" placeholder="Résumé court ou contexte de lecture/visionnage..."></textarea>
+        </div>
+
         <button class="btn btn--primary" type="submit">Enregistrer</button>
       </form>
     </div>
   </dialog>
 
-  <!-- Modale : Détail, Réflexions & Coach Gemini -->
+  <!-- Modale : Fiche technique, Réflexions & Coach Gemini -->
   <dialog id="modal-detail" class="modal modal--wide">
     <form method="dialog" class="modal__header">
       <div>
@@ -91,34 +150,50 @@
         <p id="detail-meta" class="muted"></p>
       </div>
       <div class="row">
+        <button id="btn-edit-work" class="btn" type="button">Modifier</button>
         <button id="btn-delete-work" class="btn btn--danger" type="button">Supprimer</button>
         <button class="btn btn--ghost" value="cancel" aria-label="Fermer">✕</button>
       </div>
     </form>
 
-    <div class="modal__body split">
-      <!-- Colonne Réflexions -->
-      <section class="panel">
-        <h3 class="panel__title">Réflexions</h3>
-        <form id="form-reflection" class="stack">
-          <textarea id="reflection-content" rows="3" required placeholder="Note une idée, une citation, un lien philosophique..."></textarea>
-          <button class="btn btn--primary" type="submit">Ajouter la note</button>
+    <div class="modal__body stack">
+      <!-- Fiche technique + mise à jour rapide -->
+      <section class="tech-sheet">
+        <div id="detail-sheet" class="tech-sheet__grid"></div>
+        <form id="form-quick-progress" class="row tech-sheet__progress">
+          <select id="quick-status">
+            <option value="en_cours">En cours</option>
+            <option value="a_voir">À découvrir</option>
+            <option value="termine">Terminé</option>
+          </select>
+          <input id="quick-progress" type="number" min="0" aria-label="Progression actuelle" />
+          <span class="muted">/ <span id="quick-total">0</span></span>
+          <button class="btn btn--primary" type="submit">Mettre à jour</button>
         </form>
-        <ul id="reflections-list" class="notes-list"></ul>
       </section>
 
-      <!-- Colonne Coach Gemini -->
-      <section class="panel">
-        <div class="row row--between">
-          <h3 class="panel__title">Coach (sans spoil)</h3>
-          <button id="btn-clear-coach" class="btn btn--ghost" type="button">Réinitialiser</button>
-        </div>
-        <div id="coach-messages" class="chat"></div>
-        <form id="form-coach" class="row">
-          <input id="coach-input" type="text" required placeholder="Pose une question ou soumets une réflexion..." />
-          <button class="btn btn--primary" type="submit">Envoyer</button>
-        </form>
-      </section>
+      <div class="split">
+        <section class="panel">
+          <h3 class="panel__title">Réflexions (sans spoil)</h3>
+          <form id="form-reflection" class="stack">
+            <textarea id="reflection-content" rows="3" required placeholder="Note une idée, une citation, un lien conceptuel..."></textarea>
+            <button class="btn btn--primary" type="submit">Ajouter la note</button>
+          </form>
+          <ul id="reflections-list" class="notes-list"></ul>
+        </section>
+
+        <section class="panel">
+          <div class="row row--between">
+            <h3 class="panel__title">Coach Gemini</h3>
+            <button id="btn-clear-coach" class="btn btn--ghost" type="button">Réinitialiser</button>
+          </div>
+          <div id="coach-messages" class="chat"></div>
+          <form id="form-coach" class="row">
+            <input id="coach-input" type="text" required placeholder="Interroge tes hypothèses..." />
+            <button class="btn btn--primary" type="submit">Envoyer</button>
+          </form>
+        </section>
+      </div>
     </div>
   </dialog>
 

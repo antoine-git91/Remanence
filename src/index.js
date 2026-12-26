@@ -4,7 +4,7 @@ export default {
     const path = url.pathname;
 
     try {
-      // --- Route de test ---
+      // --- Test ---
       if (path === "/api/ping") {
         return Response.json({ ok: true, worker: "remanence-back" });
       }
@@ -23,6 +23,45 @@ export default {
           status: res.status,
           headers: { "Content-Type": "application/json" },
         });
+      }
+
+      // --- /api/books/search (Open Library) ---
+      if (path === "/api/books/search" && request.method === "GET") {
+        const q = url.searchParams.get("q");
+        if (!q) return Response.json({ error: "Paramètre q manquant" }, { status: 400 });
+
+        const olUrl = new URL("https://openlibrary.org/search.json");
+        olUrl.searchParams.set("q", q);
+        olUrl.searchParams.set("limit", "6");
+        olUrl.searchParams.set(
+          "fields",
+          "key,title,author_name,first_publish_year,number_of_pages_median,cover_i"
+        );
+
+        const res = await fetch(olUrl.toString(), {
+          headers: {
+            "User-Agent": "Remanence/1.0 (https://remanence-back.louchardantoine.workers.dev)",
+          },
+        });
+
+        if (!res.ok) {
+          return Response.json({ error: "Erreur Open Library" }, { status: res.status });
+        }
+
+        const data = await res.json();
+        const items = (data.docs || []).map((doc) => ({
+          key: doc.key,
+          title: doc.title || "",
+          author: (doc.author_name || []).join(", "),
+          year: doc.first_publish_year || "",
+          pages: doc.number_of_pages_median || 0,
+          posterUrl: doc.cover_i
+            ? `https://covers.openlibrary.org/b/id/${doc.cover_i}-L.jpg`
+            : "",
+          sourceUrl: doc.key ? `https://openlibrary.org${doc.key}` : "",
+        }));
+
+        return Response.json({ results: items });
       }
 
       // --- /api/gemini ---
@@ -62,18 +101,20 @@ export default {
                tmdb_id=excluded.tmdb_id, tmdb_url=excluded.tmdb_url, poster_url=excluded.poster_url,
                progress=excluded.progress, total=excluded.total, data_json=excluded.data_json,
                updated_at=CURRENT_TIMESTAMP`
-          ).bind(
-            id,
-            work.universe || "livre",
-            work.title,
-            work.status || "en_cours",
-            work.tmdbId || null,
-            work.tmdbUrl || null,
-            work.posterUrl || null,
-            Number(work.progress) || 0,
-            Number(work.total) || 0,
-            JSON.stringify({ ...work, id })
-          ).run();
+          )
+            .bind(
+              id,
+              work.universe || "livre",
+              work.title,
+              work.status || "en_cours",
+              work.tmdbId || null,
+              work.tmdbUrl || null,
+              work.posterUrl || null,
+              Number(work.progress) || 0,
+              Number(work.total) || 0,
+              JSON.stringify({ ...work, id })
+            )
+            .run();
           return Response.json({ ok: true, id });
         }
         if (request.method === "DELETE") {
@@ -93,7 +134,9 @@ export default {
           if (!workId) return Response.json({ error: "workId manquant" }, { status: 400 });
           const { results } = await env.DB.prepare(
             "SELECT * FROM reflections WHERE work_id = ? ORDER BY created_at DESC"
-          ).bind(workId).all();
+          )
+            .bind(workId)
+            .all();
           return Response.json(results);
         }
         if (request.method === "POST") {
@@ -101,7 +144,8 @@ export default {
           if (!workId || !content) return Response.json({ error: "workId et content requis" }, { status: 400 });
           const recordId = id || crypto.randomUUID();
           await env.DB.prepare("INSERT INTO reflections (id, work_id, content) VALUES (?, ?, ?)")
-            .bind(recordId, workId, content).run();
+            .bind(recordId, workId, content)
+            .run();
           return Response.json({ ok: true, id: recordId });
         }
         if (request.method === "DELETE") {
@@ -119,7 +163,9 @@ export default {
           if (!workId) return Response.json({ error: "workId manquant" }, { status: 400 });
           const { results } = await env.DB.prepare(
             "SELECT * FROM coach_messages WHERE work_id = ? ORDER BY created_at ASC"
-          ).bind(workId).all();
+          )
+            .bind(workId)
+            .all();
           return Response.json(results);
         }
         if (request.method === "POST") {
@@ -129,7 +175,8 @@ export default {
           }
           const recordId = id || crypto.randomUUID();
           await env.DB.prepare("INSERT INTO coach_messages (id, work_id, role, content) VALUES (?, ?, ?, ?)")
-            .bind(recordId, workId, role, content).run();
+            .bind(recordId, workId, role, content)
+            .run();
           return Response.json({ ok: true, id: recordId });
         }
         if (request.method === "DELETE") {
@@ -140,7 +187,7 @@ export default {
         }
       }
 
-      // --- Tout le reste : fichiers statiques dans public/ ---
+      // --- Assets statiques ---
       return env.ASSETS.fetch(request);
     } catch (err) {
       return Response.json({ error: err.message }, { status: 500 });

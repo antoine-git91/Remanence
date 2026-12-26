@@ -330,3 +330,19 @@ input, select, textarea {
 .detected label { display: flex; gap: 0.7rem; align-items: flex-start; padding: 0.55rem 0; border-bottom: 1px solid var(--border); }
 .detected input { width: auto; margin-top: 0.3rem; }
 .detected small { display: block; }
+
+.detail-tabs { display: flex; border-bottom: 1px solid var(--border); }
+.detail-tabs button {
+  flex: 1;
+  background: transparent;
+  color: var(--muted);
+  border: 0;
+  border-bottom: 3px solid transparent;
+  padding: 0.6rem 0.25rem;
+  font: inherit;
+  cursor: pointer;
+}
+.detail-tabs button[aria-selected="true"] { color: var(--text); border-bottom-color: var(--accent); font-weight: 600; }
+.detail-cover { display: block; width: 96px; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 8px; margin: 0 auto 0.9rem; }
+
+.form-actions .btn { flex: 1; }

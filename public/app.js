@@ -5,6 +5,8 @@
   let works = [];
   /** @type {any | null} */
   let activeWork = null;
+  /** Œuvre à rouvrir quand on quitte le formulaire de modification. */
+  let returnToId = null;
   /** @type {any[]} toutes les œuvres, les deux univers confondus */
   let allWorks = [];
   let currentView = "en_cours";
@@ -128,7 +130,7 @@
         entry.innerHTML = `<strong>${escapeHtml(note.title)}</strong><span class="muted">${escapeHtml(formatDate(note.created_at))}</span><span>${escapeHtml(note.content)}</span>`;
         entry.addEventListener("click", () => {
           const work = allWorks.find((w) => w.id === note.work_id);
-          if (work) openDetail(work);
+          if (work) openDetail(work, "reflexions");
         });
         statsEl.appendChild(entry);
       }
@@ -655,19 +657,47 @@
         },
       };
       await saveWork(payload);
+      const editedId = returnToId;
+      returnToId = null;
       currentUniverse = payload.universe;
       currentView = payload.status;
       showProfile = false;
       modalAdd.close();
       notify("Œuvre enregistrée dans D1");
       await loadWorks();
+      const edited = allWorks.find((w) => w.id === editedId);
+      if (edited) openDetail(edited);
     } catch (err) {
       notify(err.message, true);
     }
   });
 
+  document.getElementById("btn-cancel-edit").addEventListener("click", () => modalAdd.close());
+
+  // Annuler, ✕ ou Échap : on revient à la fiche sans rien changer.
+  modalAdd.addEventListener("close", () => {
+    const work = allWorks.find((w) => w.id === returnToId);
+    returnToId = null;
+    if (work) openDetail(work);
+  });
+
   // --- Détail & Fiche technique ---
-  async function openDetail(work) {
+  function showDetailTab(name) {
+    for (const tab of document.querySelectorAll("[data-tab]")) {
+      tab.setAttribute("aria-selected", String(tab.dataset.tab === name));
+    }
+    for (const panel of document.querySelectorAll("[data-panel]")) {
+      panel.classList.toggle("hidden", panel.dataset.panel !== name);
+    }
+    // La hauteur d'un panneau masqué est nulle : on redescend au dernier message à l'affichage.
+    coachMessagesEl.scrollTop = coachMessagesEl.scrollHeight;
+  }
+
+  for (const tab of document.querySelectorAll("[data-tab]")) {
+    tab.addEventListener("click", () => showDetailTab(tab.dataset.tab));
+  }
+
+  async function openDetail(work, tab = "fiche") {
     activeWork = work;
     const meta = parseMeta(work);
     document.getElementById("detail-title").textContent = work.title;
@@ -703,7 +733,17 @@
     document.getElementById("quick-progress").value = work.progress || 0;
     document.getElementById("quick-total").textContent = String(work.total || 0);
 
+    const cover = document.getElementById("detail-cover");
+    cover.classList.toggle("hidden", !work.poster_url);
+    if (work.poster_url) {
+      cover.src = work.poster_url;
+      cover.alt = `${work.universe === "film" ? "Affiche" : "Couverture"} de ${work.title}`;
+    } else {
+      cover.removeAttribute("src");
+    }
+
     modalDetail.showModal();
+    showDetailTab(tab);
     await Promise.all([loadReflections(work.id), loadCoach(work.id)]);
   }
 
@@ -746,6 +786,7 @@
     if (!activeWork) return;
     const meta = parseMeta(activeWork);
     modalDetail.close();
+    returnToId = activeWork.id;
     openAddModal({
       id: activeWork.id,
       universe: activeWork.universe,

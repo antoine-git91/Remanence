@@ -211,7 +211,10 @@
           <textarea id="work-synopsis" rows="3" placeholder="Résumé court ou contexte de lecture/visionnage..."></textarea>
         </div>
 
-        <button class="btn btn--primary" type="submit">Enregistrer</button>
+        <div class="row form-actions">
+          <button id="btn-cancel-edit" class="btn" type="button">Annuler</button>
+          <button class="btn btn--primary" type="submit">Valider</button>
+        </div>
       </form>
     </div>
   </dialog>
@@ -244,14 +247,21 @@
         <p id="detail-meta" class="muted"></p>
       </div>
       <div class="row">
-        <button id="btn-edit-work" class="btn" type="button">Modifier</button>
+        <button id="btn-edit-work" class="btn" type="button" aria-label="Modifier" title="Modifier">✏️</button>
         <button id="btn-delete-work" class="btn btn--danger" type="button">Supprimer</button>
         <button class="btn btn--ghost" value="cancel" aria-label="Fermer">✕</button>
       </div>
     </form>
 
     <div class="modal__body stack">
-      <section class="tech-sheet">
+      <nav class="detail-tabs" role="tablist" aria-label="Sections de la fiche">
+        <button type="button" role="tab" data-tab="fiche">Fiche technique</button>
+        <button type="button" role="tab" data-tab="reflexions">Réflexions</button>
+        <button type="button" role="tab" data-tab="coach">Coach</button>
+      </nav>
+
+      <section class="tech-sheet" data-panel="fiche">
+        <img id="detail-cover" class="detail-cover hidden" alt="" />
         <div id="detail-sheet" class="tech-sheet__grid"></div>
         <form id="form-quick-progress" class="row tech-sheet__progress">
           <select id="quick-status">
@@ -273,8 +283,7 @@
         </form>
       </section>
 
-      <div class="split">
-        <section class="panel">
+      <section class="panel" data-panel="reflexions">
           <h3 class="panel__title">Réflexions (sans spoil)</h3>
           <form id="form-reflection" class="stack">
             <textarea id="reflection-content" rows="3" required placeholder="Note une idée, une citation, un lien conceptuel..."></textarea>
@@ -283,7 +292,7 @@
           <ul id="reflections-list" class="notes-list"></ul>
         </section>
 
-        <section class="panel">
+      <section class="panel" data-panel="coach">
           <div class="row row--between">
             <h3 class="panel__title">Coach Gemini</h3>
             <button id="btn-clear-coach" class="btn btn--ghost" type="button">Réinitialiser</button>
@@ -294,7 +303,6 @@
             <button class="btn btn--primary" type="submit">Envoyer</button>
           </form>
         </section>
-      </div>
     </div>
   </dialog>
 

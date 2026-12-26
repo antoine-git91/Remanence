@@ -13,6 +13,9 @@
 
 Le formulaire change selon qu'il s'agit d'un film ou d'un livre.
 
+## Suivi de l'import par photo
+Un bandeau affiche la photo, l'avancement et les œuvres trouvées, sans bloquer l'app. À la fin, « Voir » mène aux œuvres ajoutées. Fermer ou recharger la page interrompt l'import.
+
 ## Fiche d'une œuvre
 Une œuvre « À découvrir » n'a ni note ni onglet Réflexions : ils apparaissent quand elle passe « En cours » ou « Terminé ». Changer le statut la déplace dans le sous-onglet correspondant.
 

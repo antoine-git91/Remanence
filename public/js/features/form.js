@@ -86,6 +86,7 @@ document.getElementById("form-add-work").addEventListener("submit", async (e) =>
     state.returnToId = null;
     state.universe = payload.universe;
     state.view = payload.status;
+    document.dispatchEvent(new CustomEvent("work-added", { detail: payload }));
     state.showProfile = false;
     modalAdd.close();
     notify("Œuvre enregistrée dans D1");

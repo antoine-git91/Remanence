@@ -1,17 +1,61 @@
-// Ajout par photo, une ou plusieurs œuvres.
+// Ajout par photo, une ou plusieurs œuvres, suivi dans un bandeau qui ne bloque pas l'app.
 import { readJsonSafe, saveWork } from "../api.js";
-import { cameraInput, scanStatusEl, uploadInput } from "../dom.js";
+import { cameraInput, uploadInput } from "../dom.js";
 import { enrich } from "./enrich.js";
 import { openAddModal } from "./form.js";
 import { loadWorks } from "../library.js";
 import { state } from "../state.js";
 import { notify } from "../ui.js";
-import { escapeHtml, normalize, shrinkImage } from "../utils.js";
+import { escapeHtml, normalize, shrinkImage, statusLabel } from "../utils.js";
 
 // --- Prise de photo & upload vers /api/gemini ---
-const modalDetected = document.getElementById("modal-detected");
-const detectedListEl = document.getElementById("detected-list");
+const el = (id) => document.getElementById(id);
+const detectedListEl = el("detected-list");
 let detected = [];
+let busy = false;
+let thumbUrl = "";
+let action = null; // ce que fait le bouton principal du bandeau
+let single = null; // œuvre unique en attente de vérification
+
+// Affiche le bandeau dans un état donné ; tout ce qui n'est pas demandé est masqué.
+function showBanner({ title, sub = "", spinner = false, progress, list = false, button, onButton, closable = false }) {
+  el("import-banner").classList.remove("hidden");
+  el("import-title").textContent = title;
+  el("import-sub").textContent = sub;
+  el("import-spinner").classList.toggle("hidden", !spinner);
+  const bar = el("import-progress");
+  bar.classList.toggle("hidden", progress === undefined);
+  // Sans valeur, la barre est « indéterminée » (animation du navigateur).
+  if (progress?.max) Object.assign(bar, progress);
+  else bar.removeAttribute("value");
+  el("import-body").classList.toggle("hidden", !list);
+  el("import-toggle").classList.toggle("hidden", !list);
+  el("import-toggle").textContent = "Réduire";
+  el("import-toggle").setAttribute("aria-expanded", "true");
+  el("import-action").classList.toggle("hidden", !button);
+  el("import-action").textContent = button || "";
+  action = onButton || null;
+  el("import-close").classList.toggle("hidden", !closable);
+}
+
+function closeBanner() {
+  el("import-banner").classList.add("hidden");
+  single = null;
+}
+
+el("import-close").addEventListener("click", closeBanner);
+el("import-action").addEventListener("click", () => action?.());
+el("import-toggle").addEventListener("click", () => {
+  const hidden = el("import-body").classList.toggle("hidden");
+  el("import-toggle").textContent = hidden ? "Voir la liste" : "Réduire";
+  el("import-toggle").setAttribute("aria-expanded", String(!hidden));
+});
+window.addEventListener("beforeunload", (e) => {
+  if (busy) e.preventDefault();
+});
+document.addEventListener("work-added", (e) => {
+  if (single && normalize(e.detail.title) === normalize(single.title)) closeBanner();
+});
 
 const PHOTO_PROMPT =
   "Identifie TOUTES les œuvres (livres, BD, films) lisibles sur cette image : chaque couverture, tranche ou boîtier compte, " +
@@ -39,9 +83,16 @@ function toWork(info) {
   };
 }
 
-async function analyzeImageFile(file, sourceLabel) {
+async function analyzeImageFile(file) {
   if (!file) return;
-  scanStatusEl.textContent = `${sourceLabel} en cours...`;
+  if (busy) return notify("Un import est déjà en cours", true);
+  busy = true;
+  single = null;
+  URL.revokeObjectURL(thumbUrl);
+  thumbUrl = URL.createObjectURL(file);
+  el("import-thumb").src = thumbUrl;
+  showBanner({ title: "Lecture de ta photo…", sub: "Tu peux continuer à utiliser l'app.", spinner: true, progress: {} });
+  el("import-banner").scrollIntoView({ block: "nearest" });
   try {
     const image = await shrinkImage(file, 2048);
     const res = await fetch("/api/gemini", {
@@ -66,13 +117,25 @@ async function analyzeImageFile(file, sourceLabel) {
     const found = (Array.isArray(parsed) ? parsed : [parsed]).filter((x) => x?.title).map(toWork);
     if (!found.length) throw new Error("Aucune œuvre détectée");
 
-    scanStatusEl.textContent = "";
-    if (found.length === 1) openAddModal(found[0]);
+    if (found.length === 1) showSingle(found[0]);
     else openDetected(found);
   } catch (err) {
-    scanStatusEl.textContent = "";
-    notify(err.message || "Erreur analyse image", true);
+    showBanner({ title: "Import impossible", sub: err.message || "Erreur analyse image", closable: true });
+    notify("L'import de la photo a échoué", true);
+  } finally {
+    busy = false;
   }
+}
+
+function showSingle(item) {
+  single = item;
+  showBanner({
+    title: `« ${item.title} » reconnu`,
+    sub: alreadyOwned(item) ? "Déjà dans ta liste." : "",
+    button: "Vérifier et ajouter",
+    onButton: () => openAddModal(item),
+    closable: true,
+  });
 }
 
 const alreadyOwned = (item) =>
@@ -80,7 +143,6 @@ const alreadyOwned = (item) =>
 
 function openDetected(found) {
   detected = found;
-  document.getElementById("detected-title").textContent = `${found.length} œuvres détectées`;
   detectedListEl.innerHTML = found
     .map((item, i) => {
       const owned = alreadyOwned(item);
@@ -91,23 +153,32 @@ function openDetected(found) {
         <span>${escapeHtml(item.title)}<small class="muted">${escapeHtml(meta)}</small></span></label></li>`;
     })
     .join("");
-  modalDetected.showModal();
+  showList(`${found.length} œuvres trouvées`, "Décoche celles à ignorer, puis ajoute.");
 }
 
-document.getElementById("form-detected").addEventListener("submit", async (e) => {
+const showList = (title, sub) => showBanner({ title, sub, list: true, closable: true });
+
+el("import-body").addEventListener("submit", async (e) => {
   e.preventDefault();
+  if (busy) return;
   const boxes = [...detectedListEl.querySelectorAll("input:checked")];
   if (!boxes.length) return notify("Coche au moins une œuvre", true);
-  const button = document.getElementById("btn-add-detected");
-  const status = document.getElementById("detected-status").value;
-  button.disabled = true;
+  const status = el("detected-status").value;
+  busy = true;
 
   let added = 0;
   let universe = state.universe;
+  const failed = [];
   for (const [index, box] of boxes.entries()) {
-    button.textContent = `Ajout ${index + 1} sur ${boxes.length}...`;
+    const item = detected[Number(box.value)];
+    showBanner({
+      title: `Import ${index + 1} sur ${boxes.length}…`,
+      sub: item.title,
+      spinner: true,
+      progress: { value: index, max: boxes.length },
+    });
     try {
-      const work = await enrich(detected[Number(box.value)]);
+      const work = await enrich(item);
       await saveWork({ ...work, status, progress: 0, total: work.total || 0 });
       universe = work.universe;
       added += 1;
@@ -115,31 +186,39 @@ document.getElementById("form-detected").addEventListener("submit", async (e) =>
       box.checked = false;
       box.disabled = true;
     } catch (err) {
-      notify(`${detected[Number(box.value)].title} : ${err.message}`, true);
+      failed.push(`${item.title} : ${err.message}`);
     }
   }
 
-  button.disabled = false;
-  button.textContent = "Ajouter la sélection";
-  if (added === boxes.length) modalDetected.close();
-  if (added) {
-    notify(`${added} œuvre(s) ajoutée(s)`);
-    state.universe = universe;
-    state.view = status;
-    state.showProfile = false;
-    await loadWorks();
-  }
+  // La vue en cours n'est pas changée : « Voir » y mène quand on le souhaite.
+  if (added) await loadWorks();
+  busy = false;
+
+  if (failed.length) return showList(`${added} ajoutée(s), ${failed.length} en échec`, failed.join(" · "));
+  const done = `${added} œuvre${added > 1 ? "s ajoutées" : " ajoutée"}`;
+  showBanner({
+    title: `✅ ${done}`,
+    sub: `Dans « ${statusLabel(status)} ».`,
+    button: "Voir",
+    onButton: async () => {
+      Object.assign(state, { universe, view: status, showProfile: false });
+      closeBanner();
+      await loadWorks();
+    },
+    closable: true,
+  });
+  notify(done);
 });
 
 cameraInput.addEventListener("change", async (e) => {
   const file = e.target.files?.[0];
-  await analyzeImageFile(file, "Capture photo");
+  await analyzeImageFile(file);
   cameraInput.value = "";
 });
 
 uploadInput.addEventListener("change", async (e) => {
   const file = e.target.files?.[0];
-  await analyzeImageFile(file, "Import photo");
+  await analyzeImageFile(file);
   uploadInput.value = "";
 });
 

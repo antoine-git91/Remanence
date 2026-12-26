@@ -63,7 +63,11 @@ document.getElementById("form-add-work").addEventListener("submit", async (e) =>
       genre: document.getElementById("work-genre").value.trim(),
       publisher: document.getElementById("work-publisher").value.trim(),
       isbn: document.getElementById("work-isbn").value.trim(),
-      rating: Number(document.getElementById("work-rating").value) || 0,
+      // Pas de note pour une nouvelle œuvre « À découvrir » ; une note existante est conservée.
+      rating:
+        !document.getElementById("work-id").value && document.getElementById("work-status").value === "a_voir"
+          ? 0
+          : Number(document.getElementById("work-rating").value) || 0,
       status: document.getElementById("work-status").value,
       progress: Number(document.getElementById("work-progress").value) || 0,
       total: Number(document.getElementById("work-total").value) || 0,
@@ -103,6 +107,12 @@ modalAdd.addEventListener("close", () => {
 });
 
 // --- Helpers ---
+function toggleRatingField() {
+  const toDiscover = document.getElementById("work-status").value === "a_voir";
+  document.getElementById("work-rating").closest(".field").classList.toggle("hidden", toDiscover);
+}
+document.getElementById("work-status").addEventListener("change", toggleRatingField);
+
 function toggleSearchBlocks() {
   const isFilm = addUniverseSelect.value === "film";
   tmdbSearchBlock.classList.toggle("hidden", !isFilm);
@@ -138,6 +148,7 @@ export function openAddModal(data = {}) {
   document.getElementById("work-isbn").value = data.isbn || "";
   document.getElementById("work-rating").value = String(data.rating || 0);
   document.getElementById("work-status").value = data.status || "en_cours";
+  toggleRatingField();
   document.getElementById("work-progress").value = data.progress ?? 0;
   document.getElementById("work-total").value = data.total ?? 0;
   document.getElementById("work-tmdb-id").value = data.tmdbId || "";

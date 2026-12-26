@@ -14,6 +14,8 @@
 Le formulaire change selon qu'il s'agit d'un film ou d'un livre.
 
 ## Fiche d'une œuvre
+Une œuvre « À découvrir » n'a ni note ni onglet Réflexions : ils apparaissent quand elle passe « En cours » ou « Terminé ». Changer le statut la déplace dans le sous-onglet correspondant.
+
 - **Fiche technique** : miniature, informations, statut, progression, note sur 5. Le stylo ouvre la modification (Valider ou Annuler).
 - **Réflexions** : notes datées, à débattre avec le coach.
 - **Coach** : débat court à partir des réflexions, pour éclaircir une idée ou débloquer une lecture.

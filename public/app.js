@@ -1,12 +1,18 @@
 (() => {
-  /** @type {'all' | 'film' | 'livre'} */
-  let currentUniverse = "all";
+  /** @type {'film' | 'livre'} */
+  let currentUniverse = "film";
   /** @type {any[]} */
   let works = [];
   /** @type {any | null} */
   let activeWork = null;
 
   const gridEl = document.getElementById("works-grid");
+  const scanStatusEl = document.getElementById("scan-status");
+  const photoInput = document.getElementById("photo-scan-input");
+  const remindersPanel = document.getElementById("reminders-panel");
+  const remindersListEl = document.getElementById("reminders-list");
+  const notifBadgeEl = document.getElementById("notif-badge");
+  const toastContainer = document.getElementById("toast-container");
   const modalAdd = document.getElementById("modal-add");
   const modalDetail = document.getElementById("modal-detail");
   const addUniverseSelect = document.getElementById("add-universe");
@@ -15,38 +21,155 @@
   const reflectionsListEl = document.getElementById("reflections-list");
   const coachMessagesEl = document.getElementById("coach-messages");
 
-  // --- Chargement des œuvres ---
+  function notify(message, isError = false) {
+    const el = document.createElement("div");
+    el.className = `toast ${isError ? "toast--error" : ""}`;
+    el.textContent = message;
+    toastContainer.appendChild(el);
+    setTimeout(() => el.remove(), 3600);
+  }
+
+  function parseMeta(work) {
+    try {
+      const parsed = work.data_json ? JSON.parse(work.data_json) : {};
+      return {
+        creators: parsed.creators || {},
+        year: parsed.year || "",
+        format: parsed.format || "",
+        synopsis: parsed.synopsis || "",
+      };
+    } catch {
+      return { creators: {}, year: "", format: "", synopsis: "" };
+    }
+  }
+
   async function loadWorks() {
-    const query = currentUniverse === "all" ? "" : `?universe=${currentUniverse}`;
-    const res = await fetch(`/api/works${query}`);
-    works = await res.json();
-    renderWorks();
+    try {
+      const res = await fetch(`/api/works?universe=${currentUniverse}`);
+      const data = await res.json();
+      if (!res.ok) throw new Error(data?.error || "Erreur chargement D1");
+      works = Array.isArray(data) ? data : [];
+      renderWorks();
+      renderReminders();
+    } catch (err) {
+      notify(err.message, true);
+    }
   }
 
   function renderWorks() {
     gridEl.innerHTML = "";
     if (!works.length) {
-      gridEl.innerHTML = `<p class="muted">Aucune œuvre pour le moment. Clique sur « + Ajouter ».</p>`;
+      gridEl.innerHTML = `<p class="muted">Aucune œuvre dans « ${currentUniverse === "film" ? "Films" : "Livres"} ».</p>`;
       return;
     }
     for (const work of works) {
+      const { creators, year } = parseMeta(work);
+      const creatorLine = [creators.director, creators.author, creators.illustrator].filter(Boolean).join(" · ");
+      const progressText = work.total > 0 ? ` · ${work.progress}/${work.total}` : "";
       const card = document.createElement("article");
       card.className = "card";
-      const img = work.poster_url
-        ? `<img class="card__poster" src="${work.poster_url}" alt="${escapeHtml(work.title)}" loading="lazy" />`
-        : `<div class="card__poster"></div>`;
-      const progressText = work.total > 0 ? ` · ${work.progress}/${work.total}` : "";
       card.innerHTML = `
-        ${img}
+        ${work.poster_url ? `<img class="card__poster" src="${work.poster_url}" alt="${escapeHtml(work.title)}" loading="lazy" />` : `<div class="card__poster"></div>`}
         <div class="card__body">
           <h3 class="card__title">${escapeHtml(work.title)}</h3>
-          <p class="card__meta">${work.universe === "film" ? "Film" : "Livre"} · ${work.status}${progressText}</p>
+          <p class="card__meta">${year ? `${year} · ` : ""}${work.status}${progressText}</p>
+          ${creatorLine ? `<p class="card__meta">${escapeHtml(creatorLine)}</p>` : ""}
         </div>
       `;
       card.addEventListener("click", () => openDetail(work));
       gridEl.appendChild(card);
     }
   }
+
+  // --- Rappels & notifications ---
+  function computeReminders() {
+    const now = Date.now();
+    return works
+      .filter((w) => w.status === "en_cours")
+      .filter((w) => {
+        const updated = Date.parse(w.updated_at || "");
+        return Number.isNaN(updated) || (now - updated) > 3 * 86400 * 1000;
+      })
+      .map((w) => `Reprendre « ${w.title} » (${w.progress}/${w.total || "?"})`);
+  }
+
+  function renderReminders() {
+    const items = computeReminders();
+    notifBadgeEl.textContent = String(items.length);
+    remindersListEl.innerHTML = items.length
+      ? items.map((t) => `<li class="reminders__item">${escapeHtml(t)}</li>`).join("")
+      : `<li class="muted">Aucun rappel en attente.</li>`;
+  }
+
+  document.getElementById("btn-notifications").addEventListener("click", () => {
+    remindersPanel.classList.toggle("hidden");
+  });
+
+  document.getElementById("btn-enable-push").addEventListener("click", async () => {
+    if (!("Notification" in window)) return notify("Notifications non supportées ici", true);
+    const perm = await Notification.requestPermission();
+    notify(perm === "granted" ? "Alertes navigateur activées" : "Permission refusée", perm !== "granted");
+  });
+
+  document.getElementById("btn-trigger-reminders").addEventListener("click", () => {
+    const items = computeReminders();
+    if (!items.length) return notify("Rien à notifier pour l'instant");
+    if ("Notification" in window && Notification.permission === "granted") {
+      new Notification("Rémanence — Rappels", { body: items.join("\n") });
+    }
+    notify(`${items.length} rappel(s) affiché(s)`);
+  });
+
+  // --- Scan / Upload photo vers /api/gemini ---
+  photoInput.addEventListener("change", async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    scanStatusEl.textContent = "Analyse de l'image en cours...";
+    try {
+      const base64 = await fileToBase64(file);
+      const prompt =
+        "Identifie l'œuvre principale (livre, BD, film) sur cette image. Réponds UNIQUEMENT en JSON valide : " +
+        '{"title":"","universe":"livre|film","year":"","format":"","author":"","director":"","illustrator":"","colorist":"","synopsis":""}';
+      const res = await fetch("/api/gemini", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{
+            role: "user",
+            parts: [
+              { text: prompt },
+              { inlineData: { mimeType: file.type || "image/jpeg", data: base64 } },
+            ],
+          }],
+        }),
+      });
+      const data = await res.json();
+      const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+      const match = raw.match(/\{[\s\S]*\}/);
+      if (!match) throw new Error("Aucune œuvre détectée");
+      const info = JSON.parse(match[0]);
+
+      openAddModal({
+        universe: info.universe === "film" ? "film" : "livre",
+        title: info.title || "",
+        year: info.year || "",
+        format: info.format || "",
+        synopsis: info.synopsis || "",
+        creators: {
+          director: info.director || "",
+          author: info.author || "",
+          illustrator: info.illustrator || "",
+          colorist: info.colorist || "",
+        },
+      });
+      scanStatusEl.textContent = `Détecté : ${info.title || "œuvre"}.`;
+    } catch (err) {
+      scanStatusEl.textContent = "";
+      notify(err.message, true);
+    } finally {
+      photoInput.value = "";
+    }
+  });
 
   // --- Recherche TMDb ---
   document.getElementById("btn-tmdb-search").addEventListener("click", async () => {
@@ -62,6 +185,8 @@
       li.textContent = `${movie.title}${year ? ` (${year})` : ""}`;
       li.addEventListener("click", () => {
         document.getElementById("work-title").value = movie.title;
+        document.getElementById("work-year").value = year;
+        document.getElementById("work-synopsis").value = movie.overview || "";
         document.getElementById("work-tmdb-id").value = movie.id;
         document.getElementById("work-tmdb-url").value = `https://www.themoviedb.org/movie/${movie.id}`;
         document.getElementById("work-poster-url").value = movie.poster_path
@@ -73,47 +198,135 @@
     }
   });
 
-  // --- Ajouter une œuvre ---
-  document.getElementById("form-add-work").addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const payload = {
-      universe: addUniverseSelect.value,
-      title: document.getElementById("work-title").value.trim(),
-      status: document.getElementById("work-status").value,
-      progress: Number(document.getElementById("work-progress").value) || 0,
-      total: Number(document.getElementById("work-total").value) || 0,
-      tmdbId: Number(document.getElementById("work-tmdb-id").value) || null,
-      tmdbUrl: document.getElementById("work-tmdb-url").value || null,
-      posterUrl: document.getElementById("work-poster-url").value || null,
-    };
-    await fetch("/api/works", {
+  // --- Sauvegarde D1 ---
+  async function saveWork(payload) {
+    const res = await fetch("/api/works", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
     });
-    e.target.reset();
-    document.getElementById("work-tmdb-id").value = "";
-    document.getElementById("work-tmdb-url").value = "";
-    document.getElementById("work-poster-url").value = "";
-    modalAdd.close();
-    await loadWorks();
+    const data = await res.json();
+    if (!res.ok) throw new Error(data?.error || "Échec sauvegarde D1");
+    return data;
+  }
+
+  document.getElementById("form-add-work").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    try {
+      const payload = {
+        id: document.getElementById("work-id").value || undefined,
+        universe: addUniverseSelect.value,
+        title: document.getElementById("work-title").value.trim(),
+        year: document.getElementById("work-year").value.trim(),
+        format: document.getElementById("work-format").value.trim(),
+        synopsis: document.getElementById("work-synopsis").value.trim(),
+        status: document.getElementById("work-status").value,
+        progress: Number(document.getElementById("work-progress").value) || 0,
+        total: Number(document.getElementById("work-total").value) || 0,
+        tmdbId: Number(document.getElementById("work-tmdb-id").value) || null,
+        tmdbUrl: document.getElementById("work-tmdb-url").value || null,
+        posterUrl: document.getElementById("work-poster-url").value || null,
+        creators: {
+          director: document.getElementById("creator-director").value.trim(),
+          author: document.getElementById("creator-author").value.trim(),
+          illustrator: document.getElementById("creator-illustrator").value.trim(),
+          colorist: document.getElementById("creator-colorist").value.trim(),
+        },
+      };
+      await saveWork(payload);
+      currentUniverse = payload.universe;
+      syncTabs();
+      modalAdd.close();
+      notify("Œuvre enregistrée dans D1");
+      await loadWorks();
+    } catch (err) {
+      notify(err.message, true);
+    }
   });
 
-  // --- Détail d'une œuvre ---
+  // --- Détail & Fiche technique ---
   async function openDetail(work) {
     activeWork = work;
+    const meta = parseMeta(work);
     document.getElementById("detail-title").textContent = work.title;
-    document.getElementById("detail-meta").textContent =
-      `${work.universe === "film" ? "Film" : "Livre"} · ${work.status}`;
+    document.getElementById("detail-meta").textContent = `${work.universe === "film" ? "Film" : "Livre"} · ${work.status}`;
+
+    const rows = [
+      ["Année", meta.year || "—"],
+      ["Format", meta.format || "—"],
+      ["Réalisateur", meta.creators.director || "—"],
+      ["Auteur", meta.creators.author || "—"],
+      ["Illustrateur", meta.creators.illustrator || "—"],
+      ["Coloriste", meta.creators.colorist || "—"],
+      ["Source", work.tmdb_url ? `<a href="${work.tmdb_url}" target="_blank" rel="noopener">Fiche TMDb</a>` : "Saisie / Scan"],
+    ];
+
+    document.getElementById("detail-sheet").innerHTML = `
+      ${rows.map(([k, v]) => `<div><strong>${k} :</strong> ${v}</div>`).join("")}
+      ${meta.synopsis ? `<p class="tech-sheet__synopsis">${escapeHtml(meta.synopsis)}</p>` : ""}
+    `;
+
+    document.getElementById("quick-status").value = work.status || "en_cours";
+    document.getElementById("quick-progress").value = work.progress || 0;
+    document.getElementById("quick-total").textContent = String(work.total || 0);
+
     modalDetail.showModal();
     await Promise.all([loadReflections(work.id), loadCoach(work.id)]);
   }
+
+  document.getElementById("form-quick-progress").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!activeWork) return;
+    const meta = parseMeta(activeWork);
+    const updated = {
+      id: activeWork.id,
+      universe: activeWork.universe,
+      title: activeWork.title,
+      status: document.getElementById("quick-status").value,
+      progress: Number(document.getElementById("quick-progress").value) || 0,
+      total: Number(activeWork.total) || 0,
+      tmdbId: activeWork.tmdb_id,
+      tmdbUrl: activeWork.tmdb_url,
+      posterUrl: activeWork.poster_url,
+      year: meta.year,
+      format: meta.format,
+      synopsis: meta.synopsis,
+      creators: meta.creators,
+    };
+    try {
+      await saveWork(updated);
+      activeWork = { ...activeWork, status: updated.status, progress: updated.progress };
+      notify("Progression mise à jour");
+      await loadWorks();
+    } catch (err) {
+      notify(err.message, true);
+    }
+  });
+
+  document.getElementById("btn-edit-work").addEventListener("click", () => {
+    if (!activeWork) return;
+    const meta = parseMeta(activeWork);
+    modalDetail.close();
+    openAddModal({
+      id: activeWork.id,
+      universe: activeWork.universe,
+      title: activeWork.title,
+      status: activeWork.status,
+      progress: activeWork.progress,
+      total: activeWork.total,
+      tmdbId: activeWork.tmdb_id,
+      tmdbUrl: activeWork.tmdb_url,
+      posterUrl: activeWork.poster_url,
+      ...meta,
+    });
+  });
 
   document.getElementById("btn-delete-work").addEventListener("click", async () => {
     if (!activeWork || !confirm(`Supprimer « ${activeWork.title} » ?`)) return;
     await fetch(`/api/works?id=${encodeURIComponent(activeWork.id)}`, { method: "DELETE" });
     modalDetail.close();
     activeWork = null;
+    notify("Œuvre supprimée");
     await loadWorks();
   });
 
@@ -150,17 +363,16 @@
       body: JSON.stringify({ workId: activeWork.id, content }),
     });
     input.value = "";
+    notify("Réflexion enregistrée");
     await loadReflections(activeWork.id);
   });
 
-  // --- Coach Gemini ---
+  // --- Coach Gemini cadré ---
   async function loadCoach(workId) {
     const res = await fetch(`/api/coach?workId=${encodeURIComponent(workId)}`);
     const messages = await res.json();
     coachMessagesEl.innerHTML = "";
-    for (const m of messages) {
-      appendCoachBubble(m.role, m.content);
-    }
+    for (const m of messages) appendCoachBubble(m.role, m.content);
   }
 
   function appendCoachBubble(role, text) {
@@ -186,18 +398,18 @@
       body: JSON.stringify({ workId: activeWork.id, role: "user", content: text }),
     });
 
-    const systemPrompt = `Tu es un tuteur littéraire et philosophique exigeant pour l'œuvre "${activeWork.title}" (${activeWork.universe}). Ne spoile jamais la suite (progression : ${activeWork.progress}/${activeWork.total}). Pose une question maïeutique courte ou propose une piste d'analyse conceptuelle.`;
+    const guard =
+      `Règle absolue : AUCUN spoil au-delà de la progression ${activeWork.progress}/${activeWork.total || "?"}. ` +
+      `Tu es un coach philosophique et critique pour "${activeWork.title}" (${activeWork.universe}). ` +
+      `Réponds brièvement, mets à l'épreuve les hypothèses de l'utilisateur et conclus par une question maïeutique.`;
+
     const res = await fetch("/api/gemini", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        contents: [{ role: "user", parts: [{ text: `${systemPrompt}\n\nMessage de l'utilisateur : ${text}` }] }],
-      }),
+      body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: `${guard}\n\nQuestion : ${text}` }] }] }),
     });
     const data = await res.json();
-    const reply =
-      data?.candidates?.[0]?.content?.parts?.[0]?.text ||
-      `Erreur API Gemini : ${data?.error?.message || "réponse vide"}`;
+    const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || `Erreur : ${data?.error?.message || "réponse vide"}`;
 
     appendCoachBubble("model", reply);
     await fetch("/api/coach", {
@@ -211,22 +423,48 @@
     if (!activeWork) return;
     await fetch(`/api/coach?workId=${encodeURIComponent(activeWork.id)}`, { method: "DELETE" });
     coachMessagesEl.innerHTML = "";
+    notify("Historique du coach effacé");
   });
 
-  // --- Navigation & UI ---
-  document.querySelectorAll(".tabs__btn").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      document.querySelectorAll(".tabs__btn").forEach((b) => b.classList.remove("tabs__btn--active"));
-      btn.classList.add("tabs__btn--active");
-      currentUniverse = btn.dataset.universe;
-      loadWorks();
+  // --- Helpers ---
+  function openAddModal(data = {}) {
+    document.getElementById("form-add-work").reset();
+    document.getElementById("modal-add-title").textContent = data.id ? "Modifier l'œuvre" : "Ajouter une œuvre";
+    document.getElementById("work-id").value = data.id || "";
+    addUniverseSelect.value = data.universe || currentUniverse;
+    tmdbSearchBlock.style.display = addUniverseSelect.value === "film" ? "block" : "none";
+    document.getElementById("work-title").value = data.title || "";
+    document.getElementById("work-year").value = data.year || "";
+    document.getElementById("work-format").value = data.format || "";
+    document.getElementById("work-synopsis").value = data.synopsis || "";
+    document.getElementById("work-status").value = data.status || "en_cours";
+    document.getElementById("work-progress").value = data.progress ?? 0;
+    document.getElementById("work-total").value = data.total ?? 0;
+    document.getElementById("work-tmdb-id").value = data.tmdbId || "";
+    document.getElementById("work-tmdb-url").value = data.tmdbUrl || "";
+    document.getElementById("work-poster-url").value = data.posterUrl || "";
+    document.getElementById("creator-director").value = data.creators?.director || "";
+    document.getElementById("creator-author").value = data.creators?.author || "";
+    document.getElementById("creator-illustrator").value = data.creators?.illustrator || "";
+    document.getElementById("creator-colorist").value = data.creators?.colorist || "";
+    tmdbResultsEl.innerHTML = "";
+    modalAdd.showModal();
+  }
+
+  function syncTabs() {
+    document.querySelectorAll(".tabs__btn").forEach((b) => {
+      b.classList.toggle("tabs__btn--active", b.dataset.universe === currentUniverse);
     });
-  });
+  }
 
-  document.getElementById("btn-open-add").addEventListener("click", () => modalAdd.showModal());
-  addUniverseSelect.addEventListener("change", () => {
-    tmdbSearchBlock.style.display = addUniverseSelect.value === "film" ? "flex" : "none";
-  });
+  function fileToBase64(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result).split(",")[1] || "");
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
 
   function escapeHtml(str) {
     return String(str).replace(/[&<>"']/g, (c) => ({
@@ -234,5 +472,19 @@
     }[c]));
   }
 
+  document.querySelectorAll(".tabs__btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      currentUniverse = btn.dataset.universe;
+      syncTabs();
+      loadWorks();
+    });
+  });
+
+  document.getElementById("btn-open-add").addEventListener("click", () => openAddModal({ universe: currentUniverse }));
+  addUniverseSelect.addEventListener("change", () => {
+    tmdbSearchBlock.style.display = addUniverseSelect.value === "film" ? "block" : "none";
+  });
+
+  syncTabs();
   loadWorks();
 })();

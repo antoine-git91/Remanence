@@ -127,11 +127,11 @@
         </div>
 
         <div class="row">
-          <div class="field">
+          <div class="field" data-only="livre">
             <label for="work-publisher">Édition</label>
             <input id="work-publisher" type="text" placeholder="Ex : Pocket, Robert Laffont" />
           </div>
-          <div class="field">
+          <div class="field" data-only="livre">
             <label for="work-isbn">ISBN / code-barres</label>
             <div class="row">
               <input id="work-isbn" type="text" inputmode="numeric" placeholder="978..." />
@@ -165,22 +165,22 @@
         </div>
 
         <div class="row">
-          <div class="field">
+          <div class="field" data-only="film">
             <label for="creator-director">Réalisateur</label>
             <input id="creator-director" type="text" />
           </div>
-          <div class="field">
+          <div class="field" data-only="livre">
             <label for="creator-author">Auteur</label>
             <input id="creator-author" type="text" />
           </div>
         </div>
 
         <div class="row">
-          <div class="field">
+          <div class="field" data-only="livre">
             <label for="creator-illustrator">Illustrateur</label>
             <input id="creator-illustrator" type="text" />
           </div>
-          <div class="field">
+          <div class="field" data-only="livre">
             <label for="creator-colorist">Coloriste</label>
             <input id="creator-colorist" type="text" />
           </div>
@@ -201,7 +201,7 @@
             <input id="work-progress" type="number" min="0" value="0" />
           </div>
           <div class="field">
-            <label for="work-total">Total (pages / min)</label>
+            <label for="work-total">Nombre de pages</label>
             <input id="work-total" type="number" min="0" value="0" />
           </div>
         </div>

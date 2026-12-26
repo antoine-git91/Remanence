@@ -15,8 +15,10 @@
         <button class="tabs__btn" data-universe="livre" type="button">Livres</button>
       </nav>
       <div class="row">
-        <label class="btn" for="photo-scan-input">Scanner / Photo</label>
-        <input id="photo-scan-input" type="file" accept="image/*" capture="environment" hidden />
+        <label class="btn" for="photo-camera-input">Photo</label>
+        <input id="photo-camera-input" type="file" accept="image/*" capture="environment" hidden />
+        <label class="btn" for="photo-upload-input">Importer</label>
+        <input id="photo-upload-input" type="file" accept="image/*" hidden />
         <button id="btn-notifications" class="btn" type="button">
           Rappels <span id="notif-badge" class="badge">0</span>
         </button>
@@ -60,12 +62,21 @@
       </div>
 
       <div id="tmdb-search-block" class="field">
-        <label for="tmdb-query">Rechercher sur TMDb</label>
+        <label for="tmdb-query">Rechercher un film sur TMDb</label>
         <div class="row">
           <input id="tmdb-query" type="search" placeholder="Ex : Dune, Blade Runner..." />
           <button id="btn-tmdb-search" class="btn" type="button">Chercher</button>
         </div>
         <ul id="tmdb-results" class="search-results"></ul>
+      </div>
+
+      <div id="books-search-block" class="field hidden">
+        <label for="books-query">Rechercher un livre (Open Library)</label>
+        <div class="row">
+          <input id="books-query" type="search" placeholder="Ex : Dune, Fondation, Neuromancien..." />
+          <button id="btn-books-search" class="btn" type="button">Chercher</button>
+        </div>
+        <ul id="books-results" class="search-results"></ul>
       </div>
 
       <form id="form-add-work" class="stack">
@@ -157,7 +168,6 @@
     </form>
 
     <div class="modal__body stack">
-      <!-- Fiche technique + mise à jour rapide -->
       <section class="tech-sheet">
         <div id="detail-sheet" class="tech-sheet__grid"></div>
         <form id="form-quick-progress" class="row tech-sheet__progress">

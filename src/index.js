@@ -4,6 +4,11 @@ export default {
     const path = url.pathname;
 
     try {
+      // --- Route de test ---
+      if (path === "/api/ping") {
+        return Response.json({ ok: true, worker: "remanence-back" });
+      }
+
       // --- /api/tmdb/* ---
       if (path.startsWith("/api/tmdb/")) {
         const tmdbPath = path.replace("/api/tmdb", "");
@@ -48,6 +53,7 @@ export default {
         }
         if (request.method === "POST") {
           const work = await request.json();
+          const id = work.id || crypto.randomUUID();
           await env.DB.prepare(
             `INSERT INTO works (id, universe, title, status, tmdb_id, tmdb_url, poster_url, progress, total, data_json, updated_at)
              VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
@@ -57,15 +63,24 @@ export default {
                progress=excluded.progress, total=excluded.total, data_json=excluded.data_json,
                updated_at=CURRENT_TIMESTAMP`
           ).bind(
-            work.id, work.universe, work.title, work.status || "en_cours",
-            work.tmdbId || null, work.tmdbUrl || null, work.posterUrl || null,
-            work.progress || 0, work.total || 0, JSON.stringify(work)
+            id,
+            work.universe || "livre",
+            work.title,
+            work.status || "en_cours",
+            work.tmdbId || null,
+            work.tmdbUrl || null,
+            work.posterUrl || null,
+            Number(work.progress) || 0,
+            Number(work.total) || 0,
+            JSON.stringify({ ...work, id })
           ).run();
-          return Response.json({ ok: true, id: work.id });
+          return Response.json({ ok: true, id });
         }
         if (request.method === "DELETE") {
           const id = url.searchParams.get("id");
           if (!id) return Response.json({ error: "id manquant" }, { status: 400 });
+          await env.DB.prepare("DELETE FROM reflections WHERE work_id = ?").bind(id).run();
+          await env.DB.prepare("DELETE FROM coach_messages WHERE work_id = ?").bind(id).run();
           await env.DB.prepare("DELETE FROM works WHERE id = ?").bind(id).run();
           return Response.json({ ok: true });
         }
@@ -109,7 +124,9 @@ export default {
         }
         if (request.method === "POST") {
           const { id, workId, role, content } = await request.json();
-          if (!workId || !role || !content) return Response.json({ error: "workId, role et content requis" }, { status: 400 });
+          if (!workId || !role || !content) {
+            return Response.json({ error: "workId, role et content requis" }, { status: 400 });
+          }
           const recordId = id || crypto.randomUUID();
           await env.DB.prepare("INSERT INTO coach_messages (id, work_id, role, content) VALUES (?, ?, ?, ?)")
             .bind(recordId, workId, role, content).run();
@@ -123,7 +140,7 @@ export default {
         }
       }
 
-      // --- Tout le reste : fichiers statiques (index.html, CSS, JS...) ---
+      // --- Tout le reste : fichiers statiques dans public/ ---
       return env.ASSETS.fetch(request);
     } catch (err) {
       return Response.json({ error: err.message }, { status: 500 });

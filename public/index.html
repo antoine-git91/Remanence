@@ -64,6 +64,11 @@
     </section>
 
     <p id="scan-status" class="muted" aria-live="polite"></p>
+    <section id="reco-panel" class="reco hidden" aria-live="polite">
+      <button id="btn-reco" class="btn" type="button">✨ Me proposer</button>
+      <p id="reco-status" class="muted"></p>
+      <ul id="reco-list" class="reco__list"></ul>
+    </section>
     <section id="works-grid" class="grid" aria-live="polite"></section>
     <section id="stats-panel" class="hidden" aria-live="polite"></section>
   </main>
@@ -298,6 +303,11 @@
             <button id="btn-clear-coach" class="btn btn--ghost" type="button">Réinitialiser</button>
           </div>
           <div id="coach-messages" class="chat"></div>
+          <div class="chips">
+            <button type="button" class="btn" data-ask="Débattons de mes réflexions : choisis-en une et conteste-la.">Débattre de mes notes</button>
+            <button type="button" class="btn" data-ask="Aide-moi à éclaircir une idée de l'œuvre à partir de mes notes. Commence par me demander laquelle si ce n'est pas clair.">Éclaircir une idée</button>
+            <button type="button" class="btn" data-ask="Je bloque. Aide-moi à comprendre pourquoi et à reprendre.">Je bloque</button>
+          </div>
           <form id="form-coach" class="row">
             <input id="coach-input" type="text" required placeholder="Interroge tes hypothèses..." />
             <button class="btn btn--primary" type="submit">Envoyer</button>

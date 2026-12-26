@@ -121,9 +121,29 @@
             <input id="work-year" type="number" min="1800" max="2100" placeholder="Ex : 1982" />
           </div>
           <div class="field">
-            <label for="work-format">Format / Édition</label>
+            <label for="work-format">Format</label>
             <input id="work-format" type="text" placeholder="Ex : Poche, Grand format, 4K" />
           </div>
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label for="work-publisher">Édition</label>
+            <input id="work-publisher" type="text" placeholder="Ex : Pocket, Robert Laffont" />
+          </div>
+          <div class="field">
+            <label for="work-isbn">ISBN / code-barres</label>
+            <div class="row">
+              <input id="work-isbn" type="text" inputmode="numeric" placeholder="978..." />
+              <button id="btn-isbn" class="btn" type="button">Chercher</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="work-cover">Couverture (ta propre photo)</label>
+          <img id="cover-preview" class="cover-preview hidden" alt="Aperçu de la couverture" />
+          <input id="work-cover" type="file" accept="image/*" />
         </div>
 
         <div class="row">
@@ -194,6 +214,26 @@
         <button class="btn btn--primary" type="submit">Enregistrer</button>
       </form>
     </div>
+  </dialog>
+
+  <!-- Modale : plusieurs œuvres détectées sur une photo -->
+  <dialog id="modal-detected" class="modal">
+    <form method="dialog" class="modal__header">
+      <h2 id="detected-title" class="modal__title"></h2>
+      <button class="btn btn--ghost" value="cancel" aria-label="Fermer">✕</button>
+    </form>
+    <form id="form-detected" class="modal__body stack">
+      <ul id="detected-list" class="detected"></ul>
+      <div class="field">
+        <label for="detected-status">Ajouter dans</label>
+        <select id="detected-status">
+          <option value="a_voir">À découvrir</option>
+          <option value="en_cours">En cours</option>
+          <option value="termine">Terminé</option>
+        </select>
+      </div>
+      <button id="btn-add-detected" class="btn btn--primary" type="submit">Ajouter la sélection</button>
+    </form>
   </dialog>
 
   <!-- Modale : Fiche technique, Réflexions & Coach Gemini -->

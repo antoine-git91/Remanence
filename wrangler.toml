@@ -5,6 +5,10 @@ workers_dev = true
 # Les adresses de prévisualisation donneraient accès à d'anciennes versions sans protection.
 preview_urls = false
 
+# Relance du coach : 17 h et 18 h UTC, le worker ne garde que 19 h à Paris.
+[triggers]
+crons = ["0 17,18 * * *"]
+
 [assets]
 directory = "public"
 binding = "ASSETS"

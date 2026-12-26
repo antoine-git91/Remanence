@@ -1,10 +1,12 @@
 // Point d'entrée du worker : contrôle d'accès puis aiguillage vers les routes.
 import { checkAccess } from "./auth.js";
+import { isEveningInParis, sendNudge } from "./relances.js";
 import { searchBooks } from "./routes/books-search.js";
 import { bookByIsbn } from "./routes/books-isbn.js";
 import { coach } from "./routes/coach.js";
 import { dismissed } from "./routes/dismissed.js";
 import { gemini } from "./routes/gemini.js";
+import { push } from "./routes/push.js";
 import { reflections } from "./routes/reflections.js";
 import { tmdb } from "./routes/tmdb.js";
 import { works } from "./routes/works.js";
@@ -17,6 +19,10 @@ const DATA_ROUTES = {
 };
 
 export default {
+  async scheduled(event, env) {
+    if (isEveningInParis(event.scheduledTime)) await sendNudge(env);
+  },
+
   async fetch(request, env) {
     const url = new URL(request.url);
     const path = url.pathname;
@@ -30,6 +36,8 @@ export default {
       if (path === "/api/books/isbn" && request.method === "GET") return await bookByIsbn(url);
       if (path === "/api/books/search" && request.method === "GET") return await searchBooks(url);
       if (path === "/api/gemini" && request.method === "POST") return await gemini(request, env);
+
+      if (path === "/api/push" || path.startsWith("/api/push/")) return await push(request, env, path);
 
       if (Object.hasOwn(DATA_ROUTES, path)) {
         const response = await DATA_ROUTES[path](request, env, url);

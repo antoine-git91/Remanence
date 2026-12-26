@@ -1,4 +1,5 @@
 // Rappels et notifications.
+import { fetchJson } from "../api.js";
 import { notifBadgeEl, remindersListEl, remindersPanel } from "../dom.js";
 import { state } from "../state.js";
 import { notify } from "../ui.js";
@@ -11,7 +12,7 @@ function computeReminders() {
     .filter((w) => w.status === "en_cours")
     .filter((w) => {
       const updated = Date.parse(w.updated_at || "");
-      return Number.isNaN(updated) || now - updated > 3 * 86400 * 1000;
+      return Number.isNaN(updated) || now - updated > 7 * 86400 * 1000;
     })
     .map((w) => `Reprendre « ${w.title} » (${w.progress}/${w.total || "?"})`);
 }
@@ -28,32 +29,43 @@ document.getElementById("btn-notifications").addEventListener("click", () => {
   remindersPanel.classList.toggle("hidden");
 });
 
-document.getElementById("btn-enable-push").addEventListener("click", async () => {
-  if (!("Notification" in window)) return notify("Notifications non supportées ici", true);
-  const perm = await Notification.requestPermission();
-  notify(perm === "granted" ? "Alertes navigateur activées" : "Permission refusée", perm !== "granted");
-});
-
-async function showSystemNotification(title, body) {
-  // Chrome Android refuse "new Notification" : il faut passer par le service worker.
-  if ("serviceWorker" in navigator) {
-    await navigator.serviceWorker.register("/sw.js");
-    const registration = await navigator.serviceWorker.ready;
-    await registration.showNotification(title, { body });
-  } else {
-    new Notification(title, { body });
-  }
+// Abonne cet appareil aux relances envoyées par le worker.
+async function subscribe() {
+  const { publicKey } = await fetchJson("/api/push/key");
+  await navigator.serviceWorker.register("/sw.js");
+  const registration = await navigator.serviceWorker.ready;
+  const key = Uint8Array.from(atob(publicKey.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
+  const subscription =
+    (await registration.pushManager.getSubscription()) ||
+    (await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key }));
+  await fetchJson("/api/push", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(subscription),
+  });
 }
 
-document.getElementById("btn-trigger-reminders").addEventListener("click", async () => {
-  const items = computeReminders();
-  if (!items.length) return notify("Rien à notifier pour l'instant");
-  if ("Notification" in window && Notification.permission === "granted") {
-    try {
-      await showSystemNotification("Rémanence — Rappels", items.join("\n"));
-    } catch {
-      return notify("Impossible d'afficher la notification sur cet appareil", true);
-    }
+const supported = () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+const UNSUPPORTED = "Notifications non disponibles ici. Sur iPhone, ajoute d'abord l'app à l'écran d'accueil.";
+
+document.getElementById("btn-enable-push").addEventListener("click", async () => {
+  if (!supported()) return notify(UNSUPPORTED, true);
+  try {
+    if ((await Notification.requestPermission()) !== "granted") return notify("Permission refusée", true);
+    await subscribe();
+    notify("Relances du coach activées sur cet appareil");
+  } catch (err) {
+    notify(`Activation impossible : ${err.message}`, true);
   }
-  notify(`${items.length} rappel(s) affiché(s)`);
+});
+
+document.getElementById("btn-trigger-reminders").addEventListener("click", async () => {
+  if (!supported()) return notify(UNSUPPORTED, true);
+  try {
+    const { sent } = await fetchJson("/api/push/test", { method: "POST" });
+    if (sent) notify("Notification d'essai envoyée");
+    else notify("Aucun appareil abonné : active d'abord les relances", true);
+  } catch (err) {
+    notify(err.message, true);
+  }
 });

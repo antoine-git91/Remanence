@@ -81,7 +81,8 @@ document.getElementById("form-add-work").addEventListener("submit", async (e) =>
         colorist: document.getElementById("creator-colorist").value.trim(),
       },
     };
-    await saveWork(payload);
+    const previous = state.allWorks.find((w) => w.id === payload.id)?.status;
+    const saved = await saveWork(payload);
     const editedId = state.returnToId;
     state.returnToId = null;
     state.universe = payload.universe;
@@ -93,6 +94,9 @@ document.getElementById("form-add-work").addEventListener("submit", async (e) =>
     await loadWorks();
     const edited = state.allWorks.find((w) => w.id === editedId);
     if (edited) openDetail(edited);
+    if (payload.status === "termine" && previous !== "termine") {
+      document.dispatchEvent(new CustomEvent("work-finished", { detail: { ...payload, id: saved.id } }));
+    }
   } catch (err) {
     notify(err.message, true);
   }

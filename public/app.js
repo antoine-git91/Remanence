@@ -690,8 +690,11 @@
       ],
     ];
 
+    const irrelevant =
+      work.universe === "film" ? ["Édition", "Auteur", "Illustrateur", "Coloriste"] : ["Réalisateur"];
+
     document.getElementById("detail-sheet").innerHTML = `
-      ${rows.map(([k, v]) => `<div><strong>${k} :</strong> ${v}</div>`).join("")}
+      ${rows.filter(([k]) => !irrelevant.includes(k)).map(([k, v]) => `<div><strong>${k} :</strong> ${v}</div>`).join("")}
       ${meta.synopsis ? `<p class="tech-sheet__synopsis">${escapeHtml(meta.synopsis)}</p>` : ""}
     `;
 
@@ -957,11 +960,25 @@
     const isFilm = addUniverseSelect.value === "film";
     tmdbSearchBlock.classList.toggle("hidden", !isFilm);
     booksSearchBlock.classList.toggle("hidden", isFilm);
+    for (const field of document.querySelectorAll("[data-only]")) {
+      field.classList.toggle("hidden", field.dataset.only !== addUniverseSelect.value);
+    }
+
+    const label = (id, text) => {
+      document.querySelector(`label[for="${id}"]`).textContent = text;
+    };
+    label("work-total", isFilm ? "Durée (minutes)" : "Nombre de pages");
+    label("work-progress", isFilm ? "Minutes vues" : "Page actuelle");
+    label("work-cover", isFilm ? "Affiche (ta propre photo)" : "Couverture (ta propre photo)");
+    document.getElementById("work-format").placeholder = isFilm ? "Ex : Blu-ray, 4K, streaming" : "Ex : Poche, Grand format";
+
+    const editing = Boolean(document.getElementById("work-id").value);
+    document.getElementById("modal-add-title").textContent =
+      `${editing ? "Modifier le" : "Ajouter un"} ${isFilm ? "film" : "livre"}`;
   }
 
   function openAddModal(data = {}) {
     document.getElementById("form-add-work").reset();
-    document.getElementById("modal-add-title").textContent = data.id ? "Modifier l'œuvre" : "Ajouter une œuvre";
     document.getElementById("work-id").value = data.id || "";
     addUniverseSelect.value = data.universe || currentUniverse;
     toggleSearchBlocks();

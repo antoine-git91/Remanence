@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rémanence — Bibliothèque &amp; Réflexions</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <header class="header">
+    <div class="header__inner">
+      <h1 class="header__title">Rémanence</h1>
+      <nav class="tabs" aria-label="Univers">
+        <button class="tabs__btn tabs__btn--active" data-universe="all" type="button">Tout</button>
+        <button class="tabs__btn" data-universe="film" type="button">Films</button>
+        <button class="tabs__btn" data-universe="livre" type="button">Livres</button>
+      </nav>
+      <button id="btn-open-add" class="btn btn--primary" type="button">+ Ajouter</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="works-grid" class="grid" aria-live="polite"></section>
+  </main>
+
+  <!-- Modale : Ajouter une œuvre -->
+  <dialog id="modal-add" class="modal">
+    <form method="dialog" class="modal__header">
+      <h2 class="modal__title">Ajouter une œuvre</h2>
+      <button class="btn btn--ghost" value="cancel" aria-label="Fermer">✕</button>
+    </form>
+
+    <div class="modal__body">
+      <div class="field">
+        <label for="add-universe">Univers</label>
+        <select id="add-universe">
+          <option value="film">Film</option>
+          <option value="livre">Livre</option>
+        </select>
+      </div>
+
+      <div id="tmdb-search-block" class="field">
+        <label for="tmdb-query">Rechercher sur TMDb</label>
+        <div class="row">
+          <input id="tmdb-query" type="search" placeholder="Ex : Dune, Blade Runner..." />
+          <button id="btn-tmdb-search" class="btn" type="button">Chercher</button>
+        </div>
+        <ul id="tmdb-results" class="search-results"></ul>
+      </div>
+
+      <form id="form-add-work" class="stack">
+        <input type="hidden" id="work-tmdb-id" />
+        <input type="hidden" id="work-tmdb-url" />
+        <input type="hidden" id="work-poster-url" />
+
+        <div class="field">
+          <label for="work-title">Titre</label>
+          <input id="work-title" type="text" required placeholder="Titre de l'œuvre" />
+        </div>
+
+        <div class="field">
+          <label for="work-status">Statut</label>
+          <select id="work-status">
+            <option value="en_cours">En cours</option>
+            <option value="a_voir">À découvrir</option>
+            <option value="termine">Terminé</option>
+          </select>
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label for="work-progress">Progression</label>
+            <input id="work-progress" type="number" min="0" value="0" />
+          </div>
+          <div class="field">
+            <label for="work-total">Total (pages / min)</label>
+            <input id="work-total" type="number" min="0" value="0" />
+          </div>
+        </div>
+
+        <button class="btn btn--primary" type="submit">Enregistrer</button>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- Modale : Détail, Réflexions & Coach Gemini -->
+  <dialog id="modal-detail" class="modal modal--wide">
+    <form method="dialog" class="modal__header">
+      <div>
+        <h2 id="detail-title" class="modal__title"></h2>
+        <p id="detail-meta" class="muted"></p>
+      </div>
+      <div class="row">
+        <button id="btn-delete-work" class="btn btn--danger" type="button">Supprimer</button>
+        <button class="btn btn--ghost" value="cancel" aria-label="Fermer">✕</button>
+      </div>
+    </form>
+
+    <div class="modal__body split">
+      <!-- Colonne Réflexions -->
+      <section class="panel">
+        <h3 class="panel__title">Réflexions</h3>
+        <form id="form-reflection" class="stack">
+          <textarea id="reflection-content" rows="3" required placeholder="Note une idée, une citation, un lien philosophique..."></textarea>
+          <button class="btn btn--primary" type="submit">Ajouter la note</button>
+        </form>
+        <ul id="reflections-list" class="notes-list"></ul>
+      </section>
+
+      <!-- Colonne Coach Gemini -->
+      <section class="panel">
+        <div class="row row--between">
+          <h3 class="panel__title">Coach (sans spoil)</h3>
+          <button id="btn-clear-coach" class="btn btn--ghost" type="button">Réinitialiser</button>
+        </div>
+        <div id="coach-messages" class="chat"></div>
+        <form id="form-coach" class="row">
+          <input id="coach-input" type="text" required placeholder="Pose une question ou soumets une réflexion..." />
+          <button class="btn btn--primary" type="submit">Envoyer</button>
+        </form>
+      </section>
+    </div>
+  </dialog>
+
+  <script src="/app.js"></script>
+</body>
+</html>

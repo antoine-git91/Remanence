@@ -306,3 +306,21 @@ input, select, textarea {
 }
 
 .toast--error { border-left-color: var(--danger); }
+
+.card__stars { margin: 0.25rem 0 0; color: var(--accent); }
+.note small { display: block; }
+.entry {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.8rem 1rem;
+  margin-bottom: 0.6rem;
+  cursor: pointer;
+}

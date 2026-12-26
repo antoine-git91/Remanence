@@ -46,6 +46,7 @@
         <button class="subtabs__btn subtabs__btn--active" data-view="en_cours" type="button">En cours</button>
         <button class="subtabs__btn" data-view="a_voir" type="button">À découvrir</button>
         <button class="subtabs__btn" data-view="termine" type="button">Terminés</button>
+        <button class="subtabs__btn" data-view="journal" type="button">Journal</button>
         <button class="subtabs__btn" data-view="stats" type="button">Stats</button>
       </nav>
       <button id="btn-open-add" class="btn btn--primary" type="button">+ Ajouter</button>
@@ -127,6 +128,24 @@
 
         <div class="row">
           <div class="field">
+            <label for="work-genre">Genre</label>
+            <input id="work-genre" type="text" placeholder="Rempli par la recherche, modifiable" />
+          </div>
+          <div class="field">
+            <label for="work-rating">Note</label>
+            <select id="work-rating">
+              <option value="0">Pas encore noté</option>
+              <option value="1">★</option>
+              <option value="2">★★</option>
+              <option value="3">★★★</option>
+              <option value="4">★★★★</option>
+              <option value="5">★★★★★</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="field">
             <label for="creator-director">Réalisateur</label>
             <input id="creator-director" type="text" />
           </div>
@@ -202,6 +221,14 @@
           </select>
           <input id="quick-progress" type="number" min="0" aria-label="Progression actuelle" />
           <span class="muted">/ <span id="quick-total">0</span></span>
+          <select id="quick-rating" aria-label="Note">
+            <option value="0">Pas encore noté</option>
+            <option value="1">★</option>
+            <option value="2">★★</option>
+            <option value="3">★★★</option>
+            <option value="4">★★★★</option>
+            <option value="5">★★★★★</option>
+          </select>
           <button class="btn btn--primary" type="submit">Mettre à jour</button>
         </form>
       </section>

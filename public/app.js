@@ -12,6 +12,13 @@
 
   const STATUS_LABELS = { en_cours: "En cours", a_voir: "À découvrir", termine: "Terminé" };
   const statusLabel = (status) => STATUS_LABELS[status] || status || "";
+  const stars = (rating) => (rating > 0 ? "★".repeat(Math.min(rating, 5)) : "");
+
+  // D1 enregistre les dates en UTC, sous la forme "AAAA-MM-JJ HH:MM:SS".
+  function formatDate(value) {
+    const date = new Date(`${String(value || "").replace(" ", "T")}Z`);
+    return Number.isNaN(date.getTime()) ? "" : date.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
+  }
   const statsEl = document.getElementById("stats-panel");
 
   const gridEl = document.getElementById("works-grid");
@@ -53,9 +60,11 @@
         year: parsed.year || "",
         format: parsed.format || "",
         synopsis: parsed.synopsis || "",
+        genre: parsed.genre || "",
+        rating: Number(parsed.rating) || 0,
       };
     } catch {
-      return { creators: {}, year: "", format: "", synopsis: "" };
+      return { creators: {}, year: "", format: "", synopsis: "", genre: "", rating: 0 };
     }
   }
 
@@ -85,7 +94,7 @@
 
   function render() {
     works = allWorks.filter((w) => w.universe === currentUniverse && w.status === currentView);
-    const statsMode = showProfile || currentView === "stats";
+    const statsMode = showProfile || currentView === "stats" || currentView === "journal";
     document.body.dataset.universe = currentUniverse;
     document.getElementById("toolbar").classList.toggle("hidden", showProfile);
     gridEl.classList.toggle("hidden", statsMode);
@@ -94,7 +103,37 @@
     syncTabs();
     if (showProfile) renderProfile();
     else if (currentView === "stats") renderStats();
+    else if (currentView === "journal") renderJournal();
     else renderWorks();
+  }
+
+  // --- Journal des réflexions ---
+  async function renderJournal() {
+    const universe = currentUniverse;
+    const stillHere = () => !showProfile && currentView === "journal" && currentUniverse === universe;
+    statsEl.innerHTML = `<p class="muted">Chargement...</p>`;
+    try {
+      const res = await fetch("/api/reflections");
+      const notes = await readJsonSafe(res);
+      if (!res.ok || !Array.isArray(notes)) throw new Error(notes?.error || "Erreur chargement journal");
+      if (!stillHere()) return;
+      const list = notes.filter((n) => n.universe === universe);
+      statsEl.innerHTML = list.length ? "" : `<p class="muted">Aucune réflexion pour l'instant.</p>`;
+      for (const note of list) {
+        const entry = document.createElement("button");
+        entry.type = "button";
+        entry.className = "entry";
+        entry.innerHTML = `<strong>${escapeHtml(note.title)}</strong><span class="muted">${escapeHtml(formatDate(note.created_at))}</span><span>${escapeHtml(note.content)}</span>`;
+        entry.addEventListener("click", () => {
+          const work = allWorks.find((w) => w.id === note.work_id);
+          if (work) openDetail(work);
+        });
+        statsEl.appendChild(entry);
+      }
+    } catch (err) {
+      if (stillHere()) statsEl.innerHTML = "";
+      notify(err.message, true);
+    }
   }
 
   // --- Stats & profil ---
@@ -114,7 +153,19 @@
   function universeStats(universe) {
     const s = summarize(universe);
     const started = s.enCours + s.termine;
+    const list = allWorks.filter((w) => w.universe === universe);
+    const ratings = list.map((w) => parseMeta(w).rating).filter((r) => r > 0);
+    const average = ratings.length ? `${(ratings.reduce((x, y) => x + y, 0) / ratings.length).toFixed(1).replace(".", ",")} / 5` : "—";
+    const genres = new Map();
+    for (const w of list) {
+      for (const g of parseMeta(w).genre.split(",").map((x) => x.trim()).filter(Boolean)) {
+        genres.set(g, (genres.get(g) || 0) + 1);
+      }
+    }
+    const topGenres = [...genres].sort((x, y) => y[1] - x[1]).slice(0, 3).map(([g]) => g).join(", ") || "—";
     return statCards([
+      ["Note moyenne", average],
+      ["Genres favoris", topGenres],
       [universe === "film" ? "Films au total" : "Livres au total", s.total],
       ["En cours", s.enCours],
       ["À découvrir", s.aVoir],
@@ -152,7 +203,7 @@
       return;
     }
     for (const work of works) {
-      const { creators, year } = parseMeta(work);
+      const { creators, year, genre, rating } = parseMeta(work);
       const creatorLine = [creators.director, creators.author, creators.illustrator].filter(Boolean).join(" · ");
       const progressText = work.total > 0 ? ` · ${work.progress}/${work.total}` : "";
       const card = document.createElement("article");
@@ -163,6 +214,8 @@
           <h3 class="card__title">${escapeHtml(work.title)}</h3>
           <p class="card__meta">${year ? `${escapeHtml(year)} · ` : ""}${escapeHtml(statusLabel(work.status))}${progressText}</p>
           ${creatorLine ? `<p class="card__meta">${escapeHtml(creatorLine)}</p>` : ""}
+          ${genre ? `<p class="card__meta">${escapeHtml(genre)}</p>` : ""}
+          ${rating ? `<p class="card__stars" aria-label="Note : ${rating} sur 5">${stars(rating)}</p>` : ""}
         </div>
       `;
       card.addEventListener("click", () => openDetail(work));
@@ -232,7 +285,7 @@
       const base64 = await fileToBase64(file);
       const prompt =
         "Identifie l'œuvre principale (livre, BD, film) sur cette image. Réponds UNIQUEMENT en JSON valide : " +
-        '{"title":"","universe":"livre|film","year":"","format":"","author":"","director":"","illustrator":"","colorist":"","synopsis":""}';
+        '{"title":"","universe":"livre|film","year":"","format":"","author":"","director":"","illustrator":"","colorist":"","synopsis":"","genre":"genre principal en français"}';
       const res = await fetch("/api/gemini", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -264,6 +317,7 @@
         year: info.year || "",
         format: info.format || "",
         synopsis: info.synopsis || "",
+        genre: info.genre || "",
         creators: {
           director: info.director || "",
           author: info.author || "",
@@ -312,6 +366,7 @@
         li.addEventListener("click", async () => {
           document.getElementById("creator-director").value = "";
           document.getElementById("work-total").value = 0;
+          document.getElementById("work-genre").value = "";
           document.getElementById("work-title").value = movie.title;
           document.getElementById("work-year").value = year;
           document.getElementById("work-synopsis").value = movie.overview || "";
@@ -331,8 +386,9 @@
             const directors = (details.credits?.crew || []).filter((p) => p.job === "Director");
             document.getElementById("creator-director").value = directors.map((p) => p.name).join(", ");
             document.getElementById("work-total").value = details.runtime || 0;
+            document.getElementById("work-genre").value = (details.genres || []).map((g) => g.name).join(", ");
           } catch {
-            notify("Réalisateur et durée introuvables, à saisir à la main", true);
+            notify("Réalisateur, durée et genre introuvables, à saisir à la main", true);
           }
         });
         tmdbResultsEl.appendChild(li);
@@ -368,6 +424,7 @@
           document.getElementById("creator-author").value = book.author || "";
           document.getElementById("work-year").value = book.year || "";
           document.getElementById("work-total").value = book.pages || 0;
+          document.getElementById("work-genre").value = book.genre || "";
           document.getElementById("work-poster-url").value = book.posterUrl || "";
           document.getElementById("work-tmdb-url").value = book.sourceUrl || "";
           booksResultsEl.innerHTML = "";
@@ -402,6 +459,8 @@
         year: document.getElementById("work-year").value.trim(),
         format: document.getElementById("work-format").value.trim(),
         synopsis: document.getElementById("work-synopsis").value.trim(),
+        genre: document.getElementById("work-genre").value.trim(),
+        rating: Number(document.getElementById("work-rating").value) || 0,
         status: document.getElementById("work-status").value,
         progress: Number(document.getElementById("work-progress").value) || 0,
         total: Number(document.getElementById("work-total").value) || 0,
@@ -437,6 +496,7 @@
     const rows = [
       ["Année", escapeHtml(meta.year || "—")],
       ["Format", escapeHtml(meta.format || "—")],
+      ["Genre", escapeHtml(meta.genre || "—")],
       ["Réalisateur", escapeHtml(meta.creators.director || "—")],
       ["Auteur", escapeHtml(meta.creators.author || "—")],
       ["Illustrateur", escapeHtml(meta.creators.illustrator || "—")],
@@ -455,6 +515,7 @@
     `;
 
     document.getElementById("quick-status").value = work.status || "en_cours";
+    document.getElementById("quick-rating").value = String(meta.rating);
     document.getElementById("quick-progress").value = work.progress || 0;
     document.getElementById("quick-total").textContent = String(work.total || 0);
 
@@ -479,11 +540,13 @@
       year: meta.year,
       format: meta.format,
       synopsis: meta.synopsis,
+      genre: meta.genre,
+      rating: Number(document.getElementById("quick-rating").value) || 0,
       creators: meta.creators,
     };
     try {
       await saveWork(updated);
-      activeWork = { ...activeWork, status: updated.status, progress: updated.progress };
+      activeWork = { ...activeWork, status: updated.status, progress: updated.progress, data_json: JSON.stringify(updated) };
       document.getElementById("detail-meta").textContent =
         `${updated.universe === "film" ? "Film" : "Livre"} · ${statusLabel(updated.status)}`;
       notify("Progression mise à jour");
@@ -538,7 +601,7 @@
       for (const note of notes) {
         const li = document.createElement("li");
         li.className = "note";
-        li.innerHTML = `<span>${escapeHtml(note.content)}</span>`;
+        li.innerHTML = `<span>${escapeHtml(note.content)}<small class="muted">${escapeHtml(formatDate(note.created_at))}</small></span>`;
         const btn = document.createElement("button");
         btn.className = "btn btn--ghost";
         btn.textContent = "✕";
@@ -723,6 +786,8 @@
     document.getElementById("work-year").value = data.year || "";
     document.getElementById("work-format").value = data.format || "";
     document.getElementById("work-synopsis").value = data.synopsis || "";
+    document.getElementById("work-genre").value = data.genre || "";
+    document.getElementById("work-rating").value = String(data.rating || 0);
     document.getElementById("work-status").value = data.status || "en_cours";
     document.getElementById("work-progress").value = data.progress ?? 0;
     document.getElementById("work-total").value = data.total ?? 0;
@@ -781,6 +846,11 @@
     });
   });
 
+  // Une note a pu être ajoutée ou supprimée dans la fiche.
+  modalDetail.addEventListener("close", () => {
+    if (!showProfile && currentView === "journal") renderJournal();
+  });
+
   document.getElementById("btn-profile").addEventListener("click", () => {
     showProfile = !showProfile;
     render();
@@ -801,7 +871,7 @@
   });
 
   document.getElementById("btn-open-add").addEventListener("click", () =>
-    openAddModal({ universe: currentUniverse, status: currentView === "stats" ? "en_cours" : currentView })
+    openAddModal({ universe: currentUniverse, status: STATUS_LABELS[currentView] ? currentView : "en_cours" })
   );
   addUniverseSelect.addEventListener("change", toggleSearchBlocks);
 

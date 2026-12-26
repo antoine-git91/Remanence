@@ -1,6 +1,7 @@
 // Onglet « En cours » vide : au lieu d'un écran blanc, de quoi repartir.
 import { fetchJson, saveWork } from "../api.js";
 import { cameraInput, gridEl } from "../dom.js";
+import { askCoach } from "./coach.js";
 import { openDetail } from "./detail.js";
 import { talkAbout } from "./finished.js";
 import { loadWorks } from "../library.js";
@@ -91,14 +92,23 @@ async function addOldNote(container, universe) {
   const work = state.allWorks.find((w) => w.id === note.work_id);
   if (!work || work.status === "a_voir") return;
   const section = element("section", "home__block", `<h2 class="home__heading">Tu avais noté</h2>`);
-  const quote = element(
-    "button",
-    "entry",
-    `<span>${escapeHtml(note.content)}</span><span class="muted">${escapeHtml(note.title)} · ${escapeHtml(formatDate(note.created_at))}</span>`
+  const card = element("div", "home__note");
+  card.innerHTML = `${poster(work)}<button type="button" class="home__title"><span>${escapeHtml(note.content)}</span>
+    <span class="muted">${escapeHtml(note.title)} · ${escapeHtml(formatDate(note.created_at))}</span></button>`;
+  card.querySelector(".home__title").addEventListener("click", () => openDetail(work, "reflexions"));
+  // Ouvre la fiche sur le coach et lui soumet la note ; la règle anti-spoil reste celle de l'œuvre.
+  const talk = button(
+    "En parler",
+    async () => {
+      talk.disabled = true;
+      await openDetail(work, "coach");
+      talk.disabled = false;
+      askCoach(`Débattons de cette note que j'avais prise : « ${note.content} »`);
+    },
+    "btn btn--primary"
   );
-  quote.type = "button";
-  quote.addEventListener("click", () => openDetail(work, "reflexions"));
-  section.appendChild(quote);
+  card.appendChild(talk);
+  section.appendChild(card);
   container.appendChild(section);
 }
 

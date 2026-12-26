@@ -14,7 +14,7 @@
 Le formulaire change selon qu'il s'agit d'un film ou d'un livre.
 
 ## Onglet « En cours » vide
-Trois titres de la liste « À découvrir » à commencer d'un toucher (ou, si elle est vide, photo, recherche et propositions), la dernière œuvre terminée et une ancienne réflexion.
+Trois titres de la liste « À découvrir » à commencer d'un toucher (ou, si elle est vide, photo, recherche et propositions), la dernière œuvre terminée et une ancienne réflexion avec sa couverture, à débattre d'un toucher avec le coach.
 
 ## Relances du coach
 - **Fin d'une œuvre :** quand un film ou un livre passe en « Terminé », un bandeau propose d'en parler avec le coach.

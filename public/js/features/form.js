@@ -1,0 +1,159 @@
+// Formulaire d'ajout et de modification, couverture et ISBN.
+import { fetchJson, saveWork } from "../api.js";
+import { addUniverseSelect, booksResultsEl, booksSearchBlock, modalAdd, tmdbResultsEl, tmdbSearchBlock } from "../dom.js";
+import { openDetail } from "./detail.js";
+import { loadWorks } from "../library.js";
+import { state } from "../state.js";
+import { notify } from "../ui.js";
+import { STATUS_LABELS, shrinkImage } from "../utils.js";
+
+// --- Couverture et ISBN ---
+export function showCover() {
+  const src = document.getElementById("work-poster-url").value;
+  const preview = document.getElementById("cover-preview");
+  preview.classList.toggle("hidden", !src);
+  if (src) preview.src = src;
+  else preview.removeAttribute("src");
+}
+
+document.getElementById("work-cover").addEventListener("change", async (e) => {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  try {
+    document.getElementById("work-poster-url").value = await shrinkImage(file, 480, 0.75);
+    showCover();
+  } catch {
+    notify("Image illisible", true);
+  }
+});
+
+document.getElementById("btn-isbn").addEventListener("click", async () => {
+  const isbn = document.getElementById("work-isbn").value.trim();
+  if (!isbn) return;
+  try {
+    const book = await fetchJson(`/api/books/isbn?isbn=${encodeURIComponent(isbn)}`);
+    const fill = (id, value) => {
+      if (value) document.getElementById(id).value = value;
+    };
+    fill("work-title", book.title);
+    fill("creator-author", book.author);
+    fill("work-publisher", book.publisher);
+    fill("work-year", book.year);
+    fill("work-total", book.pages);
+    fill("work-genre", book.genre);
+    fill("work-poster-url", book.posterUrl);
+    fill("work-tmdb-url", book.sourceUrl);
+    showCover();
+    notify("Édition trouvée");
+  } catch (err) {
+    notify(err.message, true);
+  }
+});
+
+document.getElementById("form-add-work").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  try {
+    const payload = {
+      id: document.getElementById("work-id").value || undefined,
+      universe: addUniverseSelect.value,
+      title: document.getElementById("work-title").value.trim(),
+      year: document.getElementById("work-year").value.trim(),
+      format: document.getElementById("work-format").value.trim(),
+      synopsis: document.getElementById("work-synopsis").value.trim(),
+      genre: document.getElementById("work-genre").value.trim(),
+      publisher: document.getElementById("work-publisher").value.trim(),
+      isbn: document.getElementById("work-isbn").value.trim(),
+      rating: Number(document.getElementById("work-rating").value) || 0,
+      status: document.getElementById("work-status").value,
+      progress: Number(document.getElementById("work-progress").value) || 0,
+      total: Number(document.getElementById("work-total").value) || 0,
+      tmdbId: Number(document.getElementById("work-tmdb-id").value) || null,
+      tmdbUrl: document.getElementById("work-tmdb-url").value || null,
+      posterUrl: document.getElementById("work-poster-url").value || null,
+      creators: {
+        director: document.getElementById("creator-director").value.trim(),
+        author: document.getElementById("creator-author").value.trim(),
+        illustrator: document.getElementById("creator-illustrator").value.trim(),
+        colorist: document.getElementById("creator-colorist").value.trim(),
+      },
+    };
+    await saveWork(payload);
+    const editedId = state.returnToId;
+    state.returnToId = null;
+    state.universe = payload.universe;
+    state.view = payload.status;
+    state.showProfile = false;
+    modalAdd.close();
+    notify("Œuvre enregistrée dans D1");
+    await loadWorks();
+    const edited = state.allWorks.find((w) => w.id === editedId);
+    if (edited) openDetail(edited);
+  } catch (err) {
+    notify(err.message, true);
+  }
+});
+
+document.getElementById("btn-cancel-edit").addEventListener("click", () => modalAdd.close());
+
+// Annuler, ✕ ou Échap : on revient à la fiche sans rien changer.
+modalAdd.addEventListener("close", () => {
+  const work = state.allWorks.find((w) => w.id === state.returnToId);
+  state.returnToId = null;
+  if (work) openDetail(work);
+});
+
+// --- Helpers ---
+function toggleSearchBlocks() {
+  const isFilm = addUniverseSelect.value === "film";
+  tmdbSearchBlock.classList.toggle("hidden", !isFilm);
+  booksSearchBlock.classList.toggle("hidden", isFilm);
+  for (const field of document.querySelectorAll("[data-only]")) {
+    field.classList.toggle("hidden", field.dataset.only !== addUniverseSelect.value);
+  }
+
+  const label = (id, text) => {
+    document.querySelector(`label[for="${id}"]`).textContent = text;
+  };
+  label("work-total", isFilm ? "Durée (minutes)" : "Nombre de pages");
+  label("work-progress", isFilm ? "Minutes vues" : "Page actuelle");
+  label("work-cover", isFilm ? "Affiche (ta propre photo)" : "Couverture (ta propre photo)");
+  document.getElementById("work-format").placeholder = isFilm ? "Ex : Blu-ray, 4K, streaming" : "Ex : Poche, Grand format";
+
+  const editing = Boolean(document.getElementById("work-id").value);
+  document.getElementById("modal-add-title").textContent =
+    `${editing ? "Modifier le" : "Ajouter un"} ${isFilm ? "film" : "livre"}`;
+}
+
+export function openAddModal(data = {}) {
+  document.getElementById("form-add-work").reset();
+  document.getElementById("work-id").value = data.id || "";
+  addUniverseSelect.value = data.universe || state.universe;
+  toggleSearchBlocks();
+  document.getElementById("work-title").value = data.title || "";
+  document.getElementById("work-year").value = data.year || "";
+  document.getElementById("work-format").value = data.format || "";
+  document.getElementById("work-synopsis").value = data.synopsis || "";
+  document.getElementById("work-genre").value = data.genre || "";
+  document.getElementById("work-publisher").value = data.publisher || "";
+  document.getElementById("work-isbn").value = data.isbn || "";
+  document.getElementById("work-rating").value = String(data.rating || 0);
+  document.getElementById("work-status").value = data.status || "en_cours";
+  document.getElementById("work-progress").value = data.progress ?? 0;
+  document.getElementById("work-total").value = data.total ?? 0;
+  document.getElementById("work-tmdb-id").value = data.tmdbId || "";
+  document.getElementById("work-tmdb-url").value = data.tmdbUrl || "";
+  document.getElementById("work-poster-url").value = data.posterUrl || "";
+  showCover();
+  document.getElementById("creator-director").value = data.creators?.director || "";
+  document.getElementById("creator-author").value = data.creators?.author || "";
+  document.getElementById("creator-illustrator").value = data.creators?.illustrator || "";
+  document.getElementById("creator-colorist").value = data.creators?.colorist || "";
+  tmdbResultsEl.innerHTML = "";
+  booksResultsEl.innerHTML = "";
+  modalAdd.showModal();
+}
+
+document.getElementById("btn-open-add").addEventListener("click", () =>
+  openAddModal({ universe: state.universe, status: STATUS_LABELS[state.view] ? state.view : "en_cours" })
+);
+addUniverseSelect.addEventListener("change", toggleSearchBlocks);

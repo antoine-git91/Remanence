@@ -1,0 +1,7 @@
+name = "remanence"
+pages_build_output_dir = "."
+
+[[d1_databases]]
+binding = "DB"
+database_name = "remanence-db"
+database_id = "41a5a062-aebc-46fe-8cd2-9076b7031b49"

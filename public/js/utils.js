@@ -1,0 +1,53 @@
+// Libellés, formats et petites fonctions sans effet sur la page.
+
+export const STATUS_LABELS = { en_cours: "En cours", a_voir: "À découvrir", termine: "Terminé" };
+export const statusLabel = (status) => STATUS_LABELS[status] || status || "";
+export const stars = (rating) => (rating > 0 ? "★".repeat(Math.min(rating, 5)) : "");
+
+// D1 enregistre les dates en UTC, sous la forme "AAAA-MM-JJ HH:MM:SS".
+export function formatDate(value) {
+  const date = new Date(`${String(value || "").replace(" ", "T")}Z`);
+  return Number.isNaN(date.getTime()) ? "" : date.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
+}
+
+export function parseMeta(work) {
+  try {
+    const parsed = work.data_json ? JSON.parse(work.data_json) : {};
+    return {
+      creators: parsed.creators || {},
+      year: parsed.year || "",
+      format: parsed.format || "",
+      synopsis: parsed.synopsis || "",
+      genre: parsed.genre || "",
+      publisher: parsed.publisher || "",
+      isbn: parsed.isbn || "",
+      rating: Number(parsed.rating) || 0,
+    };
+  } catch {
+    return { creators: {}, year: "", format: "", synopsis: "", genre: "", publisher: "", isbn: "", rating: 0 };
+  }
+}
+
+export const normalize = (text) =>
+  String(text || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+
+// Réduit l'image : envoi plus léger à Gemini, couverture assez petite pour la base.
+export async function shrinkImage(file, maxSize, quality = 0.82) {
+  const bitmap = await createImageBitmap(file);
+  const scale = Math.min(1, maxSize / Math.max(bitmap.width, bitmap.height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(bitmap.width * scale);
+  canvas.height = Math.round(bitmap.height * scale);
+  canvas.getContext("2d").drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  return canvas.toDataURL("image/jpeg", quality);
+}
+
+export function escapeHtml(str) {
+  return String(str).replace(/[&<>"']/g, (c) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;",
+  }[c]));
+}

@@ -1,11 +1,13 @@
 name = "remanence-back"
+main = "src/index.js"
 compatibility_date = "2026-12-01"
 
 [assets]
 directory = "."
+binding = "ASSETS"
+run_worker_first = true
 
 [[d1_databases]]
 binding = "DB"
-run_worker_first = true
 database_name = "remanence-db"
 database_id = "41a5a062-aebc-46fe-8cd2-9076b7031b49"

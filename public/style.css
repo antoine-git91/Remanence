@@ -180,7 +180,14 @@ body {
   border: 1px solid var(--border);
   border-radius: 12px;
   padding: 0;
+  overflow: hidden;
 }
+/* En-tête fixe : seul le contenu défile, et la page derrière reste immobile. */
+.modal[open] { display: flex; flex-direction: column; max-height: 90vh; max-height: 90dvh; }
+.modal__header { flex: none; }
+.modal__body { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.modal__body > * { flex-shrink: 0; }
+html:has(dialog.modal[open]) { overflow: hidden; }
 
 .modal--wide { width: min(1000px, 96vw); }
 .modal::backdrop { background: rgba(0, 0, 0, 0.72); }
@@ -405,3 +412,10 @@ input, select, textarea {
 .book-result { display: flex; gap: 0.6rem; align-items: center; }
 .book-result img, .book-result__empty { width: 36px; height: 54px; flex: none; object-fit: cover; border-radius: 4px; background: var(--surface-2); }
 .book-result > span:last-child { display: flex; flex-direction: column; min-width: 0; }
+
+/* Zone de recherche, distincte de la fiche à remplir */
+.searchbox { gap: 0.6rem; padding: 0.9rem; margin-bottom: 1.25rem; border: 1px solid var(--accent); border-radius: var(--radius); background: var(--surface-2); }
+.searchbox > label:first-child { font-weight: 700; }
+.searchbox .btn { flex: none; }
+.searchbox .search-results { margin: 0; background: var(--surface); }
+.searching { display: flex; align-items: center; gap: 0.6rem; }

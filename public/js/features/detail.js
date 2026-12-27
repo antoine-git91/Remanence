@@ -142,17 +142,3 @@ document.getElementById("btn-edit-work").addEventListener("click", () => {
   });
 });
 
-document.getElementById("btn-delete-work").addEventListener("click", async () => {
-  if (!state.activeWork || !confirm(`Supprimer « ${state.activeWork.title} » ?`)) return;
-  try {
-    const res = await fetch(`/api/works?id=${encodeURIComponent(state.activeWork.id)}`, { method: "DELETE" });
-    const data = await readJsonSafe(res);
-    if (!res.ok) throw new Error(data?.error || "Erreur suppression");
-    modalDetail.close();
-    state.activeWork = null;
-    notify("Œuvre supprimée");
-    await loadWorks();
-  } catch (err) {
-    notify(err.message, true);
-  }
-});

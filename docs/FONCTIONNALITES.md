@@ -20,7 +20,7 @@ Trois titres de la liste « À découvrir » à commencer d'un toucher (ou, si e
 Recherche par titre, auteur ou réalisateur, genre et note minimale. Les filtres validés s'affichent en étiquettes qu'on retire d'un toucher. Ils sont propres à Films et à Livres, et s'effacent au rechargement.
 
 ## Trouver et compléter un livre
-La recherche interroge Open Library et le catalogue de la BnF (données sous Licence ouverte). En modification (✏️), choisir un résultat ne remplit que les champs vides ; la couverture n'est remplacée que sur demande. Si aucun catalogue n'a l'image : photo, adresse d'une image, ou recherche sur le web.
+La barre accepte un titre, un auteur, un ISBN ou un code-barres (lisible aussi par photo sur Android). La suppression se fait depuis la modification (✏️). La recherche interroge Open Library et le catalogue de la BnF (données sous Licence ouverte). En modification (✏️), choisir un résultat ne remplit que les champs vides ; la couverture n'est remplacée que sur demande. Si aucun catalogue n'a l'image : photo, adresse d'une image, ou recherche sur le web.
 
 ## Relances du coach
 - **Fin d'une œuvre :** quand un film ou un livre passe en « Terminé », un bandeau propose d'en parler avec le coach.

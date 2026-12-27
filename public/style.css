@@ -414,6 +414,7 @@ input, select, textarea {
 .rescue { gap: 0.6rem; padding-top: 0.9rem; border-top: 1px solid var(--border); }
 .rescue .row .btn { flex: 1; justify-content: center; }
 .rescue .btn:disabled { opacity: 0.45; }
+#cover-note a { color: var(--accent); }
 .book-result a { color: var(--accent); font-size: 0.85rem; }
 
 /* Sélection multiple */

@@ -30,6 +30,8 @@ Dans l'ajout, « 🔎 Rechercher » ouvre une fenêtre. Films : titre, réalisat
 
 Google Books complète les autres catalogues quand la clé `GOOGLE_BOOKS_API_KEY` est configurée (secret Cloudflare) ; sans elle, il est ignoré.
 
+**Couverture manquante** : l'app essaie l'image de l'ISBN (Open Library), puis celle d'une autre édition du même titre et auteur, en le signalant. « Coller la couverture » reprend une image ou une adresse copiée.
+
 **En secours**, pour un livre introuvable : photographier la couverture et/ou la 4ᵉ de couverture. L'IA relève titre, auteur, éditeur et ISBN, et résume la 4ᵉ sans spoil ; la photo de couverture sert d'image s'il n'y en a pas. La fiche est à relire avant d'enregistrer.
 
 ## Séries et sagas

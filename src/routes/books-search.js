@@ -97,6 +97,36 @@ export async function searchBooks(url, env) {
   return Response.json({ results, publisherMissing: Boolean(fields.publisher), warning: [...notes].join(" ") });
 }
 
+// Open Library répond 404 quand il n'a pas d'image pour cet ISBN.
+async function openLibraryCover(isbn) {
+  const url = `https://covers.openlibrary.org/b/isbn/${isbn}-L.jpg`;
+  const res = await fetch(`${url}?default=false`).catch(() => null);
+  await res?.body?.cancel();
+  return res?.ok ? url : "";
+}
+
+// Image de secours : celle de cet ISBN, sinon celle d'une autre édition du même livre (et on le dit).
+export async function findCover(url, env) {
+  const read = (name) => (url.searchParams.get(name) || "").trim();
+  const [title, author] = [read("title"), read("author").split(",")[0]];
+  const isbn = read("isbn").replace(/[^0-9Xx]/g, "");
+  if ([10, 13].includes(isbn.length)) {
+    const exact = await openLibraryCover(isbn);
+    if (exact) return Response.json({ url: exact, exact: true });
+  }
+  if (!title) return Response.json({ url: "" });
+
+  // Même titre (sous-titre mis à part) et même nom d'auteur : un autre tome ne doit pas passer.
+  const short = (text) => words(String(text).split(" : ")[0]);
+  const surname = words(author).split(" ").pop();
+  const results = (await allCatalogs(env, { q: title, author, publisher: "", year: "" }, new Set())) || [];
+  const match = results.find((b) => b.posterUrl && short(b.title) === short(title) && words(b.author).includes(surname));
+  if (!match) return Response.json({ url: "" });
+  const same = Boolean(isbn) && match.isbn === isbn;
+  const googleUrl = match.source === "Google Books" ? match.sourceUrl : "";
+  return Response.json({ url: match.posterUrl, exact: same, googleUrl });
+}
+
 const plain = (text) => String(text).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
 // Livres d'un auteur : éditions françaises de la BnF d'abord, Open Library si elle en a trop peu.

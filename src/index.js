@@ -4,7 +4,7 @@ import { account } from "./routes/account.js";
 import { ensureSchema } from "./users.js";
 import { isEveningInParis, sendNudge } from "./relances.js";
 import { backup } from "./routes/backup.js";
-import { booksByAuthor, searchBooks } from "./routes/books-search.js";
+import { booksByAuthor, findCover, searchBooks } from "./routes/books-search.js";
 import { bookByIsbn } from "./routes/books-isbn.js";
 import { coach } from "./routes/coach.js";
 import { dismissed } from "./routes/dismissed.js";
@@ -38,6 +38,7 @@ export default {
       if (path === "/api/ping") return Response.json({ ok: true, worker: "remanence-back" });
       if (path.startsWith("/api/tmdb/")) return await tmdb(request, env, url, path);
       if (path === "/api/books/isbn" && request.method === "GET") return await bookByIsbn(url, env);
+      if (path === "/api/books/cover" && request.method === "GET") return await findCover(url, env);
       if (path === "/api/books/search" && request.method === "GET") return await searchBooks(url, env);
       if (path === "/api/books/author" && request.method === "GET") return await booksByAuthor(url);
       if (path === "/api/gemini" && request.method === "POST") return await gemini(request, env);

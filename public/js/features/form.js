@@ -41,6 +41,8 @@ export function showCover() {
   const src = document.getElementById("work-poster-url").value;
   const preview = document.getElementById("cover-preview");
   preview.classList.toggle("hidden", !src);
+  // La mention « autre édition » ne vaut que pour l'image qu'elle accompagne.
+  document.getElementById("cover-note").classList.add("hidden");
   if (src) preview.src = src;
   else preview.removeAttribute("src");
 }
@@ -62,6 +64,49 @@ export function offerCover(src) {
 document.getElementById("btn-use-cover").addEventListener("click", (e) => {
   setCover(foundCover);
   e.target.classList.add("hidden");
+});
+
+// Livre sans image : on en cherche une ailleurs, sans jamais écraser celle qui est là.
+export async function findMissingCover() {
+  const value = (id) => document.getElementById(id).value.trim();
+  const wanted = { title: value("work-title"), author: value("creator-author"), isbn: value("work-isbn") };
+  if (addUniverseSelect.value !== "livre" || value("work-poster-url") || !wanted.title) return;
+  const found = await fetchJson(`/api/books/cover?${new URLSearchParams(wanted)}`).catch(() => null);
+  // La fiche a pu changer pendant la recherche.
+  if (!found?.url || value("work-poster-url") || value("work-title") !== wanted.title) return;
+  setCover(found.url);
+  const note = document.getElementById("cover-note");
+  note.textContent = found.exact ? "Couverture trouvée pour cet ISBN." : "Couverture d'une autre édition : remplace-la si la tienne diffère.";
+  if (found.googleUrl) {
+    const link = Object.assign(document.createElement("a"), { href: found.googleUrl, target: "_blank", rel: "noopener noreferrer" });
+    link.textContent = " Google Books ↗";
+    note.append(link);
+  }
+  note.classList.remove("hidden");
+}
+
+// Coller une image copiée (appui long, « Copier l'image »), ou son adresse.
+const pasteButton = document.getElementById("btn-paste-cover");
+if (navigator.clipboard?.read) pasteButton.classList.remove("hidden");
+pasteButton.addEventListener("click", async () => {
+  try {
+    for (const item of await navigator.clipboard.read()) {
+      const type = item.types.find((t) => t.startsWith("image/"));
+      if (type) {
+        setCover(await shrinkImage(await item.getType(type), 480, 0.75));
+        return;
+      }
+      if (item.types.includes("text/plain")) {
+        const input = document.getElementById("work-cover-url");
+        input.value = (await (await item.getType("text/plain")).text()).trim();
+        if (input.value.startsWith("https://")) return input.dispatchEvent(new Event("change"));
+        input.value = "";
+      }
+    }
+    notify("Rien à coller : copie d'abord une image", true);
+  } catch {
+    notify("Collage refusé par le navigateur : enregistre l'image puis choisis-la", true);
+  }
 });
 
 document.getElementById("work-cover-url").addEventListener("change", (e) => {
@@ -277,6 +322,8 @@ export function openAddModal(data = {}) {
   // Volet manquant d'une série : la recherche part tout de suite, dans la même édition.
   if (data.findNext) openSearch({ run: true, sagaOf: data.sagaOf });
   else if (data.searchFirst) openSearch({ direct: true });
+  // Œuvre déjà connue sans image (lue sur une photo, par exemple).
+  else if (!data.id) findMissingCover();
 }
 
 document.getElementById("btn-open-add").addEventListener("click", () =>

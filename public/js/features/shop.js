@@ -1,5 +1,6 @@
 // « Se le procurer » : liens de recherche chez des marchands (sans prix ni affiliation),
 // et pour les films les offres de streaming, location et achat (TMDb, données JustWatch).
+import { icon, setIcon } from "../icons.js";
 import { fetchJson } from "../api.js";
 import { escapeHtml, normalize } from "../utils.js";
 
@@ -35,7 +36,7 @@ function links(item) {
   };
 }
 
-const link = ([label, url]) => `<a class="btn" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${label} ↗</a>`;
+const link = ([label, url]) => `<a class="btn" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${label} ${icon("external")}</a>`;
 
 const OFFERS = [["flatrate", "Dans un abonnement"], ["free", "Gratuit"], ["ads", "Gratuit avec publicité"], ["rent", "Location"], ["buy", "Achat en ligne"]];
 
@@ -90,11 +91,11 @@ export async function openShop(item) {
   if (request === current) document.getElementById("shop-watch").innerHTML = html;
 }
 
-export function shopButton(item, label = "🛒 Se le procurer") {
+export function shopButton(item, label = "Se le procurer") {
   const button = document.createElement("button");
   button.type = "button";
   button.className = "btn shop__open";
-  button.textContent = label;
+  setIcon(button, "cart", label);
   button.setAttribute("aria-haspopup", "dialog");
   button.setAttribute("aria-label", `Se procurer ${item.title}`);
   button.addEventListener("click", () => openShop(item));

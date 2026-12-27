@@ -1,4 +1,5 @@
 // Onglet « En cours » vide : au lieu d'un écran blanc, de quoi repartir.
+import { icon } from "../icons.js";
 import { fetchJson, saveWork } from "../api.js";
 import { cameraInput, gridEl } from "../dom.js";
 import { askCoach } from "./coach.js";
@@ -22,7 +23,7 @@ function element(tag, className, html = "") {
 function button(label, onClick, className = "btn") {
   const node = element("button", className);
   node.type = "button";
-  node.textContent = label;
+  node.innerHTML = label; // libellés fixes de cette page, avec leur icône
   node.addEventListener("click", onClick);
   return node;
 }
@@ -71,11 +72,11 @@ function startSection(list) {
   }
   const actions = element("div", "home__actions");
   actions.append(
-    button("📷 Prendre une photo", () => cameraInput.click()),
-    button(`🔎 Rechercher un ${state.universe === "film" ? "film" : "livre"}`, () =>
+    button(`${icon("camera", true)} Prendre une photo`, () => cameraInput.click()),
+    button(`${icon("search", true)} Rechercher un ${state.universe === "film" ? "film" : "livre"}`, () =>
       openAddModal({ universe: state.universe, status: "en_cours", searchFirst: true })
     ),
-    button("✨ Me proposer", () => {
+    button(`${icon("sparkle", true)} Me proposer`, () => {
       document.querySelector('.subtabs__btn[data-view="a_voir"]').click();
       document.getElementById("btn-reco").click();
     })

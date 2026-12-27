@@ -1,11 +1,12 @@
 // En secours : lire un livre introuvable dans les catalogues sur ses propres couvertures.
+import { setIcon } from "../icons.js";
 import { readJsonSafe } from "../api.js";
 import { useBook } from "./search.js";
 import { notify } from "../ui.js";
 import { shrinkImage, replyText } from "../utils.js";
 
 const el = (id) => document.getElementById(id);
-const SIDES = { "rescue-front": "📷 Couverture", "rescue-back": "📷 4ᵉ de couverture" };
+const SIDES = { "rescue-front": "Couverture", "rescue-back": "4ᵉ de couverture" };
 const photos = {};
 let session = 0; // une réponse tardive ne doit pas remplir une autre fiche
 
@@ -28,7 +29,7 @@ function reset() {
   for (const [id, label] of Object.entries(SIDES)) {
     delete photos[id];
     el(id).value = "";
-    document.querySelector(`label[for="${id}"]`).textContent = label;
+    setIcon(document.querySelector(`label[for="${id}"]`), "camera", label);
   }
   el("btn-rescue").disabled = true;
   el("rescue-status").textContent = "";
@@ -40,7 +41,7 @@ for (const [id, label] of Object.entries(SIDES)) {
     const file = e.target.files?.[0];
     if (!file) return;
     photos[id] = file;
-    document.querySelector(`label[for="${id}"]`).textContent = `✅ ${label.slice(3)}`;
+    setIcon(document.querySelector(`label[for="${id}"]`), "check", label);
     el("btn-rescue").disabled = false;
   });
 }

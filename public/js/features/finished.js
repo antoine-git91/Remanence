@@ -1,4 +1,5 @@
 // Une œuvre passe en Terminé : le coach propose d'en parler, avec des mots adaptés à son ancienneté.
+import { setIcon } from "../icons.js";
 import { fetchJson, saveWork } from "../api.js";
 import { askCoach } from "./coach.js";
 import { openDetail } from "./detail.js";
@@ -69,7 +70,7 @@ function dateOf(work, detail) {
 function showStars(rating) {
   for (const star of el("finish-stars").children) {
     const on = Number(star.dataset.rating) <= rating;
-    star.textContent = on ? "★" : "☆";
+    star.classList.toggle("on", on);
     star.setAttribute("aria-pressed", String(Number(star.dataset.rating) === rating));
   }
 }
@@ -90,7 +91,7 @@ document.addEventListener("work-finished", (e) => {
     })
   );
   el("finish-series").classList.toggle("hidden", !work || !seriesKey(work));
-  el("finish-series").textContent = `📚 Voir ${finished.universe === "film" ? "la saga" : "la série"}`;
+  setIcon(el("finish-series"), "books", `Voir ${finished.universe === "film" ? "la saga" : "la série"}`);
   banner.classList.remove("hidden");
 });
 

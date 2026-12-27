@@ -1,4 +1,5 @@
 // Coach Gemini : un ami de lecture ou de cinéma, qui débat sans spoil.
+import { setIcon } from "../icons.js";
 import { fetchJson, readJsonSafe } from "../api.js";
 import { coachMessagesEl } from "../dom.js";
 import { ideaButtons, keepButton, splitReply } from "./coach-actions.js";
@@ -223,7 +224,8 @@ function retryButton(messages) {
   const last = messages.at(-1);
   const question = messages.findLast((m) => m.role === "user");
   if (last?.role !== "model" || !question) return;
-  const button = Object.assign(document.createElement("button"), { type: "button", className: "btn msg__action", textContent: "↻ Relancer" });
+  const button = Object.assign(document.createElement("button"), { type: "button", className: "btn msg__action" });
+  setIcon(button, "refresh", "Relancer");
   button.addEventListener("click", () => {
     const work = state.activeWork;
     if (!work || pendingCoach.has(work.id)) return;

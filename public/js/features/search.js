@@ -1,4 +1,5 @@
 // Fenêtre de recherche à plusieurs critères : films (TMDb), livres (BnF et Open Library).
+import { icon } from "../icons.js";
 import { fetchJson } from "../api.js";
 import { addUniverseSelect, modalAdd } from "../dom.js";
 import { filmSaga } from "./enrich.js";
@@ -82,7 +83,7 @@ function result({ posterUrl, title, meta, googleUrl }, pick) {
   li.className = "book-result";
   li.innerHTML = `${posterUrl ? `<img src="${escapeHtml(posterUrl)}" alt="" />` : `<span class="book-result__empty"></span>`}
     <span><strong>${escapeHtml(title)}</strong><span class="muted">${escapeHtml(meta)}</span>${
-      googleUrl ? `<a href="${escapeHtml(googleUrl)}" target="_blank" rel="noopener noreferrer">Voir sur Google Books ↗</a>` : ""
+      googleUrl ? `<a href="${escapeHtml(googleUrl)}" target="_blank" rel="noopener noreferrer">Voir sur Google Books ${icon("external")}</a>` : ""
     }</span>`;
   li.querySelector("a")?.addEventListener("click", (e) => e.stopPropagation());
   li.addEventListener("click", () => {

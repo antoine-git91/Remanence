@@ -1,8 +1,9 @@
+import { icon } from "./icons.js";
 // Libellés, formats et petites fonctions sans effet sur la page.
 
 export const STATUS_LABELS = { en_cours: "En cours", a_voir: "À découvrir", termine: "Terminé" };
 export const statusLabel = (status) => STATUS_LABELS[status] || status || "";
-export const stars = (rating) => (rating > 0 ? "★".repeat(Math.min(rating, 5)) : "");
+export const stars = (rating) => (rating > 0 ? icon("star").repeat(Math.min(rating, 5)) : "");
 
 // D1 enregistre les dates en UTC, sous la forme "AAAA-MM-JJ HH:MM:SS".
 export function formatDate(value) {

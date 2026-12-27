@@ -1,4 +1,5 @@
 // Citation photographiée : Gemini recopie le passage, tu le relis avant de l'ajouter.
+import { setIcon } from "../icons.js";
 import { fetchJson } from "../api.js";
 import { state } from "../state.js";
 import { notify } from "../ui.js";
@@ -44,7 +45,7 @@ input.addEventListener("change", async () => {
     notify(err.message, true);
   } finally {
     button.disabled = false;
-    button.textContent = "📷 Photographier une citation";
+    setIcon(button, "camera", "Photographier une citation");
   }
 });
 

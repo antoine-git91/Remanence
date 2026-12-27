@@ -13,7 +13,9 @@ const recoButton = document.getElementById("btn-reco");
 
 export function renderReco() {
   const panel = document.getElementById("reco-panel");
-  panel.classList.toggle("hidden", state.showProfile || state.view !== "a_voir");
+  const visible = !state.showProfile && state.view === "a_voir";
+  panel.classList.toggle("hidden", !visible);
+  recoButton.classList.toggle("hidden", !visible);
   const universe = state.universe;
   const box = reco[universe];
   recoButton.disabled = recoRunning;

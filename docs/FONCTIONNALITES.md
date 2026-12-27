@@ -16,6 +16,9 @@ Le formulaire change selon qu'il s'agit d'un film ou d'un livre.
 ## Onglet « En cours » vide
 Trois titres de la liste « À découvrir » à commencer d'un toucher (ou, si elle est vide, photo, recherche et propositions), la dernière œuvre terminée et une ancienne réflexion avec sa couverture, à débattre d'un toucher avec le coach.
 
+## Filtres des « Terminés »
+Recherche par titre, auteur ou réalisateur, genre et note minimale. Les filtres validés s'affichent en étiquettes qu'on retire d'un toucher. Ils sont propres à Films et à Livres, et s'effacent au rechargement.
+
 ## Relances du coach
 - **Fin d'une œuvre :** quand un film ou un livre passe en « Terminé », un bandeau propose d'en parler avec le coach.
 - **Livre à l'arrêt :** sans mise à jour depuis 7 jours, le coach pose une question vers 19 h (heure de Paris). Une seule relance par soir, une par livre et par semaine, deux au maximum sans réponse.

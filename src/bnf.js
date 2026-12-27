@@ -97,4 +97,6 @@ export function searchBnf(fields, limit = 6) {
   return query([...criteria, 'bib.doctype any "a"'].join(" and "), limit);
 }
 export const searchBnfByAuthor = (name) => query(`bib.author all "${clean(name)}" and bib.doctype any "a"`, 25);
-export const bnfByIsbn = async (isbn) => (await query(`bib.isbn all "${clean(isbn)}"`, 1))[0] || null;
+// Les notices écrivent l'ISBN avec des tirets : la recherche « floue » accepte les chiffres seuls (EAN, ISBN 13 ou 10).
+export const bnfByIsbn = async (isbn) =>
+  (await query(`bib.fuzzyISBN all "${clean(isbn)}" or bib.ean all "${clean(isbn)}"`, 1))[0] || null;

@@ -83,7 +83,7 @@ function show(nodes, message = "") {
   list.innerHTML = nodes.length ? "" : "<li>Aucun résultat.</li>";
   list.append(...nodes);
   notice.textContent = message;
-  if (nodes.length) (message ? notice : list).scrollIntoView({ block: "nearest", behavior: "smooth" });
+  if (nodes.length || message) (message ? notice : list).scrollIntoView({ block: "nearest", behavior: "smooth" });
 }
 
 // --- Films ---
@@ -237,7 +237,13 @@ async function searchBooks() {
   let books;
   let message = "";
   if (isbn) {
-    books = [{ ...(await fetchJson(`/api/books/isbn?isbn=${isbn}`)), source: "Édition exacte" }];
+    try {
+      books = [{ ...(await fetchJson(`/api/books/isbn?isbn=${isbn}`)), source: "Édition exacte" }];
+    } catch (err) {
+      // Livre récent ou petite maison : le dire clairement, avec la marche à suivre.
+      if (!el("work-isbn").value) el("work-isbn").value = isbn;
+      return show([], `${err.message}. Cherche par titre et auteur, ou remplis la fiche à la main (l'ISBN s'y garde).`);
+    }
   } else {
     const data = await fetchJson(`/api/books/search?${new URLSearchParams({ q, author, publisher, year })}`);
     books = seriesOrder(data.results || []);

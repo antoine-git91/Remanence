@@ -12,10 +12,11 @@ import { gemini } from "./routes/gemini.js";
 import { push } from "./routes/push.js";
 import { reflections } from "./routes/reflections.js";
 import { tmdb } from "./routes/tmdb.js";
-import { works } from "./routes/works.js";
+import { completeWork, works } from "./routes/works.js";
 
 const DATA_ROUTES = {
   "/api/works": works,
+  "/api/works/complete": completeWork,
   "/api/reflections": reflections,
   "/api/coach": coach,
   "/api/dismissed": dismissed,

@@ -2,6 +2,7 @@
 import { fetchJson } from "../api.js";
 import { addUniverseSelect, modalAdd } from "../dom.js";
 import { filmSaga } from "./enrich.js";
+import { filmExtras } from "./film-extra.js";
 import { detectComic, findMissingCover, offerCover, showCover } from "./form.js";
 import { state } from "../state.js";
 import { notify } from "../ui.js";
@@ -170,7 +171,8 @@ async function pickFilm(movie, year) {
   if (!el("work-id").value && !preset.run) fillSeries({});
   el("work-title").value = movie.title;
   el("work-year").value = year;
-  el("work-synopsis").value = movie.overview || "";
+  // En modification, un synopsis vide chez TMDb n'efface pas celui qu'on a.
+  if (!el("work-id").value || movie.overview) el("work-synopsis").value = movie.overview || "";
   el("work-tmdb-id").value = movie.id;
   el("work-tmdb-url").value = `https://www.themoviedb.org/movie/${movie.id}`;
   el("work-poster-url").value = movie.poster_path ? `https://image.tmdb.org/t/p/w500${movie.poster_path}` : "";
@@ -186,6 +188,14 @@ async function pickFilm(movie, year) {
     el("work-genre").value = (details.genres || []).map((g) => g.name).join(", ");
     const saga = await filmSaga(details);
     if (saga && el("work-tmdb-id").value === String(movie.id) && !el("work-series").value) fillSeries(saga);
+    if (el("work-synopsis").value && el("work-poster-url").value) return;
+    const extras = await filmExtras(movie.id);
+    if (el("work-tmdb-id").value !== String(movie.id)) return;
+    if (!el("work-synopsis").value) el("work-synopsis").value = extras.synopsis;
+    if (!el("work-poster-url").value && extras.posterUrl) {
+      el("work-poster-url").value = extras.posterUrl;
+      showCover();
+    }
   } catch {
     notify("Réalisateur, durée et genre introuvables, à saisir à la main", true);
   }

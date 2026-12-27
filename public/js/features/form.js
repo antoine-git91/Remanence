@@ -1,5 +1,5 @@
 // Formulaire d'ajout et de modification, couverture et ISBN.
-import { fetchJson, saveWork } from "../api.js";
+import { readJsonSafe, saveWork } from "../api.js";
 import { addUniverseSelect, booksResultsEl, booksSearchBlock, modalAdd, tmdbResultsEl, tmdbSearchBlock } from "../dom.js";
 import { openDetail } from "./detail.js";
 import { loadWorks } from "../library.js";
@@ -64,29 +64,6 @@ document.getElementById("work-cover").addEventListener("change", async (e) => {
   }
 });
 
-document.getElementById("btn-isbn").addEventListener("click", async () => {
-  const isbn = document.getElementById("work-isbn").value.trim();
-  if (!isbn) return;
-  try {
-    const book = await fetchJson(`/api/books/isbn?isbn=${encodeURIComponent(isbn)}`);
-    const fill = (id, value) => {
-      if (value) document.getElementById(id).value = value;
-    };
-    fill("work-title", book.title);
-    fill("creator-author", book.author);
-    fill("work-publisher", book.publisher);
-    fill("work-year", book.year);
-    fill("work-total", book.pages);
-    fill("work-genre", book.genre);
-    fill("work-poster-url", book.posterUrl);
-    fill("work-tmdb-url", book.sourceUrl);
-    showCover();
-    notify("Édition trouvée");
-  } catch (err) {
-    notify(err.message, true);
-  }
-});
-
 document.getElementById("form-add-work").addEventListener("submit", async (e) => {
   e.preventDefault();
   try {
@@ -139,6 +116,22 @@ document.getElementById("form-add-work").addEventListener("submit", async (e) =>
   }
 });
 
+document.getElementById("btn-delete-work").addEventListener("click", async () => {
+  const work = state.allWorks.find((w) => w.id === document.getElementById("work-id").value);
+  if (!work || !confirm(`Supprimer « ${work.title} » ?`)) return;
+  try {
+    const res = await fetch(`/api/works?id=${encodeURIComponent(work.id)}`, { method: "DELETE" });
+    const data = await readJsonSafe(res);
+    if (!res.ok) throw new Error(data?.error || "Erreur suppression");
+    state.returnToId = null; // la fiche supprimée ne doit pas se rouvrir
+    modalAdd.close();
+    notify("Œuvre supprimée");
+    await loadWorks();
+  } catch (err) {
+    notify(err.message, true);
+  }
+});
+
 document.getElementById("btn-cancel-edit").addEventListener("click", () => modalAdd.close());
 
 // Annuler, ✕ ou Échap : on revient à la fiche sans rien changer.
@@ -172,6 +165,7 @@ function toggleSearchBlocks() {
   document.getElementById("work-format").placeholder = isFilm ? "Ex : Blu-ray, 4K, streaming" : "Ex : Poche, Grand format";
 
   const editing = Boolean(document.getElementById("work-id").value);
+  document.getElementById("btn-delete-work").classList.toggle("hidden", !editing);
   document.getElementById("modal-add-title").textContent =
     `${editing ? "Modifier le" : "Ajouter un"} ${isFilm ? "film" : "livre"}`;
 }

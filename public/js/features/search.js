@@ -6,10 +6,36 @@ import { escapeHtml } from "../utils.js";
 import { notify } from "../ui.js";
 
 // --- Recherche Films (TMDb) ---
-document.getElementById("btn-tmdb-search").addEventListener("click", async () => {
+// Affiche l'attente et bloque les doubles envois.
+async function searching(buttonId, list, run) {
+  const button = document.getElementById(buttonId);
+  if (button.disabled) return;
+  button.disabled = true;
+  list.innerHTML = `<li class="searching"><span class="import__spinner" aria-hidden="true"></span>Recherche en cours…</li>`;
+  try {
+    await run();
+  } finally {
+    button.disabled = false;
+  }
+}
+
+// La touche Entrée du clavier lance la recherche.
+function onSearch(buttonId, inputId, handler) {
+  document.getElementById(buttonId).addEventListener("click", handler);
+  document.getElementById(inputId).addEventListener("keydown", (e) => {
+    if (e.key !== "Enter") return;
+    e.preventDefault();
+    handler();
+  });
+}
+
+onSearch("btn-tmdb-search", "tmdb-query", () => {
   const q = document.getElementById("tmdb-query").value.trim();
   if (!q) return;
-  tmdbResultsEl.innerHTML = "<li>Recherche...</li>";
+  searching("btn-tmdb-search", tmdbResultsEl, () => searchFilms(q));
+});
+
+async function searchFilms(q) {
   try {
     const res = await fetch(`/api/tmdb/search/movie?query=${encodeURIComponent(q)}`);
     const data = await readJsonSafe(res);
@@ -59,7 +85,7 @@ document.getElementById("btn-tmdb-search").addEventListener("click", async () =>
     tmdbResultsEl.innerHTML = "";
     notify(err.message || "Erreur TMDb", true);
   }
-});
+}
 
 // --- Recherche Livres (Open Library et BnF) ---
 // Nouvel ajout : le résultat remplit la fiche. Modification : il ne comble que les champs vides.
@@ -86,14 +112,44 @@ function pickBook(book) {
     showCover();
   }
 }
-document.getElementById("btn-books-search").addEventListener("click", async () => {
+// Un ISBN (10 ou 13 caractères, c'est aussi le code-barres) désigne une édition précise.
+function asIsbn(q) {
+  const code = q.replace(/[\s-]/g, "");
+  return /^(\d{13}|\d{9}[\dXx])$/.test(code) ? code : "";
+}
+
+function searchBooks() {
   const q = document.getElementById("books-query").value.trim();
   if (!q) return;
-  booksResultsEl.innerHTML = "<li>Recherche...</li>";
+  searching("btn-books-search", booksResultsEl, () => fetchBooks(q));
+}
+
+onSearch("btn-books-search", "books-query", searchBooks);
+
+// Lecture du code-barres par photo, quand le navigateur sait le faire (Chrome sur Android).
+if ("BarcodeDetector" in window) document.getElementById("btn-scan").classList.remove("hidden");
+document.getElementById("scan-input").addEventListener("change", async (e) => {
+  const file = e.target.files?.[0];
+  e.target.value = "";
+  if (!file) return;
   try {
-    const res = await fetch(`/api/books/search?q=${encodeURIComponent(q)}`);
-    const data = await readJsonSafe(res);
+    const detector = new BarcodeDetector({ formats: ["ean_13"] });
+    const [code] = await detector.detect(await createImageBitmap(file));
+    if (!code) return notify("Code-barres illisible : rapproche-toi, ou tape les chiffres", true);
+    document.getElementById("books-query").value = code.rawValue;
+    searchBooks();
+  } catch {
+    notify("Lecture impossible : tape les chiffres sous le code-barres", true);
+  }
+});
+
+async function fetchBooks(q) {
+  try {
+    const isbn = asIsbn(q);
+    const res = await fetch(isbn ? `/api/books/isbn?isbn=${isbn}` : `/api/books/search?q=${encodeURIComponent(q)}`);
+    let data = await readJsonSafe(res);
     if (!res.ok) throw new Error(data?.error || "Erreur recherche livres");
+    if (isbn) data = { results: [{ ...data, source: "Édition exacte" }] };
 
     booksResultsEl.innerHTML = "";
     if (!data.results?.length) {
@@ -117,4 +173,4 @@ document.getElementById("btn-books-search").addEventListener("click", async () =
     booksResultsEl.innerHTML = "";
     notify(err.message || "Erreur recherche livres", true);
   }
-});
+}

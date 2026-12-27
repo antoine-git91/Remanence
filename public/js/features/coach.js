@@ -4,7 +4,7 @@ import { coachMessagesEl } from "../dom.js";
 import { showDetailTab } from "./detail.js";
 import { state } from "../state.js";
 import { notify } from "../ui.js";
-import { parseMeta } from "../utils.js";
+import { daysSince, finishAge, parseMeta } from "../utils.js";
 
 // --- Coach Gemini cadré ---
 export async function loadCoach(workId) {
@@ -18,6 +18,7 @@ export async function loadCoach(workId) {
     if (state.activeWork?.id !== workId) return;
     coachMessagesEl.innerHTML = "";
     for (const m of messages) appendCoachBubble(m.role, m.content);
+    showThinking(workId);
   } catch (err) {
     notify(err.message, true);
   }
@@ -34,6 +35,21 @@ function appendCoachBubble(role, text) {
 const COACH_HISTORY_LIMIT = 20;
 const pendingCoach = new Set();
 
+// Tant que la réponse se prépare : trois points dans la discussion, envoi et raccourcis grisés.
+function showThinking(workId) {
+  if (state.activeWork?.id !== workId) return;
+  const busy = pendingCoach.has(workId);
+  for (const button of document.querySelectorAll("#form-coach button, [data-ask]")) button.disabled = busy;
+  coachMessagesEl.querySelector(".msg--typing")?.remove();
+  if (!busy) return;
+  const bubble = document.createElement("div");
+  bubble.className = "msg msg--model msg--typing";
+  bubble.setAttribute("role", "status");
+  bubble.innerHTML = "Je réfléchis<i></i><i></i><i></i>";
+  coachMessagesEl.appendChild(bubble);
+  coachMessagesEl.scrollTop = coachMessagesEl.scrollHeight;
+}
+
 function buildCoachInstruction(work, notes = [], opening = "") {
   const { creators, year } = parseMeta(work);
   const by = [creators.director, creators.author].filter(Boolean).join(", ");
@@ -43,7 +59,11 @@ function buildCoachInstruction(work, notes = [], opening = "") {
 
   let rule;
   if (work.status === "termine") {
-    rule = "L'utilisateur a terminé l'œuvre : tu peux discuter de l'ensemble, mais ne révèle rien des suites, préquelles ou autres œuvres liées.";
+    const days = daysSince(parseMeta(work).finishedAt);
+    rule =
+      "L'utilisateur a terminé l'œuvre : tu peux discuter de l'ensemble, mais ne révèle rien des suites, préquelles ou autres œuvres liées. " +
+      "N'affirme aucun détail de l'intrigue dont tu n'es pas certain : pars de ce que l'utilisateur dit." +
+      (days > 30 ? ` Il l'a terminée il y a environ ${finishAge(days)} : ses souvenirs sont partiels, ne l'interroge pas sur des détails précis.` : "");
   } else if (progress <= 0) {
     rule = "L'utilisateur n'a pas commencé l'œuvre : limite-toi à la prémisse publique et aux thèmes généraux, sans aucun élément d'intrigue.";
   } else {
@@ -109,6 +129,7 @@ document.getElementById("form-coach").addEventListener("submit", async (e) => {
   input.value = "";
   pendingCoach.add(work.id);
   appendCoachBubble("user", text);
+  showThinking(work.id);
 
   try {
     const history = await fetchJson(`/api/coach?workId=${encodeURIComponent(work.id)}`);
@@ -132,8 +153,11 @@ document.getElementById("form-coach").addEventListener("submit", async (e) => {
     if (state.activeWork?.id === work.id) await loadCoach(work.id);
   } catch (err) {
     notify(err.message, true);
+    // Le message non traité revient dans la zone de saisie.
+    if (state.activeWork?.id === work.id && !input.value) input.value = text;
   } finally {
     pendingCoach.delete(work.id);
+    showThinking(work.id);
   }
 });
 

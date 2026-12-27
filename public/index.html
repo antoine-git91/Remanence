@@ -66,11 +66,16 @@
       <div class="import__head">
         <div class="import__text">
           <p id="finish-title" class="import__title"></p>
-          <p class="muted">Ton coach aimerait avoir ton avis à chaud.</p>
+          <p id="finish-sub" class="muted"></p>
         </div>
         <button id="finish-close" class="btn btn--ghost" type="button" aria-label="Plus tard">✕</button>
       </div>
+      <div id="finish-stars" class="finish__stars" role="group" aria-label="Ta note">
+        <button type="button" data-rating="1" aria-label="1 sur 5">☆</button><button type="button" data-rating="2" aria-label="2 sur 5">☆</button><button type="button" data-rating="3" aria-label="3 sur 5">☆</button><button type="button" data-rating="4" aria-label="4 sur 5">☆</button><button type="button" data-rating="5" aria-label="5 sur 5">☆</button>
+      </div>
+      <div id="finish-starters" class="chips"></div>
       <button id="finish-talk" class="btn btn--primary" type="button">En parler</button>
+      <button id="finish-series" class="btn hidden" type="button"></button>
     </section>
 
     <div id="toolbar" class="toolbar">

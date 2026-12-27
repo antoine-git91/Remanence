@@ -1,31 +1,129 @@
-// Quand une œuvre vient d'être terminée, le coach propose d'en parler à chaud.
-import { fetchJson } from "../api.js";
+// Une œuvre passe en Terminé : le coach propose d'en parler, avec des mots adaptés à son ancienneté.
+import { fetchJson, saveWork } from "../api.js";
+import { askCoach } from "./coach.js";
 import { openDetail } from "./detail.js";
+import { openSeries, seriesKey } from "./series.js";
+import { loadWorks } from "../library.js";
 import { state } from "../state.js";
 import { notify } from "../ui.js";
+import { daysSince, finishAge, parseMeta, toPayload } from "../utils.js";
 
-const banner = document.getElementById("finish-banner");
+const el = (id) => document.getElementById(id);
+const banner = el("finish-banner");
 let finished = null;
 
-const question = (work) =>
-  `Tu viens de ${work.universe === "film" ? "voir" : "terminer"} « ${work.title} ». ` +
-  "À chaud, qu'est-ce qui te reste : une scène, une idée, un personnage, ou une gêne ?";
+// Ce que le bandeau et le coach disent, selon le temps écoulé depuis la fin.
+function wording(work, date) {
+  const film = work.universe === "film";
+  const title = `« ${work.title} »`;
+  const seen = film ? "vu" : "lu";
+  const days = daysSince(date);
+  const recent = [film ? "Un truc m'a marqué pendant le film" : "Un truc m'a marqué dans ce livre", "La fin me travaille", "Ça m'a déçu"];
+  const old = ["Une image m'est restée", "J'ai presque tout oublié", "Mon avis a changé depuis"];
+
+  if (days === null) {
+    return {
+      title: `Tu as déjà ${seen} ${title}`,
+      sub: "Qu'est-ce qu'il t'en reste ?",
+      opening: `Tu as déjà ${seen} ${title}. Qu'est-ce qu'il t'en reste : une scène, une idée, un personnage ?`,
+      starters: old,
+    };
+  }
+  if (days <= 1) {
+    const done = film ? "voir" : "terminer";
+    return {
+      title: `Tu viens de ${done} ${title}`,
+      sub: "À chaud, qu'est-ce qui te reste ?",
+      opening: `Tu viens de ${done} ${title}. À chaud, qu'est-ce qui te reste : une scène, une idée, un personnage, ou une gêne ?`,
+      starters: recent,
+    };
+  }
+  const age = finishAge(days);
+  if (days <= 30) {
+    return {
+      title: `${title}, ${seen} il y a ${age}`,
+      sub: "Qu'est-ce qui te revient encore ?",
+      opening: `Ça fait ${age} que tu as ${seen} ${title}. Qu'est-ce qui te revient encore ?`,
+      starters: recent,
+    };
+  }
+  return {
+    title: `Tu as ${seen} ${title} il y a ${age}`,
+    sub: days < 365 ? "Avec le recul, qu'est-ce qui a tenu ?" : "Ce qui reste après tout ce temps compte souvent le plus.",
+    opening:
+      days < 365
+        ? `Tu as ${seen} ${title} il y a ${age}. Avec le recul, qu'est-ce qui a tenu : une scène, une idée, un personnage ?`
+        : `Il y a ${age} que tu as ${seen} ${title}. Quelle est la première chose qui te revient : une image, une phrase, une impression ?`,
+    starters: old,
+  };
+}
+
+// L'œuvre enregistrée fait foi : la date du jour est ajoutée côté serveur.
+const current = () => state.allWorks.find((w) => w.id === finished?.id);
+function dateOf(work, detail) {
+  const saved = work ? parseMeta(work).finishedAt : undefined;
+  const date = saved ?? detail?.finishedAt;
+  return date === undefined ? new Intl.DateTimeFormat("fr-CA").format(new Date()) : date;
+}
+
+function showStars(rating) {
+  for (const star of el("finish-stars").children) {
+    const on = Number(star.dataset.rating) <= rating;
+    star.textContent = on ? "★" : "☆";
+    star.setAttribute("aria-pressed", String(Number(star.dataset.rating) === rating));
+  }
+}
 
 document.addEventListener("work-finished", (e) => {
   finished = e.detail;
-  document.getElementById("finish-title").textContent =
-    `Tu viens de ${finished.universe === "film" ? "voir" : "terminer"} « ${finished.title} »`;
+  const work = current();
+  const words = wording(finished, dateOf(work, finished));
+  el("finish-title").textContent = words.title;
+  el("finish-sub").textContent = words.sub;
+  showStars(work ? parseMeta(work).rating : Number(finished.rating) || 0);
+
+  el("finish-starters").replaceChildren(
+    ...words.starters.map((text) => {
+      const button = Object.assign(document.createElement("button"), { type: "button", className: "btn", textContent: text });
+      button.addEventListener("click", () => open(text));
+      return button;
+    })
+  );
+  el("finish-series").classList.toggle("hidden", !work || !seriesKey(work));
+  el("finish-series").textContent = `📚 Voir ${finished.universe === "film" ? "la saga" : "la série"}`;
   banner.classList.remove("hidden");
 });
 
-document.getElementById("finish-close").addEventListener("click", () => banner.classList.add("hidden"));
+el("finish-close").addEventListener("click", () => banner.classList.add("hidden"));
+
+el("finish-stars").addEventListener("click", async (e) => {
+  const rating = Number(e.target.dataset.rating);
+  const work = current();
+  if (!rating || !work) return;
+  try {
+    await saveWork({ ...toPayload(work), rating });
+    showStars(rating);
+    await loadWorks();
+  } catch (err) {
+    notify(err.message, true);
+  }
+});
+
+el("finish-series").addEventListener("click", () => {
+  const work = current();
+  if (!work) return;
+  banner.classList.add("hidden");
+  openSeries(seriesKey(work));
+});
 
 // Ouvre le coach sur une œuvre. La question d'ouverture n'est ajoutée qu'à une discussion vide,
 // sauf juste après la fin (`fresh`), où elle relance aussi une discussion en cours de lecture.
 export async function talkAbout(work, fresh = false) {
-  const opening = fresh
-    ? question(work)
-    : `Avec le recul, qu'est-ce qui te reste de « ${work.title} » : une scène, une idée, un personnage, ou une gêne ?`;
+  const meta = parseMeta(work);
+  const opening =
+    work.status === "termine"
+      ? wording(work, meta.finishedAt ?? "").opening
+      : `Avec le recul, qu'est-ce qui te reste de « ${work.title} » : une scène, une idée, un personnage, ou une gêne ?`;
   try {
     const history = await fetchJson(`/api/coach?workId=${encodeURIComponent(work.id)}`);
     if (!history.length || (fresh && history.at(-1).content !== opening)) {
@@ -35,16 +133,21 @@ export async function talkAbout(work, fresh = false) {
         body: JSON.stringify({ workId: work.id, role: "model", content: opening }),
       });
     }
-    if (document.getElementById("modal-detail").open) document.getElementById("modal-detail").close();
-    openDetail(work, "coach");
+    if (el("modal-detail").open) el("modal-detail").close();
+    await openDetail(work, "coach");
+    return true;
   } catch (err) {
     notify(err.message, true);
+    return false;
   }
 }
 
-document.getElementById("finish-talk").addEventListener("click", () => {
-  const work = state.allWorks.find((w) => w.id === finished?.id);
+// « En parler », ou une amorce qui sert de première réponse.
+async function open(starter) {
+  const work = current();
   if (!work) return notify("Œuvre introuvable", true);
   banner.classList.add("hidden");
-  talkAbout(work, true);
-});
+  if ((await talkAbout(work, true)) && starter && state.activeWork?.id === work.id) askCoach(starter);
+}
+
+el("finish-talk").addEventListener("click", () => open());

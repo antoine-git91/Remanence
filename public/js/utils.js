@@ -32,6 +32,21 @@ export function parseMeta(work) {
   }
 }
 
+// Jours écoulés depuis une date « AAAA-MM-JJ » ; null si elle est inconnue.
+export function daysSince(date) {
+  if (!date) return null;
+  const today = new Intl.DateTimeFormat("fr-CA").format(new Date());
+  const days = Math.round((Date.parse(today) - Date.parse(date)) / 86400000);
+  return Number.isNaN(days) ? null : Math.max(0, days);
+}
+
+export function finishAge(days) {
+  if (days <= 30) return `${days} jour${days > 1 ? "s" : ""}`;
+  if (days < 365) return `${Math.min(11, Math.max(1, Math.round(days / 30)))} mois`;
+  const years = Math.floor(days / 365.25) || 1;
+  return `${years} an${years > 1 ? "s" : ""}`;
+}
+
 export const normalize = (text) =>
   String(text || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 

@@ -1,5 +1,7 @@
 // Point d'entrée du worker : contrôle d'accès puis aiguillage vers les routes.
 import { checkAccess } from "./auth.js";
+import { account } from "./routes/account.js";
+import { ensureSchema } from "./users.js";
 import { isEveningInParis, sendNudge } from "./relances.js";
 import { backup } from "./routes/backup.js";
 import { booksByAuthor, searchBooks } from "./routes/books-search.js";
@@ -29,9 +31,10 @@ export default {
     const path = url.pathname;
 
     try {
-      const refusal = await checkAccess(request, env);
+      const { refusal, user } = await checkAccess(request, env);
       if (refusal) return refusal;
 
+      if (path === "/api/me" || path === "/api/users") return await account(request, env, url, path, user);
       if (path === "/api/ping") return Response.json({ ok: true, worker: "remanence-back" });
       if (path.startsWith("/api/tmdb/")) return await tmdb(request, env, url, path);
       if (path === "/api/books/isbn" && request.method === "GET") return await bookByIsbn(url);
@@ -40,14 +43,19 @@ export default {
       if (path === "/api/gemini" && request.method === "POST") return await gemini(request, env);
 
       if (path === "/api/export" || path === "/api/import") {
-        const response = await backup(request, env, path);
+        await ensureSchema(env);
+        const response = await backup(request, env, path, user);
         if (response) return response;
       }
 
-      if (path === "/api/push" || path.startsWith("/api/push/")) return await push(request, env, path);
+      if (path === "/api/push" || path.startsWith("/api/push/")) {
+        await ensureSchema(env);
+        return await push(request, env, path, user);
+      }
 
       if (Object.hasOwn(DATA_ROUTES, path)) {
-        const response = await DATA_ROUTES[path](request, env, url);
+        await ensureSchema(env);
+        const response = await DATA_ROUTES[path](request, env, url, user);
         if (response) return response;
       }
 

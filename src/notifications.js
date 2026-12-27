@@ -22,10 +22,14 @@ export async function vapidKeys(env) {
   return JSON.parse(row.value);
 }
 
-// Renvoie le nombre d'appareils qui ont accepté la notification.
-export async function notifyDevices(env, message) {
+// Aux appareils d'un compte ("" : le propriétaire). Renvoie le nombre d'appareils qui ont accepté.
+export async function notifyDevices(env, message, userId = "") {
   const keys = await vapidKeys(env);
-  const { results } = await env.DB.prepare("SELECT * FROM push_subscriptions").all();
+  const { results } = await env.DB.prepare(
+    "SELECT * FROM push_subscriptions p WHERE COALESCE((SELECT user_id FROM push_owners o WHERE o.endpoint = p.endpoint), '') = ?"
+  )
+    .bind(userId)
+    .all();
   let sent = 0;
   for (const subscription of results) {
     try {

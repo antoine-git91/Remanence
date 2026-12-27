@@ -23,6 +23,7 @@ export function parseMeta(work) {
       isbn: parsed.isbn || "",
       rating: Number(parsed.rating) || 0,
       series: parsed.series || {},
+      finishedAt: parsed.finishedAt,
     };
   } catch {
     return { creators: {}, year: "", format: "", synopsis: "", genre: "", publisher: "", isbn: "", rating: 0, series: {} };

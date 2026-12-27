@@ -8,7 +8,7 @@ import { loadReflections } from "./reflections.js";
 import { loadWorks } from "../library.js";
 import { state } from "../state.js";
 import { notify } from "../ui.js";
-import { escapeHtml, parseMeta, statusLabel, toPayload } from "../utils.js";
+import { escapeHtml, formatDate, parseMeta, statusLabel, toPayload } from "../utils.js";
 
 // --- Détail & Fiche technique ---
 // Une œuvre « À découvrir » n'a pas encore de note ni de réflexions.
@@ -72,6 +72,7 @@ export async function openDetail(work, tab = "fiche") {
     : "";
   document.getElementById("detail-sheet").innerHTML = `
     ${seriesLine}
+    ${work.status === "termine" && meta.finishedAt ? `<div><strong>Terminé le :</strong> ${escapeHtml(formatDate(`${meta.finishedAt} 12:00:00`))}</div>` : ""}
     ${rows.filter(([k]) => !irrelevant.includes(k)).map(([k, v]) => `<div><strong>${k} :</strong> ${v}</div>`).join("")}
     ${meta.synopsis ? `<p class="tech-sheet__synopsis">${escapeHtml(meta.synopsis)}</p>` : ""}
   `;
@@ -92,6 +93,7 @@ export async function openDetail(work, tab = "fiche") {
 
   modalDetail.showModal();
   toggleQuickRating();
+  document.getElementById("btn-quote").classList.toggle("hidden", work.universe !== "livre");
   toggleReflectionsTab(work.status);
   showDetailTab(hasStarted(work.status) || tab !== "reflexions" ? tab : "fiche");
   await Promise.all([loadReflections(work.id), loadCoach(work.id)]);

@@ -3,6 +3,7 @@ import { loadWorks } from "./library.js";
 import { openDetail } from "./features/detail.js";
 import { state } from "./state.js";
 import "./features/finished.js";
+import "./features/quote.js";
 import "./features/stats.js";
 import "./features/journal.js";
 import "./features/reco.js";

@@ -4,7 +4,7 @@ import { loadWorks } from "../library.js";
 import { openGroup } from "./series.js";
 import { state } from "../state.js";
 import { notify } from "../ui.js";
-import { statusLabel, toPayload } from "../utils.js";
+import { parseMeta, statusLabel, toPayload } from "../utils.js";
 
 const HOLD_MS = 500;
 const selected = new Set();
@@ -130,7 +130,8 @@ el("selection-status").addEventListener("change", (e) => {
   e.target.value = "";
   if (!status) return;
   applyToSelection(
-    (work) => saveWork({ ...toPayload(work), status }),
+    // Changement groupé : sans date connue, on n'en invente pas.
+    (work) => saveWork({ ...toPayload(work), status, finishedAt: parseMeta(work).finishedAt || "" }),
     (what, s) => `${what} passée${s} en « ${statusLabel(status)} »`
   );
 });

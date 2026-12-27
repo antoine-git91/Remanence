@@ -179,7 +179,8 @@ el("import-body").addEventListener("submit", async (e) => {
     });
     try {
       const work = await enrich(item);
-      await saveWork({ ...work, status, progress: 0, total: work.total || 0 });
+      // Import en lot : on ne devine pas quand ces œuvres ont été terminées.
+      await saveWork({ ...work, status, progress: 0, total: work.total || 0, finishedAt: "" });
       universe = work.universe;
       added += 1;
       // Décochée et grisée : un nouvel essai ne créera pas de doublon.

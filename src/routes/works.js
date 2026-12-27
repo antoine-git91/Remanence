@@ -1,3 +1,12 @@
+// Date « Terminé le » : "" = inconnue et laissée ainsi ; non précisée = celle du passage en Terminé.
+async function finishDate(env, work) {
+  if (work.status !== "termine") return undefined;
+  if (typeof work.finishedAt === "string") return work.finishedAt;
+  const prior = work.id ? await env.DB.prepare("SELECT status, data_json FROM works WHERE id = ?").bind(work.id).first() : null;
+  if (prior?.status === "termine") return JSON.parse(prior.data_json || "{}").finishedAt;
+  return new Intl.DateTimeFormat("fr-CA", { timeZone: "Europe/Paris" }).format(new Date());
+}
+
 // Œuvres. Renvoie undefined si la méthode n'est pas prise en charge.
 export async function works(request, env, url) {
   if (request.method === "GET") {
@@ -11,6 +20,7 @@ export async function works(request, env, url) {
   if (request.method === "POST") {
     const work = await request.json();
     const id = work.id || crypto.randomUUID();
+    const finishedAt = await finishDate(env, work);
     await env.DB.prepare(
       `INSERT INTO works (id, universe, title, status, tmdb_id, tmdb_url, poster_url, progress, total, data_json, updated_at)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
@@ -30,7 +40,7 @@ export async function works(request, env, url) {
         work.posterUrl || null,
         Number(work.progress) || 0,
         Number(work.total) || 0,
-        JSON.stringify({ ...work, id, posterUrl: undefined })
+        JSON.stringify({ ...work, id, posterUrl: undefined, finishedAt })
       )
       .run();
     return Response.json({ ok: true, id });

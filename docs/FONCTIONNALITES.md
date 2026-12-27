@@ -28,6 +28,15 @@ Un appui long (ou un clic droit) sur une carte active la sélection : cocher, «
 ## Séries et sagas
 Deux tomes ou plus d'une même série dans un onglet forment une pile ; un tome seul affiche « 📚 Série · n° ». La vue de la série montre tous les tomes, leur statut et ceux qui manquent. Regroupement : depuis la sélection multiple, ou par le champ « Série » de la fiche. « 📚 Repérer les séries » (Terminés et À découvrir) demande à Gemini de proposer des regroupements, à vérifier un par un. Pour un film ajouté par la recherche ou la photo, la saga vient de TMDb.
 
+## Citations photographiées
+Dans les réflexions d'un livre, « 📷 Photographier une citation » : Gemini recopie le passage surligné (ou le paragraphe principal) ; tu le relis avant de l'ajouter.
+
+## Bilan annuel
+Dans le profil, une carte par année : films et livres terminés, pages, minutes, genres, coups de cœur et réflexions. La date « Terminé le » est enregistrée au passage en Terminé et modifiable. Les imports et changements groupés n'en inventent pas : ces œuvres sont listées « Sans date ».
+
+## Sauvegarde
+Dans le profil : « Sauvegarder » télécharge un fichier (œuvres, réflexions, discussions) ; « Restaurer » ajoute ce qui manque, sans écraser ni supprimer.
+
 ## Relances du coach
 - **Fin d'une œuvre :** quand un film ou un livre passe en « Terminé », un bandeau propose d'en parler avec le coach.
 - **Livre à l'arrêt :** sans mise à jour depuis 7 jours, le coach pose une question vers 19 h (heure de Paris). Une seule relance par soir, une par livre et par semaine, deux au maximum sans réponse.

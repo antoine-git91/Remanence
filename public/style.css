@@ -448,3 +448,11 @@ input, select, textarea {
 .group-list li { display: flex; align-items: center; gap: 0.6rem; }
 .group-list span { flex: 1; min-width: 0; }
 .group-list input { width: 5rem; }
+
+/* Bilans annuels */
+.years { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 0.6rem; }
+.year strong { font-size: 1.4rem; color: var(--accent); }
+.year__block { display: flex; flex-direction: column; gap: 0.4rem; }
+.year__block h3 { margin: 0.5rem 0 0; font-size: 1rem; }
+.year__note { margin: 0; white-space: pre-line; }
+.year__note small { display: block; }

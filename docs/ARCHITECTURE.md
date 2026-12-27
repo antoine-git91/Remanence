@@ -29,6 +29,7 @@ public/                 site (servi tel quel)
       filters.js        filtres des « Terminés »
       selection.js      sélection multiple
       series.js         séries, piles et regroupement
+      series-finder.js  propositions de regroupement
       finished.js       invitation du coach après une œuvre terminée
 src/                    worker
   index.js              aiguillage

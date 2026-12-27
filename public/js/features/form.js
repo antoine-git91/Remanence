@@ -221,7 +221,7 @@ export function openAddModal(data = {}) {
   // En modification, la recherche est déjà remplie avec l'œuvre.
   const query = data.id ? `${data.title} ${data.creators?.author || ""}`.trim() : data.search || "";
   document.getElementById("books-query").value = query;
-  document.getElementById("tmdb-query").value = data.id ? data.title : "";
+  document.getElementById("tmdb-query").value = data.id ? data.title : data.search || "";
   modalAdd.showModal();
 }
 

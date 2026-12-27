@@ -16,6 +16,43 @@ export function showCover() {
   else preview.removeAttribute("src");
 }
 
+function setCover(src) {
+  document.getElementById("work-poster-url").value = src;
+  showCover();
+}
+
+// Couverture d'un résultat de recherche, proposée quand la fiche en a déjà une.
+let foundCover = "";
+export function offerCover(src) {
+  const current = document.getElementById("work-poster-url").value;
+  if (!current) return setCover(src);
+  foundCover = src;
+  document.getElementById("btn-use-cover").classList.toggle("hidden", !src || src === current);
+}
+
+document.getElementById("btn-use-cover").addEventListener("click", (e) => {
+  setCover(foundCover);
+  e.target.classList.add("hidden");
+});
+
+document.getElementById("work-cover-url").addEventListener("change", (e) => {
+  const value = e.target.value.trim();
+  if (!value) return;
+  if (!value.startsWith("https://")) return notify("L'adresse doit commencer par https://", true);
+  const probe = new Image();
+  probe.onload = () => setCover(value);
+  probe.onerror = () => notify("Cette adresse ne mène pas à une image", true);
+  probe.src = value;
+});
+
+// Le lien suit le titre saisi.
+document.getElementById("cover-web-search").addEventListener("click", (e) => {
+  const film = addUniverseSelect.value === "film";
+  const words = ["work-title", film ? "creator-director" : "creator-author"].map((id) => document.getElementById(id).value);
+  const q = `${words.join(" ")} ${film ? "affiche film" : "couverture livre"}`.trim();
+  e.currentTarget.href = `https://www.google.com/search?tbm=isch&q=${encodeURIComponent(q)}`;
+});
+
 document.getElementById("work-cover").addEventListener("change", async (e) => {
   const file = e.target.files?.[0];
   if (!file) return;
@@ -166,6 +203,11 @@ export function openAddModal(data = {}) {
   document.getElementById("creator-colorist").value = data.creators?.colorist || "";
   tmdbResultsEl.innerHTML = "";
   booksResultsEl.innerHTML = "";
+  document.getElementById("btn-use-cover").classList.add("hidden");
+  // En modification, la recherche est déjà remplie avec l'œuvre.
+  const query = data.id ? `${data.title} ${data.creators?.author || ""}`.trim() : "";
+  document.getElementById("books-query").value = query;
+  document.getElementById("tmdb-query").value = data.id ? data.title : "";
   modalAdd.showModal();
 }
 

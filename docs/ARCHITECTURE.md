@@ -32,6 +32,7 @@ src/                    worker
   index.js              aiguillage
   auth.js               mot de passe
   book-genre.js         genres des livres
+  bnf.js                catalogue et couvertures de la BnF
   relances.js           relance du coach (cron du soir)
   notifications.js      abonnements et envoi
   webpush.js            signature et chiffrement Web Push

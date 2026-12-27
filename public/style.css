@@ -236,7 +236,7 @@ input, select, textarea {
   list-style: none;
   margin: 0.5rem 0 0;
   padding: 0;
-  max-height: 180px;
+  max-height: 260px;
   overflow-y: auto;
   border: 1px solid var(--border);
   border-radius: 8px;
@@ -400,3 +400,8 @@ input, select, textarea {
 .home__actions .btn { padding: 0.9rem; }
 .home__note { display: grid; grid-template-columns: 48px 1fr; align-items: start; gap: 0.6rem 0.8rem; padding: 0.6rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
 .home__note .btn--primary { grid-column: 1 / -1; }
+
+/* Résultats de recherche de livres */
+.book-result { display: flex; gap: 0.6rem; align-items: center; }
+.book-result img, .book-result__empty { width: 36px; height: 54px; flex: none; object-fit: cover; border-radius: 4px; background: var(--surface-2); }
+.book-result > span:last-child { display: flex; flex-direction: column; min-width: 0; }

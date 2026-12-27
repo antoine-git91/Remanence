@@ -1,10 +1,8 @@
-// Recherche de livres (Open Library).
+// Recherche de livres : Open Library et la BnF en parallèle.
+import { searchBnf } from "../bnf.js";
 import { bookGenre } from "../book-genre.js";
 
-export async function searchBooks(url) {
-  const q = url.searchParams.get("q");
-  if (!q) return Response.json({ error: "Paramètre q manquant" }, { status: 400 });
-
+async function searchOpenLibrary(q) {
   const olUrl = new URL("https://openlibrary.org/search.json");
   olUrl.searchParams.set("q", q);
   olUrl.searchParams.set("limit", "6");
@@ -18,13 +16,10 @@ export async function searchBooks(url) {
       "User-Agent": "Remanence/1.0 (https://remanence-back.louchardantoine.workers.dev)",
     },
   });
-
-  if (!res.ok) {
-    return Response.json({ error: "Erreur Open Library" }, { status: res.status });
-  }
+  if (!res.ok) throw new Error("Erreur Open Library");
 
   const data = await res.json();
-  const items = (data.docs || []).map((doc) => ({
+  return (data.docs || []).map((doc) => ({
     key: doc.key,
     title: doc.title || "",
     author: (doc.author_name || []).join(", "),
@@ -35,7 +30,29 @@ export async function searchBooks(url) {
       : "",
     sourceUrl: doc.key ? `https://openlibrary.org${doc.key}` : "",
     genre: bookGenre(doc.subject),
+    source: "Open Library",
   }));
+}
 
-  return Response.json({ results: items });
+export async function searchBooks(url) {
+  const q = url.searchParams.get("q");
+  if (!q) return Response.json({ error: "Paramètre q manquant" }, { status: 400 });
+
+  const [library, bnf] = await Promise.allSettled([searchOpenLibrary(q), searchBnf(q)]);
+  if (library.status === "rejected" && bnf.status === "rejected") {
+    return Response.json({ error: "Catalogues indisponibles, réessaie plus tard" }, { status: 502 });
+  }
+
+  // Les deux listes en alternance, sans les rééditions identiques.
+  const lists = [library.value || [], bnf.value || []];
+  const seen = new Set();
+  const results = [];
+  for (let i = 0; i < 6; i++) {
+    for (const book of lists.map((list) => list[i]).filter(Boolean)) {
+      const id = [book.source, book.title, book.author, book.publisher].join("|").toLowerCase();
+      if (!seen.has(id)) results.push(book);
+      seen.add(id);
+    }
+  }
+  return Response.json({ results });
 }

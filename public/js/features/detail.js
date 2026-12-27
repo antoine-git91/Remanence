@@ -1,5 +1,6 @@
 // Fiche d'une œuvre et ses onglets.
 import { creatorLinks } from "./creator.js";
+import { completeFilm } from "./film-extra.js";
 import { seriesKey } from "./series.js";
 import { shopButton } from "./shop.js";
 import { readJsonSafe, saveWork } from "../api.js";
@@ -80,7 +81,7 @@ export async function openDetail(work, tab = "fiche") {
     ${work.status === "termine" && meta.finishedAt ? `<div><strong>Terminé le :</strong> ${escapeHtml(formatDate(`${meta.finishedAt} 12:00:00`))}</div>` : ""}
     ${rows.filter(([k]) => !irrelevant.includes(k)).map(([k, v]) => `<div><strong>${k} :</strong> ${v}</div>`).join("")}
     ${meta.why ? `<div><strong>Pourquoi cette proposition :</strong> ${escapeHtml(meta.why)}${meta.whyFrom ? `<br /><span class="muted">${escapeHtml(meta.whyFrom)}</span>` : ""}</div>` : ""}
-    ${meta.synopsis ? `<p class="tech-sheet__synopsis">${escapeHtml(meta.synopsis)}</p>` : ""}
+    <p class="tech-sheet__synopsis${meta.synopsis ? "" : " hidden"}">${escapeHtml(meta.synopsis || "")}</p>
   `;
   // Une œuvre à découvrir reste à trouver.
   if (work.status === "a_voir") {
@@ -117,6 +118,7 @@ export async function openDetail(work, tab = "fiche") {
   document.getElementById("btn-quote").classList.toggle("hidden", work.universe !== "livre");
   toggleReflectionsTab(work.status);
   showDetailTab(hasStarted(work.status) || tab !== "reflexions" ? tab : "fiche");
+  completeFilm(work);
   await Promise.all([loadReflections(work.id), loadCoach(work.id)]);
 }
 

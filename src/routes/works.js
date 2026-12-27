@@ -9,6 +9,22 @@ async function finishDate(env, work) {
   return new Intl.DateTimeFormat("fr-CA", { timeZone: "Europe/Paris" }).format(new Date());
 }
 
+// Ajoute synopsis et image manquants, sans rien écraser et sans toucher à updated_at
+// (sinon une simple consultation retarderait les relances du coach).
+export async function completeWork(request, env, url, user) {
+  if (request.method !== "POST") return undefined;
+  const { id, synopsis, posterUrl } = await request.json();
+  if (!id || !(await ownsWork(env, user, id))) return Response.json({ error: "Œuvre introuvable" }, { status: 404 });
+  const work = await env.DB.prepare("SELECT poster_url, data_json FROM works WHERE id = ?").bind(id).first();
+  if (!work) return Response.json({ error: "Œuvre introuvable" }, { status: 404 });
+  const data = JSON.parse(work.data_json || "{}");
+  if (!data.synopsis && synopsis) data.synopsis = String(synopsis);
+  await env.DB.prepare("UPDATE works SET poster_url = ?, data_json = ? WHERE id = ?")
+    .bind(work.poster_url || posterUrl || null, JSON.stringify(data), id)
+    .run();
+  return Response.json({ ok: true });
+}
+
 // Œuvres. Renvoie undefined si la méthode n'est pas prise en charge.
 export async function works(request, env, url, user) {
   if (request.method === "GET") {

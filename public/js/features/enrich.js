@@ -19,6 +19,7 @@ export async function filmSaga(details) {
 
 // Complète une œuvre avec TMDb ou Open Library.
 import { fetchJson } from "../api.js";
+import { filmExtras } from "./film-extra.js";
 import { normalize } from "../utils.js";
 
 // Complète une œuvre détectée avec Open Library ou TMDb, sans remplacer ce qui a été lu sur la photo.
@@ -39,6 +40,7 @@ export async function enrich(item) {
       work.posterUrl = movie.poster_path ? `https://image.tmdb.org/t/p/w500${movie.poster_path}` : "";
       work.year = work.year || String(movie.release_date || "").slice(0, 4);
       work.total = details.runtime || 0;
+      work.synopsis = work.synopsis || (await filmExtras(movie.id)).synopsis;
       work.series = (await filmSaga(details)) || work.series;
       work.genre = (details.genres || []).map((g) => g.name).join(", ") || work.genre;
       work.creators.director =

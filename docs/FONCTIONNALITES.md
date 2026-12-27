@@ -32,6 +32,8 @@ Google Books complète les autres catalogues quand la clé `GOOGLE_BOOKS_API_KEY
 
 **Couverture manquante** : l'app essaie l'image de l'ISBN (Open Library), puis celle d'une autre édition du même titre et auteur, en le signalant. « Coller la couverture » reprend une image ou une adresse copiée.
 
+**Films sans synopsis ou sans affiche** : à l'ouverture de la fiche, à l'ajout et à l'import photo, l'app prend le synopsis anglais de TMDb et le traduit (mention ajoutée), et une affiche d'une autre langue. Rien n'est inventé : sans synopsis chez TMDb, le champ reste vide.
+
 **En secours**, pour un livre introuvable : photographier la couverture et/ou la 4ᵉ de couverture. L'IA relève titre, auteur, éditeur et ISBN, et résume la 4ᵉ sans spoil ; la photo de couverture sert d'image s'il n'y en a pas. La fiche est à relire avant d'enregistrer.
 
 ## Séries et sagas

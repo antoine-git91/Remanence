@@ -12,9 +12,9 @@ const time = (value) => Date.parse(`${String(value || "").replace(" ", "T")}Z`);
 export function nudgeMessage(work, count) {
   const at = Number(work.progress) > 0 ? `à la page ${work.progress}` : "au début";
   if (count === 0) {
-    return `« ${work.title} » n'a pas bougé depuis une semaine, tu en es ${at}. C'est le rythme, les personnages, ou juste le temps qui manque ?`;
+    return `Coucou ! « ${work.title} » fait une pause depuis une semaine, et tu en es ${at}. C'est le rythme, les personnages, ou juste le temps qui manque ?`;
   }
-  return `« ${work.title} » t'attend toujours ${at}. Si quelque chose bloque, dis-le-moi, même si c'est que le livre ne te plaît pas : on a le droit d'arrêter.`;
+  return `Je repense à « ${work.title} », toujours ${at}. Si quelque chose coince, raconte-moi. Et s'il ne te plaît pas, tu as le droit de le dire, et même d'arrêter.`;
 }
 
 // Une seule relance par soir et par compte, pour le livre à l'arrêt depuis le plus longtemps.

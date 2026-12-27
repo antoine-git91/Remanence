@@ -42,6 +42,8 @@ Google Books complète les autres catalogues quand la clé `GOOGLE_BOOKS_API_KEY
 
 **Données envoyées à Google (Gemini)** : messages du coach, réflexions et photos. L'app rappelle de ne jamais y mettre de données personnelles.
 
+**Séries réparties** : un tome dont d'autres volumes sont dans un autre onglet apparaît en pile, avec leur répartition. La série ouverte met en avant ceux de l'onglet et estompe les autres.
+
 **En secours**, pour un livre introuvable : photographier la couverture et/ou la 4ᵉ de couverture. L'IA relève titre, auteur, éditeur et ISBN, et résume la 4ᵉ sans spoil ; la photo de couverture sert d'image s'il n'y en a pas. La fiche est à relire avant d'enregistrer.
 
 ## Séries et sagas

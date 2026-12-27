@@ -32,7 +32,7 @@ export async function loadReflections(workId) {
         return button;
       };
       li.querySelector(".note__foot").append(
-        icon("chat", "Débattre avec le coach", () => askCoach(`Débattons de cette réflexion : « ${note.content} »`)),
+        icon("sparkle", "Débattre avec le coach", () => askCoach(`Débattons de cette réflexion : « ${note.content} »`)),
         icon("trash", "Supprimer la réflexion", async () => {
           const start = note.content.length > 80 ? `${note.content.slice(0, 80)}…` : note.content;
           if (!confirm(`Supprimer cette réflexion ?\n\n« ${start} »`)) return;

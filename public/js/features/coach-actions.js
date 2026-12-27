@@ -68,7 +68,7 @@ function saveButton(text, work, kept, label) {
     const done = Object.assign(document.createElement("button"), { type: "button", className: "btn msg__action", disabled: true });
     return setIcon(done, "check", "Dans tes réflexions");
   }
-  return actionButton("note", label, async () => {
+  return actionButton("chat", label, async () => {
     await fetchJson("/api/reflections", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -87,13 +87,13 @@ export function keepButton(text, work, kept) {
 // Le coach pense que l'échange a porté ses fruits : s'arrêter là ou continuer.
 export function pauseButtons(onSynthesize) {
   const more = Object.assign(document.createElement("button"), { type: "button", className: "btn msg__action" });
-  setIcon(more, "chat", "Continuer");
+  setIcon(more, "sparkle", "Continuer");
   more.addEventListener("click", () => {
     more.parentElement.remove();
     document.getElementById("coach-input").focus();
   });
   const sum = Object.assign(document.createElement("button"), { type: "button", className: "btn msg__action" });
-  setIcon(sum, "note", "Synthétiser");
+  setIcon(sum, "chat", "Synthétiser");
   sum.addEventListener("click", onSynthesize);
   return [more, sum];
 }

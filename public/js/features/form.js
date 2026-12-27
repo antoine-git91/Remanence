@@ -91,6 +91,7 @@ document.getElementById("form-add-work").addEventListener("submit", async (e) =>
           ? 0
           : Number(document.getElementById("work-rating").value) || 0,
       status: document.getElementById("work-status").value,
+      finishedAt: document.getElementById("work-status").value === "termine" ? document.getElementById("work-finished").value : undefined,
       progress: Number(document.getElementById("work-progress").value) || 0,
       total: Number(document.getElementById("work-total").value) || 0,
       tmdbId: Number(document.getElementById("work-tmdb-id").value) || null,
@@ -152,6 +153,15 @@ modalAdd.addEventListener("close", () => {
 });
 
 // --- Helpers ---
+// La date n'a de sens que pour une œuvre terminée ; aujourd'hui est proposé quand elle le devient.
+function toggleFinishedField(propose) {
+  const done = document.getElementById("work-status").value === "termine";
+  const input = document.getElementById("work-finished");
+  input.closest(".field").classList.toggle("hidden", !done);
+  if (done && propose && !input.value) input.value = new Intl.DateTimeFormat("fr-CA").format(new Date());
+}
+document.getElementById("work-status").addEventListener("change", () => toggleFinishedField(true));
+
 function toggleRatingField() {
   const toDiscover = document.getElementById("work-status").value === "a_voir";
   document.getElementById("work-rating").closest(".field").classList.toggle("hidden", toDiscover);
@@ -198,6 +208,9 @@ export function openAddModal(data = {}) {
   document.getElementById("work-rating").value = String(data.rating || 0);
   document.getElementById("work-status").value = data.status || "en_cours";
   toggleRatingField();
+  document.getElementById("work-finished").value = data.finishedAt || "";
+  // Nouvel ajout directement « Terminé » : la date du jour est proposée, modifiable.
+  toggleFinishedField(!data.id);
   document.getElementById("work-progress").value = data.progress ?? 0;
   document.getElementById("work-total").value = data.total ?? 0;
   document.getElementById("work-tmdb-id").value = data.tmdbId || "";

@@ -152,6 +152,20 @@
     <section id="stats-panel" class="hidden" aria-live="polite"></section>
   </main>
 
+  <input id="backup-input" type="file" accept="application/json,.json" hidden />
+
+  <!-- Bilan d'une année -->
+  <dialog id="modal-year" class="modal">
+    <form method="dialog" class="modal__header">
+      <div>
+        <h2 id="year-title" class="modal__title"></h2>
+        <p id="year-sub" class="muted"></p>
+      </div>
+      <button class="btn btn--ghost" value="cancel" aria-label="Fermer">✕</button>
+    </form>
+    <div id="year-body" class="modal__body stack"></div>
+  </dialog>
+
   <!-- Série : tous les tomes -->
   <dialog id="modal-series" class="modal">
     <form method="dialog" class="modal__header">
@@ -356,6 +370,11 @@
           </select>
         </div>
 
+        <div class="field">
+          <label for="work-finished">Terminé le</label>
+          <input id="work-finished" type="date" />
+        </div>
+
         <div class="row">
           <div class="field">
             <label for="work-progress">Progression</label>
@@ -427,6 +446,8 @@
       <section class="panel" data-panel="reflexions">
           <h3 class="panel__title">Réflexions (sans spoil)</h3>
           <form id="form-reflection" class="stack">
+            <button id="btn-quote" class="btn" type="button" data-only="livre">📷 Photographier une citation</button>
+            <input id="quote-input" type="file" accept="image/*" capture="environment" hidden />
             <textarea id="reflection-content" rows="3" required placeholder="Note une idée, une citation, un lien conceptuel..."></textarea>
             <button class="btn btn--primary" type="submit">Ajouter la note</button>
           </form>

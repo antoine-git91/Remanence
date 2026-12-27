@@ -1,6 +1,7 @@
 // Point d'entrée du worker : contrôle d'accès puis aiguillage vers les routes.
 import { checkAccess } from "./auth.js";
 import { isEveningInParis, sendNudge } from "./relances.js";
+import { backup } from "./routes/backup.js";
 import { searchBooks } from "./routes/books-search.js";
 import { bookByIsbn } from "./routes/books-isbn.js";
 import { coach } from "./routes/coach.js";
@@ -36,6 +37,11 @@ export default {
       if (path === "/api/books/isbn" && request.method === "GET") return await bookByIsbn(url);
       if (path === "/api/books/search" && request.method === "GET") return await searchBooks(url);
       if (path === "/api/gemini" && request.method === "POST") return await gemini(request, env);
+
+      if (path === "/api/export" || path === "/api/import") {
+        const response = await backup(request, env, path);
+        if (response) return response;
+      }
 
       if (path === "/api/push" || path.startsWith("/api/push/")) return await push(request, env, path);
 

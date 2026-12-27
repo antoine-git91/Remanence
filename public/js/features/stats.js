@@ -1,4 +1,6 @@
 // Statistiques par univers et profil.
+import { renderBackup } from "./backup.js";
+import { renderYears } from "./yearly.js";
 import { statsEl } from "../dom.js";
 import { state } from "../state.js";
 import { escapeHtml, parseMeta } from "../utils.js";
@@ -61,4 +63,9 @@ export function renderProfile() {
     <h3>Auteurs et réalisateurs les plus présents</h3>
     ${top.length ? `<ul>${top.map(([n, c]) => `<li>${escapeHtml(n)} (${c})</li>`).join("")}</ul>` : `<p class="muted">Pas encore de données.</p>`}
   `;
+  // En tête : ce qu'on vient chercher dans le profil, avant le détail des chiffres.
+  const extras = document.createDocumentFragment();
+  renderYears(extras);
+  renderBackup(extras);
+  statsEl.querySelector("h2").after(extras);
 }

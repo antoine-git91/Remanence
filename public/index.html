@@ -150,6 +150,51 @@
     <section id="stats-panel" class="hidden" aria-live="polite"></section>
   </main>
 
+  <!-- Recherche à plusieurs critères -->
+  <dialog id="modal-search" class="modal">
+    <form method="dialog" class="modal__header">
+      <h2 id="search-title" class="modal__title">Rechercher</h2>
+      <button class="btn btn--ghost" value="cancel" aria-label="Fermer">✕</button>
+    </form>
+    <div class="modal__body stack">
+      <form id="form-search" class="stack">
+        <div class="field">
+          <label id="search-q-label" for="search-q">Titre</label>
+          <input id="search-q" type="search" />
+        </div>
+        <div class="field" data-search="film">
+          <label for="search-director">Réalisateur</label>
+          <input id="search-director" type="search" placeholder="Ex : Denis Villeneuve" />
+        </div>
+        <div class="field" data-search="film">
+          <label for="search-actor">Acteur ou actrice</label>
+          <input id="search-actor" type="search" placeholder="Ex : Zendaya" />
+        </div>
+        <div class="field" data-search="livre">
+          <label for="search-author">Auteur</label>
+          <input id="search-author" type="search" placeholder="Ex : Frank Herbert" />
+        </div>
+        <div class="field" data-search="livre">
+          <label for="search-publisher">Édition (éditeur)</label>
+          <input id="search-publisher" type="search" placeholder="Ex : Pocket, Folio" />
+        </div>
+        <div class="field">
+          <label for="search-year">Année</label>
+          <input id="search-year" type="number" min="1800" max="2100" />
+        </div>
+        <div class="field" data-search="livre">
+          <label for="search-isbn">ISBN / code-barres</label>
+          <input id="search-isbn" type="search" inputmode="numeric" placeholder="978..." />
+          <label id="btn-scan" class="btn hidden" for="scan-input">📷 Scanner le code-barres</label>
+          <input id="scan-input" type="file" accept="image/*" capture="environment" hidden />
+        </div>
+        <button id="btn-search" class="btn btn--primary" type="submit">Chercher</button>
+      </form>
+      <p id="search-notice" class="muted" role="status"></p>
+      <ul id="search-results" class="search-results" aria-live="polite"></ul>
+    </div>
+  </dialog>
+
   <!-- Ajout par photo : deux grands boutons -->
   <dialog id="modal-photo" class="modal modal--small">
     <form method="dialog" class="modal__header">
@@ -265,25 +310,7 @@
         </select>
       </div>
 
-      <div id="tmdb-search-block" class="field searchbox">
-        <label for="tmdb-query">🔎 Rechercher un film sur TMDb</label>
-        <div class="row">
-          <input id="tmdb-query" type="search" placeholder="Ex : Dune, Blade Runner..." />
-          <button id="btn-tmdb-search" class="btn" type="button">Chercher</button>
-        </div>
-        <ul id="tmdb-results" class="search-results"></ul>
-      </div>
-
-      <div id="books-search-block" class="field searchbox hidden">
-        <label for="books-query">🔎 Rechercher un livre (Open Library et BnF)</label>
-        <div class="row">
-          <input id="books-query" type="search" placeholder="Titre, auteur, ISBN ou code-barres" />
-          <button id="btn-books-search" class="btn" type="button">Chercher</button>
-        </div>
-        <label id="btn-scan" class="btn hidden" for="scan-input">📷 Scanner le code-barres</label>
-        <input id="scan-input" type="file" accept="image/*" capture="environment" hidden />
-        <ul id="books-results" class="search-results" aria-live="polite"></ul>
-      </div>
+      <button id="btn-open-search" class="btn searchbox-open" type="button" aria-haspopup="dialog">🔎 Rechercher un film</button>
 
       <form id="form-add-work" class="stack">
         <input type="hidden" id="work-id" />
@@ -431,11 +458,12 @@
       </div>
       <div class="row">
         <button id="btn-edit-work" class="btn" type="button" aria-label="Modifier" title="Modifier">✏️</button>
-        <button id="btn-detail-close" class="btn btn--ghost" value="cancel" aria-label="Fermer">✕</button>
+        <button class="btn btn--ghost" value="cancel" aria-label="Fermer">✕</button>
       </div>
     </form>
 
     <div class="modal__body stack">
+      <button id="btn-series-back" class="btn btn--ghost page-back hidden" type="button">← Retour à la série</button>
       <nav class="detail-tabs" role="tablist" aria-label="Sections de la fiche">
         <button type="button" role="tab" data-tab="fiche">Fiche technique</button>
         <button type="button" role="tab" data-tab="reflexions">Réflexions</button>

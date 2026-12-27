@@ -1,113 +1,193 @@
-// Recherche TMDb et Open Library dans le formulaire.
-import { readJsonSafe } from "../api.js";
-import { booksResultsEl, tmdbResultsEl } from "../dom.js";
+// Fenêtre de recherche à plusieurs critères : films (TMDb), livres (BnF et Open Library).
+import { fetchJson } from "../api.js";
+import { addUniverseSelect } from "../dom.js";
 import { filmSaga } from "./enrich.js";
 import { offerCover, showCover } from "./form.js";
-import { escapeHtml } from "../utils.js";
+import { state } from "../state.js";
 import { notify } from "../ui.js";
+import { escapeHtml, normalize } from "../utils.js";
 
-// --- Recherche Films (TMDb) ---
-// Affiche l'attente et bloque les doubles envois.
-async function searching(buttonId, list, run) {
-  const button = document.getElementById(buttonId);
-  if (button.disabled) return;
-  button.disabled = true;
+const el = (id) => document.getElementById(id);
+const modal = el("modal-search");
+const list = el("search-results");
+const notice = el("search-notice");
+let preset = {}; // saga à proposer quand on vient d'un volet manquant
+
+const isFilm = () => addUniverseSelect.value === "film";
+const value = (id) => el(id).value.trim();
+
+// Les champs partent de ce que la fiche contient déjà.
+export function openSearch(options = {}) {
+  preset = options;
+  const film = isFilm();
+  el("form-search").reset();
+  list.innerHTML = "";
+  notice.textContent = "";
+  el("search-title").textContent = `Rechercher un ${film ? "film" : "livre"}`;
+  el("search-q-label").textContent = film ? "Titre" : "Titre ou mots-clés";
+  for (const field of modal.querySelectorAll("[data-search]")) {
+    field.classList.toggle("hidden", field.dataset.search !== addUniverseSelect.value);
+  }
+  el("search-q").value = value("work-title") || value("work-series");
+  el("search-director").value = options.run ? "" : value("creator-director");
+  el("search-author").value = value("creator-author").split(",")[0];
+  el("search-publisher").value = value("work-publisher");
+  modal.showModal();
+  if (options.run) run();
+}
+
+el("btn-open-search").addEventListener("click", () => openSearch());
+
+let running = false;
+async function run() {
+  if (running) return;
+  running = true;
+  el("btn-search").disabled = true;
+  notice.textContent = "";
   list.innerHTML = `<li class="searching"><span class="import__spinner" aria-hidden="true"></span>Recherche en cours…</li>`;
   try {
-    await run();
-  } finally {
-    button.disabled = false;
+    await (isFilm() ? searchFilms() : searchBooks());
+  } catch (err) {
+    list.innerHTML = "";
+    notify(err.message || "Recherche impossible", true);
   }
+  running = false;
+  el("btn-search").disabled = false;
 }
 
-// La touche Entrée du clavier lance la recherche.
-function onSearch(buttonId, inputId, handler) {
-  document.getElementById(buttonId).addEventListener("click", handler);
-  document.getElementById(inputId).addEventListener("keydown", (e) => {
-    if (e.key !== "Enter") return;
-    e.preventDefault();
-    handler();
-  });
-}
-
-onSearch("btn-tmdb-search", "tmdb-query", () => {
-  const q = document.getElementById("tmdb-query").value.trim();
-  if (!q) return;
-  searching("btn-tmdb-search", tmdbResultsEl, () => searchFilms(q));
+el("form-search").addEventListener("submit", (e) => {
+  e.preventDefault();
+  document.activeElement?.blur(); // range le clavier pour laisser voir les résultats
+  run();
 });
 
-function fillSeries({ name = "", number = "", total = "" }) {
-  document.getElementById("work-series").value = name;
-  document.getElementById("work-series-number").value = number || "";
-  document.getElementById("work-series-total").value = total || "";
+function result({ posterUrl, title, meta }, pick) {
+  const li = document.createElement("li");
+  li.className = "book-result";
+  li.innerHTML = `${posterUrl ? `<img src="${escapeHtml(posterUrl)}" alt="" />` : `<span class="book-result__empty"></span>`}
+    <span><strong>${escapeHtml(title)}</strong><span class="muted">${escapeHtml(meta)}</span></span>`;
+  li.addEventListener("click", () => {
+    modal.close();
+    pick();
+  });
+  return li;
 }
 
-async function searchFilms(q) {
-  try {
-    const res = await fetch(`/api/tmdb/search/movie?query=${encodeURIComponent(q)}`);
-    const data = await readJsonSafe(res);
-    if (!res.ok) throw new Error(data?.status_message || data?.error || "Erreur TMDb");
-    tmdbResultsEl.innerHTML = "";
-    const list = (data.results || []).slice(0, 6);
-    if (!list.length) {
-      tmdbResultsEl.innerHTML = "<li>Aucun résultat.</li>";
-      return;
-    }
-    for (const movie of list) {
-      const li = document.createElement("li");
-      const year = (movie.release_date || "").slice(0, 4);
-      li.textContent = `${movie.title}${year ? ` (${year})` : ""}`;
-      li.addEventListener("click", async () => {
-        document.getElementById("creator-director").value = "";
-        document.getElementById("work-total").value = 0;
-        document.getElementById("work-genre").value = "";
-        // Nouvel ajout : la saga du film choisi précédemment ne doit pas rester.
-        const editing = Boolean(document.getElementById("work-id").value);
-        if (!editing) fillSeries({});
-        document.getElementById("work-title").value = movie.title;
-        document.getElementById("work-year").value = year;
-        document.getElementById("work-synopsis").value = movie.overview || "";
-        document.getElementById("work-tmdb-id").value = movie.id;
-        document.getElementById("work-tmdb-url").value = `https://www.themoviedb.org/movie/${movie.id}`;
-        document.getElementById("work-poster-url").value = movie.poster_path
-          ? `https://image.tmdb.org/t/p/w500${movie.poster_path}`
-          : "";
-        showCover();
-        tmdbResultsEl.innerHTML = "";
+function show(nodes, message = "") {
+  list.innerHTML = nodes.length ? "" : "<li>Aucun résultat.</li>";
+  list.append(...nodes);
+  notice.textContent = message;
+  if (nodes.length) (message ? notice : list).scrollIntoView({ block: "nearest", behavior: "smooth" });
+}
 
-        try {
-          const res = await fetch(`/api/tmdb/movie/${movie.id}?append_to_response=credits`);
-          const details = await readJsonSafe(res);
-          if (!res.ok) throw new Error();
-          // L'utilisateur a pu choisir un autre film entre-temps.
-          if (document.getElementById("work-tmdb-id").value !== String(movie.id)) return;
-          const directors = (details.credits?.crew || []).filter((p) => p.job === "Director");
-          document.getElementById("creator-director").value = directors.map((p) => p.name).join(", ");
-          document.getElementById("work-total").value = details.runtime || 0;
-          document.getElementById("work-genre").value = (details.genres || []).map((g) => g.name).join(", ");
-          const saga = await filmSaga(details);
-          const stillChosen = document.getElementById("work-tmdb-id").value === String(movie.id);
-          if (saga && stillChosen && !document.getElementById("work-series").value) fillSeries(saga);
-        } catch {
-          notify("Réalisateur, durée et genre introuvables, à saisir à la main", true);
-        }
-      });
-      tmdbResultsEl.appendChild(li);
-    }
-  } catch (err) {
-    tmdbResultsEl.innerHTML = "";
-    notify(err.message || "Erreur TMDb", true);
+// --- Films ---
+async function creditsOf(name, pick) {
+  const people = (await fetchJson(`/api/tmdb/search/person?query=${encodeURIComponent(name)}`)).results || [];
+  const person = people.find((p) => normalize(p.name) === normalize(name)) || people[0];
+  if (!person) throw new Error(`Personne introuvable : ${name}`);
+  return pick(await fetchJson(`/api/tmdb/person/${person.id}/movie_credits`));
+}
+
+async function sagaPart() {
+  const number = Number(el("work-series-number").value);
+  if (!preset.sagaOf || !number) return null;
+  try {
+    const details = await fetchJson(`/api/tmdb/movie/${preset.sagaOf}`);
+    if (!details.belongs_to_collection) return null;
+    const data = await fetchJson(`/api/tmdb/collection/${details.belongs_to_collection.id}`);
+    const parts = (data.parts || []).filter((p) => p.release_date).sort((a, b) => a.release_date.localeCompare(b.release_date));
+    return parts[number - 1] ? { ...parts[number - 1], sagaNumber: number } : null;
+  } catch {
+    return null;
   }
 }
 
-// --- Recherche Livres (Open Library et BnF) ---
+async function searchFilms() {
+  const [title, director, actor, year] = ["search-q", "search-director", "search-actor", "search-year"].map(value);
+  if (!title && !director && !actor) return show([], "Indique un titre, un réalisateur ou un acteur.");
+
+  let movies;
+  if (director || actor) {
+    const lists = [];
+    if (director) lists.push(await creditsOf(director, (c) => (c.crew || []).filter((m) => m.job === "Director")));
+    if (actor) lists.push(await creditsOf(actor, (c) => c.cast || []));
+    const [first, ...others] = lists;
+    movies = first
+      .filter((m, i) => first.findIndex((x) => x.id === m.id) === i && others.every((o) => o.some((x) => x.id === m.id)))
+      .filter((m) => !title || normalize(m.title).includes(normalize(title)))
+      .filter((m) => !year || String(m.release_date).startsWith(year))
+      .sort((a, b) => (b.vote_count || 0) - (a.vote_count || 0));
+  } else {
+    const extra = year ? `&primary_release_year=${encodeURIComponent(year)}` : "";
+    movies = (await fetchJson(`/api/tmdb/search/movie?query=${encodeURIComponent(title)}${extra}`)).results || [];
+  }
+  const part = await sagaPart();
+  if (part) movies = [part, ...movies.filter((m) => m.id !== part.id)];
+
+  show(
+    movies.slice(0, 15).map((movie) => {
+      const released = (movie.release_date || "").slice(0, 4);
+      return result(
+        {
+          posterUrl: movie.poster_path ? `https://image.tmdb.org/t/p/w92${movie.poster_path}` : "",
+          title: movie.title,
+          meta: [movie.sagaNumber ? `Volet ${movie.sagaNumber} de la saga` : "", released].filter(Boolean).join(" · "),
+        },
+        () => pickFilm(movie, released)
+      );
+    })
+  );
+}
+
+function fillSeries({ name = "", number = "", total = "" }) {
+  el("work-series").value = name;
+  el("work-series-number").value = number || "";
+  el("work-series-total").value = total || "";
+}
+
+async function pickFilm(movie, year) {
+  el("creator-director").value = "";
+  el("work-total").value = 0;
+  el("work-genre").value = "";
+  // Nouvel ajout : la saga du film choisi précédemment ne doit pas rester.
+  if (!el("work-id").value && !preset.run) fillSeries({});
+  el("work-title").value = movie.title;
+  el("work-year").value = year;
+  el("work-synopsis").value = movie.overview || "";
+  el("work-tmdb-id").value = movie.id;
+  el("work-tmdb-url").value = `https://www.themoviedb.org/movie/${movie.id}`;
+  el("work-poster-url").value = movie.poster_path ? `https://image.tmdb.org/t/p/w500${movie.poster_path}` : "";
+  showCover();
+
+  try {
+    const details = await fetchJson(`/api/tmdb/movie/${movie.id}?append_to_response=credits`);
+    // L'utilisateur a pu choisir un autre film entre-temps.
+    if (el("work-tmdb-id").value !== String(movie.id)) return;
+    const directors = (details.credits?.crew || []).filter((p) => p.job === "Director");
+    el("creator-director").value = directors.map((p) => p.name).join(", ");
+    el("work-total").value = details.runtime || 0;
+    el("work-genre").value = (details.genres || []).map((g) => g.name).join(", ");
+    const saga = await filmSaga(details);
+    if (saga && el("work-tmdb-id").value === String(movie.id) && !el("work-series").value) fillSeries(saga);
+  } catch {
+    notify("Réalisateur, durée et genre introuvables, à saisir à la main", true);
+  }
+}
+
+// --- Livres ---
+// Un ISBN (10 ou 13 caractères, c'est aussi le code-barres) désigne une édition précise.
+function asIsbn(q) {
+  const code = q.replace(/[\s-]/g, "");
+  return /^(\d{13}|\d{9}[\dXx])$/.test(code) ? code : "";
+}
+
 // Nouvel ajout : le résultat remplit la fiche. Modification : il ne comble que les champs vides.
 function pickBook(book) {
-  const editing = Boolean(document.getElementById("work-id").value);
-  const fill = (id, value) => {
-    const input = document.getElementById(id);
-    if (!editing) input.value = value || "";
-    else if (value && (!input.value || input.value === "0")) input.value = value;
+  const editing = Boolean(el("work-id").value);
+  const fill = (id, found) => {
+    const input = el(id);
+    if (!editing) input.value = found || "";
+    else if (found && (!input.value || input.value === "0")) input.value = found;
   };
   fill("work-title", book.title);
   fill("creator-author", book.author);
@@ -116,32 +196,59 @@ function pickBook(book) {
   fill("work-genre", book.genre);
   fill("work-tmdb-url", book.sourceUrl);
   fill("work-isbn", book.isbn);
-  fill("work-publisher", book.publisher);
+  // Depuis une série, l'édition attendue reste si le catalogue ne la donne pas.
+  fill("work-publisher", book.publisher || (preset.run ? el("work-publisher").value : ""));
   if (editing) {
     offerCover(book.posterUrl);
     notify("Champs vides complétés : vérifie puis valide");
   } else {
-    document.getElementById("work-poster-url").value = book.posterUrl || "";
+    el("work-poster-url").value = book.posterUrl || "";
     showCover();
   }
 }
-// Un ISBN (10 ou 13 caractères, c'est aussi le code-barres) désigne une édition précise.
-function asIsbn(q) {
-  const code = q.replace(/[\s-]/g, "");
-  return /^(\d{13}|\d{9}[\dXx])$/.test(code) ? code : "";
+
+// Depuis une série : le tome cherché d'abord, ceux qu'on possède déjà à la fin.
+function seriesOrder(books) {
+  const number = el("work-series-number").value;
+  const name = normalize(value("work-series"));
+  if (!preset.run || !number) return books;
+  const owned = new Set(
+    state.allWorks.filter((w) => w.universe === "livre" && normalize(w.title).includes(name)).map((w) => normalize(w.title))
+  );
+  const wanted = new RegExp(`(^|\\D)0?${number}(\\D|$)`);
+  const score = (b) => (owned.has(normalize(b.title)) ? 2 : wanted.test(b.title) ? 0 : 1);
+  return [...books].sort((a, b) => score(a) - score(b));
 }
 
-function searchBooks() {
-  const q = document.getElementById("books-query").value.trim();
-  if (!q) return;
-  searching("btn-books-search", booksResultsEl, () => fetchBooks(q));
-}
+async function searchBooks() {
+  const [q, author, publisher, year] = ["search-q", "search-author", "search-publisher", "search-year"].map(value);
+  const isbn = asIsbn(value("search-isbn") || q);
+  if (value("search-isbn") && !isbn) return show([], "Un ISBN compte 10 ou 13 chiffres.");
+  if (!isbn && !q && !author && !publisher) return show([], "Indique un titre, un auteur, une édition ou un ISBN.");
 
-onSearch("btn-books-search", "books-query", searchBooks);
+  let books;
+  let message = "";
+  if (isbn) {
+    books = [{ ...(await fetchJson(`/api/books/isbn?isbn=${isbn}`)), source: "Édition exacte" }];
+  } else {
+    const data = await fetchJson(`/api/books/search?${new URLSearchParams({ q, author, publisher, year })}`);
+    books = seriesOrder(data.results || []);
+    if (data.publisherMissing) message = `Rien trouvé chez « ${publisher} » : voici d'autres éditions.`;
+  }
+  show(
+    books.map((book) =>
+      result(
+        { posterUrl: book.posterUrl, title: book.title, meta: [book.author, book.publisher, book.year, book.source].filter(Boolean).join(" · ") },
+        () => pickBook(book)
+      )
+    ),
+    message
+  );
+}
 
 // Lecture du code-barres par photo, quand le navigateur sait le faire (Chrome sur Android).
-if ("BarcodeDetector" in window) document.getElementById("btn-scan").classList.remove("hidden");
-document.getElementById("scan-input").addEventListener("change", async (e) => {
+if ("BarcodeDetector" in window) el("btn-scan").classList.remove("hidden");
+el("scan-input").addEventListener("change", async (e) => {
   const file = e.target.files?.[0];
   e.target.value = "";
   if (!file) return;
@@ -149,41 +256,9 @@ document.getElementById("scan-input").addEventListener("change", async (e) => {
     const detector = new BarcodeDetector({ formats: ["ean_13"] });
     const [code] = await detector.detect(await createImageBitmap(file));
     if (!code) return notify("Code-barres illisible : rapproche-toi, ou tape les chiffres", true);
-    document.getElementById("books-query").value = code.rawValue;
-    searchBooks();
+    el("search-isbn").value = code.rawValue;
+    run();
   } catch {
     notify("Lecture impossible : tape les chiffres sous le code-barres", true);
   }
 });
-
-async function fetchBooks(q) {
-  try {
-    const isbn = asIsbn(q);
-    const res = await fetch(isbn ? `/api/books/isbn?isbn=${isbn}` : `/api/books/search?q=${encodeURIComponent(q)}`);
-    let data = await readJsonSafe(res);
-    if (!res.ok) throw new Error(data?.error || "Erreur recherche livres");
-    if (isbn) data = { results: [{ ...data, source: "Édition exacte" }] };
-
-    booksResultsEl.innerHTML = "";
-    if (!data.results?.length) {
-      booksResultsEl.innerHTML = "<li>Aucun résultat.</li>";
-      return;
-    }
-
-    for (const book of data.results) {
-      const li = document.createElement("li");
-      li.className = "book-result";
-      const meta = [book.author, book.publisher, book.year, book.source].filter(Boolean).join(" · ");
-      li.innerHTML = `${book.posterUrl ? `<img src="${escapeHtml(book.posterUrl)}" alt="" />` : `<span class="book-result__empty"></span>`}
-        <span><strong>${escapeHtml(book.title)}</strong><span class="muted">${escapeHtml(meta)}</span></span>`;
-      li.addEventListener("click", () => {
-        pickBook(book);
-        booksResultsEl.innerHTML = "";
-      });
-      booksResultsEl.appendChild(li);
-    }
-  } catch (err) {
-    booksResultsEl.innerHTML = "";
-    notify(err.message || "Erreur recherche livres", true);
-  }
-}

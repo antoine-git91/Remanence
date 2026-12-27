@@ -2,9 +2,9 @@
 import { searchBnf, searchBnfByAuthor } from "../bnf.js";
 import { bookGenre } from "../book-genre.js";
 
-async function searchOpenLibrary(q, field = "q", limit = 6) {
+async function searchOpenLibrary(fields, limit = 6) {
   const olUrl = new URL("https://openlibrary.org/search.json");
-  olUrl.searchParams.set(field, q);
+  for (const [name, text] of Object.entries(fields)) if (text) olUrl.searchParams.set(name, text);
   olUrl.searchParams.set("limit", String(limit));
   olUrl.searchParams.set(
     "fields",
@@ -34,27 +34,41 @@ async function searchOpenLibrary(q, field = "q", limit = 6) {
   }));
 }
 
-export async function searchBooks(url) {
-  const q = url.searchParams.get("q");
-  if (!q) return Response.json({ error: "Paramètre q manquant" }, { status: 400 });
-
-  const [library, bnf] = await Promise.allSettled([searchOpenLibrary(q), searchBnf(q)]);
-  if (library.status === "rejected" && bnf.status === "rejected") {
-    return Response.json({ error: "Catalogues indisponibles, réessaie plus tard" }, { status: 502 });
-  }
+// Open Library et BnF ; l'année y filtre la parution.
+async function bothCatalogs(fields) {
+  const { year, ...others } = fields;
+  const [library, bnf] = await Promise.allSettled([searchOpenLibrary(others, year ? 20 : 6), searchBnf(fields, 8)]);
+  if (library.status === "rejected" && bnf.status === "rejected") return null;
 
   // Les deux listes en alternance, sans les rééditions identiques.
-  const lists = [library.value || [], bnf.value || []];
+  const lists = [(library.value || []).filter((b) => !year || String(b.year) === year).slice(0, 6), bnf.value || []];
   const seen = new Set();
   const results = [];
-  for (let i = 0; i < 6; i++) {
+  for (let i = 0; i < 8; i++) {
     for (const book of lists.map((list) => list[i]).filter(Boolean)) {
       const id = [book.source, book.title, book.author, book.publisher].join("|").toLowerCase();
       if (!seen.has(id)) results.push(book);
       seen.add(id);
     }
   }
-  return Response.json({ results });
+  return results;
+}
+
+export async function searchBooks(url) {
+  const read = (name) => (url.searchParams.get(name) || "").trim();
+  const fields = { q: read("q"), author: read("author"), publisher: read("publisher"), year: read("year") };
+  if (!fields.q && !fields.author && !fields.publisher) {
+    return Response.json({ error: "Paramètre q manquant" }, { status: 400 });
+  }
+
+  // Une édition demandée : la BnF, qui connaît l'éditeur de chaque notice (Open Library non).
+  if (fields.publisher) {
+    const editions = await searchBnf(fields, 20).catch(() => []);
+    if (editions.length) return Response.json({ results: editions });
+  }
+  const results = await bothCatalogs({ ...fields, publisher: "" });
+  if (!results) return Response.json({ error: "Catalogues indisponibles, réessaie plus tard" }, { status: 502 });
+  return Response.json({ results, publisherMissing: Boolean(fields.publisher) });
 }
 
 const plain = (text) => String(text).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
@@ -76,7 +90,7 @@ export async function booksByAuthor(url) {
   }
   if (results.length < 3) {
     try {
-      results = results.concat((await searchOpenLibrary(name, "author", 12)).filter(written));
+      results = results.concat((await searchOpenLibrary({ author: name }, 12)).filter(written));
     } catch {
       if (failed) return Response.json({ error: "Catalogues indisponibles, réessaie plus tard" }, { status: 502 });
     }

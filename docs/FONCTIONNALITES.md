@@ -25,8 +25,12 @@ La barre accepte un titre, un auteur, un ISBN ou un code-barres (lisible aussi p
 ## Sélection multiple
 Un appui long (ou un clic droit) sur une carte active la sélection : cocher, « Tout cocher », changer le statut ou supprimer en une fois.
 
+## Recherche à plusieurs critères
+Dans l'ajout, « 🔎 Rechercher » ouvre une fenêtre. Films : titre, réalisateur, acteur, année. Livres : titre ou mots-clés, auteur, édition, année, ISBN (avec scan). Avec une édition, la BnF est interrogée ; si elle n'a rien, d'autres éditions sont proposées et c'est dit.
+
 ## Séries et sagas
-Deux tomes ou plus d'une même série dans un onglet forment une pile ; un tome seul affiche « 📚 Série · n° ». La vue de la série montre tous les tomes, leur statut et ceux qui manquent. Regroupement : depuis la sélection multiple, ou par le champ « Série » de la fiche. « 📚 Repérer les séries » (Terminés et À découvrir) demande à Gemini de proposer des regroupements, à vérifier un par un. Pour un film ajouté par la recherche ou la photo, la saga vient de TMDb. Une fiche ouverte depuis la vue de la série y ramène à la fermeture (bouton « ← Série »).
+Un volet manquant lance la recherche : même édition que le tome précédent pour un livre ; pour un film, le volet de la saga TMDb et le même format.
+Deux tomes ou plus d'une même série dans un onglet forment une pile ; un tome seul affiche « 📚 Série · n° ». La vue de la série montre tous les tomes, leur statut et ceux qui manquent. Regroupement : depuis la sélection multiple, ou par le champ « Série » de la fiche. « 📚 Repérer les séries » (Terminés et À découvrir) demande à Gemini de proposer des regroupements, à vérifier un par un. Pour un film ajouté par la recherche ou la photo, la saga vient de TMDb. Une fiche ouverte depuis la vue de la série y ramène à la fermeture (bouton « ← Retour à la série »).
 
 ## Citations photographiées
 Dans les réflexions d'un livre, « 📷 Photographier une citation » : Gemini recopie le passage surligné (ou le paragraphe principal) ; tu le relis avant de l'ajouter.

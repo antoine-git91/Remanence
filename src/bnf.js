@@ -84,6 +84,12 @@ async function query(cql, limit) {
 const clean = (text) => text.replace(/["\\]/g, " ").trim();
 
 // « doctype a » : les textes imprimés seulement.
-export const searchBnf = (q) => query(`bib.anywhere all "${clean(q)}" and bib.doctype any "a"`, 6);
+const INDEXES = { q: "anywhere all", author: "author all", publisher: "publisher all", year: "publicationdate any" };
+export function searchBnf(fields, limit = 6) {
+  const criteria = Object.entries(INDEXES)
+    .filter(([key]) => clean(fields[key] || ""))
+    .map(([key, index]) => `bib.${index} "${clean(fields[key])}"`);
+  return query([...criteria, 'bib.doctype any "a"'].join(" and "), limit);
+}
 export const searchBnfByAuthor = (name) => query(`bib.author all "${clean(name)}" and bib.doctype any "a"`, 25);
 export const bnfByIsbn = async (isbn) => (await query(`bib.isbn all "${clean(isbn)}"`, 1))[0] || null;

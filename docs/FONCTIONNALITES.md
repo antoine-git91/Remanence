@@ -70,7 +70,7 @@ Une œuvre « À découvrir » n'a ni note ni onglet Réflexions : ils apparaiss
 
 - **Fiche technique** : miniature, informations, statut, progression, note sur 5. Le stylo ouvre la modification (Valider ou Annuler).
 - **Réflexions** : notes datées, à débattre avec le coach.
-- **Coach** : débat court à partir des réflexions, pour éclaircir une idée ou débloquer une lecture.
+- **Coach** : débat court à partir des réflexions, pour éclaircir une idée ou débloquer une lecture. Il parle comme un ami de lecture : chaleureux, critique sans être dur, sans flatterie.
 
 Le coach a pour consigne de ne rien révéler au-delà de la progression enregistrée. Aucune consigne ne le garantit à 100 %.
 

@@ -77,6 +77,7 @@ export async function openDetail(work, tab = "fiche") {
     ${seriesLine}
     ${work.status === "termine" && meta.finishedAt ? `<div><strong>Terminé le :</strong> ${escapeHtml(formatDate(`${meta.finishedAt} 12:00:00`))}</div>` : ""}
     ${rows.filter(([k]) => !irrelevant.includes(k)).map(([k, v]) => `<div><strong>${k} :</strong> ${v}</div>`).join("")}
+    ${meta.why ? `<div><strong>Pourquoi cette proposition :</strong> ${escapeHtml(meta.why)}${meta.whyFrom ? `<br /><span class="muted">${escapeHtml(meta.whyFrom)}</span>` : ""}</div>` : ""}
     ${meta.synopsis ? `<p class="tech-sheet__synopsis">${escapeHtml(meta.synopsis)}</p>` : ""}
   `;
   // Une œuvre à découvrir reste à trouver.

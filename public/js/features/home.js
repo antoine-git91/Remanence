@@ -4,6 +4,7 @@ import { cameraInput, gridEl } from "../dom.js";
 import { askCoach } from "./coach.js";
 import { openDetail } from "./detail.js";
 import { talkAbout } from "./finished.js";
+import { openAddModal } from "./form.js";
 import { loadWorks } from "../library.js";
 import { state } from "../state.js";
 import { notify } from "../ui.js";
@@ -71,7 +72,9 @@ function startSection(list) {
   const actions = element("div", "home__actions");
   actions.append(
     button("📷 Prendre une photo", () => cameraInput.click()),
-    button("🔎 Chercher un titre", () => document.getElementById("btn-open-add").click()),
+    button(`🔎 Rechercher un ${state.universe === "film" ? "film" : "livre"}`, () =>
+      openAddModal({ universe: state.universe, status: "en_cours", searchFirst: true })
+    ),
     button("✨ Me proposer", () => {
       document.querySelector('.subtabs__btn[data-view="a_voir"]').click();
       document.getElementById("btn-reco").click();

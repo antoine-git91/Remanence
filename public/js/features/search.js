@@ -1,6 +1,6 @@
 // Fenêtre de recherche à plusieurs critères : films (TMDb), livres (BnF et Open Library).
 import { fetchJson } from "../api.js";
-import { addUniverseSelect } from "../dom.js";
+import { addUniverseSelect, modalAdd } from "../dom.js";
 import { filmSaga } from "./enrich.js";
 import { offerCover, showCover } from "./form.js";
 import { state } from "../state.js";
@@ -37,6 +37,11 @@ export function openSearch(options = {}) {
 }
 
 el("btn-open-search").addEventListener("click", () => openSearch());
+// Ouverte directement (sans passer par l'ajout) : la fermer sans rien choisir ferme tout.
+modal.addEventListener("close", () => {
+  if (preset.direct) modalAdd.close();
+  preset.direct = false;
+});
 
 let running = false;
 async function run() {
@@ -67,6 +72,7 @@ function result({ posterUrl, title, meta }, pick) {
   li.innerHTML = `${posterUrl ? `<img src="${escapeHtml(posterUrl)}" alt="" />` : `<span class="book-result__empty"></span>`}
     <span><strong>${escapeHtml(title)}</strong><span class="muted">${escapeHtml(meta)}</span></span>`;
   li.addEventListener("click", () => {
+    preset.direct = false;
     modal.close();
     pick();
   });

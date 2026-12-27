@@ -47,6 +47,9 @@ Leur nom (profil, fiche) ouvre la liste de leurs autres œuvres, à ajouter à d
 ## Pages
 Profil et rappels sont des pages, sans les onglets ; « ← Retour » ou la touche retour du téléphone les ferme.
 
+## Pourquoi cette proposition
+Chaque proposition donne sa raison et l'œuvre ou la note sur laquelle elle s'appuie ; une citation n'est affichée que si elle figure vraiment dans tes réflexions. La raison reste sur la fiche après l'ajout. Seules les données du compte connecté sont utilisées.
+
 ## Se le procurer
 Sur une œuvre à découvrir, une proposition, une œuvre d'un auteur ou un volet manquant : liens de recherche (librairies indépendantes et Amazon, Momox Shop et Rakuten), sans prix ni affiliation. Pour un film, les offres de streaming, location et achat en France (TMDb, données JustWatch).
 

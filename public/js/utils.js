@@ -24,6 +24,8 @@ export function parseMeta(work) {
       rating: Number(parsed.rating) || 0,
       series: parsed.series || {},
       finishedAt: parsed.finishedAt,
+      why: parsed.why,
+      whyFrom: parsed.whyFrom,
     };
   } catch {
     return { creators: {}, year: "", format: "", synopsis: "", genre: "", publisher: "", isbn: "", rating: 0, series: {} };

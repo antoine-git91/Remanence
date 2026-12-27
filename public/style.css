@@ -12,7 +12,7 @@
 
 /* Un thème par univers */
 body[data-universe="film"] { --bg: #120f0d; --surface: #1d1815; --surface-2: #29211b; --border: #3b2f25; --accent: #f0a04b; }
-body[data-universe="livre"] { --bg: #0d1210; --surface: #151d19; --surface-2: #1c2822; --border: #293a31; --accent: #6fcf97; }
+body[data-universe="livre"] { --bg: #0d1210; --surface: #151d19; --surface-2: #1c2822; --border: #293a31; --accent: #93ae9c; }
 
 * { box-sizing: border-box; }
 
@@ -382,6 +382,7 @@ input, select, textarea {
 .reco__item img { width: 70px; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 6px; align-self: flex-start; }
 .reco__item strong, .reco__item span { display: block; }
 .reco__item p { margin: 0.4rem 0 0.6rem; font-size: 0.88rem; }
+.reco__item p.muted { margin-top: -0.3rem; font-size: 0.82rem; }
 
 /* Onglet « En cours » vide */
 .home { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 1.5rem; max-width: 40rem; width: 100%; }

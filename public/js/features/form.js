@@ -10,6 +10,13 @@ import { state } from "../state.js";
 import { notify } from "../ui.js";
 import { STATUS_LABELS, escapeHtml, parseMeta, shrinkImage } from "../utils.js";
 
+// La raison d'une proposition reste attachée à l'œuvre quand on la modifie.
+function whyOf(id) {
+  const work = id && state.allWorks.find((w) => w.id === id);
+  const { why, whyFrom } = work ? parseMeta(work) : {};
+  return { why, whyFrom };
+}
+
 // --- Couverture et ISBN ---
 export function showCover() {
   const src = document.getElementById("work-poster-url").value;
@@ -78,6 +85,7 @@ document.getElementById("form-add-work").addEventListener("submit", async (e) =>
       format: document.getElementById("work-format").value.trim(),
       synopsis: document.getElementById("work-synopsis").value.trim(),
       genre: document.getElementById("work-genre").value.trim(),
+      ...whyOf(document.getElementById("work-id").value),
       publisher: document.getElementById("work-publisher").value.trim(),
       isbn: document.getElementById("work-isbn").value.trim(),
       series: document.getElementById("work-series").value.trim()
@@ -239,6 +247,7 @@ export function openAddModal(data = {}) {
   modalAdd.showModal();
   // Volet manquant d'une série : la recherche part tout de suite, dans la même édition.
   if (data.findNext) openSearch({ run: true, sagaOf: data.sagaOf });
+  else if (data.searchFirst) openSearch({ direct: true });
 }
 
 document.getElementById("btn-open-add").addEventListener("click", () =>

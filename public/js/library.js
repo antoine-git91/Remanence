@@ -1,12 +1,12 @@
 // Chargement des œuvres, navigation et grille.
 import { readJsonSafe } from "./api.js";
 import { gridEl, statsEl } from "./dom.js";
-import { openDetail } from "./features/detail.js";
 import { filterWorks, onFiltersChange, renderFilters } from "./features/filters.js";
 import { renderHome } from "./features/home.js";
 import { renderJournal } from "./features/journal.js";
 import { renderReco } from "./features/reco.js";
 import { renderReminders } from "./features/reminders.js";
+import { attachCard, renderSelection } from "./features/selection.js";
 import { renderProfile, renderStats } from "./features/stats.js";
 import { state } from "./state.js";
 import { notify } from "./ui.js";
@@ -43,6 +43,7 @@ function render() {
   else if (state.view === "stats") renderStats();
   else if (state.view === "journal") renderJournal();
   else renderWorks();
+  renderSelection();
 }
 
 onFiltersChange(render);
@@ -73,7 +74,7 @@ function renderWorks() {
         ${rating && work.status !== "a_voir" ? `<p class="card__stars" aria-label="Note : ${rating} sur 5">${stars(rating)}</p>` : ""}
       </div>
     `;
-    card.addEventListener("click", () => openDetail(work));
+    attachCard(card, work);
     gridEl.appendChild(card);
   }
 }

@@ -13,6 +13,8 @@ import { escapeHtml, normalize, shrinkImage, statusLabel } from "../utils.js";
 const el = (id) => document.getElementById(id);
 const detectedListEl = el("detected-list");
 let detected = [];
+const STATUSES = ["a_voir", "en_cours", "termine"];
+const options = (first) => (first ? `<option value="">${first}</option>` : "") + STATUSES.map((s) => `<option value="${s}">${statusLabel(s)}</option>`).join("");
 let busy = false;
 let thumbUrl = "";
 let action = null; // ce que fait le bouton principal du bandeau
@@ -151,27 +153,39 @@ function openDetected(found) {
         .filter(Boolean)
         .join(" · ");
       return `<li><label><input type="checkbox" value="${i}" ${owned ? "" : "checked"} />
-        <span>${escapeHtml(item.title)}<small class="muted">${escapeHtml(meta)}</small></span></label></li>`;
+        <span>${escapeHtml(item.title)}<small class="muted">${escapeHtml(meta)}</small></span></label>
+        <select data-status="${i}" aria-label="Statut de ${escapeHtml(item.title)}">${options()}</select></li>`;
     })
     .join("");
-  showList(`${found.length} œuvres trouvées`, "Décoche celles à ignorer, puis ajoute.");
+  el("detected-all").innerHTML = options("Choisir pour toutes…");
+  showList(`${found.length} œuvres trouvées`, "Décoche celles à ignorer, choisis le statut de chacune, puis ajoute.");
 }
 
 const showList = (title, sub) => showBanner({ title, sub, list: true, closable: true });
+
+// Raccourci pour une longue liste : il préremplit, chaque ligne reste modifiable.
+el("detected-all").addEventListener("change", (e) => {
+  if (!e.target.value) return;
+  for (const select of detectedListEl.querySelectorAll("select:not(:disabled)")) select.value = e.target.value;
+  e.target.value = "";
+});
 
 el("import-body").addEventListener("submit", async (e) => {
   e.preventDefault();
   if (busy) return;
   const boxes = [...detectedListEl.querySelectorAll("input:checked")];
   if (!boxes.length) return notify("Coche au moins une œuvre", true);
-  const status = el("detected-status").value;
   busy = true;
 
   let added = 0;
   let universe = state.universe;
+  let view = "";
+  const counts = {};
   const failed = [];
   for (const [index, box] of boxes.entries()) {
     const item = detected[Number(box.value)];
+    const select = detectedListEl.querySelector(`select[data-status="${box.value}"]`);
+    const status = select.value;
     showBanner({
       title: `Import ${index + 1} sur ${boxes.length}…`,
       sub: item.title,
@@ -182,11 +196,14 @@ el("import-body").addEventListener("submit", async (e) => {
       const work = await enrich(item);
       // Import en lot : on ne devine pas quand ces œuvres ont été terminées.
       await saveWork({ ...work, status, progress: 0, total: work.total || 0, finishedAt: "" });
-      universe = work.universe;
+      // « Voir » mènera à la première œuvre ajoutée.
+      if (!view) [universe, view] = [work.universe, status];
+      counts[status] = (counts[status] || 0) + 1;
       added += 1;
       // Décochée et grisée : un nouvel essai ne créera pas de doublon.
       box.checked = false;
       box.disabled = true;
+      select.disabled = true;
     } catch (err) {
       failed.push(`${item.title} : ${err.message}`);
     }
@@ -200,10 +217,10 @@ el("import-body").addEventListener("submit", async (e) => {
   const done = `${added} œuvre${added > 1 ? "s ajoutées" : " ajoutée"}`;
   showBanner({
     title: `✅ ${done}`,
-    sub: `Dans « ${statusLabel(status)} ».`,
+    sub: STATUSES.filter((s) => counts[s]).map((s) => `${counts[s]} dans « ${statusLabel(s)} »`).join(", "),
     button: "Voir",
     onButton: async () => {
-      Object.assign(state, { universe, view: status });
+      Object.assign(state, { universe, view });
       closePage();
       closeBanner();
       await loadWorks();

@@ -7,7 +7,7 @@
 
 ## Ajouter une œuvre
 - **Recherche** : TMDb pour les films (réalisateur, durée, genres), Open Library pour les livres.
-- **Photo** : Gemini identifie les œuvres visibles. S'il y en a plusieurs, on choisit lesquelles ajouter.
+- **Photo** : Gemini identifie les œuvres visibles. S'il y en a plusieurs, on choisit lesquelles ajouter et le statut de chacune (avec un raccourci « pour toutes »).
 - **ISBN** : retrouve une édition précise d'un livre.
 - **Saisie manuelle**, avec sa propre photo comme couverture ou affiche.
 

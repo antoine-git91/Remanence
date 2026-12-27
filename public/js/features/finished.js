@@ -1,6 +1,7 @@
 // Une œuvre passe en Terminé : le coach propose d'en parler, avec des mots adaptés à son ancienneté.
 import { setIcon } from "../icons.js";
 import { fetchJson, saveWork } from "../api.js";
+import { finishedArt } from "./cheer.js";
 import { askCoach } from "./coach.js";
 import { openDetail } from "./detail.js";
 import { openSeries, seriesKey } from "./series.js";
@@ -79,6 +80,8 @@ document.addEventListener("work-finished", (e) => {
   finished = e.detail;
   const work = current();
   const words = wording(finished, dateOf(work, finished));
+  const days = daysSince(dateOf(work, finished));
+  el("finish-cheer").innerHTML = finishedArt(work || finished, days !== null && days <= 30); // recréé : l'animation rejoue
   el("finish-title").textContent = words.title;
   el("finish-sub").textContent = words.sub;
   showStars(work ? parseMeta(work).rating : Number(finished.rating) || 0);

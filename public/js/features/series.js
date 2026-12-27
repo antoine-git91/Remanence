@@ -76,6 +76,8 @@ export function openSeries(key) {
         "",
         () => {
           modalSeries.close();
+          state.fromSeries = key;
+          setCloseLabel();
           openDetail(work);
         }
       )
@@ -102,6 +104,27 @@ export function openSeries(key) {
   info.members.filter((w) => !parseMeta(w).series.number).forEach(owned);
   if (!modalSeries.open) modalSeries.showModal();
 }
+
+// Fiche ouverte depuis la série : la fermer y ramène, et le bouton le dit.
+function setCloseLabel() {
+  const button = el("btn-detail-close");
+  const back = Boolean(state.fromSeries);
+  button.textContent = back ? "← Série" : "✕";
+  button.setAttribute("aria-label", back ? "Retour à la série" : "Fermer");
+}
+
+export function resumeSeries() {
+  const key = state.fromSeries;
+  if (!key) return;
+  state.fromSeries = "";
+  setCloseLabel();
+  openSeries(key);
+}
+
+// Passer à ✏️ ferme aussi la fiche, mais ouvre une autre fenêtre : on attend.
+modalDetail.addEventListener("close", () => {
+  if (!document.querySelector("dialog[open]")) resumeSeries();
+});
 
 const withSeries = (work, series) => saveWork({ ...toPayload(work), series });
 
@@ -189,6 +212,9 @@ el("form-group").addEventListener("submit", async (e) => {
 el("detail-sheet").addEventListener("click", (e) => {
   const link = e.target.closest("[data-series]");
   if (!link) return;
+  state.fromSeries = "";
+  state.fromYear = null;
+  setCloseLabel();
   modalDetail.close();
   openSeries(link.dataset.series);
 });

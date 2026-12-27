@@ -1,3 +1,5 @@
+import { mine, ownsWork } from "../users.js";
+
 // Date « Terminé le » : "" = inconnue et laissée ainsi ; non précisée = celle du passage en Terminé.
 async function finishDate(env, work) {
   if (work.status !== "termine") return undefined;
@@ -8,18 +10,24 @@ async function finishDate(env, work) {
 }
 
 // Œuvres. Renvoie undefined si la méthode n'est pas prise en charge.
-export async function works(request, env, url) {
+export async function works(request, env, url, user) {
   if (request.method === "GET") {
     const universe = url.searchParams.get("universe");
     const stmt = universe
-      ? env.DB.prepare("SELECT * FROM works WHERE universe = ? ORDER BY updated_at DESC").bind(universe)
-      : env.DB.prepare("SELECT * FROM works ORDER BY updated_at DESC");
+      ? env.DB.prepare(`SELECT * FROM works WHERE universe = ? AND ${mine("works.id")} ORDER BY updated_at DESC`).bind(universe, user.id)
+      : env.DB.prepare(`SELECT * FROM works WHERE ${mine("works.id")} ORDER BY updated_at DESC`).bind(user.id);
     const { results } = await stmt.all();
     return Response.json(results);
   }
   if (request.method === "POST") {
     const work = await request.json();
     const id = work.id || crypto.randomUUID();
+    const existing = work.id ? await env.DB.prepare("SELECT 1 AS ok FROM works WHERE id = ?").bind(id).first() : null;
+    if (existing && !(await ownsWork(env, user, id))) return Response.json({ error: "Œuvre introuvable" }, { status: 404 });
+    // Nouvelle œuvre d'un autre compte : son appartenance est notée avant qu'elle n'existe.
+    if (!existing && !user.owner) {
+      await env.DB.prepare("INSERT OR REPLACE INTO owners (work_id, user_id) VALUES (?, ?)").bind(id, user.id).run();
+    }
     const finishedAt = await finishDate(env, work);
     await env.DB.prepare(
       `INSERT INTO works (id, universe, title, status, tmdb_id, tmdb_url, poster_url, progress, total, data_json, updated_at)
@@ -48,9 +56,11 @@ export async function works(request, env, url) {
   if (request.method === "DELETE") {
     const id = url.searchParams.get("id");
     if (!id) return Response.json({ error: "id manquant" }, { status: 400 });
+    if (!(await ownsWork(env, user, id))) return Response.json({ error: "Œuvre introuvable" }, { status: 404 });
     await env.DB.prepare("DELETE FROM reflections WHERE work_id = ?").bind(id).run();
     await env.DB.prepare("DELETE FROM coach_messages WHERE work_id = ?").bind(id).run();
     await env.DB.prepare("DELETE FROM works WHERE id = ?").bind(id).run();
+    await env.DB.prepare("DELETE FROM owners WHERE work_id = ?").bind(id).run();
     return Response.json({ ok: true });
   }
 }

@@ -63,3 +63,6 @@ Les champs ajoutés au fil du temps (genre, note, édition, ISBN) sont dans `wor
 
 ## Mise en ligne
 Chaque fusion dans `main` est déployée par Cloudflare.
+
+## Comptes
+`src/users.js` : tables `users`, `owners` (œuvre → compte), `user_dismissed`, `push_owners`, créées au premier usage. Les tables d'origine ne changent pas : une œuvre sans ligne dans `owners` est au propriétaire. Toute route de données vérifie l'appartenance.

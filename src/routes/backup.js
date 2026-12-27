@@ -1,5 +1,5 @@
 // Sauvegarde et restauration. La restauration ajoute ce qui manque : elle n'écrase et ne supprime rien.
-import { dismissed } from "./dismissed.js";
+import { mine } from "../users.js";
 
 const TABLES = {
   works: ["id", "universe", "title", "status", "tmdb_id", "tmdb_url", "poster_url", "progress", "total", "data_json", "updated_at"],
@@ -11,15 +11,39 @@ const TABLES = {
 // D1 (offre gratuite) limite le nombre de requêtes par appel : le navigateur envoie par paquets.
 const MAX_ROWS = 40;
 
-// La table des propositions refusées n'est créée qu'au premier usage.
-const ensureDismissed = (env) => dismissed(new Request("https://local/"), env);
+// Chaque compte ne sauvegarde que ses données.
+function exportQuery(env, table, user) {
+  if (table === "works") return env.DB.prepare(`SELECT * FROM works WHERE ${mine("works.id")}`).bind(user.id);
+  if (table !== "dismissed") return env.DB.prepare(`SELECT * FROM ${table} WHERE ${mine(`${table}.work_id`)}`).bind(user.id);
+  if (user.owner) return env.DB.prepare("SELECT universe, title FROM dismissed");
+  return env.DB.prepare("SELECT universe, title FROM user_dismissed WHERE user_id = ?").bind(user.id);
+}
 
-export async function backup(request, env, path) {
-  await ensureDismissed(env);
+function importStatement(env, table, row, user) {
+  let columns = TABLES[table];
+  let values = columns.map((c) => row?.[c] ?? null);
+  let target = table;
+  if (table === "dismissed" && !user.owner) {
+    target = "user_dismissed";
+    columns = ["user_id", ...columns];
+    values = [user.id, ...values];
+  }
+  let sql = `INSERT OR IGNORE INTO ${target} (${columns.join(", ")}) `;
+  // Réflexions et messages ne se rattachent qu'à une œuvre du compte.
+  if (table === "reflections" || table === "coach_messages") {
+    sql += `SELECT ${columns.map(() => "?").join(", ")} WHERE EXISTS (SELECT 1 FROM works WHERE works.id = ? AND ${mine("works.id")})`;
+    values = [...values, row?.work_id ?? null, user.id];
+  } else {
+    sql += `VALUES (${columns.map(() => "?").join(", ")})`;
+  }
+  return env.DB.prepare(sql).bind(...values);
+}
+
+export async function backup(request, env, path, user) {
   if (path === "/api/export" && request.method === "GET") {
     const data = { app: "remanence", version: 1, exportedAt: new Date().toISOString() };
     for (const table of Object.keys(TABLES)) {
-      data[table] = (await env.DB.prepare(`SELECT * FROM ${table}`).all()).results;
+      data[table] = (await exportQuery(env, table, user).all()).results;
     }
     return Response.json(data);
   }
@@ -28,13 +52,17 @@ export async function backup(request, env, path) {
     if (!Object.hasOwn(TABLES, table) || !Array.isArray(rows) || rows.length > MAX_ROWS) {
       return Response.json({ error: "Sauvegarde invalide" }, { status: 400 });
     }
-    const columns = TABLES[table];
-    const sql = `INSERT OR IGNORE INTO ${table} (${columns.join(", ")}) VALUES (${columns.map(() => "?").join(", ")})`;
+    // Les œuvres réellement nouvelles sont attribuées au compte, en une seule requête.
+    if (table === "works" && !user.owner) {
+      await env.DB.prepare(
+        "INSERT OR IGNORE INTO owners (work_id, user_id) SELECT value, ? FROM json_each(?) WHERE value IS NOT NULL AND value NOT IN (SELECT id FROM works)"
+      )
+        .bind(user.id, JSON.stringify(rows.map((row) => row?.id ?? null)))
+        .run();
+    }
     let added = 0;
     for (const row of rows) {
-      const result = await env.DB.prepare(sql)
-        .bind(...columns.map((c) => row?.[c] ?? null))
-        .run();
+      const result = await importStatement(env, table, row, user).run();
       added += result.meta?.changes || 0;
     }
     return Response.json({ added });

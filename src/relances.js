@@ -1,5 +1,6 @@
 // Relance du coach pour un livre en cours qui n'avance plus. Lancée chaque soir par le cron.
 import { ensureTables, notifyDevices } from "./notifications.js";
+import { ensureSchema } from "./users.js";
 
 const DAY = 24 * 3600 * 1000;
 export const STALLED_DAYS = 7;
@@ -16,15 +17,17 @@ export function nudgeMessage(work, count) {
   return `« ${work.title} » t'attend toujours ${at}. Si quelque chose bloque, dis-le-moi, même si c'est que le livre ne te plaît pas : on a le droit d'arrêter.`;
 }
 
-// Une seule relance par soir, pour le livre à l'arrêt depuis le plus longtemps.
+// Une seule relance par soir et par compte, pour le livre à l'arrêt depuis le plus longtemps.
 export async function sendNudge(env, now = Date.now()) {
+  await ensureSchema(env);
   await ensureTables(env);
   await env.DB.prepare(
     "CREATE TABLE IF NOT EXISTS nudges (work_id TEXT PRIMARY KEY, count INTEGER NOT NULL, last_sent TEXT NOT NULL)"
   ).run();
   const { results } = await env.DB.prepare(
     `SELECT w.id, w.title, w.progress, w.updated_at, n.count, n.last_sent,
-       (SELECT MAX(created_at) FROM coach_messages c WHERE c.work_id = w.id AND c.role = 'user') AS last_reply
+       (SELECT MAX(created_at) FROM coach_messages c WHERE c.work_id = w.id AND c.role = 'user') AS last_reply,
+       COALESCE((SELECT user_id FROM owners o WHERE o.work_id = w.id), '') AS user_id
      FROM works w LEFT JOIN nudges n ON n.work_id = w.id
      WHERE w.universe = 'livre' AND w.status = 'en_cours'
      ORDER BY w.updated_at ASC`
@@ -33,7 +36,9 @@ export async function sendNudge(env, now = Date.now()) {
   // Une marge d'une heure évite de repousser au lendemain une échéance tombée juste.
   const due = (value) => now - time(value) >= STALLED_DAYS * DAY - 3600 * 1000;
 
+  const served = new Map(); // compte → œuvre relancée
   for (const work of results) {
+    if (served.has(work.user_id)) continue;
     if (!due(work.updated_at)) continue;
     // Une réponse au coach ou une progression depuis la dernière relance remet le compteur à zéro.
     const answered = [work.updated_at, work.last_reply].some((date) => time(date) > time(work.last_sent));
@@ -48,10 +53,10 @@ export async function sendNudge(env, now = Date.now()) {
     await env.DB.prepare("INSERT OR REPLACE INTO nudges (work_id, count, last_sent) VALUES (?, ?, ?)")
       .bind(work.id, count + 1, sentAt)
       .run();
-    await notifyDevices(env, { title: "Ton coach", body, workId: work.id });
-    return work.id;
+    await notifyDevices(env, { title: "Ton coach", body, workId: work.id }, work.user_id);
+    served.set(work.user_id, work.id);
   }
-  return null;
+  return [...served.values()];
 }
 
 // Le cron tourne à 17 h et 18 h UTC : on ne garde que celui qui tombe à 19 h à Paris (été comme hiver).

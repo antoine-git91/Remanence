@@ -1,4 +1,5 @@
 // Statistiques par univers et profil.
+import { renderAccounts } from "./accounts.js";
 import { renderBackup } from "./backup.js";
 import { creatorButton } from "./creator.js";
 import { renderYears } from "./yearly.js";
@@ -71,5 +72,6 @@ export function renderProfile() {
   const years = document.createDocumentFragment();
   renderYears(years);
   statsEl.querySelector("h2").after(years);
+  renderAccounts(statsEl);
   renderBackup(statsEl);
 }

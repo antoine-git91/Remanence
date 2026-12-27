@@ -1,6 +1,7 @@
 // Toucher un auteur ou un réalisateur : ses autres œuvres, à ajouter à découvrir.
 import { fetchJson, saveWork } from "../api.js";
 import { enrich } from "./enrich.js";
+import { shopButton } from "./shop.js";
 import { loadWorks } from "../library.js";
 import { state } from "../state.js";
 import { notify } from "../ui.js";
@@ -87,6 +88,10 @@ function row(item) {
       notify(err.message, true);
     }
   });
+  li.insertBefore(
+    shopButton({ universe: item.universe, title: item.title, year: item.year, author: item.creators.author, isbn: item.isbn, tmdbId: item.tmdbId }, "🛒"),
+    add
+  );
   return li;
 }
 

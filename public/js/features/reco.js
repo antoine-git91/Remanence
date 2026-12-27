@@ -2,6 +2,7 @@
 import { fetchJson, saveWork } from "../api.js";
 import { enrich } from "./enrich.js";
 import { loadWorks } from "../library.js";
+import { shopButton } from "./shop.js";
 import { state } from "../state.js";
 import { notify } from "../ui.js";
 import { escapeHtml, normalize, parseMeta, statusLabel } from "../utils.js";
@@ -35,6 +36,9 @@ export function renderReco() {
         <div class="row"><button type="button" class="btn btn--primary">Ajouter</button><button type="button" class="btn">Pas intéressé</button></div>
       </div>`;
     const [add, dismiss] = li.querySelectorAll("button");
+    li.querySelector(".row").appendChild(
+      shopButton({ universe, title: item.title, year: item.year, author: item.creators.author, tmdbId: item.tmdbId }, "🛒")
+    );
     const act = async (action) => {
       add.disabled = dismiss.disabled = true;
       try {

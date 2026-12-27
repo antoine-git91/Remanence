@@ -26,6 +26,7 @@ public/                 site (servi tel quel)
       stats.js          stats et profil
       reminders.js      rappels et abonnement aux relances
       home.js           onglet « En cours » vide
+      filters.js        filtres des « Terminés »
       finished.js       invitation du coach après une œuvre terminée
 src/                    worker
   index.js              aiguillage

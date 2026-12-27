@@ -90,8 +90,47 @@
         <button class="subtabs__btn" data-view="journal" type="button">Journal</button>
         <button class="subtabs__btn" data-view="stats" type="button">Stats</button>
       </nav>
-      <button id="btn-open-add" class="btn btn--primary" type="button">+ Ajouter</button>
+      <div class="toolbar__actions">
+        <button id="btn-open-add" class="btn btn--primary" type="button">+ Ajouter</button>
+        <button id="btn-reco" class="btn hidden" type="button">✨ Me proposer</button>
+      </div>
     </div>
+
+    <!-- Recherche et filtres (onglet Terminés) -->
+    <section id="filter-bar" class="filters hidden">
+      <div class="filters__row">
+        <button id="btn-filter" class="btn" type="button" aria-expanded="false" aria-controls="filter-panel">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4-2v-4z" /></svg>
+          Filtrer
+        </button>
+        <div id="filter-tags" class="filters__tags" aria-live="polite"></div>
+      </div>
+      <form id="filter-panel" class="filters__panel hidden">
+        <div class="field">
+          <label for="filter-text">Titre, auteur, réalisateur</label>
+          <input id="filter-text" type="search" />
+        </div>
+        <div class="field">
+          <label for="filter-genre">Genre</label>
+          <select id="filter-genre"></select>
+        </div>
+        <div class="field">
+          <label for="filter-rating">Note minimale</label>
+          <select id="filter-rating">
+            <option value="0">Toutes les notes</option>
+            <option value="1">★ et plus</option>
+            <option value="2">★★ et plus</option>
+            <option value="3">★★★ et plus</option>
+            <option value="4">★★★★ et plus</option>
+            <option value="5">★★★★★</option>
+          </select>
+        </div>
+        <div class="row">
+          <button id="filter-reset" class="btn" type="button">Réinitialiser</button>
+          <button class="btn btn--primary" type="submit">Valider</button>
+        </div>
+      </form>
+    </section>
 
     <section id="reminders-panel" class="reminders hidden" aria-live="polite">
       <div class="row row--between">
@@ -105,7 +144,6 @@
     </section>
 
     <section id="reco-panel" class="reco hidden" aria-live="polite">
-      <button id="btn-reco" class="btn" type="button">✨ Me proposer</button>
       <p id="reco-status" class="muted"></p>
       <ul id="reco-list" class="reco__list"></ul>
     </section>

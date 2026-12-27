@@ -2,6 +2,7 @@
 import { readJsonSafe } from "./api.js";
 import { gridEl, statsEl } from "./dom.js";
 import { openDetail } from "./features/detail.js";
+import { filterWorks, onFiltersChange, renderFilters } from "./features/filters.js";
 import { renderHome } from "./features/home.js";
 import { renderJournal } from "./features/journal.js";
 import { renderReco } from "./features/reco.js";
@@ -27,7 +28,8 @@ export async function loadWorks() {
 }
 
 function render() {
-  state.works = state.allWorks.filter((w) => w.universe === state.universe && w.status === state.view);
+  const inView = state.allWorks.filter((w) => w.universe === state.universe && w.status === state.view);
+  state.works = filterWorks(inView);
   const statsMode = state.showProfile || state.view === "stats" || state.view === "journal";
   document.body.dataset.universe = state.universe;
   document.getElementById("toolbar").classList.toggle("hidden", state.showProfile);
@@ -36,17 +38,23 @@ function render() {
   document.getElementById("btn-profile").setAttribute("aria-pressed", String(state.showProfile));
   syncTabs();
   renderReco();
+  renderFilters();
   if (state.showProfile) renderProfile();
   else if (state.view === "stats") renderStats();
   else if (state.view === "journal") renderJournal();
   else renderWorks();
 }
 
+onFiltersChange(render);
+
 function renderWorks() {
   gridEl.innerHTML = "";
   if (!state.works.length && state.view === "en_cours") return renderHome();
   if (!state.works.length) {
-    gridEl.innerHTML = `<p class="muted">Aucune œuvre dans « ${state.universe === "film" ? "Films" : "Livres"} · ${statusLabel(state.view)} ».</p>`;
+    const filtered = state.allWorks.some((w) => w.universe === state.universe && w.status === state.view);
+    gridEl.innerHTML = filtered
+      ? `<p class="muted">Aucune œuvre ne correspond à ces filtres.</p>`
+      : `<p class="muted">Aucune œuvre dans « ${state.universe === "film" ? "Films" : "Livres"} · ${statusLabel(state.view)} ».</p>`;
     return;
   }
   for (const work of state.works) {

@@ -408,7 +408,12 @@
           </div>
         </div>
 
-        <div class="row">
+        <label class="check" data-only="livre">
+          <input id="work-comic" type="checkbox" />
+          C'est une BD, un manga ou des comics
+        </label>
+
+        <div class="row" id="comic-creators">
           <div class="field" data-only="livre">
             <label for="creator-illustrator">Illustrateur</label>
             <input id="creator-illustrator" type="text" />
@@ -431,6 +436,11 @@
         <div class="field">
           <label for="work-finished">Terminé le</label>
           <input id="work-finished" type="date" />
+        </div>
+
+        <div class="field">
+          <label for="work-reflection">Ta réflexion (facultatif)</label>
+          <textarea id="work-reflection" rows="3" placeholder="Ce qui te reste : une idée, une scène, une gêne…"></textarea>
         </div>
 
         <div class="row">

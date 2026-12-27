@@ -35,6 +35,11 @@ export function parseMeta(work) {
 export const normalize = (text) =>
   String(text || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 
+// Les rôles de dessinateur et de coloriste n'ont de sens que pour une BD, un manga ou des comics.
+export function isComic({ genre = "", format = "", creators = {} }) {
+  return Boolean(creators.illustrator || creators.colorist) || /bandes? dessin|roman graphique|manga|comics?|\bbd\b/i.test(`${genre} ${format}`);
+}
+
 // Réduit l'image : envoi plus léger à Gemini, couverture assez petite pour la base.
 export async function shrinkImage(file, maxSize, quality = 0.82) {
   const bitmap = await createImageBitmap(file);

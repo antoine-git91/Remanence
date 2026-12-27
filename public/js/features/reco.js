@@ -3,9 +3,16 @@ import { fetchJson, saveWork } from "../api.js";
 import { enrich } from "./enrich.js";
 import { loadWorks } from "../library.js";
 import { shopButton } from "./shop.js";
+import { openAddModal } from "./form.js";
 import { state } from "../state.js";
 import { notify } from "../ui.js";
 import { escapeHtml, normalize, parseMeta, statusLabel } from "../utils.js";
+
+// Une proposition enregistrée depuis la fiche quitte la liste.
+document.addEventListener("work-added", (e) => {
+  const box = reco[e.detail.universe];
+  box.items = box.items.filter((item) => normalize(item.title) !== normalize(e.detail.title));
+});
 
 // --- Propositions ---
 const reco = { film: { items: [], message: "" }, livre: { items: [], message: "" } };
@@ -20,7 +27,16 @@ export function renderReco() {
   const universe = state.universe;
   const box = reco[universe];
   recoButton.disabled = recoRunning;
-  document.getElementById("reco-status").textContent = box.message;
+  recoButton.textContent = recoRunning ? "Recherche en cours…" : "✨ Me proposer";
+  const status = document.getElementById("reco-status");
+  status.classList.toggle("reco__loading", box.searching === true);
+  if (box.searching) {
+    status.innerHTML = `<span class="import__spinner" aria-hidden="true"></span>
+      <span><strong>Je cherche des ${universe === "film" ? "films" : "livres"} pour toi…</strong>
+      <span class="muted">Je relis tes notes, puis je vérifie que chaque titre existe. Cela peut prendre un moment.</span></span>`;
+  } else {
+    status.textContent = box.message;
+  }
   const list = document.getElementById("reco-list");
   list.innerHTML = "";
   for (const item of box.items) {
@@ -37,6 +53,19 @@ export function renderReco() {
         <div class="row"><button type="button" class="btn btn--primary">Ajouter</button><button type="button" class="btn">Pas intéressé</button></div>
       </div>`;
     const [add, dismiss] = li.querySelectorAll("button");
+    // Déjà vu ou lu : la fiche s'ouvre en « Terminé », avec la place pour une réflexion.
+    const seen = document.createElement("button");
+    seen.type = "button";
+    seen.className = "btn";
+    seen.textContent = universe === "film" ? "Déjà vu" : "Déjà lu";
+    seen.addEventListener("click", async () => {
+      seen.disabled = true;
+      const { reason, from, ...data } = item;
+      const work = universe === "film" ? await enrich(data) : data;
+      openAddModal({ ...work, status: "termine", progress: work.total || 0 });
+      seen.disabled = false;
+    });
+    dismiss.before(seen);
     li.querySelector(".row").appendChild(
       shopButton({ universe, title: item.title, year: item.year, author: item.creators.author, tmdbId: item.tmdbId }, "🛒")
     );
@@ -186,8 +215,11 @@ recoButton.addEventListener("click", async () => {
   const box = reco[universe];
   recoRunning = true;
   box.items = [];
-  box.message = "Je cherche...";
+  box.message = "";
+  box.searching = true;
   renderReco();
+  // La recherche est mise sous les yeux, même si le bouton est plus haut.
+  document.getElementById("reco-status").scrollIntoView({ block: "nearest", behavior: "smooth" });
   try {
     const { items, thin, base } = await suggest(universe);
     box.items = items;
@@ -199,5 +231,6 @@ recoButton.addEventListener("click", async () => {
     notify(err.message, true);
   }
   recoRunning = false;
+  box.searching = false;
   renderReco();
 });

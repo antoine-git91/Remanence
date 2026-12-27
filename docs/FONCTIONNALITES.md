@@ -34,6 +34,8 @@ Google Books complète les autres catalogues quand la clé `GOOGLE_BOOKS_API_KEY
 
 **Films sans synopsis ou sans affiche** : à l'ouverture de la fiche, à l'ajout et à l'import photo, l'app prend le synopsis anglais de TMDb et le traduit (mention ajoutée), et une affiche d'une autre langue. Rien n'est inventé : sans synopsis chez TMDb, le champ reste vide.
 
+**Fin d'une œuvre** : un bandeau propose une note en un toucher, trois amorces pour le coach et, pour une série, d'y aller. Le message suit la date de fin (à chaud, quelques jours, des mois, des années, date inconnue), et le coach en tient compte. Pendant qu'il répond, « Je réfléchis » s'affiche.
+
 **En secours**, pour un livre introuvable : photographier la couverture et/ou la 4ᵉ de couverture. L'IA relève titre, auteur, éditeur et ISBN, et résume la 4ᵉ sans spoil ; la photo de couverture sert d'image s'il n'y en a pas. La fiche est à relire avant d'enregistrer.
 
 ## Séries et sagas

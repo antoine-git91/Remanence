@@ -85,4 +85,5 @@ const clean = (text) => text.replace(/["\\]/g, " ").trim();
 
 // « doctype a » : les textes imprimés seulement.
 export const searchBnf = (q) => query(`bib.anywhere all "${clean(q)}" and bib.doctype any "a"`, 6);
+export const searchBnfByAuthor = (name) => query(`bib.author all "${clean(name)}" and bib.doctype any "a"`, 25);
 export const bnfByIsbn = async (isbn) => (await query(`bib.isbn all "${clean(isbn)}"`, 1))[0] || null;

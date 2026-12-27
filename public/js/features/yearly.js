@@ -23,6 +23,7 @@ function workButton(work) {
   node.className = "entry";
   node.innerHTML = `<strong>${escapeHtml(work.title)}</strong><span class="muted">${work.universe === "film" ? "Film" : "Livre"} ${stars(rating)}</span>`;
   node.addEventListener("click", () => {
+    state.fromYear = wanted;
     modal.close();
     openDetail(work);
   });
@@ -94,6 +95,22 @@ async function openYear(year, list) {
     )
   );
 }
+
+const finishedIn = (year) => state.allWorks.filter((w) => w.status === "termine" && finishedYear(w) === year);
+
+// Après une modification faite depuis un bilan, on le rouvre (s'il reste des œuvres dedans).
+export function resumeYear() {
+  const year = state.fromYear;
+  if (year === null) return;
+  state.fromYear = null;
+  const list = finishedIn(year);
+  if (state.page === "profile" && list.length) openYear(year, list);
+}
+
+// Fiche fermée sans modification : même retour. (Passer à ✏️ ouvre une autre fenêtre : on attend.)
+document.getElementById("modal-detail").addEventListener("close", () => {
+  if (!document.querySelector("dialog[open]")) resumeYear();
+});
 
 export function renderYears(container) {
   const byYear = new Map();

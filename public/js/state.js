@@ -5,7 +5,8 @@ export const state = {
   universe: "film",
   /** Sous-onglet affiché. */
   view: "en_cours",
-  showProfile: false,
+  fromYear: null, // année du bilan d'où la fiche a été ouverte
+  page: "", // "" (bibliothèque), "profile" ou "notifications"
   /** @type {any[]} toutes les œuvres, les deux univers confondus */
   allWorks: [],
   /** @type {any[]} œuvres affichées dans la grille */

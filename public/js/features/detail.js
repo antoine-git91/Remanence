@@ -1,4 +1,5 @@
 // Fiche d'une œuvre et ses onglets.
+import { creatorLinks } from "./creator.js";
 import { seriesKey } from "./series.js";
 import { readJsonSafe, saveWork } from "../api.js";
 import { coachMessagesEl, modalDetail } from "../dom.js";
@@ -51,8 +52,8 @@ export async function openDetail(work, tab = "fiche") {
     ["Format", escapeHtml(meta.format || "—")],
     ["Édition", escapeHtml(meta.publisher || "—")],
     ["Genre", escapeHtml(meta.genre || "—")],
-    ["Réalisateur", escapeHtml(meta.creators.director || "—")],
-    ["Auteur", escapeHtml(meta.creators.author || "—")],
+    ["Réalisateur", creatorLinks(meta.creators.director, "film")],
+    ["Auteur", creatorLinks(meta.creators.author, "livre")],
     ["Illustrateur", escapeHtml(meta.creators.illustrator || "—")],
     ["Coloriste", escapeHtml(meta.creators.colorist || "—")],
     [
@@ -115,10 +116,11 @@ document.getElementById("form-quick-progress").addEventListener("submit", async 
     document.getElementById("detail-meta").textContent =
       `${updated.universe === "film" ? "Film" : "Livre"} · ${statusLabel(updated.status)}`;
     toggleReflectionsTab(updated.status);
-    // La liste derrière la fiche suit l'œuvre dans son nouvel onglet.
-    state.universe = updated.universe;
-    state.view = updated.status;
-    state.showProfile = false;
+    // La liste derrière la fiche suit l'œuvre dans son nouvel onglet ; une page reste en place.
+    if (!state.page) {
+      state.universe = updated.universe;
+      state.view = updated.status;
+    }
     notify(`Mis à jour : ${statusLabel(updated.status)}`);
     await loadWorks();
     // La fiche se ferme pour laisser voir l'invitation du coach.

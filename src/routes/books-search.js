@@ -1,11 +1,11 @@
 // Recherche de livres : Open Library et la BnF en parallèle.
-import { searchBnf } from "../bnf.js";
+import { searchBnf, searchBnfByAuthor } from "../bnf.js";
 import { bookGenre } from "../book-genre.js";
 
-async function searchOpenLibrary(q) {
+async function searchOpenLibrary(q, field = "q", limit = 6) {
   const olUrl = new URL("https://openlibrary.org/search.json");
-  olUrl.searchParams.set("q", q);
-  olUrl.searchParams.set("limit", "6");
+  olUrl.searchParams.set(field, q);
+  olUrl.searchParams.set("limit", String(limit));
   olUrl.searchParams.set(
     "fields",
     "key,title,author_name,first_publish_year,number_of_pages_median,cover_i,subject"
@@ -52,6 +52,33 @@ export async function searchBooks(url) {
       const id = [book.source, book.title, book.author, book.publisher].join("|").toLowerCase();
       if (!seen.has(id)) results.push(book);
       seen.add(id);
+    }
+  }
+  return Response.json({ results });
+}
+
+const plain = (text) => String(text).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+
+// Livres d'un auteur : éditions françaises de la BnF d'abord, Open Library si elle en a trop peu.
+export async function booksByAuthor(url) {
+  const name = (url.searchParams.get("name") || "").trim();
+  if (!name) return Response.json({ error: "Paramètre name manquant" }, { status: 400 });
+  const surname = plain(name).split(" ").pop();
+  // La BnF cite aussi traducteurs et préfaciers : seuls les livres dont la personne est l'auteur restent.
+  const written = (book) => plain(book.author).includes(surname);
+
+  let results = [];
+  let failed = false;
+  try {
+    results = (await searchBnfByAuthor(name)).filter(written);
+  } catch {
+    failed = true;
+  }
+  if (results.length < 3) {
+    try {
+      results = results.concat((await searchOpenLibrary(name, "author", 12)).filter(written));
+    } catch {
+      if (failed) return Response.json({ error: "Catalogues indisponibles, réessaie plus tard" }, { status: 502 });
     }
   }
   return Response.json({ results });

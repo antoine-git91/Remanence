@@ -4,6 +4,7 @@ import { cameraInput, uploadInput } from "../dom.js";
 import { enrich } from "./enrich.js";
 import { openAddModal } from "./form.js";
 import { loadWorks } from "../library.js";
+import { closePage } from "../pages.js";
 import { state } from "../state.js";
 import { notify } from "../ui.js";
 import { escapeHtml, normalize, shrinkImage, statusLabel } from "../utils.js";
@@ -202,7 +203,8 @@ el("import-body").addEventListener("submit", async (e) => {
     sub: `Dans « ${statusLabel(status)} ».`,
     button: "Voir",
     onButton: async () => {
-      Object.assign(state, { universe, view: status, showProfile: false });
+      Object.assign(state, { universe, view: status });
+      closePage();
       closeBanner();
       await loadWorks();
     },
@@ -223,16 +225,12 @@ uploadInput.addEventListener("change", async (e) => {
   uploadInput.value = "";
 });
 
-const photoButton = document.getElementById("btn-photo");
-const photoMenu = document.getElementById("photo-menu");
-function setPhotoMenu(open) {
-  photoMenu.classList.toggle("hidden", !open);
-  photoButton.setAttribute("aria-expanded", String(open));
+// Choix de la source dans une fenêtre : de grandes cibles pour le doigt.
+const modalPhoto = document.getElementById("modal-photo");
+document.getElementById("btn-photo").addEventListener("click", () => modalPhoto.showModal());
+for (const [button, input] of [["btn-photo-camera", cameraInput], ["btn-photo-upload", uploadInput]]) {
+  document.getElementById(button).addEventListener("click", () => {
+    input.click();
+    modalPhoto.close();
+  });
 }
-photoButton.addEventListener("click", () => setPhotoMenu(photoMenu.classList.contains("hidden")));
-document.addEventListener("click", (e) => {
-  if (!photoButton.contains(e.target)) setPhotoMenu(false);
-});
-document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape") setPhotoMenu(false);
-});

@@ -1,6 +1,6 @@
 // Rappels et notifications.
 import { fetchJson } from "../api.js";
-import { notifBadgeEl, remindersListEl, remindersPanel } from "../dom.js";
+import { notifBadgeEl, remindersListEl } from "../dom.js";
 import { state } from "../state.js";
 import { notify } from "../ui.js";
 import { escapeHtml } from "../utils.js";
@@ -24,10 +24,6 @@ export function renderReminders() {
     ? items.map((t) => `<li class="reminders__item">${escapeHtml(t)}</li>`).join("")
     : `<li class="muted">Aucun rappel en attente.</li>`;
 }
-
-document.getElementById("btn-notifications").addEventListener("click", () => {
-  remindersPanel.classList.toggle("hidden");
-});
 
 // Abonne cet appareil aux relances envoyées par le worker.
 async function subscribe() {

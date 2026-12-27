@@ -3,6 +3,7 @@ import { deleteWork, saveWork } from "../api.js";
 import { addUniverseSelect, booksResultsEl, booksSearchBlock, modalAdd, tmdbResultsEl, tmdbSearchBlock } from "../dom.js";
 import { openDetail } from "./detail.js";
 import { loadWorks } from "../library.js";
+import { resumeYear } from "./yearly.js";
 import { seriesKey, shareTotal } from "./series.js";
 import { state } from "../state.js";
 import { notify } from "../ui.js";
@@ -106,12 +107,15 @@ document.getElementById("form-add-work").addEventListener("submit", async (e) =>
     };
     const previous = state.allWorks.find((w) => w.id === payload.id)?.status;
     const saved = await saveWork(payload);
-    const editedId = state.returnToId;
+    // Ouverte depuis un bilan, on y retourne ; sinon la liste suit l'œuvre dans son onglet.
+    const fromYear = state.fromYear !== null;
+    const editedId = fromYear ? null : state.returnToId;
     state.returnToId = null;
-    state.universe = payload.universe;
-    state.view = payload.status;
+    if (!state.page) {
+      state.universe = payload.universe;
+      state.view = payload.status;
+    }
     document.dispatchEvent(new CustomEvent("work-added", { detail: payload }));
-    state.showProfile = false;
     modalAdd.close();
     notify("Œuvre enregistrée dans D1");
     await loadWorks();
@@ -121,6 +125,7 @@ document.getElementById("form-add-work").addEventListener("submit", async (e) =>
     }
     const edited = state.allWorks.find((w) => w.id === editedId);
     if (edited) openDetail(edited);
+    resumeYear();
     if (payload.status === "termine" && previous !== "termine") {
       document.dispatchEvent(new CustomEvent("work-finished", { detail: { ...payload, id: saved.id } }));
     }
@@ -138,6 +143,7 @@ document.getElementById("btn-delete-work").addEventListener("click", async () =>
     modalAdd.close();
     notify("Œuvre supprimée");
     await loadWorks();
+    resumeYear();
   } catch (err) {
     notify(err.message, true);
   }

@@ -1,6 +1,7 @@
 // Chargement des œuvres, navigation et grille.
 import { readJsonSafe } from "./api.js";
-import { gridEl, statsEl } from "./dom.js";
+import { gridEl, remindersPanel, statsEl } from "./dom.js";
+import { onPageChange } from "./pages.js";
 import { openDetail } from "./features/detail.js";
 import { filterWorks, onFiltersChange, renderFilters } from "./features/filters.js";
 import { renderHome } from "./features/home.js";
@@ -33,17 +34,23 @@ export async function loadWorks() {
 function render() {
   const inView = state.allWorks.filter((w) => w.universe === state.universe && w.status === state.view);
   state.works = filterWorks(inView);
-  const statsMode = state.showProfile || state.view === "stats" || state.view === "journal";
+  const statsMode = state.page === "profile" || state.view === "stats" || state.view === "journal";
   document.body.dataset.universe = state.universe;
-  document.getElementById("toolbar").classList.toggle("hidden", state.showProfile);
-  gridEl.classList.toggle("hidden", statsMode);
-  statsEl.classList.toggle("hidden", !statsMode);
-  document.getElementById("btn-profile").setAttribute("aria-pressed", String(state.showProfile));
+  const inPage = Boolean(state.page);
+  document.getElementById("toolbar").classList.toggle("hidden", inPage);
+  document.querySelector(".tabs").classList.toggle("hidden", inPage);
+  document.getElementById("btn-page-back").classList.toggle("hidden", !inPage);
+  remindersPanel.classList.toggle("hidden", state.page !== "notifications");
+  gridEl.classList.toggle("hidden", statsMode || inPage);
+  statsEl.classList.toggle("hidden", !statsMode || state.page === "notifications");
+  document.getElementById("btn-profile").setAttribute("aria-pressed", String(state.page === "profile"));
+  document.getElementById("btn-notifications").setAttribute("aria-pressed", String(state.page === "notifications"));
   syncTabs();
   renderReco();
   renderSeriesFinder();
   renderFilters();
-  if (state.showProfile) renderProfile();
+  if (state.page === "profile") renderProfile();
+  else if (state.page) gridEl.innerHTML = "";
   else if (state.view === "stats") renderStats();
   else if (state.view === "journal") renderJournal();
   else renderWorks();
@@ -112,7 +119,7 @@ function stackCard(group) {
 
 function syncTabs() {
   document.querySelectorAll(".tabs__btn").forEach((b) => {
-    b.classList.toggle("tabs__btn--active", !state.showProfile && b.dataset.universe === state.universe);
+    b.classList.toggle("tabs__btn--active", !state.page && b.dataset.universe === state.universe);
   });
   document.querySelectorAll(".subtabs__btn").forEach((b) => {
     b.classList.toggle("subtabs__btn--active", b.dataset.view === state.view);
@@ -122,7 +129,6 @@ function syncTabs() {
 document.querySelectorAll(".tabs__btn").forEach((btn) => {
   btn.addEventListener("click", () => {
     state.universe = btn.dataset.universe;
-    state.showProfile = false;
     render();
   });
 });
@@ -134,7 +140,4 @@ document.querySelectorAll(".subtabs__btn").forEach((btn) => {
   });
 });
 
-document.getElementById("btn-profile").addEventListener("click", () => {
-  state.showProfile = !state.showProfile;
-  render();
-});
+onPageChange(render);

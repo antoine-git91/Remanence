@@ -55,7 +55,7 @@ function tags(current) {
 let shownFor = "";
 
 export function renderFilters() {
-  const visible = !state.showProfile && state.view === "termine";
+  const visible = !state.page && state.view === "termine";
   el("filter-bar").classList.toggle("hidden", !visible);
   // Le panneau se referme quand on change d'onglet, pas quand la liste se recharge.
   const key = `${visible}:${state.universe}`;

@@ -7,7 +7,7 @@ import { loadWorks } from "../library.js";
 import { closePage } from "../pages.js";
 import { state } from "../state.js";
 import { notify } from "../ui.js";
-import { escapeHtml, normalize, shrinkImage, statusLabel } from "../utils.js";
+import { escapeHtml, normalize, shrinkImage, statusLabel, replyText } from "../utils.js";
 
 // --- Prise de photo & upload vers /api/gemini ---
 const el = (id) => document.getElementById(id);
@@ -115,7 +115,7 @@ async function analyzeImageFile(file) {
     if (!res.ok || data?.error) {
       throw new Error(data?.error?.message || data?.error || "Erreur Gemini");
     }
-    const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+    const raw = replyText(data) || "";
     const parsed = JSON.parse(raw.replace(/```json|```/gi, "").trim() || "[]");
     const found = (Array.isArray(parsed) ? parsed : [parsed]).filter((x) => x?.title).map(toWork);
     if (!found.length) throw new Error("Aucune œuvre détectée");

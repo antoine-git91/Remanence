@@ -6,7 +6,7 @@ import { shopButton } from "./shop.js";
 import { openAddModal } from "./form.js";
 import { state } from "../state.js";
 import { notify } from "../ui.js";
-import { escapeHtml, normalize, parseMeta, statusLabel } from "../utils.js";
+import { escapeHtml, normalize, parseMeta, statusLabel, replyText } from "../utils.js";
 
 // Une proposition enregistrée depuis la fiche quitte la liste.
 document.addEventListener("work-added", (e) => {
@@ -196,7 +196,7 @@ async function suggest(universe) {
       generationConfig: { responseMimeType: "application/json" },
     }),
   });
-  const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+  const raw = replyText(data) || "";
   const ideas = JSON.parse(raw.replace(/```json|```/gi, "").trim() || "[]");
   const skip = new Set(excluded.map(normalize));
 

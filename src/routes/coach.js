@@ -1,4 +1,4 @@
-import { ownsWork } from "../users.js";
+import { mine, ownsWork } from "../users.js";
 
 const unknown = () => Response.json({ error: "Œuvre introuvable" }, { status: 404 });
 
@@ -28,6 +28,12 @@ export async function coach(request, env, url, user) {
     return Response.json({ ok: true, id: recordId });
   }
   if (request.method === "DELETE") {
+    // Un seul message (réponse relancée).
+    const id = url.searchParams.get("id");
+    if (id) {
+      await env.DB.prepare(`DELETE FROM coach_messages WHERE id = ? AND ${mine("coach_messages.work_id")}`).bind(id, user.id).run();
+      return Response.json({ ok: true });
+    }
     const workId = url.searchParams.get("workId");
     if (!workId) return Response.json({ error: "workId manquant" }, { status: 400 });
     if (!(await ownsWork(env, user, workId))) return unknown();

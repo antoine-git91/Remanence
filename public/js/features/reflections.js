@@ -18,19 +18,32 @@ export async function loadReflections(workId) {
     for (const note of notes) {
       const li = document.createElement("li");
       li.className = "note";
-      li.innerHTML = `<span>${escapeHtml(note.content)}<small class="muted">${escapeHtml(formatDate(note.created_at))}</small></span>`;
-      const btn = document.createElement("button");
-      btn.className = "btn btn--ghost";
-      btn.textContent = "✕";
-      btn.addEventListener("click", async () => {
-        await fetch(`/api/reflections?id=${encodeURIComponent(note.id)}`, { method: "DELETE" });
-        await loadReflections(workId);
-      });
-      const debate = document.createElement("button");
-      debate.className = "btn";
-      debate.textContent = "Débattre";
-      debate.addEventListener("click", () => askCoach(`Débattons de cette réflexion : « ${note.content} »`));
-      li.append(debate, btn);
+      li.innerHTML = `<p class="note__text">${escapeHtml(note.content)}</p>
+        <div class="note__foot"><small class="muted">${escapeHtml(formatDate(note.created_at))}</small></div>`;
+      const icon = (symbol, label, onClick) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "btn btn--ghost note__icon";
+        button.textContent = symbol;
+        button.title = label;
+        button.setAttribute("aria-label", label);
+        button.addEventListener("click", onClick);
+        return button;
+      };
+      li.querySelector(".note__foot").append(
+        icon("💬", "Débattre avec le coach", () => askCoach(`Débattons de cette réflexion : « ${note.content} »`)),
+        icon("🗑️", "Supprimer la réflexion", async () => {
+          const start = note.content.length > 80 ? `${note.content.slice(0, 80)}…` : note.content;
+          if (!confirm(`Supprimer cette réflexion ?\n\n« ${start} »`)) return;
+          try {
+            const res = await fetch(`/api/reflections?id=${encodeURIComponent(note.id)}`, { method: "DELETE" });
+            if (!res.ok) throw new Error("La réflexion n'a pas été supprimée");
+            await loadReflections(workId);
+          } catch (err) {
+            notify(err.message, true);
+          }
+        })
+      );
       reflectionsListEl.appendChild(li);
     }
   } catch (err) {

@@ -149,7 +149,7 @@ for (const button of document.querySelectorAll("[data-ask]")) {
 }
 
 document.getElementById("btn-clear-coach").addEventListener("click", async () => {
-  if (!state.activeWork) return;
+  if (!state.activeWork || !confirm("Effacer toute la discussion avec le coach pour cette œuvre ?")) return;
   await fetch(`/api/coach?workId=${encodeURIComponent(state.activeWork.id)}`, { method: "DELETE" });
   coachMessagesEl.innerHTML = "";
   notify("Historique du coach effacé");

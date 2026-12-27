@@ -66,7 +66,7 @@ async function openYear(year, list) {
   body.innerHTML = "";
   const sorted = [...list].sort((a, b) => parseMeta(b).rating - parseMeta(a).rating);
   if (!year) {
-    body.innerHTML = `<p class="muted">Ouvre une œuvre, touche ✏️ et remplis « Terminé le » pour la compter dans un bilan.</p>`;
+    body.innerHTML = `<p class="muted">Ouvre une œuvre, touche le crayon et remplis « Terminé le » pour la compter dans un bilan.</p>`;
     body.append(...sorted.map(workButton));
     modal.showModal();
     return;

@@ -1,4 +1,5 @@
 // Chargement des œuvres, navigation et grille.
+import { icon } from "./icons.js";
 import { readJsonSafe } from "./api.js";
 import { gridEl, remindersPanel, statsEl } from "./dom.js";
 import { onPageChange } from "./pages.js";
@@ -88,7 +89,7 @@ function renderWorks() {
         <p class="card__meta">${year ? `${escapeHtml(year)} · ` : ""}${escapeHtml(statusLabel(work.status))}${progressText}</p>
         ${creatorLine ? `<p class="card__meta">${escapeHtml(creatorLine)}</p>` : ""}
         ${genre ? `<p class="card__meta">${escapeHtml(genre)}</p>` : ""}
-        ${info ? `<button type="button" class="linkish card__series">📚 ${escapeHtml(info.name)}${series.number ? ` · ${series.number}/${info.total}` : ""}</button>` : ""}
+        ${info ? `<button type="button" class="linkish card__series">${icon("books")} ${escapeHtml(info.name)}${series.number ? ` · ${series.number}/${info.total}` : ""}</button>` : ""}
         ${rating && work.status !== "a_voir" ? `<p class="card__stars" aria-label="Note : ${rating} sur 5">${stars(rating)}</p>` : ""}
       </div>
     `;
@@ -108,7 +109,7 @@ function stackCard(group) {
   card.innerHTML = `
     ${cover ? `<img class="card__poster" src="${escapeHtml(cover)}" alt="" loading="lazy" />` : `<div class="card__poster"></div>`}
     <div class="card__body">
-      <h3 class="card__title">📚 ${escapeHtml(info.name)}</h3>
+      <h3 class="card__title">${icon("books")} ${escapeHtml(info.name)}</h3>
       <p class="card__meta">${group.length} ${info.film ? "films" : "tomes"} ici · ${escapeHtml(info.progress)}</p>
       <progress class="card__progress" max="${info.total}" value="${info.done}"></progress>
     </div>

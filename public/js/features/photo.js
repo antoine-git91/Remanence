@@ -216,7 +216,7 @@ el("import-body").addEventListener("submit", async (e) => {
   if (failed.length) return showList(`${added} ajoutée(s), ${failed.length} en échec`, failed.join(" · "));
   const done = `${added} œuvre${added > 1 ? "s ajoutées" : " ajoutée"}`;
   showBanner({
-    title: `✅ ${done}`,
+    title: done,
     sub: STATUSES.filter((s) => counts[s]).map((s) => `${counts[s]} dans « ${statusLabel(s)} »`).join(", "),
     button: "Voir",
     onButton: async () => {

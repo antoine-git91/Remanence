@@ -121,7 +121,7 @@ export function openSeries(key) {
           format: known("format"),
           sagaOf,
         },
-        "🛒"
+        ""
       )
     );
     grid.appendChild(missing);

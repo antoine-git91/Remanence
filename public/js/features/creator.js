@@ -1,4 +1,5 @@
 // Toucher un auteur ou un réalisateur : ses autres œuvres, à ajouter à découvrir.
+import { setIcon } from "../icons.js";
 import { fetchJson, saveWork } from "../api.js";
 import { enrich } from "./enrich.js";
 import { shopButton } from "./shop.js";
@@ -81,7 +82,7 @@ function row(item) {
     try {
       const work = item.universe === "film" ? await enrich(item) : item;
       await saveWork({ ...work, status: "a_voir", progress: 0, total: work.total || 0 });
-      add.textContent = "Ajouté ✓";
+      setIcon(add, "check", "Ajouté");
       await loadWorks();
     } catch (err) {
       add.disabled = false;
@@ -89,7 +90,7 @@ function row(item) {
     }
   });
   li.insertBefore(
-    shopButton({ universe: item.universe, title: item.title, year: item.year, author: item.creators.author, isbn: item.isbn, tmdbId: item.tmdbId }, "🛒"),
+    shopButton({ universe: item.universe, title: item.title, year: item.year, author: item.creators.author, isbn: item.isbn, tmdbId: item.tmdbId }, ""),
     add
   );
   return li;

@@ -1,4 +1,5 @@
 // Formulaire d'ajout et de modification, couverture et ISBN.
+import { icon, setIcon } from "../icons.js";
 import { deleteWork, fetchJson, saveWork } from "../api.js";
 import { addUniverseSelect, modalAdd } from "../dom.js";
 import { openDetail } from "./detail.js";
@@ -79,7 +80,7 @@ export async function findMissingCover() {
   note.textContent = found.exact ? "Couverture trouvée pour cet ISBN." : "Couverture d'une autre édition : remplace-la si la tienne diffère.";
   if (found.googleUrl) {
     const link = Object.assign(document.createElement("a"), { href: found.googleUrl, target: "_blank", rel: "noopener noreferrer" });
-    link.textContent = " Google Books ↗";
+    link.innerHTML = ` Google Books ${icon("external")}`;
     note.append(link);
   }
   note.classList.remove("hidden");
@@ -259,7 +260,7 @@ document.getElementById("work-status").addEventListener("change", toggleRatingFi
 
 function toggleSearchBlocks() {
   const isFilm = addUniverseSelect.value === "film";
-  document.getElementById("btn-open-search").textContent = `🔎 Rechercher un ${isFilm ? "film" : "livre"}`;
+  setIcon(document.getElementById("btn-open-search"), "search", `Rechercher un ${isFilm ? "film" : "livre"}`);
   for (const field of document.querySelectorAll("[data-only]")) {
     field.classList.toggle("hidden", field.dataset.only !== addUniverseSelect.value);
   }

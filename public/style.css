@@ -524,3 +524,17 @@ dialog.modal { border-color: var(--border); box-shadow: 0 1.5rem 4rem rgba(0, 0,
 
 /* Boutons du coach pendant qu'il répond */
 #form-coach button:disabled, [data-ask]:disabled { opacity: 0.45; }
+
+/* Icônes vectorielles : au trait, de la couleur du texte */
+.sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+.ico { width: 1.15em; height: 1.15em; flex: none; vertical-align: -0.2em; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.ico--lead { margin-inline-end: 0.3em; }
+.tag .ico { margin-inline-start: 0.4em; }
+.header .btn--icon .ico, .header #btn-notifications .ico { width: 1.35rem; height: 1.35rem; color: var(--accent); }
+/* Chaque onglet garde la couleur de son univers, actif ou non */
+.tabs__btn .ico { width: 1.3em; height: 1.3em; margin-inline-end: 0.45em; vertical-align: -0.28em; }
+.tabs__btn[data-universe="film"] .ico { color: #f0a04b; }
+.tabs__btn[data-universe="livre"] .ico { color: #93ae9c; }
+.card__stars .ico, .entry .ico { fill: currentColor; width: 0.95em; height: 0.95em; }
+.finish__stars .ico { width: 1.8rem; height: 1.8rem; }
+.finish__stars button.on .ico { fill: currentColor; }

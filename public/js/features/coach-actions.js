@@ -1,4 +1,5 @@
 // Ce qu'on peut faire depuis la discussion : garder sa pensée, ajouter une œuvre que le coach propose.
+import { setIcon } from "../icons.js";
 import { fetchJson, saveWork } from "../api.js";
 import { enrich } from "./enrich.js";
 import { loadReflections } from "./reflections.js";
@@ -15,12 +16,12 @@ export function splitReply(text) {
   return { text: text.replace(MARKER, "").trim(), ideas: ideas.slice(0, 2) };
 }
 
-function actionButton(label, run) {
-  const button = Object.assign(document.createElement("button"), { type: "button", className: "btn msg__action", textContent: label });
+function actionButton(name, label, run) {
+  const button = setIcon(Object.assign(document.createElement("button"), { type: "button", className: "btn msg__action" }), name, label);
   button.addEventListener("click", async () => {
     button.disabled = true;
     try {
-      button.textContent = await run();
+      setIcon(button, "check", await run());
     } catch (err) {
       button.disabled = false;
       notify(err.message, true);
@@ -38,12 +39,12 @@ async function addIdea(idea, from) {
   if (!found.tmdbId && !found.tmdbUrl) throw new Error(`« ${idea.title} » introuvable dans les catalogues : pas ajouté`);
   await saveWork({ ...found, status: "a_voir", progress: 0, total: found.total || 0, why: `Proposé par ton coach en parlant de « ${from} ».` });
   await loadWorks();
-  return "✓ Dans « À découvrir »";
+  return "Dans « À découvrir »";
 }
 
 export function ideaButtons(ideas, work) {
   return ideas.map((idea) => {
-    const button = actionButton(`➕ À découvrir : ${idea.title}`, () => addIdea(idea, work.title));
+    const button = actionButton("plus", `À découvrir : ${idea.title}`, () => addIdea(idea, work.title));
     if (owned(idea)) Object.assign(button, { disabled: true, textContent: `${idea.title} : déjà dans ta liste` });
     return button;
   });
@@ -58,15 +59,16 @@ const worthKeeping = (text) =>
 export function keepButton(text, work, kept) {
   if (work.status === "a_voir" || !worthKeeping(text)) return null;
   if (kept.has(text)) {
-    return Object.assign(document.createElement("button"), { type: "button", className: "btn msg__action", textContent: "✓ Dans tes réflexions", disabled: true });
+    const done = Object.assign(document.createElement("button"), { type: "button", className: "btn msg__action", disabled: true });
+    return setIcon(done, "check", "Dans tes réflexions");
   }
-  return actionButton("📝 Garder dans mes réflexions", async () => {
+  return actionButton("note", "Garder dans mes réflexions", async () => {
     await fetchJson("/api/reflections", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ workId: work.id, content: text }),
     });
     await loadReflections(work.id);
-    return "✓ Dans tes réflexions";
+    return "Dans tes réflexions";
   });
 }

@@ -1,4 +1,5 @@
 // Filtres de l'onglet « Terminés » : un panneau, puis des étiquettes qu'on peut retirer.
+import { icon } from "../icons.js";
 import { state } from "../state.js";
 import { escapeHtml, normalize, parseMeta } from "../utils.js";
 
@@ -69,7 +70,8 @@ export function renderFilters() {
     const tag = document.createElement("button");
     tag.type = "button";
     tag.className = "tag";
-    tag.textContent = `${label} ✕`;
+    tag.textContent = label;
+    tag.insertAdjacentHTML("beforeend", icon("close"));
     tag.setAttribute("aria-label", `Retirer le filtre ${label}`);
     tag.addEventListener("click", () => {
       current[name] = empty()[name];

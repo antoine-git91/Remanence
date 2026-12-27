@@ -1,4 +1,5 @@
 // Réflexions d'une œuvre.
+import { setIcon } from "../icons.js";
 import { readJsonSafe } from "../api.js";
 import { reflectionsListEl } from "../dom.js";
 import { askCoach } from "./coach.js";
@@ -24,15 +25,15 @@ export async function loadReflections(workId) {
         const button = document.createElement("button");
         button.type = "button";
         button.className = "btn btn--ghost note__icon";
-        button.textContent = symbol;
+        setIcon(button, symbol);
         button.title = label;
         button.setAttribute("aria-label", label);
         button.addEventListener("click", onClick);
         return button;
       };
       li.querySelector(".note__foot").append(
-        icon("💬", "Débattre avec le coach", () => askCoach(`Débattons de cette réflexion : « ${note.content} »`)),
-        icon("🗑️", "Supprimer la réflexion", async () => {
+        icon("chat", "Débattre avec le coach", () => askCoach(`Débattons de cette réflexion : « ${note.content} »`)),
+        icon("trash", "Supprimer la réflexion", async () => {
           const start = note.content.length > 80 ? `${note.content.slice(0, 80)}…` : note.content;
           if (!confirm(`Supprimer cette réflexion ?\n\n« ${start} »`)) return;
           try {

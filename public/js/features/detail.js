@@ -1,4 +1,5 @@
 // Fiche d'une œuvre et ses onglets.
+import { icon } from "../icons.js";
 import { creatorLinks } from "./creator.js";
 import { completeFilm } from "./film-extra.js";
 import { seriesKey } from "./series.js";
@@ -74,7 +75,7 @@ export async function openDetail(work, tab = "fiche") {
 
   const { series } = meta;
   const seriesLine = series.name
-    ? `<div><strong>${work.universe === "film" ? "Saga" : "Série"} :</strong> <button type="button" class="linkish" data-series="${escapeHtml(seriesKey(work))}">📚 ${escapeHtml(series.name)}${series.number ? ` · ${series.number}${series.total ? `/${series.total}` : ""}` : ""}</button></div>`
+    ? `<div><strong>${work.universe === "film" ? "Saga" : "Série"} :</strong> <button type="button" class="linkish" data-series="${escapeHtml(seriesKey(work))}">${icon("books")} ${escapeHtml(series.name)}${series.number ? ` · ${series.number}${series.total ? `/${series.total}` : ""}` : ""}</button></div>`
     : "";
   document.getElementById("detail-sheet").innerHTML = `
     ${seriesLine}

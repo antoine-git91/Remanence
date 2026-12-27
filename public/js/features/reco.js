@@ -1,4 +1,5 @@
 // Propositions de films et de livres.
+import { setIcon } from "../icons.js";
 import { fetchJson, saveWork } from "../api.js";
 import { enrich } from "./enrich.js";
 import { loadWorks } from "../library.js";
@@ -27,7 +28,7 @@ export function renderReco() {
   const universe = state.universe;
   const box = reco[universe];
   recoButton.disabled = recoRunning;
-  recoButton.textContent = recoRunning ? "Recherche en cours…" : "✨ Me proposer";
+  setIcon(recoButton, "sparkle", recoRunning ? "Recherche en cours…" : "Me proposer");
   const status = document.getElementById("reco-status");
   status.classList.toggle("reco__loading", box.searching === true);
   if (box.searching) {
@@ -67,7 +68,7 @@ export function renderReco() {
     });
     dismiss.before(seen);
     li.querySelector(".row").appendChild(
-      shopButton({ universe, title: item.title, year: item.year, author: item.creators.author, tmdbId: item.tmdbId }, "🛒")
+      shopButton({ universe, title: item.title, year: item.year, author: item.creators.author, tmdbId: item.tmdbId }, "")
     );
     const act = async (action) => {
       add.disabled = dismiss.disabled = true;

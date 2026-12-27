@@ -14,7 +14,7 @@ const ungrouped = () => state.allWorks.filter((w) => w.universe === state.univer
 
 export function renderSeriesFinder() {
   const view = state.view === "a_voir" || state.view === "termine";
-  button.classList.toggle("hidden", state.showProfile || !view || !ungrouped().length);
+  button.classList.toggle("hidden", Boolean(state.page) || !view || !ungrouped().length);
   button.disabled = running;
 }
 

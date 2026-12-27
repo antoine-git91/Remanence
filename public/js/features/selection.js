@@ -87,7 +87,7 @@ export function attachCard(card, works, open) {
 
 // Après chaque affichage : la sélection ne porte que sur les cartes visibles du même onglet.
 export function renderSelection() {
-  const key = `${state.showProfile}:${state.universe}:${state.view}`;
+  const key = `${state.page}:${state.universe}:${state.view}`;
   if (key !== shownFor) selected.clear();
   shownFor = key;
   const visible = new Set(state.works.map((w) => w.id));

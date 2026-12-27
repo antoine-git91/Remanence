@@ -33,6 +33,7 @@ public/                 site (servi tel quel)
       yearly.js         bilans annuels
       backup.js         sauvegarde et restauration
       quote.js          citation photographiée
+      creator.js        autres œuvres d'un auteur ou réalisateur
       finished.js       invitation du coach après une œuvre terminée
 src/                    worker
   index.js              aiguillage

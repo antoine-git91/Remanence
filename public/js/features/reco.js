@@ -13,7 +13,7 @@ const recoButton = document.getElementById("btn-reco");
 
 export function renderReco() {
   const panel = document.getElementById("reco-panel");
-  const visible = !state.showProfile && state.view === "a_voir";
+  const visible = !state.page && state.view === "a_voir";
   panel.classList.toggle("hidden", !visible);
   recoButton.classList.toggle("hidden", !visible);
   const universe = state.universe;

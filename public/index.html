@@ -22,11 +22,7 @@
       </h1>
       <div class="row">
         <div class="menu">
-          <button id="btn-photo" class="btn btn--icon" type="button" aria-label="Ajouter par photo" aria-haspopup="true" aria-expanded="false">📷</button>
-          <div id="photo-menu" class="menu__list hidden">
-            <label class="btn btn--ghost" for="photo-camera-input">Prendre une photo</label>
-            <label class="btn btn--ghost" for="photo-upload-input">Importer une image</label>
-          </div>
+          <button id="btn-photo" class="btn btn--icon" type="button" aria-label="Ajouter par photo" aria-haspopup="dialog">📷</button>
           <input id="photo-camera-input" type="file" accept="image/*" capture="environment" hidden />
           <input id="photo-upload-input" type="file" accept="image/*" hidden />
         </div>
@@ -43,6 +39,8 @@
   </header>
 
   <main class="container">
+    <button id="btn-page-back" class="btn btn--ghost page-back hidden" type="button">← Retour</button>
+
     <!-- Import par photo : bandeau non bloquant -->
     <section id="import-banner" class="import hidden">
       <div class="import__head">
@@ -151,6 +149,30 @@
     <section id="works-grid" class="grid" aria-live="polite"></section>
     <section id="stats-panel" class="hidden" aria-live="polite"></section>
   </main>
+
+  <!-- Ajout par photo : deux grands boutons -->
+  <dialog id="modal-photo" class="modal modal--small">
+    <form method="dialog" class="modal__header">
+      <h2 class="modal__title">Ajouter par photo</h2>
+      <button class="btn btn--ghost" value="cancel" aria-label="Fermer">✕</button>
+    </form>
+    <div class="modal__body photo-choices">
+      <button id="btn-photo-camera" class="btn" type="button"><span aria-hidden="true">📷</span>Prendre une photo</button>
+      <button id="btn-photo-upload" class="btn" type="button"><span aria-hidden="true">🖼️</span>Importer une image</button>
+    </div>
+  </dialog>
+
+  <!-- Autres œuvres d'un auteur ou d'un réalisateur -->
+  <dialog id="modal-creator" class="modal">
+    <form method="dialog" class="modal__header">
+      <h2 id="creator-title" class="modal__title"></h2>
+      <button class="btn btn--ghost" value="cancel" aria-label="Fermer">✕</button>
+    </form>
+    <div class="modal__body stack">
+      <p id="creator-status" class="muted" role="status"></p>
+      <ul id="creator-list" class="creator-list"></ul>
+    </div>
+  </dialog>
 
   <input id="backup-input" type="file" accept="application/json,.json" hidden />
 

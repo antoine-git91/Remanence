@@ -37,6 +37,12 @@ Dans le profil, une carte par année : films et livres terminés, pages, minutes
 ## Sauvegarde
 Dans le profil : « Sauvegarder » télécharge un fichier (œuvres, réflexions, discussions) ; « Restaurer » ajoute ce qui manque, sans écraser ni supprimer.
 
+## Auteurs et réalisateurs
+Leur nom (profil, fiche) ouvre la liste de leurs autres œuvres, à ajouter à découvrir : TMDb pour les films réalisés, BnF puis Open Library pour les livres.
+
+## Pages
+Profil et rappels sont des pages, sans les onglets ; « ← Retour » ou la touche retour du téléphone les ferme.
+
 ## Relances du coach
 - **Fin d'une œuvre :** quand un film ou un livre passe en « Terminé », un bandeau propose d'en parler avec le coach.
 - **Livre à l'arrêt :** sans mise à jour depuis 7 jours, le coach pose une question vers 19 h (heure de Paris). Une seule relance par soir, une par livre et par semaine, deux au maximum sans réponse.

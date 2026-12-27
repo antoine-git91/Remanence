@@ -9,7 +9,7 @@ import { escapeHtml, formatDate } from "../utils.js";
 // --- Journal des réflexions ---
 export async function renderJournal() {
   const universe = state.universe;
-  const stillHere = () => !state.showProfile && state.view === "journal" && state.universe === universe;
+  const stillHere = () => !state.page && state.view === "journal" && state.universe === universe;
   statsEl.innerHTML = `<p class="muted">Chargement...</p>`;
   try {
     const res = await fetch("/api/reflections");
@@ -37,5 +37,5 @@ export async function renderJournal() {
 
 // Une note a pu être ajoutée ou supprimée dans la fiche.
 modalDetail.addEventListener("close", () => {
-  if (!state.showProfile && state.view === "journal") renderJournal();
+  if (!state.page && state.view === "journal") renderJournal();
 });

@@ -1,5 +1,6 @@
 // Statistiques par univers et profil.
 import { renderBackup } from "./backup.js";
+import { creatorButton } from "./creator.js";
 import { renderYears } from "./yearly.js";
 import { statsEl } from "../dom.js";
 import { state } from "../state.js";
@@ -52,20 +53,23 @@ export function renderProfile() {
   const counts = new Map();
   for (const w of state.allWorks) {
     const { creators } = parseMeta(w);
-    const name = w.universe === "film" ? creators.director : creators.author;
-    if (name) counts.set(name, (counts.get(name) || 0) + 1);
+    const names = w.universe === "film" ? creators.director : creators.author;
+    for (const name of String(names || "").split(",").map((n) => n.trim()).filter(Boolean)) {
+      const key = `${w.universe}:${name}`;
+      counts.set(key, { name, universe: w.universe, count: (counts.get(key)?.count || 0) + 1 });
+    }
   }
-  const top = [...counts].sort((a, b) => b[1] - a[1]).slice(0, 5);
+  const top = [...counts.values()].sort((a, b) => b.count - a.count).slice(0, 5);
   statsEl.innerHTML = `
     <h2>Mon profil</h2>
     <h3>Films</h3>${universeStats("film")}
     <h3>Livres</h3>${universeStats("livre")}
     <h3>Auteurs et réalisateurs les plus présents</h3>
-    ${top.length ? `<ul>${top.map(([n, c]) => `<li>${escapeHtml(n)} (${c})</li>`).join("")}</ul>` : `<p class="muted">Pas encore de données.</p>`}
+    ${top.length ? `<ul class="creators">${top.map((c) => `<li>${creatorButton(c.name, c.universe)} (${c.count})</li>`).join("")}</ul>` : `<p class="muted">Pas encore de données.</p>`}
   `;
-  // En tête : ce qu'on vient chercher dans le profil, avant le détail des chiffres.
-  const extras = document.createDocumentFragment();
-  renderYears(extras);
-  renderBackup(extras);
-  statsEl.querySelector("h2").after(extras);
+  // Les bilans en tête ; la sauvegarde tout à la fin.
+  const years = document.createDocumentFragment();
+  renderYears(years);
+  statsEl.querySelector("h2").after(years);
+  renderBackup(statsEl);
 }

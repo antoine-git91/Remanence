@@ -34,6 +34,22 @@ async function searchOpenLibrary(fields, limit = 6) {
   }));
 }
 
+// Comparaison sans accents ni ponctuation (« l'ai tuée » = « l ai tuee », « sœur » = « soeur »).
+const words = (text) =>
+  String(text).toLowerCase().replace(/œ/g, "oe").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+
+// Les catalogues cherchent aussi dans des champs invisibles : les titres qui correspondent passent devant.
+function byRelevance(results, q) {
+  const wanted = words(q);
+  if (!wanted) return results;
+  const rank = (book) => {
+    if (words(book.title).includes(wanted)) return 0;
+    const seen = words(`${book.title} ${book.author}`).split(" ");
+    return wanted.split(" ").every((word) => seen.includes(word)) ? 1 : 2;
+  };
+  return [...results].sort((a, b) => rank(a) - rank(b));
+}
+
 // Open Library et BnF ; l'année y filtre la parution.
 async function bothCatalogs(fields) {
   const { year, ...others } = fields;
@@ -51,7 +67,7 @@ async function bothCatalogs(fields) {
       seen.add(id);
     }
   }
-  return results;
+  return byRelevance(results, fields.q);
 }
 
 export async function searchBooks(url) {
@@ -64,7 +80,7 @@ export async function searchBooks(url) {
   // Une édition demandée : la BnF, qui connaît l'éditeur de chaque notice (Open Library non).
   if (fields.publisher) {
     const editions = await searchBnf(fields, 20).catch(() => []);
-    if (editions.length) return Response.json({ results: editions });
+    if (editions.length) return Response.json({ results: byRelevance(editions, fields.q) });
   }
   const results = await bothCatalogs({ ...fields, publisher: "" });
   if (!results) return Response.json({ error: "Catalogues indisponibles, réessaie plus tard" }, { status: 502 });

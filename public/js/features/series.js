@@ -35,7 +35,18 @@ export function seriesInfo(key) {
   return { key, members, total, done, film, name: series[0].name, progress: `${done} ${film ? "vu" : "lu"}${done > 1 ? "s" : ""} sur ${total}` };
 }
 
-// Une pile à partir de deux tomes du même onglet ; sinon la carte reste seule.
+// « 1 en cours · 2 terminés » : la répartition d'une série entre les onglets.
+export function statusBreakdown(members) {
+  return ["en_cours", "a_voir", "termine"]
+    .map((status) => {
+      const count = members.filter((w) => w.status === status).length;
+      return count ? `${count} ${statusLabel(status).toLowerCase()}${status === "termine" && count > 1 ? "s" : ""}` : "";
+    })
+    .filter(Boolean)
+    .join(" · ");
+}
+
+// Les tomes d'un même onglet forment une pile ; sinon la carte reste seule.
 export function groupWorks(works) {
   const groups = new Map();
   for (const work of works) {
@@ -57,12 +68,16 @@ function tile(html, className, onClick) {
   return node;
 }
 
-export function openSeries(key) {
+let shownFrom = ""; // onglet d'où la série a été ouverte : ses tomes sont mis en avant
+
+export function openSeries(key, from = "") {
   const info = seriesInfo(key);
   if (!info) return;
   const unit = info.film ? "Volet" : "Tome";
   el("series-title").textContent = info.name;
-  el("series-progress").textContent = info.progress;
+  shownFrom = from;
+  const mixed = new Set(info.members.map((w) => w.status)).size > 1;
+  el("series-progress").textContent = mixed ? `${info.progress} · ${statusBreakdown(info.members)}` : info.progress;
   el("series-total").value = info.total;
   el("series-total").dataset.key = key;
   const grid = el("series-grid");
@@ -73,8 +88,8 @@ export function openSeries(key) {
     const cover = work.poster_url ? `<img src="${escapeHtml(work.poster_url)}" alt="" />` : `<span class="tile__cover"></span>`;
     grid.appendChild(
       tile(
-        `${cover}<strong>${number ? `${unit} ${number}` : "Sans numéro"}</strong><span>${escapeHtml(work.title)}</span><span class="muted">${escapeHtml(statusLabel(work.status))}</span>`,
-        "",
+        `${cover}<strong>${number ? `${unit} ${number}` : "Sans numéro"}</strong><span>${escapeHtml(work.title)}</span><span class="tile__status">${escapeHtml(statusLabel(work.status))}</span>`,
+        mixed && from ? (work.status === from ? "tile--here" : "tile--elsewhere") : "",
         () => {
           modalSeries.close();
           state.fromSeries = key;
@@ -136,7 +151,7 @@ export function resumeSeries() {
   if (!key) return;
   state.fromSeries = "";
   if (modalDetail.open) modalDetail.close();
-  openSeries(key);
+  openSeries(key, shownFrom);
 }
 
 el("btn-series-back").addEventListener("click", resumeSeries);
@@ -166,7 +181,7 @@ el("series-total").addEventListener("change", async (e) => {
   try {
     await shareTotal(key, total);
     await loadWorks();
-    openSeries(key);
+    openSeries(key, shownFrom);
   } catch (err) {
     notify(err.message, true);
   }

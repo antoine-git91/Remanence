@@ -545,3 +545,11 @@ dialog.modal { border-color: var(--border); box-shadow: 0 1.5rem 4rem rgba(0, 0,
 .header .btn--icon .ico, .header #btn-notifications .ico { color: #e8eaf0; }
 .privacy--coach { margin: 0 0 0.6rem; padding: 0.55rem 0.7rem; border: 1px solid var(--border); border-radius: 8px; font-size: 0.8rem; color: var(--muted); }
 .privacy--coach strong { color: var(--text); }
+
+/* Série répartie entre plusieurs onglets */
+.card__elsewhere { margin: 0.25rem 0 0; font-size: 0.78rem; color: var(--accent); }
+.tile__status { color: var(--muted); }
+.tile--here { border: 2px solid var(--accent); }
+.tile--here .tile__status { color: var(--text); font-weight: 700; }
+.tile--elsewhere img, .tile--elsewhere .tile__cover { opacity: 0.45; }
+.tile--elsewhere .tile__status { align-self: flex-start; padding: 0.1rem 0.4rem; border: 1px dashed var(--muted); border-radius: 999px; }

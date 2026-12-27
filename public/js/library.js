@@ -10,7 +10,7 @@ import { renderJournal } from "./features/journal.js";
 import { renderReco } from "./features/reco.js";
 import { renderReminders } from "./features/reminders.js";
 import { attachCard, renderSelection } from "./features/selection.js";
-import { groupWorks, openSeries, seriesInfo, seriesKey } from "./features/series.js";
+import { groupWorks, openSeries, seriesInfo, seriesKey, statusBreakdown } from "./features/series.js";
 import { renderSeriesFinder } from "./features/series-finder.js";
 import { renderProfile, renderStats } from "./features/stats.js";
 import { state } from "./state.js";
@@ -82,8 +82,10 @@ function renderWorks() {
     const info = series.name ? seriesInfo(seriesKey(work)) : null;
     const creatorLine = [creators.director, creators.author, creators.illustrator].filter(Boolean).join(" · ");
     const progressText = work.total > 0 ? ` · ${work.progress}/${work.total}` : "";
+    // Des tomes de la même série sont ailleurs : la carte le montre, et un toucher les situe.
+    const elsewhere = info ? info.members.filter((w) => w.status !== work.status) : [];
     const card = document.createElement("article");
-    card.className = "card";
+    card.className = elsewhere.length ? "card card--stack" : "card";
     card.innerHTML = `
       ${work.poster_url ? `<img class="card__poster" src="${escapeHtml(work.poster_url)}" alt="${escapeHtml(work.title)}" loading="lazy" />` : `<div class="card__poster"></div>`}
       <div class="card__body">
@@ -92,12 +94,14 @@ function renderWorks() {
         ${creatorLine ? `<p class="card__meta">${escapeHtml(creatorLine)}</p>` : ""}
         ${genre ? `<p class="card__meta">${escapeHtml(genre)}</p>` : ""}
         ${info ? `<button type="button" class="linkish card__series">${icon("books")} ${escapeHtml(info.name)}${series.number ? ` · ${series.number}/${info.total}` : ""}</button>` : ""}
+        ${elsewhere.length ? `<p class="card__elsewhere">Autres tomes : ${escapeHtml(statusBreakdown(elsewhere))}</p>` : ""}
         ${rating && work.status !== "a_voir" ? `<p class="card__stars" aria-label="Note : ${rating} sur 5">${stars(rating)}</p>` : ""}
       </div>
     `;
-    attachCard(card, [work], (e) =>
-      e.target.closest(".card__series") ? openSeries(info.key) : openDetail(work)
-    );
+    attachCard(card, [work], (e) => {
+      if (elsewhere.length || e.target.closest(".card__series")) openSeries(info.key, work.status);
+      else openDetail(work);
+    });
     gridEl.appendChild(card);
   }
 }
@@ -114,9 +118,10 @@ function stackCard(group) {
       <h3 class="card__title">${icon("books")} ${escapeHtml(info.name)}</h3>
       <p class="card__meta">${group.length} ${info.film ? "films" : "tomes"} ici · ${escapeHtml(info.progress)}</p>
       <progress class="card__progress" max="${info.total}" value="${info.done}"></progress>
+      ${info.members.length > group.length ? `<p class="card__elsewhere">Autres tomes : ${escapeHtml(statusBreakdown(info.members.filter((w) => w.status !== state.view)))}</p>` : ""}
     </div>
   `;
-  attachCard(card, group, () => openSeries(info.key));
+  attachCard(card, group, () => openSeries(info.key, state.view));
   return card;
 }
 

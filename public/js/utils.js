@@ -22,9 +22,10 @@ export function parseMeta(work) {
       publisher: parsed.publisher || "",
       isbn: parsed.isbn || "",
       rating: Number(parsed.rating) || 0,
+      series: parsed.series || {},
     };
   } catch {
-    return { creators: {}, year: "", format: "", synopsis: "", genre: "", publisher: "", isbn: "", rating: 0 };
+    return { creators: {}, year: "", format: "", synopsis: "", genre: "", publisher: "", isbn: "", rating: 0, series: {} };
   }
 }
 

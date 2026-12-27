@@ -25,6 +25,9 @@ La barre accepte un titre, un auteur, un ISBN ou un code-barres (lisible aussi p
 ## Sélection multiple
 Un appui long (ou un clic droit) sur une carte active la sélection : cocher, « Tout cocher », changer le statut ou supprimer en une fois.
 
+## Séries et sagas
+Deux tomes ou plus d'une même série dans un onglet forment une pile ; un tome seul affiche « 📚 Série · n° ». La vue de la série montre tous les tomes, leur statut et ceux qui manquent. Regroupement : depuis la sélection multiple, ou par le champ « Série » de la fiche.
+
 ## Relances du coach
 - **Fin d'une œuvre :** quand un film ou un livre passe en « Terminé », un bandeau propose d'en parler avec le coach.
 - **Livre à l'arrêt :** sans mise à jour depuis 7 jours, le coach pose une question vers 19 h (heure de Paris). Une seule relance par soir, une par livre et par semaine, deux au maximum sans réponse.

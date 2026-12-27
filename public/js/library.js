@@ -1,12 +1,14 @@
 // Chargement des œuvres, navigation et grille.
 import { readJsonSafe } from "./api.js";
 import { gridEl, statsEl } from "./dom.js";
+import { openDetail } from "./features/detail.js";
 import { filterWorks, onFiltersChange, renderFilters } from "./features/filters.js";
 import { renderHome } from "./features/home.js";
 import { renderJournal } from "./features/journal.js";
 import { renderReco } from "./features/reco.js";
 import { renderReminders } from "./features/reminders.js";
 import { attachCard, renderSelection } from "./features/selection.js";
+import { groupWorks, openSeries, seriesInfo, seriesKey } from "./features/series.js";
 import { renderProfile, renderStats } from "./features/stats.js";
 import { state } from "./state.js";
 import { notify } from "./ui.js";
@@ -58,8 +60,14 @@ function renderWorks() {
       : `<p class="muted">Aucune œuvre dans « ${state.universe === "film" ? "Films" : "Livres"} · ${statusLabel(state.view)} ».</p>`;
     return;
   }
-  for (const work of state.works) {
-    const { creators, year, genre, rating } = parseMeta(work);
+  for (const group of groupWorks(state.works)) {
+    if (group.length > 1) {
+      gridEl.appendChild(stackCard(group));
+      continue;
+    }
+    const work = group[0];
+    const { creators, year, genre, rating, series } = parseMeta(work);
+    const info = series.name ? seriesInfo(seriesKey(work)) : null;
     const creatorLine = [creators.director, creators.author, creators.illustrator].filter(Boolean).join(" · ");
     const progressText = work.total > 0 ? ` · ${work.progress}/${work.total}` : "";
     const card = document.createElement("article");
@@ -71,12 +79,33 @@ function renderWorks() {
         <p class="card__meta">${year ? `${escapeHtml(year)} · ` : ""}${escapeHtml(statusLabel(work.status))}${progressText}</p>
         ${creatorLine ? `<p class="card__meta">${escapeHtml(creatorLine)}</p>` : ""}
         ${genre ? `<p class="card__meta">${escapeHtml(genre)}</p>` : ""}
+        ${info ? `<button type="button" class="linkish card__series">📚 ${escapeHtml(info.name)}${series.number ? ` · ${series.number}/${info.total}` : ""}</button>` : ""}
         ${rating && work.status !== "a_voir" ? `<p class="card__stars" aria-label="Note : ${rating} sur 5">${stars(rating)}</p>` : ""}
       </div>
     `;
-    attachCard(card, work);
+    attachCard(card, [work], (e) =>
+      e.target.closest(".card__series") ? openSeries(info.key) : openDetail(work)
+    );
     gridEl.appendChild(card);
   }
+}
+
+// La pile montre le premier tome de l'onglet ; les autres dépassent derrière.
+function stackCard(group) {
+  const info = seriesInfo(seriesKey(group[0]));
+  const cover = group.find((w) => w.poster_url)?.poster_url;
+  const card = document.createElement("article");
+  card.className = "card card--stack";
+  card.innerHTML = `
+    ${cover ? `<img class="card__poster" src="${escapeHtml(cover)}" alt="" loading="lazy" />` : `<div class="card__poster"></div>`}
+    <div class="card__body">
+      <h3 class="card__title">📚 ${escapeHtml(info.name)}</h3>
+      <p class="card__meta">${group.length} ${info.film ? "films" : "tomes"} ici · ${escapeHtml(info.progress)}</p>
+      <progress class="card__progress" max="${info.total}" value="${info.done}"></progress>
+    </div>
+  `;
+  attachCard(card, group, () => openSeries(info.key));
+  return card;
 }
 
 function syncTabs() {

@@ -431,3 +431,20 @@ input, select, textarea {
 .selection__row strong, .selection__row select { flex: 1; min-width: 0; }
 .selecting { padding-bottom: 8rem; }
 .selecting .toasts { bottom: 8rem; }
+
+/* Séries */
+.card--stack { overflow: visible; margin: 0 8px 8px 0; box-shadow: 4px 4px 0 -1px var(--surface-2), 4px 4px 0 0 var(--muted), 8px 8px 0 -1px var(--surface-2), 8px 8px 0 0 var(--muted); }
+.card--stack .card__poster { border-radius: var(--radius) var(--radius) 0 0; }
+.card--stack.card--selected { box-shadow: 0 0 0 3px var(--accent); }
+.card__progress { width: 100%; height: 6px; accent-color: var(--accent); }
+.linkish { padding: 0; border: 0; background: none; color: var(--accent); font: inherit; font-size: 0.8rem; text-align: left; text-decoration: underline; cursor: pointer; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 0.6rem; }
+.tile { display: flex; flex-direction: column; gap: 0.2rem; padding: 0.4rem; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-2); color: var(--text); font: inherit; font-size: 0.75rem; text-align: left; cursor: pointer; }
+.tile img, .tile__cover { width: 100%; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 4px; background: var(--surface); }
+.tile__cover { display: grid; place-items: center; font-size: 1.5rem; color: var(--muted); }
+.tile--missing { background: transparent; border: 2px dashed var(--border); }
+.series-total { max-width: 10rem; margin-top: 1rem; }
+.group-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.4rem; }
+.group-list li { display: flex; align-items: center; gap: 0.6rem; }
+.group-list span { flex: 1; min-width: 0; }
+.group-list input { width: 5rem; }

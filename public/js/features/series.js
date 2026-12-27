@@ -1,0 +1,192 @@
+// Séries : piles dans la grille, vue de tous les tomes, regroupement.
+import { saveWork } from "../api.js";
+import { modalDetail } from "../dom.js";
+import { openDetail } from "./detail.js";
+import { openAddModal } from "./form.js";
+import { loadWorks } from "../library.js";
+import { state } from "../state.js";
+import { notify } from "../ui.js";
+import { escapeHtml, normalize, parseMeta, statusLabel, toPayload } from "../utils.js";
+
+const el = (id) => document.getElementById(id);
+const modalSeries = el("modal-series");
+const modalGroup = el("modal-group");
+
+// Films et livres ont des séries distinctes, même à nom égal.
+export function seriesKey(work) {
+  const name = normalize(parseMeta(work).series.name);
+  return name ? `${work.universe}:${name}` : "";
+}
+
+const membersOf = (key) =>
+  state.allWorks
+    .filter((w) => seriesKey(w) === key)
+    .sort((a, b) => (parseMeta(a).series.number || 999) - (parseMeta(b).series.number || 999));
+
+export function seriesInfo(key) {
+  const members = membersOf(key);
+  if (!members.length) return null;
+  const series = members.map((w) => parseMeta(w).series);
+  const numbers = series.map((s) => s.number || 0);
+  const total = Math.max(members.length, ...numbers, ...series.map((s) => s.total || 0));
+  const done = members.filter((w) => w.status === "termine").length;
+  const film = members[0].universe === "film";
+  return { key, members, total, done, film, name: series[0].name, progress: `${done} ${film ? "vu" : "lu"}${done > 1 ? "s" : ""} sur ${total}` };
+}
+
+// Une pile à partir de deux tomes du même onglet ; sinon la carte reste seule.
+export function groupWorks(works) {
+  const groups = new Map();
+  for (const work of works) {
+    const key = seriesKey(work) || work.id;
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(work);
+  }
+  return [...groups.values()].map((list) =>
+    list.sort((a, b) => (parseMeta(a).series.number || 999) - (parseMeta(b).series.number || 999))
+  );
+}
+
+function tile(html, className, onClick) {
+  const node = document.createElement("button");
+  node.type = "button";
+  node.className = `tile ${className}`;
+  node.innerHTML = html;
+  node.addEventListener("click", onClick);
+  return node;
+}
+
+export function openSeries(key) {
+  const info = seriesInfo(key);
+  if (!info) return;
+  const unit = info.film ? "Volet" : "Tome";
+  el("series-title").textContent = info.name;
+  el("series-progress").textContent = info.progress;
+  el("series-total").value = info.total;
+  el("series-total").dataset.key = key;
+  const grid = el("series-grid");
+  grid.innerHTML = "";
+
+  const owned = (work) => {
+    const { number } = parseMeta(work).series;
+    const cover = work.poster_url ? `<img src="${escapeHtml(work.poster_url)}" alt="" />` : `<span class="tile__cover"></span>`;
+    grid.appendChild(
+      tile(
+        `${cover}<strong>${number ? `${unit} ${number}` : "Sans numéro"}</strong><span>${escapeHtml(work.title)}</span><span class="muted">${escapeHtml(statusLabel(work.status))}</span>`,
+        "",
+        () => {
+          modalSeries.close();
+          openDetail(work);
+        }
+      )
+    );
+  };
+  for (let n = 1; n <= info.total; n++) {
+    const here = info.members.filter((w) => parseMeta(w).series.number === n);
+    here.forEach(owned);
+    if (here.length) continue;
+    grid.appendChild(
+      tile(`<span class="tile__cover">+</span><strong>${unit} ${n}</strong><span class="muted">Ajouter à découvrir</span>`, "tile--missing", () => {
+        const first = info.members[0];
+        modalSeries.close();
+        openAddModal({
+          universe: first.universe,
+          status: "a_voir",
+          series: { name: info.name, number: n, total: info.total },
+          creators: parseMeta(first).creators,
+          search: `${info.name} ${parseMeta(first).creators.author || ""}`.trim(),
+        });
+      })
+    );
+  }
+  info.members.filter((w) => !parseMeta(w).series.number).forEach(owned);
+  if (!modalSeries.open) modalSeries.showModal();
+}
+
+const withSeries = (work, series) => saveWork({ ...toPayload(work), series });
+
+// Le nombre de tomes est le même pour toute la série.
+export async function shareTotal(key, total) {
+  for (const work of membersOf(key)) {
+    const { series } = parseMeta(work);
+    if (series.total !== total) await withSeries(work, { ...series, total });
+  }
+}
+
+el("series-total").addEventListener("change", async (e) => {
+  const { key } = e.target.dataset;
+  const total = Math.max(0, Math.floor(Number(e.target.value) || 0));
+  try {
+    await shareTotal(key, total);
+    await loadWorks();
+    openSeries(key);
+  } catch (err) {
+    notify(err.message, true);
+  }
+});
+
+// « Dune, tome 3 » ou « Fondation 2 » : le numéro est souvent dans le titre.
+function guessNumber(title) {
+  const match = title.match(/(?:tome|vol(?:ume)?\.?|t\.|#)\s*(\d{1,3})/i) || title.match(/\s(\d{1,2})$/);
+  return match ? Number(match[1]) : 0;
+}
+
+function guessName(works) {
+  const existing = works.map((w) => parseMeta(w).series.name).find(Boolean);
+  if (existing) return existing;
+  const words = works.map((w) => w.title.split(/\s+/));
+  const common = words[0].filter((word, i) => words.every((list) => normalize(list[i]) === normalize(word)));
+  return (common.length ? common.join(" ") : works[0].title).replace(/[\s,:–-]+(tome|t\.|vol\.?)?$/i, "");
+}
+
+let grouping = [];
+let afterGroup = () => {};
+
+// L'app propose un nom et des numéros ; rien n'est enregistré avant « Regrouper ».
+export function openGroup(works, onDone) {
+  grouping = works;
+  afterGroup = onDone;
+  const film = works[0].universe === "film";
+  el("group-title").textContent = film ? "Regrouper en saga" : "Regrouper en série";
+  el("group-name").value = guessName(works);
+  el("group-total").value = Math.max(0, ...works.map((w) => parseMeta(w).series.total || 0)) || "";
+  el("group-list").innerHTML = works
+    .map((w) => {
+      const number = parseMeta(w).series.number || guessNumber(w.title) || "";
+      return `<li><span>${escapeHtml(w.title)}</span><input type="number" min="1" max="999" data-id="${escapeHtml(w.id)}" value="${number}" aria-label="Numéro de ${escapeHtml(w.title)}" placeholder="n°" /></li>`;
+    })
+    .join("");
+  modalGroup.showModal();
+}
+
+el("form-group").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const name = el("group-name").value.trim();
+  if (!name) return;
+  const total = Number(el("group-total").value) || 0;
+  const button = e.submitter;
+  button.disabled = true;
+  try {
+    for (const work of grouping) {
+      const number = Number(el("group-list").querySelector(`[data-id="${CSS.escape(work.id)}"]`).value) || 0;
+      await withSeries(work, { name, number, total });
+    }
+    await loadWorks();
+    await shareTotal(`${grouping[0].universe}:${normalize(name)}`, total);
+    await loadWorks();
+    modalGroup.close();
+    afterGroup();
+    notify(`Série « ${name} » enregistrée`);
+  } catch (err) {
+    notify(err.message, true);
+  }
+  button.disabled = false;
+});
+
+// Depuis la fiche, la ligne « Série » mène à la vue de la série.
+el("detail-sheet").addEventListener("click", (e) => {
+  const link = e.target.closest("[data-series]");
+  if (!link) return;
+  modalDetail.close();
+  openSeries(link.dataset.series);
+});

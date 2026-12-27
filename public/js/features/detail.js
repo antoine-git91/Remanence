@@ -5,7 +5,7 @@ import { completeFilm } from "./film-extra.js";
 import { seriesKey } from "./series.js";
 import { shopButton } from "./shop.js";
 import { readJsonSafe, saveWork } from "../api.js";
-import { cheerStart } from "./cheer.js";
+import { cheerProgress, cheerStart } from "./cheer.js";
 import { coachMessagesEl, modalDetail } from "../dom.js";
 import { loadCoach } from "./coach.js";
 import { openAddModal } from "./form.js";
@@ -134,6 +134,7 @@ document.getElementById("form-quick-progress").addEventListener("submit", async 
     rating: Number(document.getElementById("quick-rating").value) || 0,
   };
   const previous = state.activeWork.status;
+  const readBefore = Number(state.activeWork.progress) || 0;
   try {
     await saveWork(updated);
     state.activeWork = { ...state.activeWork, status: updated.status, progress: updated.progress, data_json: JSON.stringify(updated) };
@@ -147,7 +148,10 @@ document.getElementById("form-quick-progress").addEventListener("submit", async 
     }
     notify(`Mis à jour : ${statusLabel(updated.status)}`);
     await loadWorks();
-    if (updated.status === "en_cours" && previous !== "en_cours") cheerStart(updated);
+    if (updated.status === "en_cours") {
+      if (previous !== "en_cours") cheerStart(updated);
+      else cheerProgress(updated, readBefore);
+    }
     // La fiche se ferme pour laisser voir l'invitation du coach.
     if (updated.status === "termine" && previous !== "termine") {
       modalDetail.close();

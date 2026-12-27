@@ -27,3 +27,9 @@ export async function saveWork(payload) {
   if (!res.ok) throw new Error(data?.error || "Échec sauvegarde D1");
   return data;
 }
+
+export async function deleteWork(id) {
+  const res = await fetch(`/api/works?id=${encodeURIComponent(id)}`, { method: "DELETE" });
+  const data = await readJsonSafe(res);
+  if (!res.ok) throw new Error(data?.error || "Erreur suppression");
+}

@@ -22,6 +22,9 @@ Recherche par titre, auteur ou réalisateur, genre et note minimale. Les filtres
 ## Trouver et compléter un livre
 La barre accepte un titre, un auteur, un ISBN ou un code-barres (lisible aussi par photo sur Android). La suppression se fait depuis la modification (✏️). La recherche interroge Open Library et le catalogue de la BnF (données sous Licence ouverte). En modification (✏️), choisir un résultat ne remplit que les champs vides ; la couverture n'est remplacée que sur demande. Si aucun catalogue n'a l'image : photo, adresse d'une image, ou recherche sur le web.
 
+## Sélection multiple
+Un appui long (ou un clic droit) sur une carte active la sélection : cocher, « Tout cocher », changer le statut ou supprimer en une fois.
+
 ## Relances du coach
 - **Fin d'une œuvre :** quand un film ou un livre passe en « Terminé », un bandeau propose d'en parler avec le coach.
 - **Livre à l'arrêt :** sans mise à jour depuis 7 jours, le coach pose une question vers 19 h (heure de Paris). Une seule relance par soir, une par livre et par semaine, deux au maximum sans réponse.

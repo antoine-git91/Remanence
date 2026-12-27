@@ -27,6 +27,7 @@ public/                 site (servi tel quel)
       reminders.js      rappels et abonnement aux relances
       home.js           onglet « En cours » vide
       filters.js        filtres des « Terminés »
+      selection.js      sélection multiple
       finished.js       invitation du coach après une œuvre terminée
 src/                    worker
   index.js              aiguillage

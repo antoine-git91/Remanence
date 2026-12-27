@@ -1,5 +1,5 @@
 // Formulaire d'ajout et de modification, couverture et ISBN.
-import { readJsonSafe, saveWork } from "../api.js";
+import { deleteWork, saveWork } from "../api.js";
 import { addUniverseSelect, booksResultsEl, booksSearchBlock, modalAdd, tmdbResultsEl, tmdbSearchBlock } from "../dom.js";
 import { openDetail } from "./detail.js";
 import { loadWorks } from "../library.js";
@@ -120,9 +120,7 @@ document.getElementById("btn-delete-work").addEventListener("click", async () =>
   const work = state.allWorks.find((w) => w.id === document.getElementById("work-id").value);
   if (!work || !confirm(`Supprimer « ${work.title} » ?`)) return;
   try {
-    const res = await fetch(`/api/works?id=${encodeURIComponent(work.id)}`, { method: "DELETE" });
-    const data = await readJsonSafe(res);
-    if (!res.ok) throw new Error(data?.error || "Erreur suppression");
+    await deleteWork(work.id);
     state.returnToId = null; // la fiche supprimée ne doit pas se rouvrir
     modalAdd.close();
     notify("Œuvre supprimée");

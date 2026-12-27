@@ -151,6 +151,24 @@
     <section id="stats-panel" class="hidden" aria-live="polite"></section>
   </main>
 
+  <!-- Actions sur la sélection (appui long sur une carte) -->
+  <div id="selection-bar" class="selection hidden" role="toolbar" aria-label="Actions sur la sélection">
+    <div class="selection__row">
+      <strong id="selection-count" role="status"></strong>
+      <button id="selection-all" class="btn btn--ghost" type="button">Tout cocher</button>
+      <button id="selection-cancel" class="btn btn--ghost" type="button">Annuler</button>
+    </div>
+    <div class="selection__row">
+      <select id="selection-status" aria-label="Changer le statut">
+        <option value="">Changer le statut…</option>
+        <option value="en_cours">En cours</option>
+        <option value="a_voir">À découvrir</option>
+        <option value="termine">Terminé</option>
+      </select>
+      <button id="selection-delete" class="btn btn--danger" type="button">Supprimer</button>
+    </div>
+  </div>
+
   <div id="toast-container" class="toasts" popover="manual" aria-live="polite"></div>
 
   <!-- Modale : Ajouter / Modifier une œuvre -->

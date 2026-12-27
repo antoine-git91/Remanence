@@ -2,7 +2,7 @@
 import { setIcon } from "../icons.js";
 import { fetchJson, readJsonSafe } from "../api.js";
 import { coachMessagesEl } from "../dom.js";
-import { ideaButtons, keepButton, splitReply } from "./coach-actions.js";
+import { ideaButtons, keepButton, pauseButtons, quoteButtons, splitReply } from "./coach-actions.js";
 import { showDetailTab } from "./detail.js";
 import { state } from "../state.js";
 import { notify } from "../ui.js";
@@ -27,7 +27,11 @@ export async function loadCoach(workId) {
     if (state.activeWork?.id !== workId) return;
     const kept = new Set(notes.map((n) => n.content));
     coachMessagesEl.innerHTML = "";
-    for (const m of messages) appendCoachBubble(m.role, m.content, kept);
+    const mine = [];
+    for (const [index, m] of messages.entries()) {
+      if (m.role === "user") mine.push(m.content);
+      appendCoachBubble(m.role, m.content, kept, mine, index === messages.length - 1);
+    }
     retryButton(messages);
     showThinking(workId);
   } catch (err) {
@@ -35,15 +39,19 @@ export async function loadCoach(workId) {
   }
 }
 
-function appendCoachBubble(role, content, kept) {
+function appendCoachBubble(role, content, kept, written = [], last = false) {
   const mine = role === "user";
-  const { text, ideas } = mine ? { text: content, ideas: [] } : splitReply(content);
+  const { text, ideas, quotes, pause } = mine ? { text: content } : splitReply(content);
   const div = document.createElement("div");
   div.className = `msg msg--${mine ? "user" : "model"}`;
   div.textContent = text;
   coachMessagesEl.appendChild(div);
   const work = state.activeWork;
-  const actions = !kept || !work ? [] : mine ? [keepButton(content, work, kept)].filter(Boolean) : ideaButtons(ideas, work);
+  const actions = !kept || !work
+    ? []
+    : mine
+      ? [keepButton(content, work, kept)].filter(Boolean)
+      : [...quoteButtons(quotes, written, work, kept), ...ideaButtons(ideas, work), ...(pause && last ? pauseButtons(work) : [])];
   if (actions.length) {
     const row = document.createElement("div");
     row.className = `msg__actions${mine ? " msg__actions--user" : ""}`;
@@ -90,7 +98,9 @@ function buildCoachInstruction(work, notes = [], opening = "", elsewhere = []) {
   } else {
     rule =
       "Donne-lui envie de reprendre : pars de ce qui l'a accroché, relance sa curiosité avec une chose précise à guetter ou une question encore ouverte " +
-      "(sans rien révéler ni laisser deviner), et propose si c'est utile un petit objectif facile, comme dix pages ce soir ou vingt minutes de film. " +
+      "(sans rien révéler ni laisser deviner). " +
+      "Un petit objectif de lecture ne se propose que de temps en temps, quand il aide vraiment, jamais à chaque fin d'échange ni deux fois dans la même discussion ; " +
+      "le plus souvent, invite simplement à s'y replonger prochainement. " +
       "S'il n'accroche pas, cherche avec lui pourquoi, sans le culpabiliser : abandonner est aussi un choix. " +
       `L'utilisateur en est à ${progress} ${unit} sur ${work.total || "?"}. ` +
       "Ne révèle, ne suggère et ne laisse deviner aucun élément situé après ce point.";
@@ -114,7 +124,13 @@ function buildCoachInstruction(work, notes = [], opening = "", elsewhere = []) {
     "Garde pour autant un vrai avis : ne te range pas au sien pour faire plaisir. Ni ironie, ni condescendance, ni leçon. " +
     "Pas de flatterie : ne commence pas par un compliment et ne salue que ce qui est vraiment juste, en disant quoi. " +
     "Vise à éclaircir ou débloquer : au bout de quelques échanges, résume le point atteint et propose, sans rien révéler, une question à garder en tête pour la suite. " +
+    "Quand le but est atteint (une idée éclaircie, un blocage levé, l'essentiel dit), en général pas avant trois échanges, dis-le en une phrase, " +
+    "propose de s'arrêter là pour reprendre l'œuvre ou de continuer, sans poser de nouvelle question, et ajoute à la toute fin la ligne [[PAUSE]]. " +
     "Sinon, termine par une question ouverte qui donne envie de répondre. " +
+    "Quand l'utilisateur formule une idée forte, ou au moment de conclure, tu peux ajouter à la fin une ligne [[GARDER|…]] (deux au plus) " +
+    "contenant un extrait recopié mot pour mot de l'un de ses messages, jamais tes propres mots ni une citation de l'œuvre. N'en parle pas dans ta réponse. " +
+    `Pour information, nous sommes ${new Intl.DateTimeFormat("fr-FR", { weekday: "long", hour: "2-digit", minute: "2-digit" }).format(new Date())}, heure de l'utilisateur : ` +
+    "ne parle de « ce soir » que l'après-midi ou en début de soirée, et tard dans la nuit ne pousse pas à continuer. " +
     // La conversation envoyée à Gemini doit commencer par l'utilisateur : la question d'ouverture passe ici.
     (opening ? `Tu as ouvert la discussion par : ${JSON.stringify(opening)}. ` : "") +
     "Si l'utilisateur demande où il en était, fais-lui un court rappel tiré uniquement de ses notes et de vos échanges, jamais de ta connaissance de l'œuvre ; " +

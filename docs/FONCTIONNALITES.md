@@ -48,7 +48,7 @@ Leur nom (profil, fiche) ouvre la liste de leurs autres œuvres, à ajouter à d
 Profil et rappels sont des pages, sans les onglets ; « ← Retour » ou la touche retour du téléphone les ferme.
 
 ## Pourquoi cette proposition
-Chaque proposition donne sa raison et l'œuvre ou la note sur laquelle elle s'appuie ; une citation n'est affichée que si elle figure vraiment dans tes réflexions. La raison reste sur la fiche après l'ajout. Seules les données du compte connecté sont utilisées.
+Sans réflexion sur une œuvre, c'est son histoire qui compte (résumé enregistré, ou ce que Gemini en sait), pas seulement son genre. Chaque proposition donne sa raison et l'œuvre ou la note sur laquelle elle s'appuie ; une citation n'est affichée que si elle figure vraiment dans tes réflexions. La raison reste sur la fiche après l'ajout. Seules les données du compte connecté sont utilisées.
 
 ## Fiche d'ajout
 Une œuvre enregistrée en « Terminé » peut recevoir une réflexion tout de suite ; « Déjà vu / Déjà lu » sur une proposition ouvre la fiche ainsi. Illustrateur et coloriste n'apparaissent que pour une BD, un manga ou des comics (case cochée d'office quand les données le disent) ; l'auteur s'appelle alors scénariste.

@@ -12,6 +12,7 @@ import "./features/photo.js";
 import "./features/enrich.js";
 import "./features/form.js";
 import "./features/search.js";
+import "./features/cover-scan.js";
 import "./features/detail.js";
 import "./features/reflections.js";
 import "./features/coach.js";

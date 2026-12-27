@@ -23,6 +23,7 @@ export function openSearch(options = {}) {
   el("form-search").reset();
   list.innerHTML = "";
   notice.textContent = "";
+  el("search-google").classList.add("hidden");
   el("search-title").textContent = `Rechercher un ${film ? "film" : "livre"}`;
   el("search-q-label").textContent = film ? "Titre" : "Titre ou mots-clés";
   for (const field of modal.querySelectorAll("[data-search]")) {
@@ -66,15 +67,25 @@ el("form-search").addEventListener("submit", (e) => {
   run();
 });
 
-function result({ posterUrl, title, meta }, pick) {
+function choose(pick) {
+  preset.direct = false;
+  modal.close();
+  pick();
+}
+
+// Un livre lu sur les photos : même chemin qu'un résultat de recherche.
+export const useBook = (book) => choose(() => pickBook(book));
+
+function result({ posterUrl, title, meta, googleUrl }, pick) {
   const li = document.createElement("li");
   li.className = "book-result";
   li.innerHTML = `${posterUrl ? `<img src="${escapeHtml(posterUrl)}" alt="" />` : `<span class="book-result__empty"></span>`}
-    <span><strong>${escapeHtml(title)}</strong><span class="muted">${escapeHtml(meta)}</span></span>`;
+    <span><strong>${escapeHtml(title)}</strong><span class="muted">${escapeHtml(meta)}</span>${
+      googleUrl ? `<a href="${escapeHtml(googleUrl)}" target="_blank" rel="noopener noreferrer">Voir sur Google Books ↗</a>` : ""
+    }</span>`;
+  li.querySelector("a")?.addEventListener("click", (e) => e.stopPropagation());
   li.addEventListener("click", () => {
-    preset.direct = false;
-    modal.close();
-    pick();
+    choose(pick);
   });
   return li;
 }
@@ -200,6 +211,7 @@ function pickBook(book) {
   fill("work-year", book.year);
   fill("work-total", book.pages);
   fill("work-genre", book.genre);
+  fill("work-synopsis", book.synopsis);
   fill("work-tmdb-url", book.sourceUrl);
   if (!editing) el("work-comic").checked = false;
   fill("work-isbn", book.isbn);
@@ -236,6 +248,7 @@ async function searchBooks() {
 
   let books;
   let message = "";
+  el("search-google").classList.add("hidden");
   if (isbn) {
     try {
       books = [{ ...(await fetchJson(`/api/books/isbn?isbn=${isbn}`)), source: "Édition exacte" }];
@@ -247,17 +260,24 @@ async function searchBooks() {
   } else {
     const data = await fetchJson(`/api/books/search?${new URLSearchParams({ q, author, publisher, year })}`);
     books = seriesOrder(data.results || []);
-    if (data.publisherMissing) message = `Rien trouvé chez « ${publisher} » : voici d'autres éditions.`;
+    const missing = data.publisherMissing ? `Rien trouvé chez « ${publisher} » : voici d'autres éditions.` : "";
+    message = [missing, data.warning].filter(Boolean).join(" ");
   }
   show(
     books.map((book) =>
       result(
-        { posterUrl: book.posterUrl, title: book.title, meta: [book.author, book.publisher, book.year, book.source].filter(Boolean).join(" · ") },
+        {
+          posterUrl: book.posterUrl,
+          title: book.title,
+          meta: [book.author, book.publisher, book.year, book.source].filter(Boolean).join(" · "),
+          googleUrl: book.googleUrl || (book.source === "Google Books" ? book.sourceUrl : ""),
+        },
         () => pickBook(book)
       )
     ),
     message
   );
+  el("search-google").classList.toggle("hidden", !books.some((b) => b.googleUrl || b.source === "Google Books"));
 }
 
 // Lecture du code-barres par photo, quand le navigateur sait le faire (Chrome sur Android).

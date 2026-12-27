@@ -1,6 +1,7 @@
-// Une édition précise, par son ISBN : Open Library, complétée par la BnF.
+// Une édition précise, par son ISBN : Open Library, complétée par la BnF puis Google Books.
 import { bnfByIsbn } from "../bnf.js";
 import { bookGenre } from "../book-genre.js";
+import { googleByIsbn } from "../googlebooks.js";
 
 async function openLibraryByIsbn(isbn) {
   const res = await fetch(`https://openlibrary.org/api/books?bibkeys=ISBN:${isbn}&format=json&jscmd=data`, {
@@ -22,7 +23,7 @@ async function openLibraryByIsbn(isbn) {
   };
 }
 
-export async function bookByIsbn(url) {
+export async function bookByIsbn(url, env) {
   const isbn = (url.searchParams.get("isbn") || "").replace(/[^0-9Xx]/g, "");
   if (![10, 13].includes(isbn.length)) return Response.json({ error: "ISBN invalide (10 ou 13 chiffres)" }, { status: 400 });
 
@@ -36,12 +37,28 @@ export async function bookByIsbn(url) {
   // La BnF n'est interrogée que s'il manque quelque chose.
   const complete = library && library.posterUrl && library.pages && library.publisher;
   const bnf = complete ? null : await bnfByIsbn(isbn).catch(() => null);
-  if (!library && !bnf) {
+  // Google Books ne sert que s'il reste un trou.
+  const known = { ...bnf };
+  for (const [name, value] of Object.entries(library || {})) if (value) known[name] = value;
+  let google = null;
+  let warning = "";
+  if (!(known.title && known.posterUrl && known.pages && known.publisher)) {
+    google = await googleByIsbn(env, isbn).catch((err) => {
+      warning = err.message;
+      return null;
+    });
+  }
+  if (!library && !bnf && !google) {
     if (failed) return Response.json({ error: "Catalogues indisponibles, réessaie plus tard" }, { status: 502 });
-    return Response.json({ error: "Édition inconnue d'Open Library et de la BnF" }, { status: 404 });
+    const where = env.GOOGLE_BOOKS_API_KEY ? "d'Open Library, de la BnF et de Google Books" : "d'Open Library et de la BnF";
+    return Response.json({ error: warning ? `Édition introuvable (${warning})` : `Édition inconnue ${where}` }, { status: 404 });
   }
 
-  const book = { ...bnf, ...library };
-  for (const [name, value] of Object.entries(bnf || {})) if (!book[name]) book[name] = value;
+  const book = { ...known };
+  for (const [name, value] of Object.entries(google || {})) {
+    if (name !== "source" && !book[name]) book[name] = value;
+  }
+  // Google demande un lien vers sa fiche quand ses données sont affichées.
+  if (google) book.googleUrl = google.sourceUrl;
   return Response.json({ ...book, isbn });
 }

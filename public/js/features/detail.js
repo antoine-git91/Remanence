@@ -43,6 +43,7 @@ for (const tab of document.querySelectorAll("[data-tab]")) {
 
 export async function openDetail(work, tab = "fiche") {
   state.activeWork = work;
+  document.getElementById("btn-series-back").classList.toggle("hidden", !state.fromSeries || seriesKey(work) !== state.fromSeries);
   const meta = parseMeta(work);
   document.getElementById("detail-title").textContent = work.title;
   document.getElementById("detail-meta").textContent = `${work.universe === "film" ? "Film" : "Livre"} · ${statusLabel(work.status)}`;

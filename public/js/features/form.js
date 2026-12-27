@@ -1,8 +1,9 @@
 // Formulaire d'ajout et de modification, couverture et ISBN.
 import { deleteWork, saveWork } from "../api.js";
-import { addUniverseSelect, booksResultsEl, booksSearchBlock, modalAdd, tmdbResultsEl, tmdbSearchBlock } from "../dom.js";
+import { addUniverseSelect, modalAdd } from "../dom.js";
 import { openDetail } from "./detail.js";
 import { loadWorks } from "../library.js";
+import { openSearch } from "./search.js";
 import { resumeYear } from "./yearly.js";
 import { seriesKey, shareTotal, resumeSeries } from "./series.js";
 import { state } from "../state.js";
@@ -177,8 +178,7 @@ document.getElementById("work-status").addEventListener("change", toggleRatingFi
 
 function toggleSearchBlocks() {
   const isFilm = addUniverseSelect.value === "film";
-  tmdbSearchBlock.classList.toggle("hidden", !isFilm);
-  booksSearchBlock.classList.toggle("hidden", isFilm);
+  document.getElementById("btn-open-search").textContent = `🔎 Rechercher un ${isFilm ? "film" : "livre"}`;
   for (const field of document.querySelectorAll("[data-only]")) {
     field.classList.toggle("hidden", field.dataset.only !== addUniverseSelect.value);
   }
@@ -235,14 +235,10 @@ export function openAddModal(data = {}) {
   document.getElementById("series-names").innerHTML = [...new Set(names)]
     .map((name) => `<option value="${escapeHtml(name)}"></option>`)
     .join("");
-  tmdbResultsEl.innerHTML = "";
-  booksResultsEl.innerHTML = "";
   document.getElementById("btn-use-cover").classList.add("hidden");
-  // En modification, la recherche est déjà remplie avec l'œuvre.
-  const query = data.id ? `${data.title} ${data.creators?.author || ""}`.trim() : data.search || "";
-  document.getElementById("books-query").value = query;
-  document.getElementById("tmdb-query").value = data.id ? data.title : data.search || "";
   modalAdd.showModal();
+  // Volet manquant d'une série : la recherche part tout de suite, dans la même édition.
+  if (data.findNext) openSearch({ run: true, sagaOf: data.sagaOf });
 }
 
 document.getElementById("btn-open-add").addEventListener("click", () =>

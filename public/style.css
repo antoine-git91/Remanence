@@ -455,3 +455,8 @@ input, select, textarea {
 .page-back { margin-bottom: 0.75rem; }
 .creators .linkish { font-size: 1rem; padding: 0.35rem 0; }
 .creator-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.6rem; }
+
+/* Recherche à plusieurs critères */
+.searchbox-open { width: 100%; min-height: 3rem; margin-bottom: 1.25rem; border-color: var(--accent); font-weight: 700; }
+#modal-search .search-results { max-height: none; margin: 0; }
+#modal-detail .page-back { align-self: flex-start; }

@@ -77,7 +77,6 @@ export function openSeries(key) {
         () => {
           modalSeries.close();
           state.fromSeries = key;
-          setCloseLabel();
           openDetail(work);
         }
       )
@@ -90,13 +89,22 @@ export function openSeries(key) {
     grid.appendChild(
       tile(`<span class="tile__cover">+</span><strong>${unit} ${n}</strong><span class="muted">Ajouter à découvrir</span>`, "tile--missing", () => {
         const first = info.members[0];
+        // La même édition que le tome précédent (ou, à défaut, qu'un autre de la série).
+        const byDistance = [...info.members].sort((a, b) => {
+          const gap = (w) => n - (parseMeta(w).series.number || 0);
+          return (gap(a) < 0) - (gap(b) < 0) || Math.abs(gap(a)) - Math.abs(gap(b));
+        });
+        const known = (field) => byDistance.map((w) => parseMeta(w)[field]).find(Boolean) || "";
         modalSeries.close();
         openAddModal({
           universe: first.universe,
           status: "a_voir",
           series: { name: info.name, number: n, total: info.total },
           creators: parseMeta(first).creators,
-          search: `${info.name} ${parseMeta(first).creators.author || ""}`.trim(),
+          publisher: known("publisher"),
+          format: known("format"),
+          findNext: true,
+          sagaOf: info.members.find((w) => w.tmdb_id)?.tmdb_id,
         });
       })
     );
@@ -105,25 +113,24 @@ export function openSeries(key) {
   if (!modalSeries.open) modalSeries.showModal();
 }
 
-// Fiche ouverte depuis la série : la fermer y ramène, et le bouton le dit.
-function setCloseLabel() {
-  const button = el("btn-detail-close");
-  const back = Boolean(state.fromSeries);
-  button.textContent = back ? "← Série" : "✕";
-  button.setAttribute("aria-label", back ? "Retour à la série" : "Fermer");
-}
-
+// Fiche ouverte depuis la série : « Retour » (ou la touche retour) y ramène, ✕ quitte.
 export function resumeSeries() {
   const key = state.fromSeries;
   if (!key) return;
   state.fromSeries = "";
-  setCloseLabel();
+  if (modalDetail.open) modalDetail.close();
   openSeries(key);
 }
 
-// Passer à ✏️ ferme aussi la fiche, mais ouvre une autre fenêtre : on attend.
+el("btn-series-back").addEventListener("click", resumeSeries);
+modalDetail.addEventListener("cancel", (e) => {
+  if (!state.fromSeries) return;
+  e.preventDefault();
+  resumeSeries();
+});
+// Passer à ✏️ ferme aussi la fiche, mais ouvre une autre fenêtre : on garde alors le retour.
 modalDetail.addEventListener("close", () => {
-  if (!document.querySelector("dialog[open]")) resumeSeries();
+  if (!document.querySelector("dialog[open]")) state.fromSeries = "";
 });
 
 const withSeries = (work, series) => saveWork({ ...toPayload(work), series });
@@ -214,7 +221,6 @@ el("detail-sheet").addEventListener("click", (e) => {
   if (!link) return;
   state.fromSeries = "";
   state.fromYear = null;
-  setCloseLabel();
   modalDetail.close();
   openSeries(link.dataset.series);
 });

@@ -39,6 +39,8 @@ function render() {
   document.body.dataset.universe = state.universe;
   const inPage = Boolean(state.page);
   document.getElementById("toolbar").classList.toggle("hidden", inPage);
+  // Journal et Stats ne sont que des vues : « Ajouter » y laisserait croire qu'on les alimente.
+  document.querySelector(".toolbar__actions").classList.toggle("hidden", state.view === "journal" || state.view === "stats");
   document.querySelector(".tabs").classList.toggle("hidden", inPage);
   document.getElementById("btn-page-back").classList.toggle("hidden", !inPage);
   remindersPanel.classList.toggle("hidden", state.page !== "notifications");

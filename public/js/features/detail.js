@@ -10,7 +10,7 @@ import { loadReflections } from "./reflections.js";
 import { loadWorks } from "../library.js";
 import { state } from "../state.js";
 import { notify } from "../ui.js";
-import { escapeHtml, formatDate, parseMeta, statusLabel, toPayload } from "../utils.js";
+import { escapeHtml, formatDate, parseMeta, statusLabel, toPayload, isComic } from "../utils.js";
 
 // --- Détail & Fiche technique ---
 // Une œuvre « À découvrir » n'a pas encore de note ni de réflexions.
@@ -67,7 +67,9 @@ export async function openDetail(work, tab = "fiche") {
   ];
 
   const irrelevant =
-    work.universe === "film" ? ["Édition", "Auteur", "Illustrateur", "Coloriste"] : ["Réalisateur"];
+    work.universe === "film"
+      ? ["Édition", "Auteur", "Illustrateur", "Coloriste"]
+      : ["Réalisateur", ...(isComic(meta) ? [] : ["Illustrateur", "Coloriste"])];
 
   const { series } = meta;
   const seriesLine = series.name

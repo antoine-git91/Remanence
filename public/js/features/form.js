@@ -1,5 +1,5 @@
 // Formulaire d'ajout et de modification, couverture et ISBN.
-import { deleteWork, saveWork } from "../api.js";
+import { deleteWork, fetchJson, saveWork } from "../api.js";
 import { addUniverseSelect, modalAdd } from "../dom.js";
 import { openDetail } from "./detail.js";
 import { loadWorks } from "../library.js";
@@ -8,7 +8,7 @@ import { resumeYear } from "./yearly.js";
 import { seriesKey, shareTotal, resumeSeries } from "./series.js";
 import { state } from "../state.js";
 import { notify } from "../ui.js";
-import { STATUS_LABELS, escapeHtml, parseMeta, shrinkImage } from "../utils.js";
+import { STATUS_LABELS, escapeHtml, isComic, parseMeta, shrinkImage } from "../utils.js";
 
 // La raison d'une proposition reste attachée à l'œuvre quand on la modifie.
 function whyOf(id) {
@@ -16,6 +16,25 @@ function whyOf(id) {
   const { why, whyFrom } = work ? parseMeta(work) : {};
   return { why, whyFrom };
 }
+
+// --- BD : illustrateur et coloriste seulement dans ce cas ---
+const comicBox = document.getElementById("work-comic");
+function showComicFields() {
+  const comic = addUniverseSelect.value === "livre" && comicBox.checked;
+  document.getElementById("comic-creators").classList.toggle("hidden", !comic);
+  if (addUniverseSelect.value === "livre") {
+    document.querySelector('label[for="creator-author"]').textContent = comic ? "Scénariste" : "Auteur";
+  }
+}
+// Cochée d'office quand le genre, le format ou les créateurs l'indiquent.
+export function detectComic() {
+  const value = (id) => document.getElementById(id).value;
+  const creators = { illustrator: value("creator-illustrator"), colorist: value("creator-colorist") };
+  if (isComic({ genre: value("work-genre"), format: value("work-format"), creators })) comicBox.checked = true;
+  showComicFields();
+}
+comicBox.addEventListener("change", showComicFields);
+for (const id of ["work-genre", "work-format"]) document.getElementById(id).addEventListener("change", detectComic);
 
 // --- Couverture et ISBN ---
 export function showCover() {
@@ -110,12 +129,20 @@ document.getElementById("form-add-work").addEventListener("submit", async (e) =>
       creators: {
         director: document.getElementById("creator-director").value.trim(),
         author: document.getElementById("creator-author").value.trim(),
-        illustrator: document.getElementById("creator-illustrator").value.trim(),
-        colorist: document.getElementById("creator-colorist").value.trim(),
+        illustrator: comicBox.checked ? document.getElementById("creator-illustrator").value.trim() : "",
+        colorist: comicBox.checked ? document.getElementById("creator-colorist").value.trim() : "",
       },
     };
     const previous = state.allWorks.find((w) => w.id === payload.id)?.status;
     const saved = await saveWork(payload);
+    const thought = payload.status === "termine" ? document.getElementById("work-reflection").value.trim() : "";
+    if (thought) {
+      await fetchJson("/api/reflections", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ workId: saved.id, content: thought }),
+      }).catch(() => notify("Œuvre enregistrée, mais pas la réflexion", true));
+    }
     // Ouverte depuis un bilan, on y retourne ; sinon la liste suit l'œuvre dans son onglet.
     const fromYear = state.fromYear !== null;
     const editedId = fromYear ? null : state.returnToId;
@@ -174,6 +201,7 @@ function toggleFinishedField(propose) {
   const done = document.getElementById("work-status").value === "termine";
   const input = document.getElementById("work-finished");
   input.closest(".field").classList.toggle("hidden", !done);
+  document.getElementById("work-reflection").closest(".field").classList.toggle("hidden", !done);
   if (done && propose && !input.value) input.value = new Intl.DateTimeFormat("fr-CA").format(new Date());
 }
 document.getElementById("work-status").addEventListener("change", () => toggleFinishedField(true));
@@ -236,6 +264,7 @@ export function openAddModal(data = {}) {
   document.getElementById("creator-author").value = data.creators?.author || "";
   document.getElementById("creator-illustrator").value = data.creators?.illustrator || "";
   document.getElementById("creator-colorist").value = data.creators?.colorist || "";
+  detectComic();
   document.getElementById("work-series").value = data.series?.name || "";
   document.getElementById("work-series-number").value = data.series?.number || "";
   document.getElementById("work-series-total").value = data.series?.total || "";
@@ -253,4 +282,7 @@ export function openAddModal(data = {}) {
 document.getElementById("btn-open-add").addEventListener("click", () =>
   openAddModal({ universe: state.universe, status: STATUS_LABELS[state.view] ? state.view : "en_cours" })
 );
-addUniverseSelect.addEventListener("change", toggleSearchBlocks);
+addUniverseSelect.addEventListener("change", () => {
+  toggleSearchBlocks();
+  showComicFields();
+});

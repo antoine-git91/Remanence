@@ -45,7 +45,12 @@ export function parseRecords(xml) {
         isbn: (isbn || "").replace(/[^\dXx]/g, ""),
         posterUrl: "",
         sourceUrl: ark ? `https://catalogue.bnf.fr/${ark}` : "",
-        genre: "",
+        // Une BD se reconnaît au sujet, au type ou aux rôles indiqués dans la notice.
+        genre: /bandes? dessin|mangas?\b|comics\b|\bcoloriste\b|\bscénariste\b/i.test(
+          ["subject", "type", "description"].flatMap((name) => values(record, name)).concat(creators).join(" ")
+        )
+          ? "Bande dessinée"
+          : "",
         source: "BnF",
       };
     })

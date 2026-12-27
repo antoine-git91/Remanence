@@ -476,3 +476,19 @@ input, select, textarea {
 #shop-body a.btn { text-decoration: none; }
 .tile-slot { display: flex; flex-direction: column; gap: 0.3rem; }
 .tile-slot .tile { flex: 1; }
+
+/* Les fenêtres ont leur propre style, le même pour les films et les livres. */
+dialog.modal, .toasts {
+  --bg: #16181f; --surface: #1e212a; --surface-2: #282c37; --border: #3d4252;
+  --muted: #a6aec0; --accent: #cdd4e6;
+}
+dialog.modal { border-color: var(--border); box-shadow: 0 1.5rem 4rem rgba(0, 0, 0, 0.6); }
+.check { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.75rem; min-height: 2.75rem; cursor: pointer; }
+.check input { width: 1.25rem; height: 1.25rem; accent-color: var(--accent); }
+
+/* Recherche de propositions en cours */
+.reco__loading { display: flex; align-items: center; gap: 0.9rem; padding: 1rem; margin-top: 0.75rem; border: 2px solid var(--accent); border-radius: var(--radius); background: var(--surface); color: var(--text); animation: reco-pulse 1.6s ease-in-out infinite; }
+.reco__loading strong, .reco__loading .muted { display: block; }
+.reco__loading .import__spinner { flex: none; width: 1.75rem; height: 1.75rem; }
+@keyframes reco-pulse { 50% { background: var(--surface-2); } }
+@media (prefers-reduced-motion: reduce) { .reco__loading { animation: none; } }

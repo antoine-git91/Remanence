@@ -2,7 +2,7 @@
 import { fetchJson } from "../api.js";
 import { addUniverseSelect, modalAdd } from "../dom.js";
 import { filmSaga } from "./enrich.js";
-import { offerCover, showCover } from "./form.js";
+import { detectComic, offerCover, showCover } from "./form.js";
 import { state } from "../state.js";
 import { notify } from "../ui.js";
 import { escapeHtml, normalize } from "../utils.js";
@@ -201,9 +201,11 @@ function pickBook(book) {
   fill("work-total", book.pages);
   fill("work-genre", book.genre);
   fill("work-tmdb-url", book.sourceUrl);
+  if (!editing) el("work-comic").checked = false;
   fill("work-isbn", book.isbn);
   // Depuis une série, l'édition attendue reste si le catalogue ne la donne pas.
   fill("work-publisher", book.publisher || (preset.run ? el("work-publisher").value : ""));
+  detectComic();
   if (editing) {
     offerCover(book.posterUrl);
     notify("Champs vides complétés : vérifie puis valide");

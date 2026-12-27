@@ -44,6 +44,8 @@ Google Books complète les autres catalogues quand la clé `GOOGLE_BOOKS_API_KEY
 
 **Séries réparties** : un tome dont d'autres volumes sont dans un autre onglet apparaît en pile, avec leur répartition. La série ouverte met en avant ceux de l'onglet et estompe les autres.
 
+**Coach sur téléphone** : fiche en plein écran, discussion au centre, suggestions sur une ligne à faire défiler, saisie en bas qui grandit avec le texte.
+
 **En secours**, pour un livre introuvable : photographier la couverture et/ou la 4ᵉ de couverture. L'IA relève titre, auteur, éditeur et ISBN, et résume la 4ᵉ sans spoil ; la photo de couverture sert d'image s'il n'y en a pas. La fiche est à relire avant d'enregistrer.
 
 ## Séries et sagas

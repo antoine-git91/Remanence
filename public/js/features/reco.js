@@ -111,7 +111,10 @@ function basis(idea, reflections) {
   const quote = String(idea.quote || "").trim();
   const noted =
     normalize(quote).length >= 8 &&
-    reflections.some((r) => r.work_id === work.id && normalize(r.content).includes(normalize(quote)));
+    // Une synthèse contient aussi les mots du coach : elle n'est pas citée comme une note de l'utilisateur.
+    reflections.some(
+      (r) => r.work_id === work.id && !r.content.startsWith("Synthèse d'un échange") && normalize(r.content).includes(normalize(quote))
+    );
   if (noted) return `D'après ta note sur « ${work.title} » : « ${quote} »`;
   const { rating } = parseMeta(work);
   return `D'après « ${work.title} »${rating ? `, que tu as noté ${"★".repeat(rating)}` : `, dans ta liste « ${statusLabel(work.status)} »`}.`;
@@ -180,6 +183,7 @@ async function suggest(universe) {
   const prompt =
     `Propose 6 ${universe === "film" ? "films" : "livres"} à cette personne pour la faire réfléchir et enrichir sa culture. ` +
     "Appuie-toi d'abord sur ses réflexions et ses notes, tous univers confondus. " +
+    "Dans une réflexion « Synthèse d'un échange », seules les idées attribuées à « Tu » sont les siennes. " +
     "Quand une œuvre n'a pas de réflexion, appuie-toi sur son histoire (situation de départ, thèmes, cadre, époque, ton), à partir de « resume » ou de ce que tu sais d'elle, et pas seulement sur son genre ou son auteur. " +
     "Si tu ne connais pas avec certitude l'histoire d'une œuvre et qu'elle n'a pas de « resume », ne l'invente pas. " +
     "N'invente aucune œuvre. N'attribue à la personne aucune idée qu'elle n'a pas écrite. Aucun spoil, ni des œuvres proposées ni des siennes. " +

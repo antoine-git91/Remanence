@@ -281,6 +281,10 @@ input, select, textarea {
 .msg__actions--user { align-self: flex-end; justify-content: flex-end; }
 .msg__action { font-size: 0.8rem; padding: 0.35rem 0.6rem; min-height: 0; text-align: left; }
 .msg__action:disabled { opacity: 0.6; }
+.synthesis { align-self: stretch; display: flex; flex-direction: column; gap: 0.5rem; flex: none; }
+.synthesis textarea { width: 100%; min-height: 10rem; max-height: 18rem; field-sizing: content; line-height: 1.4; }
+.synthesis p { margin: 0; font-size: 0.85rem; }
+.note__text { white-space: pre-line; }
 .msg--typing { display: flex; align-items: center; gap: 0.3rem; color: var(--muted); }
 .msg--typing i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; animation: typing 1.2s infinite ease-in-out; }
 .msg--typing i:nth-of-type(2) { animation-delay: 0.2s; }

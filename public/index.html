@@ -201,6 +201,7 @@
         <input id="rescue-back" type="file" accept="image/*" capture="environment" hidden />
         <button id="btn-rescue" class="btn" type="button" disabled>Lire les photos</button>
         <p id="rescue-status" class="muted" role="status"></p>
+        <small class="muted privacy">🔒 Les photos sont envoyées à l'IA de Google : n'y mets jamais de données personnelles (nom, adresse, santé…).</small>
       </section>
     </div>
   </dialog>
@@ -221,6 +222,7 @@
       <button class="btn btn--ghost" value="cancel" aria-label="Fermer">✕</button>
     </form>
     <div class="modal__body photo-choices">
+      <small class="muted privacy">🔒 La photo est envoyée à l'IA de Google : n'y mets jamais de données personnelles (nom, adresse, santé…).</small>
       <button id="btn-photo-camera" class="btn" type="button"><span aria-hidden="true">📷</span>Prendre une photo</button>
       <button id="btn-photo-upload" class="btn" type="button"><span aria-hidden="true">🖼️</span>Importer une image</button>
     </div>
@@ -533,6 +535,7 @@
             <textarea id="reflection-content" rows="3" required placeholder="Note une idée, une citation, un lien conceptuel..."></textarea>
             <button class="btn btn--primary" type="submit">Ajouter la note</button>
           </form>
+          <small class="muted privacy">🔒 Tes réflexions peuvent être envoyées à l'IA de Google : n'y mets jamais de données personnelles (nom, adresse, santé…).</small>
           <ul id="reflections-list" class="notes-list"></ul>
         </section>
 
@@ -555,6 +558,7 @@
             <input id="coach-input" type="text" required placeholder="Interroge tes hypothèses..." />
             <button class="btn btn--primary" type="submit">Envoyer</button>
           </form>
+          <small class="muted privacy">🔒 Tes messages et tes réflexions sont envoyés à l'IA de Google : n'y mets jamais de données personnelles (nom, adresse, santé…).</small>
         </section>
     </div>
   </dialog>

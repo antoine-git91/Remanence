@@ -3,6 +3,7 @@ import { saveWork } from "../api.js";
 import { modalDetail } from "../dom.js";
 import { openDetail } from "./detail.js";
 import { openAddModal } from "./form.js";
+import { shopButton } from "./shop.js";
 import { loadWorks } from "../library.js";
 import { state } from "../state.js";
 import { notify } from "../ui.js";
@@ -86,15 +87,18 @@ export function openSeries(key) {
     const here = info.members.filter((w) => parseMeta(w).series.number === n);
     here.forEach(owned);
     if (here.length) continue;
-    grid.appendChild(
+    // La même édition que le tome précédent (ou, à défaut, qu'un autre de la série).
+    const byDistance = [...info.members].sort((a, b) => {
+      const gap = (w) => n - (parseMeta(w).series.number || 0);
+      return (gap(a) < 0) - (gap(b) < 0) || Math.abs(gap(a)) - Math.abs(gap(b));
+    });
+    const known = (field) => byDistance.map((w) => parseMeta(w)[field]).find(Boolean) || "";
+    const first = info.members[0];
+    const sagaOf = info.members.find((w) => w.tmdb_id)?.tmdb_id;
+    const missing = document.createElement("div");
+    missing.className = "tile-slot";
+    missing.append(
       tile(`<span class="tile__cover">+</span><strong>${unit} ${n}</strong><span class="muted">Ajouter à découvrir</span>`, "tile--missing", () => {
-        const first = info.members[0];
-        // La même édition que le tome précédent (ou, à défaut, qu'un autre de la série).
-        const byDistance = [...info.members].sort((a, b) => {
-          const gap = (w) => n - (parseMeta(w).series.number || 0);
-          return (gap(a) < 0) - (gap(b) < 0) || Math.abs(gap(a)) - Math.abs(gap(b));
-        });
-        const known = (field) => byDistance.map((w) => parseMeta(w)[field]).find(Boolean) || "";
         modalSeries.close();
         openAddModal({
           universe: first.universe,
@@ -104,10 +108,23 @@ export function openSeries(key) {
           publisher: known("publisher"),
           format: known("format"),
           findNext: true,
-          sagaOf: info.members.find((w) => w.tmdb_id)?.tmdb_id,
+          sagaOf,
         });
-      })
+      }),
+      shopButton(
+        {
+          universe: first.universe,
+          title: info.name,
+          number: n,
+          author: parseMeta(first).creators.author,
+          publisher: known("publisher"),
+          format: known("format"),
+          sagaOf,
+        },
+        "🛒"
+      )
     );
+    grid.appendChild(missing);
   }
   info.members.filter((w) => !parseMeta(w).series.number).forEach(owned);
   if (!modalSeries.open) modalSeries.showModal();

@@ -1,6 +1,7 @@
 // Fiche d'une œuvre et ses onglets.
 import { creatorLinks } from "./creator.js";
 import { seriesKey } from "./series.js";
+import { shopButton } from "./shop.js";
 import { readJsonSafe, saveWork } from "../api.js";
 import { coachMessagesEl, modalDetail } from "../dom.js";
 import { loadCoach } from "./coach.js";
@@ -78,6 +79,21 @@ export async function openDetail(work, tab = "fiche") {
     ${rows.filter(([k]) => !irrelevant.includes(k)).map(([k, v]) => `<div><strong>${k} :</strong> ${v}</div>`).join("")}
     ${meta.synopsis ? `<p class="tech-sheet__synopsis">${escapeHtml(meta.synopsis)}</p>` : ""}
   `;
+  // Une œuvre à découvrir reste à trouver.
+  if (work.status === "a_voir") {
+    document.getElementById("detail-sheet").appendChild(
+      shopButton({
+        universe: work.universe,
+        title: work.title,
+        year: meta.year,
+        author: meta.creators.author,
+        isbn: meta.isbn,
+        publisher: meta.publisher,
+        format: meta.format,
+        tmdbId: work.tmdb_id,
+      })
+    );
+  }
 
   document.getElementById("quick-status").value = work.status || "en_cours";
   document.getElementById("quick-rating").value = String(meta.rating);

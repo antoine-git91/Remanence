@@ -47,6 +47,9 @@ Leur nom (profil, fiche) ouvre la liste de leurs autres œuvres, à ajouter à d
 ## Pages
 Profil et rappels sont des pages, sans les onglets ; « ← Retour » ou la touche retour du téléphone les ferme.
 
+## Se le procurer
+Sur une œuvre à découvrir, une proposition, une œuvre d'un auteur ou un volet manquant : liens de recherche (librairies indépendantes et Amazon, Momox Shop et Rakuten), sans prix ni affiliation. Pour un film, les offres de streaming, location et achat en France (TMDb, données JustWatch).
+
 ## Comptes
 Le propriétaire (mot de passe du secret `APP_PASSWORD`) crée des comptes dans Mon profil → Comptes ; le mot de passe généré n'est affiché qu'une fois. Chaque compte a sa bibliothèque, ses réflexions, ses discussions, ses refus, sa sauvegarde et ses notifications. Supprimer un compte efface ses données. Les clés TMDb et Gemini sont partagées.
 

@@ -492,3 +492,10 @@ dialog.modal { border-color: var(--border); box-shadow: 0 1.5rem 4rem rgba(0, 0,
 .reco__loading .import__spinner { flex: none; width: 1.75rem; height: 1.75rem; }
 @keyframes reco-pulse { 50% { background: var(--surface-2); } }
 @media (prefers-reduced-motion: reduce) { .reco__loading { animation: none; } }
+
+/* Réflexion : le texte sur toute la largeur, les actions en icônes dessous */
+.note { display: block; }
+.note__text { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.note__foot { display: flex; align-items: center; justify-content: flex-end; gap: 0.5rem; margin-top: 0.25rem; }
+.note__foot small { margin-right: auto; }
+.note__icon { min-width: 2.75rem; min-height: 2.75rem; font-size: 1.1rem; }

@@ -179,7 +179,7 @@
       </div>
 
       <div id="books-search-block" class="field hidden">
-        <label for="books-query">Rechercher un livre (Open Library)</label>
+        <label for="books-query">Rechercher un livre (Open Library et BnF)</label>
         <div class="row">
           <input id="books-query" type="search" placeholder="Ex : Dune, Fondation, Neuromancien..." />
           <button id="btn-books-search" class="btn" type="button">Chercher</button>
@@ -227,6 +227,9 @@
           <label for="work-cover">Couverture (ta propre photo)</label>
           <img id="cover-preview" class="cover-preview hidden" alt="Aperçu de la couverture" />
           <input id="work-cover" type="file" accept="image/*" />
+          <button id="btn-use-cover" class="btn hidden" type="button">Utiliser la couverture trouvée</button>
+          <input id="work-cover-url" type="url" placeholder="Ou colle l'adresse d'une image (https://…)" aria-label="Adresse d'une image" />
+          <a id="cover-web-search" class="muted" target="_blank" rel="noopener noreferrer">Chercher une image sur le web ↗</a>
         </div>
 
         <div class="row">

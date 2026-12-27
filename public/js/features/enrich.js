@@ -33,7 +33,8 @@ export async function enrich(item) {
     if (!book) {
       const query = `${work.title} ${work.creators.author}`.trim();
       const data = await fetchJson(`/api/books/search?q=${encodeURIComponent(query)}`);
-      book = (data.results || []).find((b) => sameTitle(b.title));
+      const matches = (data.results || []).filter((b) => sameTitle(b.title));
+      book = matches.find((b) => b.posterUrl) || matches[0];
     }
     if (!book) return work;
     work.posterUrl = book.posterUrl || "";

@@ -1,7 +1,8 @@
 // Recherche TMDb et Open Library dans le formulaire.
 import { readJsonSafe } from "../api.js";
 import { booksResultsEl, tmdbResultsEl } from "../dom.js";
-import { showCover } from "./form.js";
+import { offerCover, showCover } from "./form.js";
+import { escapeHtml } from "../utils.js";
 import { notify } from "../ui.js";
 
 // --- Recherche Films (TMDb) ---
@@ -60,7 +61,31 @@ document.getElementById("btn-tmdb-search").addEventListener("click", async () =>
   }
 });
 
-// --- Recherche Livres (Open Library) ---
+// --- Recherche Livres (Open Library et BnF) ---
+// Nouvel ajout : le résultat remplit la fiche. Modification : il ne comble que les champs vides.
+function pickBook(book) {
+  const editing = Boolean(document.getElementById("work-id").value);
+  const fill = (id, value) => {
+    const input = document.getElementById(id);
+    if (!editing) input.value = value || "";
+    else if (value && (!input.value || input.value === "0")) input.value = value;
+  };
+  fill("work-title", book.title);
+  fill("creator-author", book.author);
+  fill("work-year", book.year);
+  fill("work-total", book.pages);
+  fill("work-genre", book.genre);
+  fill("work-tmdb-url", book.sourceUrl);
+  fill("work-isbn", book.isbn);
+  fill("work-publisher", book.publisher);
+  if (editing) {
+    offerCover(book.posterUrl);
+    notify("Champs vides complétés : vérifie puis valide");
+  } else {
+    document.getElementById("work-poster-url").value = book.posterUrl || "";
+    showCover();
+  }
+}
 document.getElementById("btn-books-search").addEventListener("click", async () => {
   const q = document.getElementById("books-query").value.trim();
   if (!q) return;
@@ -78,25 +103,18 @@ document.getElementById("btn-books-search").addEventListener("click", async () =
 
     for (const book of data.results) {
       const li = document.createElement("li");
-      const meta = [book.author, book.year].filter(Boolean).join(" · ");
-      li.textContent = meta ? `${book.title} (${meta})` : book.title;
+      li.className = "book-result";
+      const meta = [book.author, book.publisher, book.year, book.source].filter(Boolean).join(" · ");
+      li.innerHTML = `${book.posterUrl ? `<img src="${escapeHtml(book.posterUrl)}" alt="" />` : `<span class="book-result__empty"></span>`}
+        <span><strong>${escapeHtml(book.title)}</strong><span class="muted">${escapeHtml(meta)}</span></span>`;
       li.addEventListener("click", () => {
-        document.getElementById("work-title").value = book.title;
-        document.getElementById("creator-author").value = book.author || "";
-        document.getElementById("work-year").value = book.year || "";
-        document.getElementById("work-total").value = book.pages || 0;
-        document.getElementById("work-genre").value = book.genre || "";
-        document.getElementById("work-poster-url").value = book.posterUrl || "";
-        document.getElementById("work-tmdb-url").value = book.sourceUrl || "";
-        document.getElementById("work-isbn").value = "";
-        document.getElementById("work-publisher").value = "";
-        showCover();
+        pickBook(book);
         booksResultsEl.innerHTML = "";
       });
       booksResultsEl.appendChild(li);
     }
   } catch (err) {
     booksResultsEl.innerHTML = "";
-    notify(err.message || "Erreur Open Library", true);
+    notify(err.message || "Erreur recherche livres", true);
   }
 });

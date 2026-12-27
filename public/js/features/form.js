@@ -4,7 +4,7 @@ import { addUniverseSelect, booksResultsEl, booksSearchBlock, modalAdd, tmdbResu
 import { openDetail } from "./detail.js";
 import { loadWorks } from "../library.js";
 import { resumeYear } from "./yearly.js";
-import { seriesKey, shareTotal } from "./series.js";
+import { seriesKey, shareTotal, resumeSeries } from "./series.js";
 import { state } from "../state.js";
 import { notify } from "../ui.js";
 import { STATUS_LABELS, escapeHtml, parseMeta, shrinkImage } from "../utils.js";
@@ -144,6 +144,7 @@ document.getElementById("btn-delete-work").addEventListener("click", async () =>
     notify("Œuvre supprimée");
     await loadWorks();
     resumeYear();
+    resumeSeries();
   } catch (err) {
     notify(err.message, true);
   }

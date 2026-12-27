@@ -1,6 +1,7 @@
 // Coach Gemini : un ami de lecture ou de cinéma, qui débat sans spoil.
 import { fetchJson, readJsonSafe } from "../api.js";
 import { coachMessagesEl } from "../dom.js";
+import { ideaButtons, keepButton, splitReply } from "./coach-actions.js";
 import { showDetailTab } from "./detail.js";
 import { state } from "../state.js";
 import { notify } from "../ui.js";
@@ -9,6 +10,10 @@ import { daysSince, finishAge, parseMeta } from "../utils.js";
 // --- Coach Gemini cadré ---
 export async function loadCoach(workId) {
   coachMessagesEl.innerHTML = "";
+  // « Donne-moi envie » n'a de sens que pour une œuvre en cours.
+  for (const button of document.querySelectorAll("[data-while]")) {
+    button.classList.toggle("hidden", state.activeWork?.status !== button.dataset.while);
+  }
   try {
     const res = await fetch(`/api/coach?workId=${encodeURIComponent(workId)}`);
     const messages = await readJsonSafe(res);
@@ -16,19 +21,33 @@ export async function loadCoach(workId) {
       throw new Error(messages?.error || "Erreur chargement coach");
     }
     if (state.activeWork?.id !== workId) return;
+    // Ce qui est déjà noté, pour ne pas proposer de le garder deux fois.
+    const notes = await fetchJson(`/api/reflections?workId=${encodeURIComponent(workId)}`).catch(() => []);
+    if (state.activeWork?.id !== workId) return;
+    const kept = new Set(notes.map((n) => n.content));
     coachMessagesEl.innerHTML = "";
-    for (const m of messages) appendCoachBubble(m.role, m.content);
+    for (const m of messages) appendCoachBubble(m.role, m.content, kept);
     showThinking(workId);
   } catch (err) {
     notify(err.message, true);
   }
 }
 
-function appendCoachBubble(role, text) {
+function appendCoachBubble(role, content, kept) {
+  const mine = role === "user";
+  const { text, ideas } = mine ? { text: content, ideas: [] } : splitReply(content);
   const div = document.createElement("div");
-  div.className = `msg msg--${role === "user" ? "user" : "model"}`;
+  div.className = `msg msg--${mine ? "user" : "model"}`;
   div.textContent = text;
   coachMessagesEl.appendChild(div);
+  const work = state.activeWork;
+  const actions = !kept || !work ? [] : mine ? [keepButton(content, work, kept)].filter(Boolean) : ideaButtons(ideas, work);
+  if (actions.length) {
+    const row = document.createElement("div");
+    row.className = `msg__actions${mine ? " msg__actions--user" : ""}`;
+    row.append(...actions);
+    coachMessagesEl.appendChild(row);
+  }
   coachMessagesEl.scrollTop = coachMessagesEl.scrollHeight;
 }
 
@@ -68,6 +87,9 @@ function buildCoachInstruction(work, notes = [], opening = "") {
     rule = "L'utilisateur n'a pas commencé l'œuvre : limite-toi à la prémisse publique et aux thèmes généraux, sans aucun élément d'intrigue.";
   } else {
     rule =
+      "Donne-lui envie de reprendre : pars de ce qui l'a accroché, relance sa curiosité avec une chose précise à guetter ou une question encore ouverte " +
+      "(sans rien révéler ni laisser deviner), et propose si c'est utile un petit objectif facile, comme dix pages ce soir ou vingt minutes de film. " +
+      "S'il n'accroche pas, cherche avec lui pourquoi, sans le culpabiliser : abandonner est aussi un choix. " +
       `L'utilisateur en est à ${progress} ${unit} sur ${work.total || "?"}. ` +
       "Ne révèle, ne suggère et ne laisse deviner aucun élément situé après ce point.";
   }
@@ -79,6 +101,9 @@ function buildCoachInstruction(work, notes = [], opening = "") {
     "Si tu n'es pas certain qu'un élément se situe avant ce point, n'en parle pas. " +
     "Ne confirme ni n'infirme les hypothèses sur la suite. " +
     "Mène un débat court : 120 mots au maximum par réponse, une seule idée à la fois. " +
+    "Sois vivant et intéressant : apporte un angle inattendu (un choix d'écriture ou de mise en scène, un contexte de création), seulement si tu en es certain. " +
+    "Quand c'est pertinent ou demandé, et pas à chaque message, propose au plus une ou deux autres œuvres réelles liées à la discussion, jamais une suite ni une préquelle : " +
+    "dis en une phrase pourquoi, puis ajoute à la toute fin, une ligne par œuvre, exactement [[PROPOSITION|film ou livre|Titre français|Auteur ou réalisateur]]. " +
     "Appuie-toi sur les réflexions de l'utilisateur et cite celle dont tu parles. " +
     "Tu es critique sans être dur : quand tu n'es pas d'accord ou que l'argument est faible, dis-le clairement, explique pourquoi et ouvre une autre piste. " +
     "Critique l'idée, jamais la personne : ni ironie, ni condescendance, ni leçon. " +

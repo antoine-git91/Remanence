@@ -1,5 +1,5 @@
 import { state } from "../state.js";
-import { parseMeta } from "../utils.js";
+import { escapeHtml, parseMeta } from "../utils.js";
 
 // Encouragements animés : au début d'une œuvre, et en tête de l'invitation quand elle est terminée.
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
@@ -16,43 +16,84 @@ const ART = {
   done: line("M32 10a20 20 0 1 1-.1 0") + line("M22 31l7 7 14-15", ' class="cheer__tick"'),
 };
 
-const START = {
-  livre: [
-    ["C'est parti !", "Dix pages suffisent pour entrer dans l'histoire."],
-    ["Bien joué, tu t'y mets", "Le plus dur est fait : ouvrir le livre."],
-    ["Belle aventure en vue", "Un peu à la fois, et tu iras au bout."],
-  ],
-  film: [
-    ["C'est parti !", "Installe-toi bien, et laisse-toi porter."],
-    ["Bien choisi", "Une histoire de plus qui peut te surprendre."],
-    ["Belle séance en vue", "Garde l'œil ouvert, tu auras des choses à dire."],
-  ],
-};
+// Le contexte de l'œuvre : saga, longueur. Accepte une fiche enregistrée ou les données qu'on vient de saisir.
+function context(work) {
+  const film = work.universe === "film";
+  const series = (work.data_json ? parseMeta(work) : work).series || {};
+  const total = Number(work.total) || 0;
+  return {
+    film,
+    saga: series.name || "",
+    number: Number(series.number) || 0,
+    count: Number(series.total) || 0,
+    total,
+    long: total >= (film ? 150 : 500),
+    unit: film ? "minutes" : "pages",
+  };
+}
 
-// Ce qui a été terminé cette année dans le même univers, l'œuvre du moment comprise.
-function yearCount(work) {
-  const year = String(new Date().getFullYear());
-  const done = state.allWorks.filter(
-    (w) => w.id !== work.id && w.universe === work.universe && w.status === "termine" && String(parseMeta(w).finishedAt || "").startsWith(year)
-  ).length;
-  const n = done + 1;
-  const noun = work.universe === "film" ? "film" : "livre";
-  return n === 1 ? `Ton premier ${noun} terminé cette année. Belle lancée !` : `${n}e ${noun} terminé cette année. Continue comme ça !`;
+function startWords(work) {
+  const c = context(work);
+  if (c.saga && c.number > 1) return ["Retour dans la saga", `${c.saga}, ${c.film ? "volet" : "tome"} ${c.number} : tu retrouves un univers que tu connais.`];
+  if (c.saga) return ["Une saga commence", `${c.saga} : le premier pas d'une longue aventure.`];
+  if (c.long) {
+    return c.film
+      ? ["Un grand format", `${c.total} minutes : installe-toi bien.`]
+      : ["Un beau pavé !", `${c.total} pages : quelques-unes à la fois, et tu en viendras à bout.`];
+  }
+  return pick(
+    c.film
+      ? [["C'est parti !", "Installe-toi bien, et laisse-toi porter."], ["Bien choisi", "Une histoire de plus qui peut te surprendre."]]
+      : [["C'est parti !", "Dix pages suffisent pour entrer dans l'histoire."], ["Bien joué, tu t'y mets", "Le plus dur est fait : ouvrir le livre."]]
+  );
+}
+
+// La progression avance : un mot selon le cap franchi.
+function progressWords(work, before) {
+  const c = context(work);
+  const now = Number(work.progress) || 0;
+  const gained = `+${now - before} ${c.unit}`;
+  if (c.total) {
+    const left = c.total - now;
+    const crossed = (part) => before < c.total * part && now >= c.total * part;
+    if (left > 0 && now >= c.total * 0.8) return ["Dernière ligne droite", `${gained}. Plus que ${left} ${c.unit} !`];
+    if (crossed(0.5)) return ["Tu as passé la moitié !", `${gained}. Le reste se rapproche.`];
+    if (crossed(0.25)) return ["Te voilà bien lancé", `${gained}. Déjà un quart de fait.`];
+  }
+  if (c.long && !c.film) return ["Le pavé recule", `${gained}, ça compte sur un livre de cette taille.`];
+  if (c.saga) return ["La saga avance", `${gained} dans ${c.saga}.`];
+  return pick([["Tu avances !", `${gained}. Continue à ton rythme.`], ["Bien joué", `${gained} de plus.`]]);
+}
+
+// Ce qui rend cette fin particulière.
+function finishWords(work) {
+  const c = context(work);
+  if (c.saga && c.count) {
+    const done = new Set(
+      state.allWorks
+        .filter((w) => w.id !== work.id && w.universe === work.universe && w.status === "termine" && context(w).saga === c.saga)
+        .map((w) => context(w).number)
+    ).add(c.number);
+    done.delete(0);
+    if (done.size >= c.count) return ["Saga bouclée !", `Tu es allé au bout de ${c.saga}.`];
+    return ["Un de plus dans la saga", `${c.saga} : ${done.size} sur ${c.count}.`];
+  }
+  if (c.saga) return ["Un de plus dans la saga", `${c.saga} continue avec toi.`];
+  if (c.long) return c.film ? ["Grand format terminé !", `${c.total} minutes jusqu'au bout.`] : ["Quel pavé !", `${c.total} pages : tu peux être content de toi.`];
+  return [pick(["Bravo !", "Tu l'as fait !", "Belle traversée !"]), c.film ? "Encore une histoire vécue jusqu'au bout." : "Tu es allé jusqu'à la dernière page."];
 }
 
 let card = null;
 let timer = 0;
 
-export function cheerStart(work) {
-  const universe = work.universe === "film" ? "film" : "livre";
-  const [title, text] = pick(START[universe]);
+function show(work, [title, text]) {
   clearTimeout(timer);
   card?.remove();
   card = document.createElement("div");
   card.className = "cheer";
   card.setAttribute("role", "status");
   card.popover = "manual";
-  card.innerHTML = `${drawing(ART[universe])}<p><strong></strong><span></span></p>`;
+  card.innerHTML = `${drawing(ART[work.universe === "film" ? "film" : "livre"])}<p><strong></strong><span></span></p>`;
   card.querySelector("strong").textContent = title;
   card.querySelector("span").textContent = text;
   card.addEventListener("click", () => card.remove());
@@ -62,9 +103,14 @@ export function cheerStart(work) {
   timer = setTimeout(() => card.remove(), 3500);
 }
 
+export const cheerStart = (work) => show(work, startWords(work));
+
+export function cheerProgress(work, before) {
+  if ((Number(work.progress) || 0) > before) show(work, progressWords(work, before));
+}
+
 // `recent` : l'œuvre vient d'être terminée ; sinon on la range parmi les souvenirs.
 export function finishedArt(work, recent) {
-  const title = recent ? pick(["Bravo !", "Tu l'as fait !", "Belle traversée !"]) : "Au chaud dans ta bibliothèque";
-  const count = recent ? `<span class="muted">${yearCount(work)}</span>` : "";
-  return `${drawing(ART.done)}<p><strong>${title}</strong>${count}</p>`;
+  const [title, text] = recent ? finishWords(work) : ["Au chaud dans ta bibliothèque", ""];
+  return `${drawing(ART.done)}<p><strong>${escapeHtml(title)}</strong><span class="muted">${escapeHtml(text)}</span></p>`;
 }

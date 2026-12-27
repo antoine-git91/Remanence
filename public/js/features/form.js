@@ -1,7 +1,7 @@
 // Formulaire d'ajout et de modification, couverture et ISBN.
 import { icon, setIcon } from "../icons.js";
 import { deleteWork, fetchJson, saveWork } from "../api.js";
-import { cheerStart } from "./cheer.js";
+import { cheerProgress, cheerStart } from "./cheer.js";
 import { addUniverseSelect, modalAdd } from "../dom.js";
 import { openDetail } from "./detail.js";
 import { loadWorks } from "../library.js";
@@ -180,7 +180,8 @@ document.getElementById("form-add-work").addEventListener("submit", async (e) =>
         colorist: comicBox.checked ? document.getElementById("creator-colorist").value.trim() : "",
       },
     };
-    const previous = state.allWorks.find((w) => w.id === payload.id)?.status;
+    const before = state.allWorks.find((w) => w.id === payload.id);
+    const previous = before?.status;
     const saved = await saveWork(payload);
     const thought = payload.status === "termine" ? document.getElementById("work-reflection").value.trim() : "";
     if (thought) {
@@ -209,7 +210,10 @@ document.getElementById("form-add-work").addEventListener("submit", async (e) =>
     const edited = state.allWorks.find((w) => w.id === editedId);
     if (edited) openDetail(edited);
     resumeYear();
-    if (payload.status === "en_cours" && previous !== "en_cours") cheerStart(payload);
+    if (payload.status === "en_cours") {
+      if (previous !== "en_cours") cheerStart(payload);
+      else cheerProgress(payload, Number(before.progress) || 0);
+    }
     if (payload.status === "termine" && previous !== "termine") {
       document.dispatchEvent(new CustomEvent("work-finished", { detail: { ...payload, id: saved.id } }));
     }

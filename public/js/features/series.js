@@ -143,16 +143,16 @@ let grouping = [];
 let afterGroup = () => {};
 
 // L'app propose un nom et des numéros ; rien n'est enregistré avant « Regrouper ».
-export function openGroup(works, onDone) {
+export function openGroup(works, onDone, proposal = {}) {
   grouping = works;
   afterGroup = onDone;
   const film = works[0].universe === "film";
   el("group-title").textContent = film ? "Regrouper en saga" : "Regrouper en série";
-  el("group-name").value = guessName(works);
-  el("group-total").value = Math.max(0, ...works.map((w) => parseMeta(w).series.total || 0)) || "";
+  el("group-name").value = proposal.name || guessName(works);
+  el("group-total").value = proposal.total || Math.max(0, ...works.map((w) => parseMeta(w).series.total || 0)) || "";
   el("group-list").innerHTML = works
     .map((w) => {
-      const number = parseMeta(w).series.number || guessNumber(w.title) || "";
+      const number = parseMeta(w).series.number || proposal.numbers?.[w.id] || guessNumber(w.title) || "";
       return `<li><span>${escapeHtml(w.title)}</span><input type="number" min="1" max="999" data-id="${escapeHtml(w.id)}" value="${number}" aria-label="Numéro de ${escapeHtml(w.title)}" placeholder="n°" /></li>`;
     })
     .join("");
@@ -163,7 +163,9 @@ el("form-group").addEventListener("submit", async (e) => {
   e.preventDefault();
   const name = el("group-name").value.trim();
   if (!name) return;
-  const total = Number(el("group-total").value) || 0;
+  const key = `${grouping[0].universe}:${normalize(name)}`;
+  // Sans nombre saisi, on garde celui que la série connaît déjà.
+  const total = Number(el("group-total").value) || Math.max(0, ...membersOf(key).map((w) => parseMeta(w).series.total || 0));
   const button = e.submitter;
   button.disabled = true;
   try {
@@ -172,7 +174,7 @@ el("form-group").addEventListener("submit", async (e) => {
       await withSeries(work, { name, number, total });
     }
     await loadWorks();
-    await shareTotal(`${grouping[0].universe}:${normalize(name)}`, total);
+    await shareTotal(key, total);
     await loadWorks();
     modalGroup.close();
     afterGroup();

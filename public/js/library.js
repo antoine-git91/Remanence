@@ -9,6 +9,7 @@ import { renderReco } from "./features/reco.js";
 import { renderReminders } from "./features/reminders.js";
 import { attachCard, renderSelection } from "./features/selection.js";
 import { groupWorks, openSeries, seriesInfo, seriesKey } from "./features/series.js";
+import { renderSeriesFinder } from "./features/series-finder.js";
 import { renderProfile, renderStats } from "./features/stats.js";
 import { state } from "./state.js";
 import { notify } from "./ui.js";
@@ -40,6 +41,7 @@ function render() {
   document.getElementById("btn-profile").setAttribute("aria-pressed", String(state.showProfile));
   syncTabs();
   renderReco();
+  renderSeriesFinder();
   renderFilters();
   if (state.showProfile) renderProfile();
   else if (state.view === "stats") renderStats();

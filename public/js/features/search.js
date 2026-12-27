@@ -1,6 +1,7 @@
 // Recherche TMDb et Open Library dans le formulaire.
 import { readJsonSafe } from "../api.js";
 import { booksResultsEl, tmdbResultsEl } from "../dom.js";
+import { filmSaga } from "./enrich.js";
 import { offerCover, showCover } from "./form.js";
 import { escapeHtml } from "../utils.js";
 import { notify } from "../ui.js";
@@ -35,6 +36,12 @@ onSearch("btn-tmdb-search", "tmdb-query", () => {
   searching("btn-tmdb-search", tmdbResultsEl, () => searchFilms(q));
 });
 
+function fillSeries({ name = "", number = "", total = "" }) {
+  document.getElementById("work-series").value = name;
+  document.getElementById("work-series-number").value = number || "";
+  document.getElementById("work-series-total").value = total || "";
+}
+
 async function searchFilms(q) {
   try {
     const res = await fetch(`/api/tmdb/search/movie?query=${encodeURIComponent(q)}`);
@@ -54,6 +61,9 @@ async function searchFilms(q) {
         document.getElementById("creator-director").value = "";
         document.getElementById("work-total").value = 0;
         document.getElementById("work-genre").value = "";
+        // Nouvel ajout : la saga du film choisi précédemment ne doit pas rester.
+        const editing = Boolean(document.getElementById("work-id").value);
+        if (!editing) fillSeries({});
         document.getElementById("work-title").value = movie.title;
         document.getElementById("work-year").value = year;
         document.getElementById("work-synopsis").value = movie.overview || "";
@@ -75,6 +85,9 @@ async function searchFilms(q) {
           document.getElementById("creator-director").value = directors.map((p) => p.name).join(", ");
           document.getElementById("work-total").value = details.runtime || 0;
           document.getElementById("work-genre").value = (details.genres || []).map((g) => g.name).join(", ");
+          const saga = await filmSaga(details);
+          const stillChosen = document.getElementById("work-tmdb-id").value === String(movie.id);
+          if (saga && stillChosen && !document.getElementById("work-series").value) fillSeries(saga);
         } catch {
           notify("Réalisateur, durée et genre introuvables, à saisir à la main", true);
         }

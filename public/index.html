@@ -379,9 +379,12 @@
           <label for="work-cover">Couverture (ta propre photo)</label>
           <img id="cover-preview" class="cover-preview hidden" alt="Aperçu de la couverture" />
           <input id="work-cover" type="file" accept="image/*" />
+          <p id="cover-note" class="muted hidden" role="status"></p>
+          <button id="btn-paste-cover" class="btn hidden" type="button">📋 Coller la couverture</button>
           <button id="btn-use-cover" class="btn hidden" type="button">Utiliser la couverture trouvée</button>
           <input id="work-cover-url" type="url" placeholder="Ou colle l'adresse d'une image (https://…)" aria-label="Adresse d'une image" />
           <a id="cover-web-search" class="muted" target="_blank" rel="noopener noreferrer">Chercher une image sur le web ↗</a>
+          <small class="muted">Puis appui long sur l'image, « Copier l'image », et « Coller ».</small>
         </div>
 
         <div class="row">

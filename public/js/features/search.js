@@ -2,7 +2,7 @@
 import { fetchJson } from "../api.js";
 import { addUniverseSelect, modalAdd } from "../dom.js";
 import { filmSaga } from "./enrich.js";
-import { detectComic, offerCover, showCover } from "./form.js";
+import { detectComic, findMissingCover, offerCover, showCover } from "./form.js";
 import { state } from "../state.js";
 import { notify } from "../ui.js";
 import { escapeHtml, normalize } from "../utils.js";
@@ -225,6 +225,7 @@ function pickBook(book) {
     el("work-poster-url").value = book.posterUrl || "";
     showCover();
   }
+  findMissingCover();
 }
 
 // Depuis une série : le tome cherché d'abord, ceux qu'on possède déjà à la fin.

@@ -214,9 +214,27 @@ document.getElementById("form-coach").addEventListener("submit", async (e) => {
   const text = input.value.trim();
   if (!text) return;
   input.value = "";
+  fitInput();
   appendCoachBubble("user", text);
   // Le message non traité revient dans la zone de saisie.
-  if (!(await answer(work, text)) && state.activeWork?.id === work.id && !input.value) input.value = text;
+  if (!(await answer(work, text)) && state.activeWork?.id === work.id && !input.value) {
+    input.value = text;
+    fitInput();
+  }
+});
+
+// La saisie grandit avec le texte ; la feuille de style borne sa hauteur, puis elle défile.
+const coachInput = document.getElementById("coach-input");
+function fitInput() {
+  coachInput.style.height = "auto";
+  if (coachInput.value) coachInput.style.height = `${coachInput.scrollHeight + 2}px`;
+}
+coachInput.addEventListener("input", fitInput);
+// Au clavier d'ordinateur, Entrée envoie ; au doigt, elle va à la ligne.
+coachInput.addEventListener("keydown", (e) => {
+  if (e.key !== "Enter" || e.shiftKey || e.isComposing || !matchMedia("(pointer: fine)").matches) return;
+  e.preventDefault();
+  coachInput.form.requestSubmit();
 });
 
 // Sous la dernière réponse : la refaire si elle est coupée ou à côté.

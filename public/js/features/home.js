@@ -4,6 +4,7 @@ import { fetchJson, saveWork } from "../api.js";
 import { cameraInput, gridEl } from "../dom.js";
 import { askCoach } from "./coach.js";
 import { openDetail } from "./detail.js";
+import { cheerStart } from "./cheer.js";
 import { talkAbout } from "./finished.js";
 import { openAddModal } from "./form.js";
 import { loadWorks } from "../library.js";
@@ -49,6 +50,7 @@ async function start(work, row) {
   try {
     await saveWork({ ...toPayload(work), status: "en_cours" });
     notify(`« ${work.title} » est en cours`);
+    cheerStart(work);
     await loadWorks();
   } catch (err) {
     for (const b of row.querySelectorAll("button")) b.disabled = false;

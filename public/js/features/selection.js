@@ -1,7 +1,7 @@
 // Sélection multiple : appui long (ou clic droit) sur une carte, puis actions groupées.
 import { deleteWork, saveWork } from "../api.js";
-import { openDetail } from "./detail.js";
 import { loadWorks } from "../library.js";
+import { openGroup } from "./series.js";
 import { state } from "../state.js";
 import { notify } from "../ui.js";
 import { statusLabel, toPayload } from "../utils.js";
@@ -22,7 +22,7 @@ function update() {
   document.body.classList.toggle("selecting", active);
   el("selection-count").textContent = `${selected.size} sélectionnée${selected.size > 1 ? "s" : ""}`;
   for (const card of cards()) {
-    const checked = selected.has(card.dataset.id);
+    const checked = card.dataset.ids.split(" ").every((id) => selected.has(id));
     card.classList.toggle("card--selected", checked);
     card.querySelector(".card__check").checked = checked;
   }
@@ -34,14 +34,17 @@ function clear() {
   update();
 }
 
-function toggle(id) {
-  if (!selected.delete(id)) selected.add(id);
+// Une pile se coche ou se décoche en entier.
+function toggle(ids) {
+  const all = ids.every((id) => selected.has(id));
+  for (const id of ids) all ? selected.delete(id) : selected.add(id);
   update();
 }
 
-// Branche une carte : toucher ouvre la fiche, ou coche quand la sélection est active.
-export function attachCard(card, work) {
-  card.dataset.id = work.id;
+// Branche une carte (ou une pile) : toucher l'ouvre, ou la coche quand la sélection est active.
+export function attachCard(card, works, open) {
+  const ids = works.map((w) => w.id);
+  card.dataset.ids = ids.join(" ");
   card.insertAdjacentHTML("afterbegin", `<input type="checkbox" class="card__check" tabindex="-1" aria-label="Sélectionner" />`);
   let timer = null;
   let start = null;
@@ -51,7 +54,7 @@ export function attachCard(card, work) {
     cancel();
     if (busy) return;
     held = true;
-    selected.add(work.id);
+    for (const id of ids) selected.add(id);
     update();
   };
 
@@ -77,8 +80,8 @@ export function attachCard(card, work) {
       held = false; // le relâchement de l'appui long ne doit rien faire de plus
       update();
     } else if (busy) return;
-    else if (selected.size) toggle(work.id);
-    else openDetail(work);
+    else if (selected.size) toggle(ids);
+    else open(e);
   });
 }
 
@@ -131,6 +134,10 @@ el("selection-status").addEventListener("change", (e) => {
     (what, s) => `${what} passée${s} en « ${statusLabel(status)} »`
   );
 });
+el("selection-group").addEventListener("click", () => {
+  if (busy) return;
+  openGroup(state.allWorks.filter((w) => selected.has(w.id)), clear);
+});
 el("selection-delete").addEventListener("click", () => {
   if (!confirm(`Supprimer ${plural(selected.size)}, avec leurs réflexions ?`)) return;
   applyToSelection(
@@ -139,5 +146,5 @@ el("selection-delete").addEventListener("click", () => {
   );
 });
 document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape" && !busy) clear();
+  if (e.key === "Escape" && !busy && !document.querySelector("dialog[open]")) clear();
 });

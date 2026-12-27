@@ -151,6 +151,46 @@
     <section id="stats-panel" class="hidden" aria-live="polite"></section>
   </main>
 
+  <!-- Série : tous les tomes -->
+  <dialog id="modal-series" class="modal">
+    <form method="dialog" class="modal__header">
+      <div>
+        <h2 id="series-title" class="modal__title"></h2>
+        <p id="series-progress" class="muted"></p>
+      </div>
+      <button class="btn btn--ghost" value="cancel" aria-label="Fermer">✕</button>
+    </form>
+    <div class="modal__body">
+      <div id="series-grid" class="tiles"></div>
+      <div class="field series-total">
+        <label for="series-total">Nombre total</label>
+        <input id="series-total" type="number" min="1" max="999" />
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Regrouper la sélection -->
+  <dialog id="modal-group" class="modal">
+    <form method="dialog" class="modal__header">
+      <h2 id="group-title" class="modal__title"></h2>
+      <button class="btn btn--ghost" value="cancel" aria-label="Fermer">✕</button>
+    </form>
+    <div class="modal__body">
+      <form id="form-group" class="stack">
+        <div class="field">
+          <label for="group-name">Nom</label>
+          <input id="group-name" type="text" required />
+        </div>
+        <ul id="group-list" class="group-list"></ul>
+        <div class="field">
+          <label for="group-total">Nombre total (si tu le connais)</label>
+          <input id="group-total" type="number" min="1" max="999" />
+        </div>
+        <button class="btn btn--primary" type="submit">Regrouper</button>
+      </form>
+    </div>
+  </dialog>
+
   <!-- Actions sur la sélection (appui long sur une carte) -->
   <div id="selection-bar" class="selection hidden" role="toolbar" aria-label="Actions sur la sélection">
     <div class="selection__row">
@@ -165,6 +205,7 @@
         <option value="a_voir">À découvrir</option>
         <option value="termine">Terminé</option>
       </select>
+      <button id="selection-group" class="btn" type="button">Regrouper</button>
       <button id="selection-delete" class="btn btn--danger" type="button">Supprimer</button>
     </div>
   </div>
@@ -226,6 +267,22 @@
           <div class="field">
             <label for="work-format">Format</label>
             <input id="work-format" type="text" placeholder="Ex : Poche, Grand format, 4K" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="work-series">Série</label>
+          <input id="work-series" type="text" list="series-names" placeholder="Laisser vide si l'œuvre est seule" />
+          <datalist id="series-names"></datalist>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label for="work-series-number">Tome n°</label>
+            <input id="work-series-number" type="number" min="1" max="999" />
+          </div>
+          <div class="field">
+            <label for="work-series-total">Nombre de tomes</label>
+            <input id="work-series-total" type="number" min="1" max="999" />
           </div>
         </div>
 

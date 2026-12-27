@@ -28,6 +28,7 @@ public/                 site (servi tel quel)
       home.js           onglet « En cours » vide
       filters.js        filtres des « Terminés »
       selection.js      sélection multiple
+      series.js         séries, piles et regroupement
       finished.js       invitation du coach après une œuvre terminée
 src/                    worker
   index.js              aiguillage

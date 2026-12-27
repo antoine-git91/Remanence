@@ -3,9 +3,10 @@ import { deleteWork, saveWork } from "../api.js";
 import { addUniverseSelect, booksResultsEl, booksSearchBlock, modalAdd, tmdbResultsEl, tmdbSearchBlock } from "../dom.js";
 import { openDetail } from "./detail.js";
 import { loadWorks } from "../library.js";
+import { seriesKey, shareTotal } from "./series.js";
 import { state } from "../state.js";
 import { notify } from "../ui.js";
-import { STATUS_LABELS, shrinkImage } from "../utils.js";
+import { STATUS_LABELS, escapeHtml, parseMeta, shrinkImage } from "../utils.js";
 
 // --- Couverture et ISBN ---
 export function showCover() {
@@ -77,6 +78,13 @@ document.getElementById("form-add-work").addEventListener("submit", async (e) =>
       genre: document.getElementById("work-genre").value.trim(),
       publisher: document.getElementById("work-publisher").value.trim(),
       isbn: document.getElementById("work-isbn").value.trim(),
+      series: document.getElementById("work-series").value.trim()
+        ? {
+            name: document.getElementById("work-series").value.trim(),
+            number: Number(document.getElementById("work-series-number").value) || 0,
+            total: Number(document.getElementById("work-series-total").value) || 0,
+          }
+        : {},
       // Pas de note pour une nouvelle œuvre « À découvrir » ; une note existante est conservée.
       rating:
         !document.getElementById("work-id").value && document.getElementById("work-status").value === "a_voir"
@@ -106,6 +114,10 @@ document.getElementById("form-add-work").addEventListener("submit", async (e) =>
     modalAdd.close();
     notify("Œuvre enregistrée dans D1");
     await loadWorks();
+    if (payload.series.total) {
+      await shareTotal(seriesKey({ universe: payload.universe, data_json: JSON.stringify(payload) }), payload.series.total);
+      await loadWorks();
+    }
     const edited = state.allWorks.find((w) => w.id === editedId);
     if (edited) openDetail(edited);
     if (payload.status === "termine" && previous !== "termine") {
@@ -159,6 +171,9 @@ function toggleSearchBlocks() {
   };
   label("work-total", isFilm ? "Durée (minutes)" : "Nombre de pages");
   label("work-progress", isFilm ? "Minutes vues" : "Page actuelle");
+  label("work-series", isFilm ? "Saga" : "Série");
+  label("work-series-number", isFilm ? "Volet n°" : "Tome n°");
+  label("work-series-total", isFilm ? "Nombre de volets" : "Nombre de tomes");
   label("work-cover", isFilm ? "Affiche (ta propre photo)" : "Couverture (ta propre photo)");
   document.getElementById("work-format").placeholder = isFilm ? "Ex : Blu-ray, 4K, streaming" : "Ex : Poche, Grand format";
 
@@ -193,11 +208,18 @@ export function openAddModal(data = {}) {
   document.getElementById("creator-author").value = data.creators?.author || "";
   document.getElementById("creator-illustrator").value = data.creators?.illustrator || "";
   document.getElementById("creator-colorist").value = data.creators?.colorist || "";
+  document.getElementById("work-series").value = data.series?.name || "";
+  document.getElementById("work-series-number").value = data.series?.number || "";
+  document.getElementById("work-series-total").value = data.series?.total || "";
+  const names = state.allWorks.map((w) => parseMeta(w).series.name).filter(Boolean);
+  document.getElementById("series-names").innerHTML = [...new Set(names)]
+    .map((name) => `<option value="${escapeHtml(name)}"></option>`)
+    .join("");
   tmdbResultsEl.innerHTML = "";
   booksResultsEl.innerHTML = "";
   document.getElementById("btn-use-cover").classList.add("hidden");
   // En modification, la recherche est déjà remplie avec l'œuvre.
-  const query = data.id ? `${data.title} ${data.creators?.author || ""}`.trim() : "";
+  const query = data.id ? `${data.title} ${data.creators?.author || ""}`.trim() : data.search || "";
   document.getElementById("books-query").value = query;
   document.getElementById("tmdb-query").value = data.id ? data.title : "";
   modalAdd.showModal();

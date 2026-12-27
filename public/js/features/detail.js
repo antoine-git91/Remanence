@@ -1,4 +1,5 @@
 // Fiche d'une œuvre et ses onglets.
+import { seriesKey } from "./series.js";
 import { readJsonSafe, saveWork } from "../api.js";
 import { coachMessagesEl, modalDetail } from "../dom.js";
 import { loadCoach } from "./coach.js";
@@ -65,7 +66,12 @@ export async function openDetail(work, tab = "fiche") {
   const irrelevant =
     work.universe === "film" ? ["Édition", "Auteur", "Illustrateur", "Coloriste"] : ["Réalisateur"];
 
+  const { series } = meta;
+  const seriesLine = series.name
+    ? `<div><strong>${work.universe === "film" ? "Saga" : "Série"} :</strong> <button type="button" class="linkish" data-series="${escapeHtml(seriesKey(work))}">📚 ${escapeHtml(series.name)}${series.number ? ` · ${series.number}${series.total ? `/${series.total}` : ""}` : ""}</button></div>`
+    : "";
   document.getElementById("detail-sheet").innerHTML = `
+    ${seriesLine}
     ${rows.filter(([k]) => !irrelevant.includes(k)).map(([k, v]) => `<div><strong>${k} :</strong> ${v}</div>`).join("")}
     ${meta.synopsis ? `<p class="tech-sheet__synopsis">${escapeHtml(meta.synopsis)}</p>` : ""}
   `;

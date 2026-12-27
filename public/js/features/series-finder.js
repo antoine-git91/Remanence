@@ -3,7 +3,7 @@ import { fetchJson } from "../api.js";
 import { openGroup, seriesKey } from "./series.js";
 import { state } from "../state.js";
 import { notify } from "../ui.js";
-import { normalize, parseMeta } from "../utils.js";
+import { normalize, parseMeta, replyText } from "../utils.js";
 
 const button = document.getElementById("btn-find-series");
 const modalGroup = document.getElementById("modal-group");
@@ -42,7 +42,7 @@ async function find() {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: prompt }] }], generationConfig: { responseMimeType: "application/json" } }),
   });
-  const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+  const raw = replyText(data) || "";
   const groups = JSON.parse(raw.replace(/```json|```/gi, "").trim() || "[]");
   const used = new Set();
   const names = new Set(known.map(normalize));

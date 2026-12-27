@@ -2,7 +2,7 @@
 import { fetchJson, readJsonSafe } from "../api.js";
 import { loadWorks } from "../library.js";
 import { state } from "../state.js";
-import { normalize, parseMeta } from "../utils.js";
+import { normalize, parseMeta, replyText } from "../utils.js";
 
 const NOTE = "(Traduit automatiquement de l'anglais.)";
 
@@ -21,7 +21,7 @@ async function translate(text) {
     }),
   });
   const data = await readJsonSafe(res);
-  const french = res.ok ? data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() : "";
+  const french = res.ok ? replyText(data) : "";
   return french ? `${french} ${NOTE}` : "";
 }
 

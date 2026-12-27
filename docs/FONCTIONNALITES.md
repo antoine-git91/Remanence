@@ -38,6 +38,8 @@ Google Books complète les autres catalogues quand la clé `GOOGLE_BOOKS_API_KEY
 
 **Actions dans la discussion** : « Garder dans mes réflexions » sous tes messages (jamais le texte du coach), « À découvrir » quand le coach propose une œuvre, ajoutée seulement si un catalogue la connaît. En cours de lecture, le coach cherche à redonner envie sans rien révéler.
 
+**Reprise et liens** : « Où j'en étais ? » rappelle le fil à partir des notes et des échanges ; le coach peut relier ce qu'on dit à des notes sur d'autres œuvres (« Faire le lien »). Une réponse coupée est redemandée une fois ; « Relancer » refait la dernière.
+
 **En secours**, pour un livre introuvable : photographier la couverture et/ou la 4ᵉ de couverture. L'IA relève titre, auteur, éditeur et ISBN, et résume la 4ᵉ sans spoil ; la photo de couverture sert d'image s'il n'y en a pas. La fiche est à relire avant d'enregistrer.
 
 ## Séries et sagas

@@ -47,6 +47,12 @@ export function finishAge(days) {
   return `${years} an${years > 1 ? "s" : ""}`;
 }
 
+// Une réponse de Gemini peut arriver en plusieurs morceaux (sa réflexion interne n'en fait pas partie).
+export function replyText(data) {
+  const parts = data?.candidates?.[0]?.content?.parts || [];
+  return parts.filter((p) => !p.thought).map((p) => p.text || "").join("").trim();
+}
+
 export const normalize = (text) =>
   String(text || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 

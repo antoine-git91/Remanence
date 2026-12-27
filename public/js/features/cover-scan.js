@@ -2,7 +2,7 @@
 import { readJsonSafe } from "../api.js";
 import { useBook } from "./search.js";
 import { notify } from "../ui.js";
-import { shrinkImage } from "../utils.js";
+import { shrinkImage, replyText } from "../utils.js";
 
 const el = (id) => document.getElementById(id);
 const SIDES = { "rescue-front": "📷 Couverture", "rescue-back": "📷 4ᵉ de couverture" };
@@ -66,7 +66,7 @@ el("btn-rescue").addEventListener("click", async () => {
     });
     const data = await readJsonSafe(res);
     if (!res.ok || data?.error) throw new Error(data?.error?.message || data?.error || "Erreur Gemini");
-    const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+    const raw = replyText(data) || "";
     const parsed = JSON.parse(raw.replace(/```json|```/gi, "").trim() || "{}");
     const book = Array.isArray(parsed) ? parsed[0] : parsed;
     if (!book?.title) throw new Error("Titre illisible : reprends la photo de la couverture, bien à plat");

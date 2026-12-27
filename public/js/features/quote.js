@@ -2,7 +2,7 @@
 import { fetchJson } from "../api.js";
 import { state } from "../state.js";
 import { notify } from "../ui.js";
-import { shrinkImage } from "../utils.js";
+import { shrinkImage, replyText } from "../utils.js";
 
 const input = document.getElementById("quote-input");
 const button = document.getElementById("btn-quote");
@@ -32,7 +32,7 @@ input.addEventListener("change", async () => {
         generationConfig: { responseMimeType: "application/json" },
       }),
     });
-    const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+    const raw = replyText(data) || "";
     const { quote, page } = JSON.parse(raw.replace(/```json|```/gi, "").trim() || "{}");
     if (!quote) throw new Error("Texte illisible : reprends la photo, bien à plat et éclairée");
     // La fiche a pu changer pendant la lecture.

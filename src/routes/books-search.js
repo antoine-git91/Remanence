@@ -1,6 +1,7 @@
-// Recherche de livres : Open Library et la BnF en parallèle.
+// Recherche de livres : Open Library, la BnF et Google Books en parallèle.
 import { searchBnf, searchBnfByAuthor } from "../bnf.js";
 import { bookGenre } from "../book-genre.js";
+import { searchGoogle } from "../googlebooks.js";
 
 async function searchOpenLibrary(fields, limit = 6) {
   const olUrl = new URL("https://openlibrary.org/search.json");
@@ -50,14 +51,19 @@ function byRelevance(results, q) {
   return [...results].sort((a, b) => rank(a) - rank(b));
 }
 
-// Open Library et BnF ; l'année y filtre la parution.
-async function bothCatalogs(fields) {
+// Les trois catalogues ; l'année y filtre la parution.
+async function allCatalogs(env, fields, notes) {
   const { year, ...others } = fields;
-  const [library, bnf] = await Promise.allSettled([searchOpenLibrary(others, year ? 20 : 6), searchBnf(fields, 8)]);
-  if (library.status === "rejected" && bnf.status === "rejected") return null;
+  const [library, bnf, google] = await Promise.allSettled([
+    searchOpenLibrary(others, year ? 20 : 6),
+    searchBnf(fields, 8),
+    searchGoogle(env, fields),
+  ]);
+  if (google.status === "rejected") notes.add(google.reason.message);
+  if (library.status === "rejected" && bnf.status === "rejected" && !google.value?.length) return null;
 
   // Les deux listes en alternance, sans les rééditions identiques.
-  const lists = [(library.value || []).filter((b) => !year || String(b.year) === year).slice(0, 6), bnf.value || []];
+  const lists = [(library.value || []).filter((b) => !year || String(b.year) === year).slice(0, 6), bnf.value || [], google.value || []];
   const seen = new Set();
   const results = [];
   for (let i = 0; i < 8; i++) {
@@ -70,21 +76,25 @@ async function bothCatalogs(fields) {
   return byRelevance(results, fields.q);
 }
 
-export async function searchBooks(url) {
+export async function searchBooks(url, env) {
   const read = (name) => (url.searchParams.get(name) || "").trim();
   const fields = { q: read("q"), author: read("author"), publisher: read("publisher"), year: read("year") };
   if (!fields.q && !fields.author && !fields.publisher) {
     return Response.json({ error: "Paramètre q manquant" }, { status: 400 });
   }
 
-  // Une édition demandée : la BnF, qui connaît l'éditeur de chaque notice (Open Library non).
+  // Ce que Google Books a refusé, à signaler sans bloquer la recherche.
+  const notes = new Set();
+  // Une édition demandée : la BnF et Google Books, qui connaissent l'éditeur (Open Library non).
   if (fields.publisher) {
-    const editions = await searchBnf(fields, 20).catch(() => []);
-    if (editions.length) return Response.json({ results: byRelevance(editions, fields.q) });
+    const [bnf, google] = await Promise.allSettled([searchBnf(fields, 20), searchGoogle(env, fields)]);
+    if (google.status === "rejected") notes.add(google.reason.message);
+    const editions = [...(bnf.value || []), ...(google.value || [])];
+    if (editions.length) return Response.json({ results: byRelevance(editions, fields.q), warning: [...notes].join(" ") });
   }
-  const results = await bothCatalogs({ ...fields, publisher: "" });
+  const results = await allCatalogs(env, { ...fields, publisher: "" }, notes);
   if (!results) return Response.json({ error: "Catalogues indisponibles, réessaie plus tard" }, { status: 502 });
-  return Response.json({ results, publisherMissing: Boolean(fields.publisher) });
+  return Response.json({ results, publisherMissing: Boolean(fields.publisher), warning: [...notes].join(" ") });
 }
 
 const plain = (text) => String(text).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();

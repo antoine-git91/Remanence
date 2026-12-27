@@ -26,7 +26,11 @@ La barre accepte un titre, un auteur, un ISBN ou un code-barres (lisible aussi p
 Un appui long (ou un clic droit) sur une carte active la sélection : cocher, « Tout cocher », changer le statut ou supprimer en une fois.
 
 ## Recherche à plusieurs critères
-Dans l'ajout, « 🔎 Rechercher » ouvre une fenêtre. Films : titre, réalisateur, acteur, année. Livres : titre ou mots-clés, auteur, édition, année, ISBN (avec scan). Avec une édition, la BnF est interrogée ; si elle n'a rien, d'autres éditions sont proposées et c'est dit.
+Dans l'ajout, « 🔎 Rechercher » ouvre une fenêtre. Films : titre, réalisateur, acteur, année. Livres : titre ou mots-clés, auteur, édition, année, ISBN (avec scan). Avec une édition, la BnF et Google Books sont interrogés ; s'ils n'ont rien, d'autres éditions sont proposées et c'est dit.
+
+Google Books complète les autres catalogues quand la clé `GOOGLE_BOOKS_API_KEY` est configurée (secret Cloudflare) ; sans elle, il est ignoré.
+
+**En secours**, pour un livre introuvable : photographier la couverture et/ou la 4ᵉ de couverture. L'IA relève titre, auteur, éditeur et ISBN, et résume la 4ᵉ sans spoil ; la photo de couverture sert d'image s'il n'y en a pas. La fiche est à relire avant d'enregistrer.
 
 ## Séries et sagas
 Un volet manquant lance la recherche : même édition que le tome précédent pour un livre ; pour un film, le volet de la saga TMDb et le même format.

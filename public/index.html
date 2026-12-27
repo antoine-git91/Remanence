@@ -185,6 +185,18 @@
       </form>
       <p id="search-notice" class="muted" role="status"></p>
       <ul id="search-results" class="search-results" aria-live="polite"></ul>
+      <p id="search-google" class="muted hidden">Powered by Google</p>
+      <section class="rescue stack" data-search="livre" aria-label="Lire mon exemplaire">
+        <p><strong>Introuvable ?</strong> <span class="muted">Photographie ton exemplaire.</span></p>
+        <div class="row">
+          <label class="btn" for="rescue-front">📷 Couverture</label>
+          <label class="btn" for="rescue-back">📷 4ᵉ de couverture</label>
+        </div>
+        <input id="rescue-front" type="file" accept="image/*" capture="environment" hidden />
+        <input id="rescue-back" type="file" accept="image/*" capture="environment" hidden />
+        <button id="btn-rescue" class="btn" type="button" disabled>Lire les photos</button>
+        <p id="rescue-status" class="muted" role="status"></p>
+      </section>
     </div>
   </dialog>
 

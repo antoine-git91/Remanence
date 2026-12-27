@@ -61,7 +61,7 @@ export async function openDetail(work, tab = "fiche") {
     [
       "Source",
       work.tmdb_url
-        ? `<a href="${escapeHtml(work.tmdb_url)}" target="_blank" rel="noopener">${work.universe === "film" ? "Fiche TMDb" : "Fiche Open Library"}</a>`
+        ? `<a href="${escapeHtml(work.tmdb_url)}" target="_blank" rel="noopener">Fiche ${work.universe === "film" ? "TMDb" : work.tmdb_url.includes("google") ? "Google Books" : work.tmdb_url.includes("bnf.fr") ? "BnF" : "Open Library"}</a>`
         : "Saisie / Photo",
     ],
   ];

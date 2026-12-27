@@ -46,6 +46,8 @@ Google Books complète les autres catalogues quand la clé `GOOGLE_BOOKS_API_KEY
 
 **Coach sur téléphone** : fiche en plein écran, discussion au centre, suggestions sur une ligne à faire défiler, saisie en bas qui grandit avec le texte.
 
+**Conclure** : le coach propose de garder des extraits de ce qu'on a écrit (vérifiés par l'app) et, quand l'échange a porté ses fruits, de s'arrêter ou de continuer. Il tient compte de l'heure et ne propose un objectif de lecture que de temps en temps.
+
 **En secours**, pour un livre introuvable : photographier la couverture et/ou la 4ᵉ de couverture. L'IA relève titre, auteur, éditeur et ISBN, et résume la 4ᵉ sans spoil ; la photo de couverture sert d'image s'il n'y en a pas. La fiche est à relire avant d'enregistrer.
 
 ## Séries et sagas

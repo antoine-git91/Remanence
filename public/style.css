@@ -538,3 +538,10 @@ dialog.modal { border-color: var(--border); box-shadow: 0 1.5rem 4rem rgba(0, 0,
 .card__stars .ico, .entry .ico { fill: currentColor; width: 0.95em; height: 0.95em; }
 .finish__stars .ico { width: 1.8rem; height: 1.8rem; }
 .finish__stars button.on .ico { fill: currentColor; }
+
+/* Les boutons de l'en-tête restent neutres, quel que soit l'univers */
+.header .btn--icon { --surface-2: #232733; --border: #3a4050; --accent: #cdd4e6; background: var(--surface-2); border-color: var(--border); color: #e8eaf0; }
+.header .btn--icon[aria-pressed="true"] { border-color: var(--accent); }
+.header .btn--icon .ico, .header #btn-notifications .ico { color: #e8eaf0; }
+.privacy--coach { margin: 0 0 0.6rem; padding: 0.55rem 0.7rem; border: 1px solid var(--border); border-radius: 8px; font-size: 0.8rem; color: var(--muted); }
+.privacy--coach strong { color: var(--text); }

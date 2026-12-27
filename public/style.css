@@ -351,6 +351,7 @@ input, select, textarea {
   background: var(--surface-2);
   box-shadow: 0 8px 24px rgb(0 0 0 / 0.5);
 }
+.privacy { display: block; line-height: 1.4; }
 .finish { position: static; }
 .finish__stars { display: flex; gap: 0.25rem; }
 .finish__stars button { background: none; border: 0; color: var(--accent); font-size: 1.8rem; line-height: 1; padding: 0.3rem 0.45rem; cursor: pointer; }

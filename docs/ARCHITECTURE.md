@@ -27,13 +27,13 @@ public/                 site (servi tel quel)
       photo.js          ajout par photo
       enrich.js         complète une œuvre détectée
       detail.js         fiche et onglets
-      reflections.js    réflexions
+      reflections.js    impressions
       coach.js          discussion avec le coach
       coach-prompt.js   consigne envoyée à l'IA, objectifs et moment de conclure
       coach-synthesis.js synthèse d'un échange
       coach-actions.js  boutons dans la discussion
       reco.js           propositions
-      journal.js        mes réflexions
+      journal.js        mes impressions
       stats.js          profil et statistiques
       recap.js          popup de bilan et cadeau
       recap-rules.js    règles du bilan de période

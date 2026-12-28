@@ -256,7 +256,7 @@ document.getElementById("form-add-work").addEventListener("submit", async (e) =>
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ workId: saved.id, content: thought }),
-      }).catch(() => notify("Œuvre enregistrée, mais pas la réflexion", true));
+      }).catch(() => notify("Œuvre enregistrée, mais pas l'impression", true));
     }
     // Ouverte depuis un bilan, on y retourne ; sinon la liste suit l'œuvre dans son onglet.
     const fromYear = state.fromYear !== null;

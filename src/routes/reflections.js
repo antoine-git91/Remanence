@@ -3,12 +3,12 @@ import { mine, ownsWork } from "../users.js";
 const LOCKED = (id) => `EXISTS (SELECT 1 FROM private_reflections p WHERE p.id = ${id}) AS private`;
 const unknown = () => Response.json({ error: "Œuvre introuvable" }, { status: 404 });
 
-// Réflexions et journal. Renvoie undefined si la méthode n'est pas prise en charge.
+// Impressions et journal. Renvoie undefined si la méthode n'est pas prise en charge.
 export async function reflections(request, env, url, user) {
   if (request.method === "GET") {
     const workId = url.searchParams.get("workId");
     if (!workId) {
-      // Journal : toutes les réflexions, avec leur œuvre.
+      // Journal : toutes les impressions, avec leur œuvre.
       const { results } = await env.DB.prepare(
         "SELECT r.id, r.work_id, r.content, r.created_at, w.title, w.universe, " + LOCKED("r.id") + " FROM reflections r JOIN works w ON w.id = r.work_id WHERE " + mine("w.id") + " ORDER BY r.created_at DESC"
       ).bind(user.id).all();
@@ -33,11 +33,11 @@ export async function reflections(request, env, url, user) {
     if (locked) await env.DB.prepare("INSERT OR IGNORE INTO private_reflections (id) VALUES (?)").bind(recordId).run();
     return Response.json({ ok: true, id: recordId });
   }
-  // Poser ou retirer le cadenas, seulement sur ses propres réflexions.
+  // Poser ou retirer le cadenas, seulement sur ses propres impressions.
   if (request.method === "PATCH") {
     const { id, private: locked } = await request.json();
     const own = await env.DB.prepare(`SELECT 1 AS ok FROM reflections WHERE id = ? AND ${mine("reflections.work_id")}`).bind(String(id), user.id).first();
-    if (!own) return Response.json({ error: "Réflexion introuvable" }, { status: 404 });
+    if (!own) return Response.json({ error: "Impression introuvable" }, { status: 404 });
     await env.DB.prepare(locked ? "INSERT OR IGNORE INTO private_reflections (id) VALUES (?)" : "DELETE FROM private_reflections WHERE id = ?")
       .bind(String(id))
       .run();

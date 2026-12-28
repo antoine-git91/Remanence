@@ -32,7 +32,7 @@ function importStatement(env, table, row, user) {
     values = [user.id, ...values];
   }
   let sql = `INSERT OR IGNORE INTO ${target} (${columns.join(", ")}) `;
-  // Réflexions et messages ne se rattachent qu'à une œuvre du compte.
+  // Impressions et messages ne se rattachent qu'à une œuvre du compte.
   if (table === "reflections" || table === "coach_messages") {
     sql += `SELECT ${columns.map(() => "?").join(", ")} WHERE EXISTS (SELECT 1 FROM works WHERE works.id = ? AND ${mine("works.id")})`;
     values = [...values, row?.work_id ?? null, user.id];

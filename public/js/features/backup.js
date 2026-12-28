@@ -21,7 +21,7 @@ async function restore(file) {
   const data = JSON.parse(await file.text());
   if (data?.app !== "remanence" || !Array.isArray(data.works)) throw new Error("Ce fichier n'est pas une sauvegarde Rémanence");
   let added = 0;
-  // Les œuvres d'abord : réflexions et messages s'y rattachent.
+  // Les œuvres d'abord : impressions et messages s'y rattachent.
   for (const table of ["works", "reflections", "coach_messages", "dismissed"]) {
     const rows = data[table] || [];
     for (let i = 0; i < rows.length; i += CHUNK) {
@@ -52,7 +52,7 @@ export function renderBackup(container) {
   const section = document.createElement("section");
   section.innerHTML = `
     <h3>Mes données</h3>
-    <p class="muted">Le fichier contient tes œuvres, réflexions et discussions. La restauration ajoute ce qui manque, sans rien effacer.</p>
+    <p class="muted">Le fichier contient tes œuvres, impressions et discussions. La restauration ajoute ce qui manque, sans rien effacer.</p>
     <div class="row">
       <button type="button" class="btn btn--primary">Sauvegarder</button>
       <button type="button" class="btn">Restaurer</button>

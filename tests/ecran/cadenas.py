@@ -1,11 +1,11 @@
-# La notice à la première ouverture, le cadenas, et aucun envoi d'une réflexion verrouillée à l'IA.
+# La notice à la première ouverture, le cadenas, et aucun envoi d'une impression verrouillée à l'IA.
 import json,mimetypes
 from playwright.sync_api import sync_playwright
 root=RACINE
 secret='Une confidence très personnelle'
 db=[dict(id='1',universe='livre',title='Dune',status='en_cours',progress=3,total=300,data_json='{}',updated_at='2026-12-01 10:00:00')]
 notes=[dict(id='n1',work_id='1',title='Dune',universe='livre',content='Belle écriture',created_at='2026-12-01 10:00:00',private=0)]
-reglages={'cheer':'sobre','coach':'complice','recap':'jamais','ai_notice':'non'}; envois=[]; messages=[{'id':'m0','role':'user','content':'Débattons de cette réflexion : « '+secret+' »'}]
+reglages={'cheer':'sobre','coach':'complice','recap':'jamais','ai_notice':'non'}; envois=[]; messages=[{'id':'m0','role':'user','content':'Débattons de cette impression : « '+secret+' »'}]
 def handle(route):
     r=route.request; p=r.url.split('https://x.test')[1].split('?')[0]
     j=lambda d:route.fulfill(body=json.dumps(d),content_type='application/json')
@@ -37,7 +37,7 @@ with sync_playwright() as pw:
     assert 'Gardée pour moi' in ligne.inner_text() and ligne.locator('[aria-label="Débattre avec le coach"]').count()==0
     pg.screenshot(path=SORTIE+'cadenas.png')
     pg.click('[data-tab=coach]'); pg.click('[data-goal=debat]'); pg.wait_for_timeout(900)
-    assert envois and all(secret not in e for e in envois), 'réflexion verrouillée envoyée'
+    assert envois and all(secret not in e for e in envois), 'impression verrouillée envoyée'
     assert 'Belle écriture' in envois[-1]
     pg.click('[data-tab=reflexions]'); ligne.locator('.note__lock--on').click(); pg.wait_for_timeout(500); assert notes[-1]['private']==0
     pg.click('#modal-detail [value=cancel]'); pg.click('#btn-profile'); pg.click('[data-profile=reglages]'); pg.click('#btn-ai-notice'); assert pg.is_visible('#modal-ai')

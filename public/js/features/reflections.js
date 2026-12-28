@@ -1,4 +1,4 @@
-// Réflexions d'une œuvre.
+// Impressions d'une œuvre.
 import { setIcon } from "../icons.js";
 import { readJsonSafe } from "../api.js";
 import { reflectionsListEl } from "../dom.js";
@@ -7,14 +7,14 @@ import { state } from "../state.js";
 import { notify } from "../ui.js";
 import { escapeHtml, formatDate } from "../utils.js";
 
-// --- Réflexions ---
+// --- Impressions ---
 export async function loadReflections(workId) {
   reflectionsListEl.innerHTML = "";
   try {
     const res = await fetch(`/api/reflections?workId=${encodeURIComponent(workId)}`);
     const notes = await readJsonSafe(res);
     if (!res.ok || !Array.isArray(notes)) {
-      throw new Error(notes?.error || "Erreur chargement réflexions");
+      throw new Error(notes?.error || "Erreur chargement impressions");
     }
     for (const note of notes) {
       const li = document.createElement("li");
@@ -40,7 +40,7 @@ export async function loadReflections(workId) {
               body: JSON.stringify({ id: note.id, private: !note.private }),
             });
             if (!res.ok) throw new Error("Le cadenas n'a pas été enregistré");
-            notify(note.private ? "Cette réflexion peut de nouveau être envoyée à l'IA" : "Gardée pour toi : elle ne sera plus envoyée à l'IA");
+            notify(note.private ? "Cette impression peut de nouveau être envoyée à l'IA" : "Gardée pour toi : elle ne sera plus envoyée à l'IA");
             await loadReflections(workId);
           } catch (err) {
             notify(err.message, true);
@@ -53,13 +53,13 @@ export async function loadReflections(workId) {
       if (note.private) li.querySelector(".note__foot small").append(" · Gardée pour moi");
       li.querySelector(".note__foot").append(
         lock(),
-        ...(note.private ? [] : [icon("sparkle", "Débattre avec le coach", () => askCoach(`Débattons de cette réflexion : « ${note.content} »`))]),
-        icon("trash", "Supprimer la réflexion", async () => {
+        ...(note.private ? [] : [icon("sparkle", "Débattre avec le coach", () => askCoach(`Débattons de cette impression : « ${note.content} »`))]),
+        icon("trash", "Supprimer l'impression", async () => {
           const start = note.content.length > 80 ? `${note.content.slice(0, 80)}…` : note.content;
-          if (!confirm(`Supprimer cette réflexion ?\n\n« ${start} »`)) return;
+          if (!confirm(`Supprimer cette impression ?\n\n« ${start} »`)) return;
           try {
             const res = await fetch(`/api/reflections?id=${encodeURIComponent(note.id)}`, { method: "DELETE" });
-            if (!res.ok) throw new Error("La réflexion n'a pas été supprimée");
+            if (!res.ok) throw new Error("L'impression n'a pas été supprimée");
             await loadReflections(workId);
           } catch (err) {
             notify(err.message, true);
@@ -89,7 +89,7 @@ document.getElementById("form-reflection").addEventListener("submit", async (e) 
     if (!res.ok) throw new Error(data?.error || "Erreur enregistrement note");
     input.value = "";
     document.getElementById("reflection-private").checked = false;
-    notify("Réflexion enregistrée");
+    notify("Impression enregistrée");
     await loadReflections(state.activeWork.id);
   } catch (err) {
     notify(err.message, true);

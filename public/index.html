@@ -102,7 +102,7 @@
         <button class="subtabs__btn" data-view="a_voir" type="button">À découvrir</button>
         <button class="subtabs__btn" data-view="termine" type="button">Terminés</button>
         <span class="subtabs__sep" aria-hidden="true"></span>
-        <button class="subtabs__btn" data-view="journal" type="button">Mes réflexions</button>
+        <button class="subtabs__btn" data-view="journal" type="button">Mes impressions</button>
       </nav>
       <div class="toolbar__actions">
         <button id="btn-reco" class="btn btn--ai hidden" type="button"><svg class="ico ico--lead" aria-hidden="true"><use href="#i-sparkle"></use></svg> Me proposer</button>
@@ -307,9 +307,9 @@
       <details class="help__part"><summary>L'écran</summary><ul>
         <li><b>En haut à droite :</b> l'aide, la cloche (rappels) et ton profil avec ton nom. La déconnexion est dans le profil.</li>
         <li><b>Films</b> (orange) et <b>Livres</b> (bleu) : deux bibliothèques séparées.</li>
-        <li><b>En dessous :</b> En cours, À découvrir, Terminés, puis Mes réflexions.</li>
+        <li><b>En dessous :</b> En cours, À découvrir, Terminés, puis Mes impressions.</li>
         <li><b>En bas à droite :</b> le bouton + pour ajouter.</li>
-        <li><b>Sur une fiche :</b> les onglets Fiche, Réflexions et Coach, et le crayon pour modifier.</li>
+        <li><b>Sur une fiche :</b> les onglets Fiche, Impressions et Coach, et le crayon pour modifier.</li>
       </ul></details>
       <details class="help__part"><summary>Commencer</summary><ul>
         <li>Touche <b>+</b> : recherche, photo ou saisie à la main.</li>
@@ -327,11 +327,11 @@
         <li>Elles sont cherchées automatiquement. Une couverture d'une autre édition est signalée.</li>
         <li><b>Il en manque une :</b> avec le crayon, ajoute ta photo, colle une image ou son adresse, ou cherche sur le web.</li>
         <li><b>Livre introuvable :</b> photographie la couverture et la 4ᵉ de couverture, puis relis la fiche.</li>
-        <li><b>Citation :</b> dans les réflexions d'un livre, « Photographier une citation » recopie le passage.</li>
+        <li><b>Citation :</b> dans les impressions d'un livre, « Photographier une citation » recopie le passage.</li>
       </ul></details>
       <details class="help__part"><summary>Suivre une œuvre</summary><ul>
         <li>Mets à jour la page, ou note l'œuvre une fois terminée.</li>
-        <li>Écris une <b>réflexion</b> : une idée, une citation, ce qui t'a marqué. Le cadenas la garde hors de l'IA.</li>
+        <li>Écris une <b>impression</b> : une idée, une citation, ce qui t'a marqué. Le cadenas la garde hors de l'IA.</li>
         <li>Un appui long sur une œuvre permet d'en sélectionner plusieurs.</li>
       </ul></details>
       <details class="help__part"><summary>Les séries et sagas</summary><ul>
@@ -344,7 +344,7 @@
       </ul></details>
       <details class="help__part"><summary>Le coach</summary><ul>
         <li>Il débat avec toi et t'aide quand tu bloques, avec la consigne de ne rien dévoiler de la suite (il peut se tromper).</li>
-        <li>« Synthétiser » garde l'essentiel dans tes réflexions et efface la discussion.</li>
+        <li>« Synthétiser » garde l'essentiel dans tes impressions et efface la discussion.</li>
       </ul></details>
       <details class="help__part"><summary>La cloche</summary><ul>
         <li><b>Le chiffre</b> compte les œuvres en cours sans mise à jour depuis plus de 7 jours. Touche la cloche pour les voir.</li>
@@ -353,7 +353,12 @@
         <li>L'activation se fait sur chaque appareil, et à refaire après une déconnexion.</li>
       </ul></details>
       <details class="help__part"><summary>Découvrir</summary><ul>
-        <li>Dans À découvrir, « Me proposer » suggère des œuvres à partir de tes notes et réflexions.</li>
+        <li>Dans À découvrir, « Me proposer » suggère des œuvres à partir de tes notes et impressions.</li>
+      </ul></details>
+      <details class="help__part"><summary>Ton profil</summary><ul>
+        <li>Dans le profil, le Bilan résume tes goûts à partir de tes chiffres, sans IA.</li>
+        <li><b>Profil personnalisé :</b> à partir de 10 œuvres terminées, chacune avec une impression de quelques phrases, l'IA peut le rédiger à ta demande.</li>
+        <li>Une mise à jour est proposée après 5 nouvelles œuvres terminées. « Désactiver » efface le texte.</li>
       </ul></details>
       <details class="help__part"><summary>Astuces</summary><ul>
         <li><b>Comme une appli :</b> menu du navigateur (Partager sur iPhone), puis « Ajouter à l'écran d'accueil ».</li>
@@ -369,15 +374,15 @@
     </form>
     <div class="modal__body ai-notice">
       <h3>Ce qui est envoyé à Google (Gemini)</h3>
-      <p>Quand tu demandes des propositions, parles au coach, reçois un bilan ou utilises une photo : des informations sur tes œuvres, tes messages au coach, tes photos et tes réflexions sans cadenas.</p>
+      <p>Quand tu demandes des propositions, parles au coach, reçois un bilan, demandes ton profil personnalisé ou utilises une photo : des informations sur tes œuvres, tes messages au coach, tes photos et tes impressions sans cadenas.</p>
       <h3>Ce qui peut être conservé</h3>
       <p>Google peut garder ces textes et, selon l'offre utilisée, s'en servir pour améliorer ses services, avec une relecture humaine possible.</p>
       <h3>À ne pas écrire</h3>
       <p>Nom, adresse, téléphone, santé, religion, opinions politiques, sexualité, ni rien sur tes proches.</p>
       <h3>Le cadenas</h3>
-      <p>Une réflexion « Gardée pour moi » n'est jamais envoyée à l'IA. Elle reste enregistrée dans l'appli, dont l'administrateur peut consulter la base. Le cadenas ne rappelle pas ce qui a déjà été envoyé.</p>
+      <p>Une impression « Gardée pour moi » n'est jamais envoyée à l'IA. Elle reste enregistrée dans l'appli, dont l'administrateur peut consulter la base. Le cadenas ne rappelle pas ce qui a déjà été envoyé.</p>
       <h3>Si un compte est supprimé</h3>
-      <p>Ses œuvres, réflexions, messages au coach et réglages sont effacés de l'appli. L'hébergeur (Cloudflare) garde un historique de la base pendant 7 à 30 jours selon l'offre, et la suppression n'efface pas ce qui a déjà été envoyé à Google. Pour supprimer ton compte, demande à la personne qui t'a invité.</p>
+      <p>Ses œuvres, impressions, messages au coach et réglages sont effacés de l'appli. L'hébergeur (Cloudflare) garde un historique de la base pendant 7 à 30 jours selon l'offre, et la suppression n'efface pas ce qui a déjà été envoyé à Google. Pour supprimer ton compte, demande à la personne qui t'a invité.</p>
       <p class="muted">L'IA peut se tromper : garde tes propres mots.</p>
       <form method="dialog"><button class="btn btn--primary">J'ai compris</button></form>
     </div>
@@ -562,7 +567,7 @@
         </div>
 
         <div class="field">
-          <label for="work-reflection">Ta réflexion (facultatif)</label>
+          <label for="work-reflection">Ton impression (facultatif)</label>
           <textarea id="work-reflection" rows="3" placeholder="Ce qui te reste : une idée, une scène, une gêne…"></textarea>
         </div>
 
@@ -663,7 +668,7 @@
     </div>
   </dialog>
 
-  <!-- Modale : Fiche technique, Réflexions & Coach Gemini -->
+  <!-- Modale : Fiche technique, Impressions & Coach Gemini -->
   <dialog id="modal-detail" class="modal modal--wide">
     <form method="dialog" class="modal__header">
       <div>
@@ -680,7 +685,7 @@
       <button id="btn-series-back" class="btn page-back hidden" type="button"><svg class="ico ico--lead" aria-hidden="true"><use href="#i-back"></use></svg> Retour à la série</button>
       <nav class="detail-tabs" role="tablist" aria-label="Sections de la fiche">
         <button type="button" role="tab" data-tab="fiche"><svg class="ico ico--lead" aria-hidden="true"><use href="#i-info"></use></svg> Fiche</button>
-        <button type="button" role="tab" data-tab="reflexions"><svg class="ico ico--lead" aria-hidden="true"><use href="#i-chat"></use></svg> Réflexions</button>
+        <button type="button" role="tab" data-tab="reflexions"><svg class="ico ico--lead" aria-hidden="true"><use href="#i-chat"></use></svg> Impressions</button>
         <button type="button" role="tab" data-tab="coach"><svg class="ico ico--lead" aria-hidden="true"><use href="#i-sparkle"></use></svg> Coach</button>
       </nav>
 
@@ -711,22 +716,22 @@
       </section>
 
       <section class="panel" data-panel="reflexions">
-          <h3 class="panel__title">Réflexions</h3>
+          <h3 class="panel__title">Impressions</h3>
           <form id="form-reflection" class="stack">
             <button id="btn-quote" class="btn" type="button" data-only="livre"><svg class="ico ico--lead" aria-hidden="true"><use href="#i-camera"></use></svg> Photographier une citation</button>
             <input id="quote-input" type="file" accept="image/*" capture="environment" hidden />
             <textarea id="reflection-content" rows="3" required placeholder="Note une idée, une citation, un lien conceptuel..."></textarea>
             <label class="check"><input id="reflection-private" type="checkbox" /> Garder pour moi (jamais envoyée à l'IA)</label>
-            <button class="btn btn--primary" type="submit">Ajouter la note</button>
+            <button class="btn btn--primary" type="submit">Ajouter l'impression</button>
           </form>
-          <small class="muted privacy"><svg class="ico ico--lead" aria-hidden="true"><use href="#i-lock"></use></svg> Tes réflexions sans cadenas peuvent être envoyées à l'IA de Google : n'y mets jamais de données personnelles (nom, adresse, santé…).</small>
+          <small class="muted privacy"><svg class="ico ico--lead" aria-hidden="true"><use href="#i-lock"></use></svg> Tes impressions sans cadenas peuvent être envoyées à l'IA de Google : n'y mets jamais de données personnelles (nom, adresse, santé…).</small>
           <ul id="reflections-list" class="notes-list"></ul>
         </section>
 
       <section class="panel" data-panel="coach">
           <details class="privacy privacy--coach">
             <summary><svg class="ico ico--lead" aria-hidden="true"><use href="#i-lock"></use></svg> <strong>N'écris rien de personnel.</strong> <span class="privacy__more">Détail</span></summary>
-            <p>Ni nom, adresse, téléphone ou e-mail, ni santé, argent ou mot de passe, ni rien sur tes proches. Tes messages et tes réflexions sans cadenas sont envoyés à l'IA de Google.</p>
+            <p>Ni nom, adresse, téléphone ou e-mail, ni santé, argent ou mot de passe, ni rien sur tes proches. Tes messages et tes impressions sans cadenas sont envoyés à l'IA de Google.</p>
           </details>
           <div id="coach-messages" class="chat"></div>
           <div class="chips">
@@ -734,7 +739,7 @@
             <button type="button" class="btn" data-while="en_cours" data-goal="rappel" data-ask="Rappelle-moi où j'en étais, seulement à partir de mes notes et de nos échanges.">Où j'en étais ?</button>
             <button type="button" class="btn" data-goal="bloque" data-ask="Je bloque. Aide-moi à comprendre pourquoi et à reprendre.">Je bloque</button>
             <button type="button" class="btn" data-while="en_cours" data-goal="envie" data-ask="Donne-moi envie de reprendre, sans rien me révéler.">Donne-moi envie</button>
-            <button type="button" class="btn" data-goal="debat" data-ask="Débattons de mes réflexions : choisis-en une et propose-moi un autre point de vue.">Débattre de mes notes</button>
+            <button type="button" class="btn" data-goal="debat" data-ask="Débattons de mes impressions : choisis-en une et propose-moi un autre point de vue.">Débattre de mes impressions</button>
             <button type="button" class="btn" data-goal="decouvrir" data-ask="À partir de notre discussion, propose-moi quoi découvrir ensuite.">Et après ?</button>
             <button type="button" class="btn" data-goal="eclaircir" data-ask="Aide-moi à éclaircir une idée de l'œuvre à partir de mes notes. Commence par me demander laquelle si ce n'est pas clair.">Éclaircir une idée</button>
             <button type="button" class="btn" data-goal="liens" data-ask="Est-ce que ça rejoint quelque chose que j'ai écrit sur une autre œuvre ?">Relier à mes autres œuvres</button>

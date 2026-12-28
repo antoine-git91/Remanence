@@ -771,3 +771,9 @@ dialog.modal a:not(.btn) { color: var(--accent); }
 .tour__dots span { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--border); }
 .tour__dots span.on { background: var(--accent); }
 .tour__actions { display: flex; justify-content: space-between; gap: 0.5rem; }
+
+/* Profil personnalisé */
+.persona { margin-bottom: 0.9rem; }
+.persona__actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+/* Petits écrans : les sous-onglets restent entiers */
+@media (max-width: 374px) { .subtabs__btn { padding-left: 0.45rem; padding-right: 0.45rem; font-size: 0.76rem; } .subtabs { gap: 0.2rem; } }

@@ -4,7 +4,7 @@ def handle(route):
     r=route.request; u=r.url.split('https://x.test')[1]; p=u.split('?')[0]
     j=lambda d,s=200:route.fulfill(status=s,body=json.dumps(d),content_type='application/json')
     if p=='/api/works': return j(w)
-    if p=='/api/reflections': return j([{'id':'a','work_id':'w1','title':'Dune','content':'Une réflexion','created_at':'2026-12-01 10:00:00','universe':'livre'}])
+    if p=='/api/reflections': return j([{'id':'a','work_id':'w1','title':'Dune','content':'Une impression','created_at':'2026-12-01 10:00:00','universe':'livre'}])
     if p.startswith('/api/'): return j([])
     f='/index.html' if p=='/' else p
     route.fulfill(path=root+f,content_type=mimetypes.guess_type(f)[0])

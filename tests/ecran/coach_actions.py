@@ -24,7 +24,7 @@ with sync_playwright() as pw:
     pg.click('[data-universe=livre]'); pg.click('.card'); pg.click('[data-tab=coach]'); pg.wait_for_timeout(500)
     print(pg.inner_text('#coach-messages'))
     pg.screenshot(path=SORTIE+'ca.png')
-    pg.click('text=Garder dans mes réflexions'); pg.wait_for_timeout(400)
+    pg.click('text=Garder dans mes impressions'); pg.wait_for_timeout(400)
     pg.click('text=À découvrir : Les Dépossédés'); pg.wait_for_timeout(700)
     pg.click('text=À découvrir : Livre inventé'); pg.wait_for_timeout(700)
     print(notes, [(a['title'],a['status'],a.get('why')) for a in added]); print(pg.inner_text('#coach-messages'), errs)

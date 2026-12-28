@@ -27,7 +27,7 @@ assert.deepStrictEqual(shareable(list).map((n) => n.id), ["n2"]);
 assert.strictEqual((await call(owner, "GET", "?workId=w1"))[1].find((n) => n.id === "n1").private, 1);
 assert.strictEqual((await call({ id: "autre" }, "PATCH", "", { id: "n1", private: false }))[0], 404);
 assert.strictEqual((await call(owner, "GET"))[1].find((n) => n.id === "n1").private, 1, "un autre compte ne retire pas le cadenas");
-assert.strictEqual(redact([{ content: "Débattons de « Une confidence très personnelle »" }], list)[0].content, "Débattons de « [réflexion privée] »");
+assert.strictEqual(redact([{ content: "Débattons de « Une confidence très personnelle »" }], list)[0].content, "Débattons de « [impression privée] »");
 
 // Sauvegarde puis restauration dans une base vidée : le cadenas revient.
 const io = async (path, method, body) => (await backup(new Request(`https://x${path}`, { method, body: body && JSON.stringify(body) }), env, path, owner)).json();

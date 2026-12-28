@@ -39,7 +39,7 @@ function render() {
   document.body.dataset.universe = state.universe;
   const inPage = Boolean(state.page);
   document.getElementById("toolbar").classList.toggle("hidden", inPage);
-  // Mes réflexions n'est qu'une vue : « Ajouter » y laisserait croire qu'on l'alimente.
+  // Mes impressions n'est qu'une vue : « Ajouter » y laisserait croire qu'on l'alimente.
   const viewOnly = state.view === "journal";
   document.querySelector(".toolbar__actions").classList.toggle("hidden", viewOnly);
   const fab = document.getElementById("btn-open-add");

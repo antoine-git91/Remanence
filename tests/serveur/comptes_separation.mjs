@@ -29,7 +29,7 @@ console.log("export", (await call(M, "/api/export"))[1].works.length, (await cal
 const rows = Array.from({ length: 40 }, (_, i) => ({ id: "imp" + i, universe: "livre", title: "I" + i, status: "a_voir" }));
 rows[0].id = "mine";
 console.log("import", (await call(M, "/api/import", "POST", { table: "works", rows }))[1], "requêtes", queries, (await call(M, "/api/works"))[1].length, (await call(O, "/api/works"))[1].length);
-console.log("réflexion importée chez autrui", (await call(M, "/api/import", "POST", { table: "reflections", rows: [{ id: "z", work_id: "mine", content: "x" }] }))[1]);
+console.log("impression importée chez autrui", (await call(M, "/api/import", "POST", { table: "reflections", rows: [{ id: "z", work_id: "mine", content: "x" }] }))[1]);
 db.prepare("UPDATE works SET updated_at='2000-01-01 00:00:00'").run();
 console.log("relances (une par compte)", await sendNudge(env, Date.now()));
 console.log("supprimer", (await call(O, "/api/users?id=" + (await call(O, "/api/users"))[1][0].id, "DELETE"))[0], "requêtes", queries, "reste", db.prepare("SELECT COUNT(*) n FROM works").get().n, db.prepare("SELECT COUNT(*) n FROM reflections").get().n, db.prepare("SELECT COUNT(*) n FROM owners").get().n, (await call(M, "/api/me"))[0]);

@@ -38,7 +38,7 @@ with sync_playwright() as pw:
     pg.wait_for_selector('#recap-gift:not(.hidden)')
     assert pg.inner_text('#recap-title')=='Bravo Antoine, quel semestre !'
     assert pg.inner_text('#recap-sub')=='2 livres lus et 1 film vu'
-    assert 'à partir de 3 réflexions' in pg.inner_text('#recap-synthesis')
+    assert 'à partir de 3 impressions' in pg.inner_text('#recap-synthesis')
     pg.click('#recap-synthesis summary'); assert pg.locator('#recap-synthesis-notes li').count()==3
     pg.screenshot(path=SORTIE+'bilan-periode.png')
     pg.click('#recap-gift')

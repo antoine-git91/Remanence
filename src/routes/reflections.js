@@ -44,6 +44,7 @@ export async function reflections(request, env, url, user) {
     return Response.json({ ok: true });
   }
   if (request.method === "DELETE") {
+    await env.DB.prepare(`DELETE FROM private_reflections WHERE id IN (SELECT id FROM reflections WHERE id = ? AND ${mine("reflections.work_id")})`).bind(url.searchParams.get("id"), user.id).run();
     const id = url.searchParams.get("id");
     if (!id) return Response.json({ error: "id manquant" }, { status: 400 });
     await env.DB.prepare(`DELETE FROM reflections WHERE id = ? AND ${mine("reflections.work_id")}`).bind(id, user.id).run();

@@ -19,6 +19,7 @@ async function forgetDevices(env, id) {
 
 async function remove(env, id) {
   const works = "(SELECT work_id FROM owners WHERE user_id = ?)";
+  await env.DB.prepare(`DELETE FROM private_reflections WHERE id IN (SELECT id FROM reflections WHERE work_id IN ${works})`).bind(id).run();
   for (const table of ["reflections", "coach_messages"]) {
     await env.DB.prepare(`DELETE FROM ${table} WHERE work_id IN ${works}`).bind(id).run();
   }

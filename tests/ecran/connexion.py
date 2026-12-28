@@ -11,29 +11,41 @@ try:
         pg.on('pageerror',lambda e:errs.append(str(e)))
         pg.on('console',lambda m:'Content Security Policy' in m.text and bloque.append(m.text))
         t=lambda:pg.wait_for_timeout(700)
+        def attendre(expression):
+            # wait_for_function passe par eval, que la politique de la page de connexion interdit.
+            for _ in range(100):
+                if pg.evaluate(expression): return
+                pg.wait_for_timeout(100)
+            raise AssertionError('jamais vrai : '+expression)
         pg.goto(url+'/?coach=w1'); t()
         assert pg.url==url+'/login?coach=w1', pg.url
-        assert pg.evaluate("document.querySelector('h1 img').naturalWidth")>0, 'logo absent'
+        attendre("document.querySelector('h1 img').naturalWidth>0")
         pg.screenshot(path=SORTIE+'connexion.png')
-        pg.fill('#login-name','Antoine'); pg.fill('#login-password','faux'); pg.click('button[type=submit]'); t()
+        pg.fill('#login-name','Antoine'); pg.fill('#login-password','faux'); pg.click('button[type=submit]'); attendre("document.querySelector('#login-error').textContent")
         assert pg.inner_text('#login-error')=='Identifiant ou mot de passe incorrect' and 'faux' not in pg.url
         pg.check('#login-show'); assert pg.get_attribute('#login-password','type')=='text'
-        pg.fill('#login-password','mot-de-passe-de-test'); pg.click('button[type=submit]'); pg.wait_for_selector('#modal-detail[open]'); t()
+        pg.fill('#login-password','mot-de-passe-de-test'); pg.click('button[type=submit]'); pg.wait_for_selector('#modal-detail[open]'); attendre("document.querySelector('#detail-title').textContent")
         assert pg.inner_text('#detail-title')=='Dune', 'la notification doit mener à la discussion'
         c=cx.cookies()[0]; assert c['name']=='__Host-remanence' and c['httpOnly'] and c['secure'] and c['sameSite']=='Lax'
         assert pg.evaluate('document.cookie')=='', 'cookie lisible par un script'
         pg.click('#modal-detail [value=cancel]'); t()
-        assert pg.evaluate("document.querySelector('.logo img').naturalWidth")>0
+        attendre("document.querySelector('.logo img').naturalWidth>0")
         pg.screenshot(path=SORTIE+'connecte.png')
         # Une écriture depuis l'app passe (l'origine est la bonne).
         assert pg.evaluate("fetch('/api/settings',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key:'cheer',value:'sobre'})}).then(r=>r.status)")==200
+        # Bouton de l'en-tête : refuser la confirmation ne change rien.
+        pg.once('dialog',lambda d:d.dismiss()); pg.click('#btn-logout-header'); t()
+        assert pg.url==url+'/' and cx.cookies()
+        pg.once('dialog',lambda d:d.accept()); pg.click('#btn-logout-header'); pg.wait_for_url(url+'/login'); t()
+        assert not cx.cookies()
+        pg.fill('#login-name','Antoine'); pg.fill('#login-password','mot-de-passe-de-test'); pg.click('button[type=submit]'); pg.wait_for_url(url+'/'); t()
         # Déconnexion depuis le profil.
         pg.click('#btn-profile'); t(); pg.click('[data-profile=reglages]'); t(); pg.click('#btn-logout'); pg.wait_for_url(url+'/login'); t()
         assert not cx.cookies()
         pg.go_back(); t(); assert pg.evaluate("fetch('/api/works').then(r=>r.status)")==401
         # Session perdue pendant que l'app est ouverte : retour à la connexion.
         pg.goto(url+'/login'); pg.fill('#login-name','antoine'); pg.fill('#login-password','mot-de-passe-de-test'); pg.click('button[type=submit]'); pg.wait_for_url(url+'/'); t()
-        cx.clear_cookies(); pg.click('.tabs__btn[data-universe=livre]'); pg.click('.card'); pg.wait_for_url(url+'/login')
+        cx.clear_cookies(); pg.evaluate("void fetch('/api/works')"); pg.wait_for_url(url+'/login')
         assert not errs and not bloque, (errs, bloque)
         print('connexion à l\'écran : vérifiée'); b.close()
 finally:

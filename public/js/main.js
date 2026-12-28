@@ -1,5 +1,6 @@
 // Point d'entrée : chaque module branche ses propres boutons.
-import "./session.js";
+import { logout } from "./session.js";
+import { notify } from "./ui.js";
 import { loadWorks } from "./library.js";
 import { openDetail } from "./features/detail.js";
 import { state } from "./state.js";
@@ -31,3 +32,8 @@ async function start() {
 }
 
 start();
+
+// Confirmation : un toucher par erreur obligerait à retaper le mot de passe.
+document.getElementById("btn-logout-header").addEventListener("click", () => {
+  if (confirm("Se déconnecter de cet appareil ?")) logout().catch((err) => notify(err.message, true));
+});

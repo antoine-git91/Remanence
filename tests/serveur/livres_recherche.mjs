@@ -1,0 +1,12 @@
+import { searchBooks, booksByAuthor } from "./src/routes/books-search.js";
+let calls = [], empty = false;
+const rec = '<x><recordData><dc:title>Dune</dc:title><dc:publisher>Pocket (Paris)</dc:publisher><dc:creator>Herbert, Frank. Auteur du texte</dc:creator></recordData></x>';
+globalThis.fetch = async (u) => { u = String(u); calls.push(decodeURIComponent(u).replace(/\+/g," "));
+  if (u.includes("openlibrary")) return Response.json({ docs: [{ title: "OL Dune", author_name: ["Frank Herbert"], first_publish_year: 1965 }] });
+  if (u.includes("SRU")) return new Response(empty && u.includes("publisher") ? "<x/>" : rec);
+  return new Response("", { status: 404 }); };
+const run = async (q) => { calls = []; const d = await (await searchBooks(new URL("https://x/api/books/search?" + q), {})).json(); console.log(q, "→", d.results?.map(r => r.title + "/" + r.source), d.publisherMissing ?? "", "\n ", calls.filter(c => /SRU|search.json/.test(c)).map(c => c.match(/(query=.*|search\.json\?[^&]*&?[^f]*)/)[0])); };
+await run("q=Dune&publisher=Pocket&author=Frank+Herbert");
+empty = true; await run("q=Dune&publisher=Folio");
+await run("q=Dune&year=1965");
+console.log((await (await booksByAuthor(new URL("https://x/?name=Frank+Herbert"))).json()).results.length);

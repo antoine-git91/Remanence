@@ -1,0 +1,16 @@
+import { searchBooks } from "./src/routes/books-search.js";
+import { bookByIsbn } from "./src/routes/books-isbn.js";
+let mode = 200; const urls = [];
+globalThis.fetch = async (u) => { u = String(u); urls.push(u);
+  if (u.includes("googleapis")) return mode !== 200 ? new Response("", { status: mode }) : Response.json({ items: [{ volumeInfo: { title: "Je crois que je l'ai tuée", authors: ["Andrea Mara"], publisher: "Méra", publishedDate: "2025-05-28", pageCount: 362, description: "Résumé", imageLinks: { thumbnail: "http://books.google.com/c.jpg" }, infoLink: "http://books.google.fr/x" } }] });
+  if (u.includes("SRU")) return new Response("<x></x>");
+  if (u.includes("openlibrary.org/search")) return Response.json({ docs: [] });
+  if (u.includes("openlibrary")) return Response.json({});
+  return new Response("", { status: 404 }); };
+const S = (q, env) => searchBooks(new URL("https://x/?" + q), env).then((r) => r.json());
+const I = async (env) => { const r = await bookByIsbn(new URL("https://x/?isbn=9782487149236"), env); return [r.status, await r.json()]; };
+const K = { GOOGLE_BOOKS_API_KEY: "k" };
+console.log(await S("q=tuee&year=2025", K)); console.log(await S("q=tuee&publisher=M%C3%A9ra", K));
+console.log(await I(K)); console.log(await I({}));
+mode = 403; console.log(await S("q=tuee", K), await I(K));
+console.log(urls.filter((u) => u.includes("googleapis")).map(decodeURIComponent).slice(0, 3));

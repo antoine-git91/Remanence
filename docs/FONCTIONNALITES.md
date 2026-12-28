@@ -6,7 +6,7 @@
 - En haut : rappels et profil (avec le nom du compte). En bas à droite, un bouton **+** pour ajouter un film ou un livre selon l'onglet ; il est absent de Mes réflexions, du profil et des rappels.
 
 ## Aide
-L'icône « ? » de l'en-tête ouvre le mode d'emploi en rubriques repliables (`#modal-help` dans `index.html` : à mettre à jour avec les fonctionnalités). La page de connexion indique quoi faire en cas de mot de passe oublié.
+L'icône « ? » de l'en-tête ouvre le mode d'emploi en rubriques repliables (`#modal-help` dans `index.html` : à mettre à jour avec les fonctionnalités).
 
 ## Visite guidée
 À la première connexion, quatre écrans (ajouter, suivre, coach, propositions) précèdent la notice sur l'IA ; « Passer » la ferme, l'Aide la rouvre. Captures dans `public/img/`, refaites par `python3 tests/captures_visite.py`.

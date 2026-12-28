@@ -690,3 +690,6 @@ dialog.modal a:not(.btn) { color: var(--accent); }
 .zoom__close { display: block; position: relative; padding: 0; border: 0; background: none; cursor: zoom-out; }
 .zoom img { display: block; width: min(94vw, 58vh); height: auto; max-height: 90vh; max-height: 90dvh; object-fit: contain; border-radius: 8px; }
 .zoom .ico { position: absolute; top: 0.5rem; right: 0.5rem; width: 2rem; height: 2rem; padding: 5px; border-radius: 50%; background: rgba(0, 0, 0, 0.7); color: #fff; }
+.header #btn-profile, .header #btn-notifications { border-color: #353b49; }
+.header #btn-profile[aria-pressed="true"] { border-color: #cdd4e6; }
+.header__inner .row { gap: 0.35rem; }

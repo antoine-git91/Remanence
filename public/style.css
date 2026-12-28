@@ -355,7 +355,8 @@ input, select, textarea {
   box-shadow: 0 8px 24px rgb(0 0 0 / 0.5);
 }
 .privacy { display: block; line-height: 1.4; }
-.finish { position: static; }
+/* Œuvre terminée : une fenêtre en haut de l'écran, par-dessus la page */
+.finish { position: fixed; inset: 0.5rem 0 auto 0; margin: 0 auto; width: min(26rem, calc(100% - 1rem)); max-height: calc(100dvh - 1rem); overflow-y: auto; z-index: 30; box-shadow: 0 1.5rem 4rem rgba(0, 0, 0, 0.7); animation: cheer-in 0.35s ease-out; }
 .finish__stars { display: flex; gap: 0.25rem; }
 .finish__stars button { background: none; border: 0; color: var(--accent); font-size: 1.8rem; line-height: 1; padding: 0.3rem 0.45rem; cursor: pointer; }
 .import__head { display: flex; align-items: center; gap: 0.7rem; }
@@ -503,7 +504,7 @@ input, select, textarea {
 .tile-slot .tile { flex: 1; }
 
 /* Les fenêtres ont leur propre style, le même pour les films et les livres. */
-dialog.modal, .toasts {
+dialog.modal, .toasts, .finish {
   --bg: #16181f; --surface: #1e212a; --surface-2: #282c37; --border: #3d4252;
   --muted: #a6aec0; --accent: #cdd4e6;
 }
@@ -580,7 +581,7 @@ dialog.modal { border-color: var(--border); box-shadow: 0 1.5rem 4rem rgba(0, 0,
 }
 
 /* Encouragements : un dessin qui se trace, puis quelques éclats */
-.cheer { position: fixed; inset: auto 0 1.25rem 0; margin: 0 auto; width: min(22rem, calc(100% - 2rem)); display: flex; align-items: center; gap: 0.9rem; padding: 0.9rem 1rem; z-index: 40; cursor: pointer;
+.cheer { position: fixed; inset: 0.75rem 0 auto 0; margin: 0 auto; width: min(22rem, calc(100% - 2rem)); display: flex; align-items: center; gap: 0.9rem; padding: 0.9rem 1rem; z-index: 40; cursor: pointer;
   background: #1e212a; color: var(--text); border: 1px solid #cdd4e6; border-radius: var(--radius); box-shadow: 0 1rem 2.5rem rgba(0, 0, 0, 0.6); animation: cheer-in 0.35s ease-out; }
 .cheer p { margin: 0; }
 .cheer strong, .cheer span { display: block; }
@@ -594,8 +595,8 @@ dialog.modal { border-color: var(--border); box-shadow: 0 1.5rem 4rem rgba(0, 0,
 .cheer__spark { transform-box: fill-box; transform-origin: center; animation: cheer-spark 0.7s ease-out both; animation-delay: 0.9s; }
 .cheer__spark--2 { animation-delay: 1.15s; }
 .cheer__spark--3 { animation-delay: 1.4s; }
-@keyframes cheer-in { from { opacity: 0; transform: translateY(1rem); } }
+@keyframes cheer-in { from { opacity: 0; transform: translateY(-1rem); } }
 @keyframes cheer-draw { from { stroke-dashoffset: 1; opacity: 0; } 5% { opacity: 1; } to { stroke-dashoffset: 0; } }
 @keyframes cheer-clap { 50% { transform: rotate(-22deg); } }
 @keyframes cheer-spark { from { opacity: 0; transform: scale(0); } 60% { transform: scale(1.4); } }
-@media (prefers-reduced-motion: reduce) { .cheer, .cheer__art * { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .cheer, .finish, .cheer__art * { animation: none !important; } }

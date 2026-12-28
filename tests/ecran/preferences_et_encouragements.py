@@ -28,7 +28,9 @@ with sync_playwright() as pw:
     pg.on('pageerror',lambda e:errs.append(str(e))); pg.route('https://x.test/**',handle); pg.goto('https://x.test/'); pg.click('[data-universe=livre]')
     def prog(n,s='en_cours'):
         if not pg.is_visible('#modal-detail'): pg.click('.card')
-        pg.click('[data-tab=fiche]'); pg.fill('#quick-progress',str(n)); pg.select_option('#quick-status',s); pg.click('#form-quick-progress [type=submit]'); pg.wait_for_timeout(600)
+        pg.click('[data-tab=fiche]'); pg.click(f'[data-quick-status={s}]')
+        if pg.is_visible('#quick-progress'): pg.fill('#quick-progress',str(n))
+        pg.click('#form-quick-progress [type=submit]'); pg.wait_for_timeout(600)
         t=pg.locator('.cheer').all_inner_texts(); print(n,s,[x.replace('\n',' / ') for x in t],'ouverte',pg.is_visible('#modal-detail'))
         if t: pg.click('.cheer')
     prog(30); prog(120); prog(220)

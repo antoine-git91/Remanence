@@ -16,7 +16,7 @@ def handle(route):
 with sync_playwright() as pw:
     b=pw.chromium.launch(); pg=b.new_page(viewport={'width':390,'height':760}); pg.route('https://x.test/**',handle); pg.goto('https://x.test/'); pg.click('[data-universe=livre]')
     def finir(titre):
-        pg.click('[data-view=en_cours]'); pg.locator('.card',has_text=titre).click(); pg.select_option('#quick-status','termine'); pg.click('#form-quick-progress [type=submit]'); pg.wait_for_selector('#finish-banner:not(.hidden)')
+        pg.click('[data-view=en_cours]'); pg.locator('.card',has_text=titre).click(); pg.click('[data-quick-status=termine]'); pg.click('#form-quick-progress [type=submit]'); pg.wait_for_selector('#finish-banner:not(.hidden)')
     finir('Dune')
     assert pg.is_visible('#finish-stars')
     pg.locator('#finish-stars button[data-rating="3"] svg').click(); pg.wait_for_timeout(600)

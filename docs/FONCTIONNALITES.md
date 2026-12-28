@@ -6,7 +6,7 @@
 - En haut : rappels et profil (avec le nom du compte). En bas à droite, un bouton **+** pour ajouter un film ou un livre selon l'onglet ; il est absent du Journal, des Stats, du profil et des rappels.
 
 ## Ajouter une œuvre
-Le bouton **+** ouvre la recherche, avec à côté « Photo ou image » et « Saisir à la main ». Un résultat choisi ouvre une fiche courte : statut, puis note, date et réflexion si l'œuvre est terminée, ou page actuelle si elle est en cours. Le reste (série, édition, image…) est sous « Plus de détails ». En modification (✏️), tous les champs sont visibles.
+Le bouton **+** ouvre la recherche, avec à côté « Photo ou image » et « Saisir à la main ». Un résultat choisi ouvre une fiche courte : statut, puis note, date et réflexion si l'œuvre est terminée, ou page actuelle pour un livre en cours. Le reste (série, édition, image…) est sous « Plus de détails ». En modification (✏️), tous les champs sont visibles.
 
 - **Recherche** : TMDb pour les films (réalisateur, durée, genres), Open Library pour les livres.
 - **Photo** : Gemini identifie les œuvres visibles. S'il y en a plusieurs, on choisit lesquelles ajouter et le statut de chacune (avec un raccourci « pour toutes »).
@@ -86,6 +86,7 @@ Sans réflexion sur une œuvre, c'est son histoire qui compte (résumé enregist
 Une œuvre enregistrée en « Terminé » peut recevoir une réflexion tout de suite ; « Déjà vu / Déjà lu » sur une proposition ouvre la fiche ainsi. Illustrateur et coloriste n'apparaissent que pour une BD, un manga ou des comics (case cochée d'office quand les données le disent) ; l'auteur s'appelle alors scénariste.
 
 ## Onglet Fiche
+En bas, toujours visible : le statut en un toucher, puis la page (livre en cours) ou la note (œuvre terminée). « Mettre à jour » n'apparaît que s'il y a un changement ; terminer un livre place la page à la fin. Le résumé est limité à quatre lignes, avec « Voir plus ». On ne note qu'une œuvre terminée.
 Le texte de l'œuvre est titré « Résumé » (livre) ou « Synopsis » (film). Pour une œuvre venue d'une proposition, « Pourquoi cette proposition » suit dans un encadré à part. Toucher la couverture ou l'affiche l'affiche en grand. Les boutons qui font appel à l'IA pour proposer (« Me proposer ») ont un contour multicolore.
 
 ## Se le procurer

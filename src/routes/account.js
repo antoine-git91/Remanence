@@ -20,7 +20,7 @@ async function remove(env, id) {
     .bind(id)
     .run()
     .catch(() => {});
-  for (const table of ["owners", "user_dismissed", "push_owners"]) {
+  for (const table of ["owners", "user_dismissed", "push_owners", "user_settings"]) {
     await env.DB.prepare(`DELETE FROM ${table} WHERE user_id = ?`).bind(id).run();
   }
   await env.DB.prepare("DELETE FROM users WHERE id = ?").bind(id).run();

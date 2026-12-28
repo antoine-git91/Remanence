@@ -16,9 +16,11 @@ import "./features/cover-scan.js";
 import "./features/detail.js";
 import "./features/reflections.js";
 import "./features/coach.js";
+import { loadPreferences } from "./features/preferences.js";
 
 // « ?coach=id » : ouverture depuis une notification.
 async function start() {
+  loadPreferences();
   await loadWorks();
   const id = new URLSearchParams(location.search).get("coach");
   if (!id) return;

@@ -1,6 +1,7 @@
 // Statistiques par univers et profil.
 import { renderAccounts } from "./accounts.js";
 import { renderBackup } from "./backup.js";
+import { renderPreferences } from "./preferences.js";
 import { creatorButton } from "./creator.js";
 import { renderYears } from "./yearly.js";
 import { statsEl } from "../dom.js";
@@ -50,6 +51,9 @@ export function renderStats() {
   statsEl.innerHTML = universeStats(state.universe);
 }
 
+// « Bilan » ou « Réglages » : l'onglet reste le même quand la page se redessine.
+let profileTab = "bilan";
+
 export function renderProfile() {
   const counts = new Map();
   for (const w of state.allWorks) {
@@ -72,6 +76,28 @@ export function renderProfile() {
   const years = document.createDocumentFragment();
   renderYears(years);
   statsEl.querySelector("h2").after(years);
-  renderAccounts(statsEl);
-  renderBackup(statsEl);
+  // Ce qu'on regarde d'un côté, ce qu'on règle de l'autre.
+  const panels = { bilan: document.createElement("div"), reglages: document.createElement("div") };
+  const title = statsEl.querySelector("h2");
+  panels.bilan.append(...[...statsEl.childNodes].filter((node) => node !== title));
+  renderPreferences(panels.reglages);
+  renderAccounts(panels.reglages);
+  renderBackup(panels.reglages);
+  const tabs = document.createElement("nav");
+  tabs.className = "detail-tabs profile-tabs";
+  tabs.setAttribute("role", "tablist");
+  const show = (name) => {
+    profileTab = name;
+    for (const button of tabs.children) button.setAttribute("aria-selected", String(button.dataset.profile === name));
+    for (const [key, panel] of Object.entries(panels)) panel.classList.toggle("hidden", key !== name);
+  };
+  for (const [name, label] of [["bilan", "Bilan"], ["reglages", "Réglages"]]) {
+    const button = Object.assign(document.createElement("button"), { type: "button", textContent: label });
+    button.dataset.profile = name;
+    button.setAttribute("role", "tab");
+    button.addEventListener("click", () => show(name));
+    tabs.append(button);
+  }
+  title.after(tabs, panels.bilan, panels.reglages);
+  show(profileTab);
 }

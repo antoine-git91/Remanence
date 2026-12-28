@@ -1,8 +1,8 @@
 import { state } from "../state.js";
-import { escapeHtml, parseMeta } from "../utils.js";
+import { parseMeta } from "../utils.js";
+import { preferences } from "./preferences.js";
 
-// Encouragements animés : au début d'une œuvre, et en tête de l'invitation quand elle est terminée.
-const pick = (list) => list[Math.floor(Math.random() * list.length)];
+// Encouragements animés, en haut de l'écran : au début d'une œuvre, aux caps franchis et à la fin.
 
 // Dessins au trait : pathLength="1" permet à la feuille de style de les tracer.
 const line = (d, extra = "") => `<path pathLength="1" d="${d}"${extra}/>`;
@@ -28,90 +28,97 @@ function context(work) {
     count: Number(series.total) || 0,
     total,
     long: total >= (film ? 150 : 500),
-    unit: film ? "minutes" : "pages",
   };
 }
 
-function startWords(work) {
-  const c = context(work);
-  if (c.saga && c.number > 1) return ["Retour dans la saga", `${c.saga}, ${c.film ? "volet" : "tome"} ${c.number} : tu retrouves un univers que tu connais.`];
-  if (c.saga) return ["Une saga commence", `${c.saga} : le premier pas d'une longue aventure.`];
-  if (c.long) {
-    return c.film
-      ? ["Un grand format", `${c.total} minutes : installe-toi bien.`]
-      : ["Un beau pavé !", `${c.total} pages : quelques-unes à la fois, et tu en viendras à bout.`];
-  }
-  return pick(
-    c.film
-      ? [["C'est parti !", "Installe-toi bien, et laisse-toi porter."], ["Bien choisi", "Une histoire de plus qui peut te surprendre."]]
-      : [["C'est parti !", "Dix pages suffisent pour entrer dans l'histoire."], ["Bien joué, tu t'y mets", "Le plus dur est fait : ouvrir le livre."]]
-  );
-}
+// Deux tons. Aucun chiffre : ils décourageraient, ou répètent ce qu'on vient de saisir.
+// Un film n'est pas un effort : pas de « ne lâche rien » devant un écran.
+const WORDS = {
+  sobre: {
+    start: { livre: ["Bonne lecture", "Prends ton temps."], film: ["Bonne séance", "Profite bien."] },
+    long: { livre: ["Un grand livre", "Il se savoure à ton rythme."], film: ["Un grand format", "Installe-toi bien."] },
+    saga: { livre: ["Une saga t'attend", "Un beau voyage en perspective."], film: ["Une saga t'attend", "Un beau voyage en perspective."] },
+    resume: { livre: ["Content de te revoir", "Ça reprend où tu veux."], film: ["Content de te revoir", "Ça reprend où tu veux."] },
+    session: { livre: ["Belle session", "L'histoire t'a embarqué."] },
+    quarter: { livre: ["Te voilà installé dans l'histoire", "Belle lancée."], film: ["Te voilà dedans", "Laisse-toi porter."] },
+    half: { livre: ["La moitié du chemin", "Continue comme tu le sens."], film: ["Déjà la moitié", "Profite."] },
+    near: { livre: ["La fin approche", "Savoure."], film: ["La fin approche", "Savoure."] },
+    done: { livre: ["Tu es allé au bout", "Qu'est-ce qu'il t'en reste ?"], film: ["Une histoire de plus", "Qu'est-ce qu'il t'en reste ?"] },
+    sagaDone: { livre: ["Toute la saga", "Ça, c'est un beau parcours."], film: ["Toute la saga", "Ça, c'est un beau parcours."] },
+  },
+  motivant: {
+    start: { livre: ["Bonne lecture", "Fais-toi plaisir !"], film: ["Bonne séance", "Profite bien !"] },
+    long: { livre: ["Un grand livre, chapeau", "Lance-toi !"], film: ["Un grand format", "Installe-toi et régale-toi !"] },
+    saga: { livre: ["Une saga t'attend", "C'est parti !"], film: ["Une saga t'attend", "C'est parti !"] },
+    resume: { livre: ["Content de te revoir", "Reprends à ton rythme, et continue !"], film: ["Content de te revoir", "Bonne reprise !"] },
+    session: { livre: ["Quelle session", "Sur ta lancée !"] },
+    quarter: { livre: ["Te voilà bien installé", "Continue !"], film: ["Tu es dedans", "Laisse-toi porter !"] },
+    half: { livre: ["La moitié, bravo", "Ne lâche rien !"], film: ["Déjà la moitié", "Savoure !"] },
+    near: { livre: ["Tu y es presque", "Encore un effort !"], film: ["La fin approche", "Profite jusqu'au bout !"] },
+    done: { livre: ["Tu es allé au bout, bravo", "Au prochain !"], film: ["Encore une belle histoire", "Au prochain !"] },
+    sagaDone: { livre: ["Toute la saga, quel exploit", "Chapeau !"], film: ["Toute la saga, quel exploit", "Chapeau !"] },
+  },
+};
 
-// La progression avance : un mot selon le cap franchi.
-function progressWords(work, before) {
+// Le moment à saluer quand une œuvre est enregistrée « En cours », sinon rien.
+// `before` : son état précédent (statut, avancée, date), absent pour une nouvelle œuvre.
+function moment(work, before) {
   const c = context(work);
+  if (before?.status !== "en_cours") return c.saga ? "saga" : c.long ? "long" : "start";
+  const was = Number(before.progress) || 0;
   const now = Number(work.progress) || 0;
-  const gained = `+${now - before} ${c.unit}`;
-  if (c.total) {
-    const left = c.total - now;
-    const crossed = (part) => before < c.total * part && now >= c.total * part;
-    if (left > 0 && now >= c.total * 0.8) return ["Dernière ligne droite", `${gained}. Plus que ${left} ${c.unit} !`];
-    if (crossed(0.5)) return ["Tu as passé la moitié !", `${gained}. Le reste se rapproche.`];
-    if (crossed(0.25)) return ["Te voilà bien lancé", `${gained}. Déjà un quart de fait.`];
-  }
-  if (c.long && !c.film) return ["Le pavé recule", `${gained}, ça compte sur un livre de cette taille.`];
-  if (c.saga) return ["La saga avance", `${gained} dans ${c.saga}.`];
-  return pick([["Tu avances !", `${gained}. Continue à ton rythme.`], ["Bien joué", `${gained} de plus.`]]);
+  if (now <= was) return "";
+  // Dates de D1 en temps universel, sans le préciser.
+  const last = Date.parse(`${String(before.updated_at).replace(" ", "T")}Z`);
+  if (Date.now() - last > 14 * 86400000) return "resume";
+  const crossed = (part) => c.total > 0 && was < c.total * part && now >= c.total * part;
+  if (crossed(0.8) && now < c.total) return "near";
+  if (crossed(0.5) && now < c.total) return "half";
+  if (crossed(0.25) && now < c.total) return "quarter";
+  return !c.film && now - was >= 100 ? "session" : "";
 }
 
-// Ce qui rend cette fin particulière.
-function finishWords(work) {
+function sagaComplete(work) {
   const c = context(work);
-  if (c.saga && c.count) {
-    const done = new Set(
-      state.allWorks
-        .filter((w) => w.id !== work.id && w.universe === work.universe && w.status === "termine" && context(w).saga === c.saga)
-        .map((w) => context(w).number)
-    ).add(c.number);
-    done.delete(0);
-    if (done.size >= c.count) return ["Saga bouclée !", `Tu es allé au bout de ${c.saga}.`];
-    return ["Un de plus dans la saga", `${c.saga} : ${done.size} sur ${c.count}.`];
-  }
-  if (c.saga) return ["Un de plus dans la saga", `${c.saga} continue avec toi.`];
-  if (c.long) return c.film ? ["Grand format terminé !", `${c.total} minutes jusqu'au bout.`] : ["Quel pavé !", `${c.total} pages : tu peux être content de toi.`];
-  return [pick(["Bravo !", "Tu l'as fait !", "Belle traversée !"]), c.film ? "Encore une histoire vécue jusqu'au bout." : "Tu es allé jusqu'à la dernière page."];
+  if (!c.saga || !c.count) return false;
+  const done = new Set(
+    state.allWorks
+      .filter((w) => w.id !== work.id && w.universe === work.universe && w.status === "termine" && context(w).saga === c.saga)
+      .map((w) => context(w).number)
+  ).add(c.number);
+  done.delete(0);
+  return done.size >= c.count;
 }
+
+const universeOf = (work) => (work.universe === "film" ? "film" : "livre");
+const wordsFor = (work, key) => WORDS[preferences.cheer]?.[key]?.[universeOf(work)];
 
 let card = null;
 let timer = 0;
 
-function show(work, [title, text]) {
+function show(art, [title, text]) {
   clearTimeout(timer);
   card?.remove();
   card = document.createElement("div");
   card.className = "cheer";
   card.setAttribute("role", "status");
   card.popover = "manual";
-  card.innerHTML = `${drawing(ART[work.universe === "film" ? "film" : "livre"])}<p><strong></strong><span></span></p>`;
+  card.innerHTML = `${drawing(ART[art])}<p><strong></strong><span></span></p>`;
   card.querySelector("strong").textContent = title;
   card.querySelector("span").textContent = text;
   card.addEventListener("click", () => card.remove());
   document.body.appendChild(card);
   card.showPopover?.();
-  timer = setTimeout(() => card.remove(), 3500);
+  timer = setTimeout(() => card.remove(), 4000);
 }
 
-export const cheerStart = (work) => show(work, startWords(work));
-
-export const hasAdvanced = (work, before) => (Number(work.progress) || 0) > before;
-
-export function cheerProgress(work, before) {
-  if (hasAdvanced(work, before)) show(work, progressWords(work, before));
+// Renvoie de quoi afficher le mot d'encouragement, ou null s'il n'y a rien à dire.
+export function cheerFor(work, before) {
+  const words = work.status === "en_cours" && wordsFor(work, moment(work, before));
+  return words ? () => show(universeOf(work), words) : null;
 }
 
-// `recent` : l'œuvre vient d'être terminée ; sinon on la range parmi les souvenirs.
-export function finishedArt(work, recent) {
-  const [title, text] = recent ? finishWords(work) : ["Au chaud dans ta bibliothèque", ""];
-  return `${drawing(ART.done)}<p><strong>${escapeHtml(title)}</strong><span class="muted">${escapeHtml(text)}</span></p>`;
+export function cheerFinished(work) {
+  const words = wordsFor(work, sagaComplete(work) ? "sagaDone" : "done");
+  if (words) show("done", words);
 }

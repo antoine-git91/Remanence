@@ -34,7 +34,9 @@ Google Books complète les autres catalogues quand la clé `GOOGLE_BOOKS_API_KEY
 
 **Films sans synopsis ou sans affiche** : à l'ouverture de la fiche, à l'ajout et à l'import photo, l'app prend le synopsis anglais de TMDb et le traduit (mention ajoutée), et une affiche d'une autre langue. Rien n'est inventé : sans synopsis chez TMDb, le champ reste vide.
 
-**Fin d'une œuvre** : un bandeau dans la page propose une note en un toucher, trois amorces pour le coach et, pour une série, d'y aller. Le message suit la date de fin (à chaud, quelques jours, des mois, des années, date inconnue), et le coach en tient compte. Pendant qu'il répond, « Je réfléchis » s'affiche.
+**Note** : sur la fiche, dans le formulaire et, pour chaque œuvre terminée, à l'import de plusieurs œuvres par photo.
+
+**Fin d'une œuvre** : un bandeau dans la page propose une note en un toucher (si elle n'est pas déjà notée), trois amorces pour le coach et, pour une série, d'y aller. Le message suit la date de fin (à chaud, quelques jours, des mois, des années, date inconnue), et le coach en tient compte. Pendant qu'il répond, « Je réfléchis » s'affiche.
 
 **Actions dans la discussion** : « Garder dans mes réflexions » sous tes messages (le texte du coach n'entre dans les réflexions que par une synthèse), « À découvrir » quand le coach propose une œuvre, ajoutée seulement si un catalogue la connaît. En cours de lecture, le coach cherche à redonner envie sans rien révéler.
 

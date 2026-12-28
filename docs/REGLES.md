@@ -31,6 +31,7 @@ le vérifier : après une modification, lire leur sortie. « — » : rien ne la
 |---|---|
 | Les fenêtres gardent un style neutre, sans la couleur du thème | — (à l'œil) |
 | Profil et rappels sont des pages, sans les onglets Films et Livres | `ecran/profil_et_bilans` |
+| À la fin d'une œuvre, les étoiles enregistrent la note et n'apparaissent pas si elle existe déjà | `ecran/notes` (vérifié) |
 | Les encouragements ne contiennent aucun chiffre | `ecran/preferences_et_encouragements` |
 | Ajouter se fait dans l'onglet ouvert | `ecran/bouton_ajouter` |
 | La suppression (œuvre, réflexion) demande confirmation | `ecran/selection_multiple` (œuvres) |

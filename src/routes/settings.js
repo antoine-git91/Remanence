@@ -2,6 +2,7 @@
 const CHOICES = {
   cheer: ["sobre", "motivant", "aucun"],
   coach: ["complice", "contradicteur", "ecoute"],
+  recap: ["6", "3", "12", "jamais"],
 };
 
 // Renvoie undefined si la méthode n'est pas prise en charge.

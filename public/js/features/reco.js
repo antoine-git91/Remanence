@@ -120,7 +120,7 @@ function basis(idea, reflections) {
   return `D'après « ${work.title} »${rating ? `, que tu as noté ${"★".repeat(rating)}` : `, dans ta liste « ${statusLabel(work.status)} »`}.`;
 }
 
-async function verifySuggestion(s, universe, from) {
+export async function verifySuggestion(s, universe, from) {
   const titles = [s.title, s.originalTitle].map(normalize).filter(Boolean);
   const base = { universe, title: String(s.title), reason: String(s.reason || ""), from, year: String(s.year || "") };
   if (universe === "film") {

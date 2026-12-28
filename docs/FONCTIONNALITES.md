@@ -95,6 +95,11 @@ Sur une œuvre à découvrir, une proposition, une œuvre d'un auteur ou un vole
 ## Connexion
 Une page de connexion demande l'identifiant et le mot de passe ; la session dure 30 jours sur l'appareil. « Se déconnecter » (icône à droite de l'en-tête, avec confirmation, ou Mon profil, « Cet appareil ») ferme la session et coupe les notifications de cet appareil. Après 8 essais ratés, l'adresse doit attendre 15 minutes.
 
+## Bilan de période
+Tous les 3, 6 (par défaut) ou 12 mois, ou jamais (Réglages), une fenêtre félicite à l'ouverture : œuvres terminées, synthèse par l'IA des réflexions de la période (à partir de 3, consultables), « Trouver ma prochaine œuvre » et un cadeau. La première apparaît dès 3 œuvres terminées dans la période, les suivantes à partir de 2. « Revoir mon bilan de la période » est dans le profil.
+
+Le cadeau est une seule œuvre, un pas à côté des habitudes, liée à une réflexion citée mot pour mot ou à un thème d'une œuvre terminée. Sans idée vérifiable, il n'apparaît pas. S'il est accepté, le bilan suivant le salue.
+
 ## Comptes
 Le propriétaire (mot de passe du secret `APP_PASSWORD`) crée des comptes dans Mon profil → Comptes ; le mot de passe généré n'est affiché qu'une fois. Chaque compte a sa bibliothèque, ses réflexions, ses discussions, ses refus, sa sauvegarde et ses notifications. Supprimer un compte efface ses données. Les clés TMDb et Gemini sont partagées.
 

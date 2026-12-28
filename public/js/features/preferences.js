@@ -2,7 +2,7 @@
 import { fetchJson } from "../api.js";
 import { notify } from "../ui.js";
 
-export const preferences = { cheer: "sobre", coach: "complice" };
+export const preferences = { cheer: "sobre", coach: "complice", recap: "6" };
 
 export const loadPreferences = () =>
   fetchJson("/api/settings")
@@ -17,6 +17,16 @@ const FIELDS = [
       ["sobre", "Sobre", "Un constat et une invitation légère."],
       ["motivant", "Motivant", "Plus d'élan : « Continue ! », « Ne lâche rien ! »."],
       ["aucun", "Aucun", "Pas de message animé."],
+    ],
+  },
+  {
+    key: "recap",
+    label: "Bilan de période",
+    choices: [
+      ["3", "Tous les 3 mois", "Une fenêtre te félicite et propose la suite."],
+      ["6", "Tous les 6 mois", "Une fenêtre te félicite et propose la suite."],
+      ["12", "Tous les 12 mois", "Une fenêtre te félicite et propose la suite."],
+      ["jamais", "Jamais", "Aucune fenêtre. Le bilan reste accessible depuis l'onglet Bilan."],
     ],
   },
   {

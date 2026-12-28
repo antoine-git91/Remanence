@@ -34,6 +34,8 @@ public/                 site (servi tel quel)
       reco.js           propositions
       journal.js        mes réflexions
       stats.js          profil et statistiques
+      recap.js          popup de bilan et cadeau
+      recap-rules.js    règles du bilan de période
       reader-profile.js profil de lecteur et de spectateur (règles)
       preferences.js    ton des encouragements et du coach
       cheer.js          messages d'encouragement

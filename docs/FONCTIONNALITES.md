@@ -46,7 +46,7 @@ Google Books complète les autres catalogues quand la clé `GOOGLE_BOOKS_API_KEY
 
 **Coach sur téléphone** : fiche en plein écran, discussion au centre, suggestions sur une ligne à faire défiler, saisie en bas qui grandit avec le texte.
 
-**Conclure** : quand l'échange a porté ses fruits (ou via « Synthétiser »), une synthèse fidèle disant qui a dit quoi est proposée, corrigeable, puis enregistrée dans les réflexions ; la discussion est alors effacée. Il tient compte de l'heure et ne propose un objectif de lecture que de temps en temps.
+**Conclure** : quand l'objectif de l'échange est atteint (il dépend du raccourci utilisé), à partir du deuxième message ; après six messages le coach fait le point, et après « Continuer » il attend avant de reproposer. Alors, ou via « Synthétiser », une synthèse fidèle disant qui a dit quoi est proposée, corrigeable, puis enregistrée dans les réflexions ; la discussion est alors effacée. Il tient compte de l'heure et ne propose un objectif de lecture que de temps en temps.
 
 **Encouragements** : un message animé en haut de l'écran au début d'une œuvre, à la reprise après deux semaines, au quart, à la moitié, vers la fin, après une grosse avancée (100 pages) et à la fin. Sans chiffres ; il disparaît seul, et la fiche se ferme pour le laisser voir.
 

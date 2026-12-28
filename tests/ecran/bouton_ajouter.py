@@ -9,7 +9,7 @@ with sync_playwright() as pw:
     pg.on('pageerror',lambda e:errs.append(str(e))); pg.route('https://x.test/**',handle); pg.goto('https://x.test/')
     for u in ['film','livre']:
         pg.click(f'[data-universe={u}]')
-        for v in ['en_cours','a_voir','termine','journal','stats','en_cours']:
+        for v in ['en_cours','a_voir','termine','journal','en_cours']:
             pg.click(f'[data-view={v}]'); pg.wait_for_timeout(150)
-            vis=pg.is_visible('#btn-open-add'); print(u,v,vis); assert vis==(v not in ('journal','stats'))
+            vis=pg.is_visible('#btn-open-add'); print(u,v,vis); assert vis==(v!='journal')
     print(errs); assert not errs; b.close()

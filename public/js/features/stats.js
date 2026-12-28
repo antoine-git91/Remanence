@@ -47,10 +47,6 @@ function universeStats(universe) {
   ]);
 }
 
-export function renderStats() {
-  statsEl.innerHTML = universeStats(state.universe);
-}
-
 // « Bilan » ou « Réglages » : l'onglet reste le même quand la page se redessine.
 let profileTab = "bilan";
 

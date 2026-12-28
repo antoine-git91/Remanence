@@ -1,4 +1,4 @@
-// Journal daté des réflexions.
+// « Mes réflexions » : toutes les notes d'un univers, de la plus récente à la plus ancienne.
 import { readJsonSafe } from "../api.js";
 import { modalDetail, statsEl } from "../dom.js";
 import { openDetail } from "./detail.js";
@@ -14,7 +14,7 @@ export async function renderJournal() {
   try {
     const res = await fetch("/api/reflections");
     const notes = await readJsonSafe(res);
-    if (!res.ok || !Array.isArray(notes)) throw new Error(notes?.error || "Erreur chargement journal");
+    if (!res.ok || !Array.isArray(notes)) throw new Error(notes?.error || "Erreur chargement des réflexions");
     if (!stillHere()) return;
     const list = notes.filter((n) => n.universe === universe);
     statsEl.innerHTML = list.length ? "" : `<p class="muted">Aucune réflexion pour l'instant.</p>`;
@@ -22,7 +22,7 @@ export async function renderJournal() {
       const entry = document.createElement("button");
       entry.type = "button";
       entry.className = "entry";
-      entry.innerHTML = `<strong>${escapeHtml(note.title)}</strong><span class="muted">${escapeHtml(formatDate(note.created_at))}</span><span>${escapeHtml(note.content)}</span>`;
+      entry.innerHTML = `<strong>${escapeHtml(note.title)}</strong><span class="muted">${escapeHtml(formatDate(note.created_at))}</span><span>${escapeHtml(note.content)}</span><span class="entry__open">Ouvrir dans la fiche ›</span>`;
       entry.addEventListener("click", () => {
         const work = state.allWorks.find((w) => w.id === note.work_id);
         if (work) openDetail(work, "reflexions");

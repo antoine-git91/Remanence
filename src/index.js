@@ -10,6 +10,7 @@ import { coach } from "./routes/coach.js";
 import { dismissed } from "./routes/dismissed.js";
 import { gemini } from "./routes/gemini.js";
 import { push } from "./routes/push.js";
+import { recap } from "./routes/recap.js";
 import { reflections } from "./routes/reflections.js";
 import { settings } from "./routes/settings.js";
 import { tmdb } from "./routes/tmdb.js";
@@ -22,6 +23,7 @@ const DATA_ROUTES = {
   "/api/coach": coach,
   "/api/dismissed": dismissed,
   "/api/settings": settings,
+  "/api/recap": recap,
 };
 
 export default {

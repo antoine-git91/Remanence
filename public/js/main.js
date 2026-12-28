@@ -19,13 +19,14 @@ import "./features/detail.js";
 import "./features/reflections.js";
 import "./features/coach.js";
 import { loadPreferences } from "./features/preferences.js";
+import { maybeShowRecap } from "./features/recap.js";
 
 // « ?coach=id » : ouverture depuis une notification.
 async function start() {
-  loadPreferences();
+  const preferences = loadPreferences();
   await loadWorks();
   const id = new URLSearchParams(location.search).get("coach");
-  if (!id) return;
+  if (!id) return preferences.then(maybeShowRecap);
   history.replaceState(null, "", "/");
   const work = state.allWorks.find((w) => w.id === id);
   if (work) openDetail(work, "coach");

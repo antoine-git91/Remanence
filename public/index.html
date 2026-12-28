@@ -280,6 +280,35 @@
   <input id="backup-input" type="file" accept="application/json,.json" hidden />
 
   <!-- Bilan d'une année -->
+  <!-- Bilan de période -->
+  <dialog id="modal-recap" class="modal recap" aria-labelledby="recap-title">
+    <form method="dialog" class="recap__close">
+      <button class="btn btn--ghost" value="cancel" aria-label="Fermer"><svg class="ico" aria-hidden="true"><use href="#i-close"></use></svg></button>
+    </form>
+    <div class="modal__body recap__body">
+      <p class="recap__party" aria-hidden="true">🎉</p>
+      <h2 id="recap-title" class="recap__title"></h2>
+      <p id="recap-sub" class="muted"></p>
+      <p id="recap-cheer" class="recap__cheer"></p>
+      <div id="recap-covers" class="recap__covers"></div>
+      <section id="recap-synthesis" class="recap__box hidden">
+        <p class="recap__label">Ce que tu as noté</p>
+        <p id="recap-synthesis-text"></p>
+        <details><summary id="recap-synthesis-count" class="muted"></summary><ul id="recap-synthesis-notes"></ul></details>
+      </section>
+      <button id="recap-next" type="button" class="btn btn--primary"><svg class="ico" aria-hidden="true"><use href="#i-sparkle"></use></svg> Trouver ma prochaine œuvre</button>
+      <button id="recap-gift" type="button" class="btn hidden">🎁 Un cadeau pour toi</button>
+      <section id="recap-gift-card" class="recap__box hidden" aria-live="polite">
+        <img id="recap-gift-image" alt="" />
+        <strong id="recap-gift-title"></strong>
+        <p id="recap-gift-by" class="muted"></p>
+        <p id="recap-gift-link"></p>
+        <p id="recap-gift-change" class="muted"></p>
+        <div class="row"><button id="recap-gift-add" type="button" class="btn btn--primary">Ajouter à découvrir</button><button id="recap-gift-no" type="button" class="btn">Non merci</button></div>
+      </section>
+    </div>
+  </dialog>
+
   <dialog id="modal-year" class="modal">
     <form method="dialog" class="modal__header">
       <div>

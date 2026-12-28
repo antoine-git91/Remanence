@@ -46,6 +46,10 @@ Les clés et mots de passe restent dans les secrets Cloudflare, jamais dans le d
 ## Profil de lecteur
 - Aucun qualificatif sous 5 œuvres terminées ; chacun est justifié par un chiffre, sans IA (`serveur/profil_lecteur`).
 
+## Bilan de période
+- La synthèse reprend les mots de l'utilisateur ; les synthèses d'échange avec le coach en sont exclues (`serveur/bilan_periode`).
+- Le cadeau cite une note vérifiée ou un thème, jamais une œuvre déjà connue ou invérifiable (`ecran/bilan_periode`).
+
 ## Connexion
 - Sans session, aucune route ni aucun fichier de l'application n'est servi, hors la liste `PUBLIC`.
 - Le mot de passe n'est ni enregistré dans le navigateur par l'application, ni écrit dans une adresse.

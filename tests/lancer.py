@@ -41,7 +41,11 @@ def main():
     if (TESTS / "node_modules").exists():
         (Path(sortie) / "node_modules").symlink_to(TESTS / "node_modules")
 
-    fichiers = sorted((TESTS / "serveur").glob("*.mjs")) + sorted((TESTS / "ecran").glob("[!_]*.py"))
+    # Les fichiers « _ » sont des aides, pas des tests.
+    for aide in (TESTS / "serveur").glob("_*.mjs"):
+        shutil.copy(aide, sortie)
+
+    fichiers = sorted((TESTS / "serveur").glob("[!_]*.mjs")) + sorted((TESTS / "ecran").glob("[!_]*.py"))
     echecs = []
     for f in (f for f in fichiers if filtre in f.stem):
         if f.suffix == ".mjs":

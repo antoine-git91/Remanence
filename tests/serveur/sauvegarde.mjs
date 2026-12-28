@@ -1,12 +1,13 @@
 import { DatabaseSync } from "node:sqlite";
 import worker from "./src/index.js";
+import { session } from "./_session.mjs";
 const make = () => { const db = new DatabaseSync(":memory:");
   db.exec(`CREATE TABLE works (id TEXT PRIMARY KEY, universe TEXT, title TEXT, status TEXT, tmdb_id INTEGER, tmdb_url TEXT, poster_url TEXT, progress INTEGER, total INTEGER, data_json TEXT, updated_at TEXT);
   CREATE TABLE reflections (id TEXT PRIMARY KEY, work_id TEXT, content TEXT, created_at TEXT DEFAULT CURRENT_TIMESTAMP);
   CREATE TABLE coach_messages (id TEXT PRIMARY KEY, work_id TEXT, role TEXT, content TEXT, created_at TEXT DEFAULT CURRENT_TIMESTAMP)`);
   const DB = { prepare(sql) { let a = []; const o = { bind: (...x) => ((a = x), o), run: async () => ({ meta: { changes: db.prepare(sql).run(...a).changes } }), first: async () => db.prepare(sql).get(...a) ?? null, all: async () => ({ results: db.prepare(sql).all(...a) }) }; return o; } };
   return { db, env: { DB, APP_PASSWORD: "x", ASSETS: { fetch: () => new Response("a") } } }; };
-const call = async (env, path, method = "GET", body) => { const r = await worker.fetch(new Request("https://a.test" + path, { method, headers: { Authorization: "Basic " + btoa("u:x"), Origin: "https://a.test" }, body: body && JSON.stringify(body) }), env); return [r.status, await r.json()]; };
+const call = async (env, path, method = "GET", body) => { const r = await worker.fetch(new Request("https://a.test" + path, { method, headers: { Cookie: await session(worker, env, "u:x"), Origin: "https://a.test" }, body: body && JSON.stringify(body) }), env); return [r.status, await r.json()]; };
 const a = make(), meta = (id) => JSON.parse(a.db.prepare("SELECT data_json FROM works WHERE id=?").get(id).data_json).finishedAt;
 const save = (w) => call(a.env, "/api/works", "POST", { universe: "livre", title: "T", ...w });
 await save({ id: "1", status: "en_cours" }); console.log("en cours", meta("1"));

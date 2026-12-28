@@ -1,5 +1,6 @@
 import { DatabaseSync } from "node:sqlite";
 import worker from "./src/index.js";
+import { session } from "./_session.mjs";
 import { sendNudge } from "./src/relances.js";
 const db = new DatabaseSync(":memory:");
 db.exec(`CREATE TABLE works (id TEXT PRIMARY KEY, universe TEXT, title TEXT, status TEXT, tmdb_id INTEGER, tmdb_url TEXT, poster_url TEXT, progress INTEGER, total INTEGER, data_json TEXT, updated_at TEXT);
@@ -10,7 +11,7 @@ INSERT INTO reflections (id,work_id,content) VALUES ('r0','mine','secret');`);
 let queries = 0;
 const DB = { prepare(sql) { let a = []; const q = () => (queries++, db.prepare(sql)); const o = { bind: (...x) => ((a = x), o), run: async () => ({ meta: { changes: q().run(...a).changes } }), first: async () => q().get(...a) ?? null, all: async () => ({ results: q().all(...a) }) }; return o; } };
 const env = { DB, APP_PASSWORD: "chef", ASSETS: { fetch: () => new Response("a") } };
-const call = async (who, path, method = "GET", body) => { queries = 0; const r = await worker.fetch(new Request("https://a.test" + path, { method, headers: { Authorization: "Basic " + btoa(who), Origin: "https://a.test" }, body: body && JSON.stringify(body) }), env); const t = await r.text(); let d; try { d = JSON.parse(t); } catch { d = t; } return [r.status, d]; };
+const call = async (who, path, method = "GET", body) => { queries = 0; const r = await worker.fetch(new Request("https://a.test" + path, { method, headers: { Cookie: await session(worker, env, who), Origin: "https://a.test" }, body: body && JSON.stringify(body) }), env); const t = await r.text(); let d; try { d = JSON.parse(t); } catch { d = t; } return [r.status, d]; };
 const O = "u:chef";
 const [, acc] = await call(O, "/api/users", "POST", { name: "Marie" });
 console.log("compte", acc.name, /^[a-z2-9]{4}(-[a-z2-9]{4}){2}$/.test(acc.password));

@@ -7,6 +7,9 @@ const SCHEMA = [
   "CREATE TABLE IF NOT EXISTS user_dismissed (user_id TEXT NOT NULL, universe TEXT NOT NULL, title TEXT NOT NULL, PRIMARY KEY (user_id, universe, title))",
   "CREATE TABLE IF NOT EXISTS push_owners (endpoint TEXT PRIMARY KEY, user_id TEXT NOT NULL)",
   "CREATE TABLE IF NOT EXISTS user_settings (user_id TEXT NOT NULL, key TEXT NOT NULL, value TEXT NOT NULL, PRIMARY KEY (user_id, key))",
+  // Connexion : l'empreinte du jeton (jamais le jeton), et les essais de mot de passe par adresse.
+  "CREATE TABLE IF NOT EXISTS sessions (token TEXT PRIMARY KEY, user_id TEXT NOT NULL, name TEXT NOT NULL, proof TEXT NOT NULL, expires INTEGER NOT NULL)",
+  "CREATE TABLE IF NOT EXISTS login_attempts (source TEXT PRIMARY KEY, count INTEGER NOT NULL, since INTEGER NOT NULL)",
   "CREATE TABLE IF NOT EXISTS dismissed (universe TEXT NOT NULL, title TEXT NOT NULL, PRIMARY KEY (universe, title))",
 ];
 

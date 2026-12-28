@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#0f1115" />
+  <title>Connexion · Rémanence</title>
+  <link rel="icon" href="/icon-192.png" type="image/png" />
+  <link rel="apple-touch-icon" href="/icon-192.png" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <style>
+    body { margin: 0; min-height: 100vh; min-height: 100dvh; display: flex; align-items: center; justify-content: center; background: #0f1115; color: #e8ecf2; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+    h1 img { max-width: 100%; height: auto; }
+    main { width: min(20rem, calc(100% - 3rem)); padding: 2rem 0; }
+    h1 { margin: 0 0 2rem; text-align: center; line-height: 0; }
+    label { display: block; margin-bottom: 0.35rem; font-size: 0.9rem; }
+    input[type="text"], input[type="password"] { box-sizing: border-box; width: 100%; min-height: 3rem; margin-bottom: 1rem; padding: 0 0.8rem; border: 1px solid #3d4252; border-radius: 10px; background: #16181f; color: inherit; font: inherit; }
+    .show { display: flex; align-items: center; gap: 0.6rem; min-height: 2.75rem; margin-bottom: 0.75rem; }
+    .show input { width: 1.25rem; height: 1.25rem; accent-color: #cdd4e6; }
+    button { width: 100%; min-height: 3rem; border: 0; border-radius: 10px; background: #cdd4e6; color: #12141a; font: inherit; font-weight: 700; cursor: pointer; }
+    button:disabled { opacity: 0.5; }
+    p { min-height: 1.4rem; color: #ff8f8f; text-align: center; font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1><img src="/logo-complet.png" alt="Rémanence : cinéma, littérature, réflexions" width="260" /></h1>
+    <!-- method="post" : même si le script ne se chargeait pas, le mot de passe n'irait jamais dans l'adresse. -->
+    <form id="form-login" method="post">
+      <label for="login-name">Identifiant</label>
+      <input id="login-name" type="text" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="60" required />
+      <label for="login-password">Mot de passe</label>
+      <input id="login-password" type="password" name="password" autocomplete="current-password" autocapitalize="none" spellcheck="false" maxlength="200" required />
+      <label class="show"><input id="login-show" type="checkbox" /> Afficher le mot de passe</label>
+      <button type="submit">Se connecter</button>
+      <p id="login-error" role="alert"></p>
+    </form>
+  </main>
+  <script type="module" src="/js/login.js"></script>
+</body>
+</html>

@@ -46,7 +46,8 @@ body {
   gap: 0.75rem;
 }
 
-.logo { margin: 0; line-height: 0; color: var(--accent); }
+.logo { margin: 0; line-height: 0; }
+.logo img { height: 2.75rem; width: auto; }
 .tabs { display: flex; max-width: 1120px; margin: 0 auto; padding: 0 1rem; }
 
 .tabs__btn {

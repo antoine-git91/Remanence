@@ -2,6 +2,7 @@ import { DatabaseSync } from "node:sqlite";
 import { createECDH, randomBytes, webcrypto } from "node:crypto";
 import * as ece from "http_ece";
 import worker from "./src/index.js";
+import { session } from "./_session.mjs";
 import { sendNudge, isEveningInParis } from "./src/relances.js";
 const db = new DatabaseSync(":memory:");
 db.exec(`CREATE TABLE works (id TEXT PRIMARY KEY, universe TEXT, title TEXT, status TEXT, progress INTEGER, updated_at TEXT);
@@ -9,7 +10,7 @@ CREATE TABLE coach_messages (id TEXT, work_id TEXT, role TEXT CHECK(role IN ('us
 const DB = { prepare(sql) { let args = []; const s = () => db.prepare(sql); const o = {
   bind: (...a) => ((args = a), o), run: async () => s().run(...args), first: async () => s().get(...args) ?? null, all: async () => ({ results: s().all(...args) }) }; return o; } };
 const env = { DB, APP_PASSWORD: "x", ASSETS: { fetch: () => new Response("asset") } };
-const call = async (path, method, body) => { const r = await worker.fetch(new Request("https://a.test" + path, { method, headers: { Authorization: "Basic " + btoa("u:x"), Origin: "https://a.test" }, body: body && JSON.stringify(body) }), env); return [r.status, await r.json()]; };
+const call = async (path, method, body) => { const r = await worker.fetch(new Request("https://a.test" + path, { method, headers: { Cookie: await session(worker, env, "u:x"), Origin: "https://a.test" }, body: body && JSON.stringify(body) }), env); return [r.status, await r.json()]; };
 
 const ua = createECDH("prime256v1"); ua.generateKeys(); const auth = randomBytes(16);
 const [, key] = await call("/api/push/key", "GET");

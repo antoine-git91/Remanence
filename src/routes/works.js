@@ -73,6 +73,7 @@ export async function works(request, env, url, user) {
     const id = url.searchParams.get("id");
     if (!id) return Response.json({ error: "id manquant" }, { status: 400 });
     if (!(await ownsWork(env, user, id))) return Response.json({ error: "Œuvre introuvable" }, { status: 404 });
+    await env.DB.prepare("DELETE FROM private_reflections WHERE id IN (SELECT id FROM reflections WHERE work_id = ?)").bind(id).run();
     await env.DB.prepare("DELETE FROM reflections WHERE work_id = ?").bind(id).run();
     await env.DB.prepare("DELETE FROM coach_messages WHERE work_id = ?").bind(id).run();
     await env.DB.prepare("DELETE FROM works WHERE id = ?").bind(id).run();

@@ -751,3 +751,23 @@ dialog.modal a:not(.btn) { color: var(--accent); }
 .ai-notice h3 { margin: 0.8rem 0 0.2rem; font-size: 0.95rem; }
 .ai-notice h3:first-child { margin-top: 0; }
 .ai-notice p { margin: 0 0 0.4rem; }
+
+/* Aide : rubriques repliables ; l'icône reste discrète dans l'en-tête */
+#btn-help { background: none; border-color: transparent; }
+.help__part { border-bottom: 1px solid var(--border); }
+.help__part summary { min-height: 2.75rem; display: flex; align-items: center; font-weight: 700; cursor: pointer; }
+.help__part ul { margin: 0 0 0.8rem; padding-left: 1.1rem; }
+.help__part li { margin-bottom: 0.35rem; line-height: 1.45; }
+
+/* Compte en tête du profil, et visite guidée */
+.account-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.75rem; }
+.account-bar p { margin: 0; }
+.account-bar strong { text-transform: capitalize; }
+.tour__body { display: flex; flex-direction: column; gap: 0.6rem; text-align: center; }
+.tour__body img { display: block; margin: 0 auto; max-width: 100%; max-height: min(48vh, 26rem); width: auto; height: auto; border: 1px solid var(--border); border-radius: 10px; }
+.tour__body h2, .tour__body p { margin: 0; }
+.tour__body p { min-height: 4.4em; line-height: 1.45; }
+.tour__dots { display: flex; justify-content: center; gap: 0.4rem; }
+.tour__dots span { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--border); }
+.tour__dots span.on { background: var(--accent); }
+.tour__actions { display: flex; justify-content: space-between; gap: 0.5rem; }

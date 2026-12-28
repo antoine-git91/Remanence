@@ -1,5 +1,5 @@
 // Statistiques par univers et profil.
-import { renderAccounts } from "./accounts.js";
+import { accountBar, renderAccounts } from "./accounts.js";
 import { renderBackup } from "./backup.js";
 import { renderPreferences } from "./preferences.js";
 import { creatorButton } from "./creator.js";
@@ -161,6 +161,6 @@ export function renderProfile() {
     button.addEventListener("click", () => show(name));
     tabs.append(button);
   }
-  title.after(tabs, panels.bilan, panels.reglages);
+  title.after(accountBar(), tabs, panels.bilan, panels.reglages);
   show(profileTab);
 }

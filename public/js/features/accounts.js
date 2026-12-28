@@ -16,10 +16,7 @@ function invitation({ name, password }) {
 
 async function fill(section) {
   const me = await fetchJson("/api/me");
-  if (!me.owner) {
-    section.innerHTML = `<h3>Mon compte</h3><p class="muted">Connecté en tant que ${escapeHtml(me.name)}.</p>`;
-    return;
-  }
+  if (!me.owner) return section.remove();
   const users = await fetchJson("/api/users");
   section.innerHTML = `
     <h3>Comptes</h3>
@@ -87,11 +84,22 @@ fetchJson("/api/me")
   .catch(() => {});
 
 export function renderAccounts(container) {
-  const out = document.createElement("section");
-  out.innerHTML = `<h3>Cet appareil</h3><button type="button" id="btn-logout" class="btn">Se déconnecter</button>`;
-  out.querySelector("button").addEventListener("click", () => logout().catch((err) => notify(err.message, true)));
   const section = document.createElement("section");
   container.appendChild(section);
-  container.appendChild(out);
   fill(section).catch(() => section.remove());
+}
+
+// En tête du profil : le compte ouvert, puis la déconnexion.
+export function accountBar() {
+  const bar = document.createElement("div");
+  bar.className = "account-bar";
+  bar.innerHTML = `<p><span class="muted">Connecté en tant que</span> <strong></strong></p><button type="button" id="btn-logout" class="btn">Se déconnecter</button>`;
+  fetchJson("/api/me")
+    .then((me) => (bar.querySelector("strong").textContent = me?.name || ""))
+    .catch(() => {});
+  // Confirmation : un toucher par erreur obligerait à retaper le mot de passe.
+  bar.querySelector("button").addEventListener("click", () => {
+    if (confirm("Se déconnecter de cet appareil ?")) logout().catch((err) => notify(err.message, true));
+  });
+  return bar;
 }

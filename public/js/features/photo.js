@@ -154,20 +154,31 @@ function openDetected(found) {
         .join(" · ");
       return `<li><label><input type="checkbox" value="${i}" ${owned ? "" : "checked"} />
         <span>${escapeHtml(item.title)}<small class="muted">${escapeHtml(meta)}</small></span></label>
-        <select data-status="${i}" aria-label="Statut de ${escapeHtml(item.title)}">${options()}</select></li>`;
+        <select data-status="${i}" aria-label="Statut de ${escapeHtml(item.title)}">${options()}</select>
+        <select class="hidden" data-note="${i}" aria-label="Note de ${escapeHtml(item.title)}">${notes}</select></li>`;
     })
     .join("");
   el("detected-all").innerHTML = options("Choisir pour toutes…");
   showList(`${found.length} œuvres trouvées`, "Décoche celles à ignorer, choisis le statut de chacune, puis ajoute.");
 }
 
+const notes = ["Pas encore noté", "★", "★★", "★★★", "★★★★", "★★★★★"].map((label, n) => `<option value="${n}">${label}</option>`).join("");
+// La note n'est proposée que pour une œuvre terminée.
+const toggleNotes = () => {
+  for (const select of detectedListEl.querySelectorAll("select[data-status]")) {
+    detectedListEl.querySelector(`select[data-note="${select.dataset.status}"]`).classList.toggle("hidden", select.value !== "termine");
+  }
+};
+detectedListEl.addEventListener("change", toggleNotes);
+
 const showList = (title, sub) => showBanner({ title, sub, list: true, closable: true });
 
 // Raccourci pour une longue liste : il préremplit, chaque ligne reste modifiable.
 el("detected-all").addEventListener("change", (e) => {
   if (!e.target.value) return;
-  for (const select of detectedListEl.querySelectorAll("select:not(:disabled)")) select.value = e.target.value;
+  for (const select of detectedListEl.querySelectorAll("select[data-status]:not(:disabled)")) select.value = e.target.value;
   e.target.value = "";
+  toggleNotes();
 });
 
 el("import-body").addEventListener("submit", async (e) => {
@@ -186,6 +197,7 @@ el("import-body").addEventListener("submit", async (e) => {
     const item = detected[Number(box.value)];
     const select = detectedListEl.querySelector(`select[data-status="${box.value}"]`);
     const status = select.value;
+    const rating = status === "termine" ? Number(detectedListEl.querySelector(`select[data-note="${box.value}"]`).value) : 0;
     showBanner({
       title: `Import ${index + 1} sur ${boxes.length}…`,
       sub: item.title,
@@ -195,7 +207,7 @@ el("import-body").addEventListener("submit", async (e) => {
     try {
       const work = await enrich(item);
       // Import en lot : on ne devine pas quand ces œuvres ont été terminées.
-      await saveWork({ ...work, status, progress: 0, total: work.total || 0, finishedAt: "" });
+      await saveWork({ ...work, status, rating, progress: 0, total: work.total || 0, finishedAt: "" });
       // « Voir » mènera à la première œuvre ajoutée.
       if (!view) [universe, view] = [work.universe, status];
       counts[status] = (counts[status] || 0) + 1;

@@ -84,7 +84,10 @@ document.addEventListener("work-finished", (e) => {
   if (days !== null && days <= 30) cheerFinished(work || finished);
   el("finish-title").textContent = words.title;
   el("finish-sub").textContent = words.sub;
-  showStars(work ? parseMeta(work).rating : Number(finished.rating) || 0);
+  // Déjà notée : on ne redemande pas.
+  const rating = Number((work ? parseMeta(work) : finished).rating) || 0;
+  showStars(rating);
+  el("finish-stars").classList.toggle("hidden", rating > 0);
 
   el("finish-starters").replaceChildren(
     ...words.starters.map((text) => {
@@ -101,7 +104,8 @@ document.addEventListener("work-finished", (e) => {
 el("finish-close").addEventListener("click", () => banner.classList.add("hidden"));
 
 el("finish-stars").addEventListener("click", async (e) => {
-  const rating = Number(e.target.dataset.rating);
+  // Le clic tombe souvent sur le dessin de l'étoile, pas sur le bouton.
+  const rating = Number(e.target.closest("button")?.dataset.rating);
   const work = current();
   if (!rating || !work) return;
   try {

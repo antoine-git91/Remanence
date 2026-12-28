@@ -71,12 +71,16 @@ body {
 .filters__tags { display: contents; }
 .tag { padding: 0.3rem 0.7rem; border-radius: 999px; border: 1px solid var(--accent); background: var(--surface-2); color: var(--text); font: inherit; font-size: 0.82rem; cursor: pointer; }
 .filters__panel { max-width: 24rem; margin-top: 0.75rem; padding: 0.9rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
-.subtabs { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.subtabs { display: flex; align-items: center; gap: 0.25rem; overflow-x: auto; scrollbar-width: none; }
+/* Sépare les statuts de ce qui n'en est pas un. */
+.subtabs__sep { flex: none; width: 1px; height: 1.4rem; margin-inline: 0.1rem; background: var(--muted); opacity: 0.45; }
 .subtabs__btn {
   background: transparent;
   color: var(--muted);
   border: 1px solid var(--border);
-  padding: 0.4rem 0.8rem;
+  padding: 0.4rem 0.55rem;
+  font-size: 0.82rem;
+  white-space: nowrap;
   border-radius: 999px;
   cursor: pointer;
 }
@@ -693,3 +697,6 @@ dialog.modal a:not(.btn) { color: var(--accent); }
 .header #btn-profile, .header #btn-notifications { border-color: #353b49; }
 .header #btn-profile[aria-pressed="true"] { border-color: #cdd4e6; }
 .header__inner .row { gap: 0.35rem; }
+.entry__open { align-self: flex-end; font-size: 0.82rem; font-weight: 600; color: var(--accent); }
+.entry { cursor: pointer; }
+.entry:active { border-color: var(--accent); }

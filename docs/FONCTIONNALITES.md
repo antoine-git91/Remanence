@@ -2,8 +2,8 @@
 
 ## Navigation
 - Deux onglets, **Films** et **Livres**, chacun avec sa couleur.
-- Sous-onglets : **En cours**, **À découvrir**, **Terminés**, **Journal**, **Stats**.
-- En haut : rappels et profil (avec le nom du compte). En bas à droite, un bouton **+** pour ajouter un film ou un livre selon l'onglet ; il est absent du Journal, des Stats, du profil et des rappels.
+- Sous-onglets : **En cours**, **À découvrir**, **Terminés**, puis, séparé par un trait, **Mes réflexions**.
+- En haut : rappels et profil (avec le nom du compte). En bas à droite, un bouton **+** pour ajouter un film ou un livre selon l'onglet ; il est absent de Mes réflexions, du profil et des rappels.
 
 ## Ajouter une œuvre
 Le bouton **+** ouvre la recherche, avec à côté « Photo ou image » et « Saisir à la main ». Un résultat choisi ouvre une fiche courte : statut, puis note, date et réflexion si l'œuvre est terminée, ou page actuelle pour un livre en cours. Le reste (série, édition, image…) est sous « Plus de détails ». En modification (✏️), tous les champs sont visibles.
@@ -118,8 +118,8 @@ Le coach a pour consigne de ne rien révéler au-delà de la progression enregis
 
 ## Découvrir et faire le point
 - **Me proposer** (dans À découvrir) : jusqu'à trois propositions reliées à ses réflexions et notes, vérifiées dans TMDb ou Open Library. « Pas intéressé » est mémorisé.
-- **Journal** : toutes les réflexions d'un univers.
-- **Stats** et **Profil** : note moyenne, genres favoris, volume lu ou vu, auteurs et réalisateurs fréquents.
+- **Mes réflexions** : toutes les réflexions d'un univers ; toucher une réflexion ouvre la fiche de l'œuvre.
+- **Profil**, onglet Bilan : note moyenne, genres favoris, volume lu ou vu, auteurs et réalisateurs fréquents.
 
 ## Rappels
 Une œuvre « En cours » sans mise à jour depuis plus de 3 jours est signalée à l'ouverture de l'application.

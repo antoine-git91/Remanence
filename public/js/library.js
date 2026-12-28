@@ -12,7 +12,7 @@ import { renderReminders } from "./features/reminders.js";
 import { attachCard, renderSelection } from "./features/selection.js";
 import { groupWorks, openSeries, seriesInfo, seriesKey, statusBreakdown } from "./features/series.js";
 import { renderSeriesFinder } from "./features/series-finder.js";
-import { renderProfile, renderStats } from "./features/stats.js";
+import { renderProfile } from "./features/stats.js";
 import { state } from "./state.js";
 import { notify } from "./ui.js";
 import { escapeHtml, parseMeta, stars, statusLabel } from "./utils.js";
@@ -35,12 +35,12 @@ export async function loadWorks() {
 function render() {
   const inView = state.allWorks.filter((w) => w.universe === state.universe && w.status === state.view);
   state.works = filterWorks(inView);
-  const statsMode = state.page === "profile" || state.view === "stats" || state.view === "journal";
+  const statsMode = state.page === "profile" || state.view === "journal";
   document.body.dataset.universe = state.universe;
   const inPage = Boolean(state.page);
   document.getElementById("toolbar").classList.toggle("hidden", inPage);
-  // Journal et Stats ne sont que des vues : « Ajouter » y laisserait croire qu'on les alimente.
-  const viewOnly = state.view === "journal" || state.view === "stats";
+  // Mes réflexions n'est qu'une vue : « Ajouter » y laisserait croire qu'on l'alimente.
+  const viewOnly = state.view === "journal";
   document.querySelector(".toolbar__actions").classList.toggle("hidden", viewOnly);
   const fab = document.getElementById("btn-open-add");
   fab.classList.toggle("hidden", inPage || viewOnly);
@@ -58,7 +58,6 @@ function render() {
   renderFilters();
   if (state.page === "profile") renderProfile();
   else if (state.page) gridEl.innerHTML = "";
-  else if (state.view === "stats") renderStats();
   else if (state.view === "journal") renderJournal();
   else renderWorks();
   renderSelection();

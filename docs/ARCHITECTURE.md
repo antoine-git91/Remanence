@@ -32,8 +32,8 @@ public/                 site (servi tel quel)
       coach-synthesis.js synthèse d'un échange
       coach-actions.js  boutons dans la discussion
       reco.js           propositions
-      journal.js        journal
-      stats.js          stats et profil
+      journal.js        mes réflexions
+      stats.js          profil et statistiques
       preferences.js    ton des encouragements et du coach
       cheer.js          messages d'encouragement
       accounts.js       comptes

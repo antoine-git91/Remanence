@@ -31,6 +31,12 @@ try:
         pg.click('#modal-detail [value=cancel]'); t()
         attendre("document.querySelector('.logo img').naturalWidth>0")
         pg.screenshot(path=SORTIE+'connecte.png')
+        pg.evaluate("fetch('/api/reflections',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({workId:'w1',content:'Le pouvoir use ceux qui le veulent le moins.'})})")
+        pg.click('.tabs__btn[data-universe=livre]'); pg.click('.subtabs__btn[data-view=journal]'); pg.wait_for_selector('.entry__open'); t()
+        ligne=pg.eval_on_selector_all('.subtabs__btn','l=>new Set(l.map(e=>e.offsetTop)).size'); assert ligne==1, ('onglets sur une ligne',ligne)
+        pg.screenshot(path=SORTIE+'reflexions.png')
+        pg.click('.entry'); pg.wait_for_selector('#modal-detail[open]'); pg.click('#modal-detail [value=cancel]'); t()
+        pg.click('.subtabs__btn[data-view=en_cours]'); pg.click('.tabs__btn[data-universe=film]')
         # Une écriture depuis l'app passe (l'origine est la bonne).
         assert pg.evaluate("fetch('/api/settings',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key:'cheer',value:'sobre'})}).then(r=>r.status)")==200
         # Bouton de l'en-tête : refuser la confirmation ne change rien.

@@ -43,6 +43,9 @@ le vérifier : après une modification, lire leur sortie. « — » : rien ne la
 ## Secrets
 Les clés et mots de passe restent dans les secrets Cloudflare, jamais dans le dépôt.
 
+## Profil de lecteur
+- Aucun qualificatif sous 5 œuvres terminées ; chacun est justifié par un chiffre, sans IA (`serveur/profil_lecteur`).
+
 ## Connexion
 - Sans session, aucune route ni aucun fichier de l'application n'est servi, hors la liste `PUBLIC`.
 - Le mot de passe n'est ni enregistré dans le navigateur par l'application, ni écrit dans une adresse.

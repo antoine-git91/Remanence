@@ -34,6 +34,7 @@ public/                 site (servi tel quel)
       reco.js           propositions
       journal.js        mes réflexions
       stats.js          profil et statistiques
+      reader-profile.js profil de lecteur et de spectateur (règles)
       preferences.js    ton des encouragements et du coach
       cheer.js          messages d'encouragement
       accounts.js       comptes

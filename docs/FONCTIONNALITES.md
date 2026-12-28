@@ -34,11 +34,11 @@ Google Books complète les autres catalogues quand la clé `GOOGLE_BOOKS_API_KEY
 
 **Films sans synopsis ou sans affiche** : à l'ouverture de la fiche, à l'ajout et à l'import photo, l'app prend le synopsis anglais de TMDb et le traduit (mention ajoutée), et une affiche d'une autre langue. Rien n'est inventé : sans synopsis chez TMDb, le champ reste vide.
 
-**Fin d'une œuvre** : un bandeau propose une note en un toucher, trois amorces pour le coach et, pour une série, d'y aller. Le message suit la date de fin (à chaud, quelques jours, des mois, des années, date inconnue), et le coach en tient compte. Pendant qu'il répond, « Je réfléchis » s'affiche.
+**Fin d'une œuvre** : un bandeau dans la page propose une note en un toucher, trois amorces pour le coach et, pour une série, d'y aller. Le message suit la date de fin (à chaud, quelques jours, des mois, des années, date inconnue), et le coach en tient compte. Pendant qu'il répond, « Je réfléchis » s'affiche.
 
-**Actions dans la discussion** : « Garder dans mes réflexions » sous tes messages (jamais le texte du coach), « À découvrir » quand le coach propose une œuvre, ajoutée seulement si un catalogue la connaît. En cours de lecture, le coach cherche à redonner envie sans rien révéler.
+**Actions dans la discussion** : « Garder dans mes réflexions » sous tes messages (le texte du coach n'entre dans les réflexions que par une synthèse), « À découvrir » quand le coach propose une œuvre, ajoutée seulement si un catalogue la connaît. En cours de lecture, le coach cherche à redonner envie sans rien révéler.
 
-**Reprise et liens** : « Où j'en étais ? » rappelle le fil à partir des notes et des échanges ; le coach peut relier ce qu'on dit à des notes sur d'autres œuvres (« Faire le lien »). Une réponse coupée est redemandée une fois ; « Relancer » refait la dernière.
+**Reprise et liens** : « Où j'en étais ? » rappelle le fil à partir des notes et des échanges ; le coach peut relier ce qu'on dit à des notes sur d'autres œuvres (« Relier à mes autres œuvres »). Une réponse coupée est redemandée une fois ; « Relancer » refait la dernière.
 
 **Données envoyées à Google (Gemini)** : messages du coach, réflexions et photos. L'app rappelle de ne jamais y mettre de données personnelles.
 
@@ -48,7 +48,7 @@ Google Books complète les autres catalogues quand la clé `GOOGLE_BOOKS_API_KEY
 
 **Conclure** : quand l'échange a porté ses fruits (ou via « Synthétiser »), une synthèse fidèle disant qui a dit quoi est proposée, corrigeable, puis enregistrée dans les réflexions ; la discussion est alors effacée. Il tient compte de l'heure et ne propose un objectif de lecture que de temps en temps.
 
-**Encouragements** : un message animé en haut de l'écran au début d'une œuvre, à la reprise, aux caps franchis et à la fin. Sans chiffres.
+**Encouragements** : un message animé en haut de l'écran au début d'une œuvre, à la reprise après deux semaines, au quart, à la moitié, vers la fin, après une grosse avancée (100 pages) et à la fin. Sans chiffres ; il disparaît seul, et la fiche se ferme pour le laisser voir.
 
 **Profil** : un onglet « Bilan » (années, statistiques) et un onglet « Réglages » (préférences, comptes, mes données).
 

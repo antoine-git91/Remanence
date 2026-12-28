@@ -11,19 +11,28 @@ public/                 site (servi tel quel)
     dom.js              éléments de la page partagés
     api.js              appels au worker
     ui.js               messages à l'écran
+    pages.js            profil et rappels en pages, retour
+    icons.js            icônes (symboles SVG de index.html)
     utils.js            formats et petites fonctions
     library.js          chargement, navigation, grille
     features/
       form.js           ajout et modification
-      search.js         recherche TMDb et Open Library
+      search.js         recherche dans les catalogues
+      cover-scan.js     livre introuvable : photo de couverture ou de 4e
+      film-extra.js     synopsis et affiche manquants d'un film
+      shop.js           liens d'achat, de location et de streaming
       photo.js          ajout par photo
       enrich.js         complète une œuvre détectée
       detail.js         fiche et onglets
       reflections.js    réflexions
-      coach.js          coach
+      coach.js          consigne, discussion et synthèse du coach
+      coach-actions.js  boutons dans la discussion
       reco.js           propositions
       journal.js        journal
       stats.js          stats et profil
+      preferences.js    ton des encouragements et du coach
+      cheer.js          messages d'encouragement
+      accounts.js       comptes
       reminders.js      rappels et abonnement aux relances
       home.js           onglet « En cours » vide
       filters.js        filtres des « Terminés »
@@ -38,6 +47,8 @@ public/                 site (servi tel quel)
 src/                    worker
   index.js              aiguillage
   auth.js               mot de passe
+  users.js              comptes, appartenance, tables ajoutées
+  googlebooks.js        catalogue Google Books
   book-genre.js         genres des livres
   bnf.js                catalogue et couvertures de la BnF
   relances.js           relance du coach (cron du soir)
@@ -49,20 +60,22 @@ src/                    worker
 ## Ajouter une fonctionnalité
 Créer un module dans `public/js/features/`, puis l'importer dans `main.js`. L'état modifiable passe par `state`.
 
+## Tests
+`python3 tests/lancer.py` avant chaque fusion (voir [tests/README.md](../tests/README.md)). Les comportements à préserver sont dans [REGLES.md](REGLES.md).
+
+Quand un comportement change : mettre à jour FONCTIONNALITES.md, REGLES.md et le test concerné dans la même demande de fusion.
+
 ## Réglages Cloudflare
-- Secrets (**Settings → Variables and Secrets**) : `APP_PASSWORD`, `TMDB_API_KEY`, `GEMINI_API_KEY`.
+- Secrets (**Settings → Variables and Secrets**) : `APP_PASSWORD`, `TMDB_API_KEY`, `GEMINI_API_KEY`, `GOOGLE_BOOKS_API_KEY` (facultatif).
 - Variable facultative `GEMINI_MODEL` pour changer de modèle.
 - Base D1 liée sous le nom `DB`.
 
 Sans `APP_PASSWORD`, le site reste fermé.
 
 ## Base de données
-Tables `works`, `reflections`, `coach_messages` et `dismissed`. Seule `dismissed` est créée par le code. Le schéma des trois autres n'est pas encore dans le dépôt.
+`works`, `reflections` et `coach_messages` existaient avant le dépôt : leur schéma n'y est pas. Les champs ajoutés au fil du temps (genre, note, édition, ISBN, série) sont dans `works.data_json`.
 
-Les champs ajoutés au fil du temps (genre, note, édition, ISBN) sont dans `works.data_json`.
+Tables créées par le code au premier usage (`src/users.js`) : `users`, `owners` (œuvre → compte), `user_dismissed`, `push_owners`, `user_settings`, `dismissed`. Une œuvre sans ligne dans `owners` est au propriétaire. Toute route de données vérifie l'appartenance.
 
 ## Mise en ligne
 Chaque fusion dans `main` est déployée par Cloudflare.
-
-## Comptes
-`src/users.js` : tables `users`, `owners` (œuvre → compte), `user_dismissed`, `push_owners`, créées au premier usage. Les tables d'origine ne changent pas : une œuvre sans ligne dans `owners` est au propriétaire. Toute route de données vérifie l'appartenance.

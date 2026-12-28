@@ -93,7 +93,7 @@ Le texte de l'œuvre est titré « Résumé » (livre) ou « Synopsis » (film).
 Sur une œuvre à découvrir, une proposition, une œuvre d'un auteur ou un volet manquant : liens de recherche (librairies indépendantes et Amazon, Momox Shop et Rakuten), sans prix ni affiliation. Pour un film, les offres de streaming, location et achat en France (TMDb, données JustWatch).
 
 ## Connexion
-Une page de connexion demande l'identifiant et le mot de passe ; la session dure 30 jours sur l'appareil. « Se déconnecter » (Mon profil, « Cet appareil ») ferme la session et coupe les notifications de cet appareil. Après 8 essais ratés, l'adresse doit attendre 15 minutes.
+Une page de connexion demande l'identifiant et le mot de passe ; la session dure 30 jours sur l'appareil. « Se déconnecter » (icône à droite de l'en-tête, avec confirmation, ou Mon profil, « Cet appareil ») ferme la session et coupe les notifications de cet appareil. Après 8 essais ratés, l'adresse doit attendre 15 minutes.
 
 ## Comptes
 Le propriétaire (mot de passe du secret `APP_PASSWORD`) crée des comptes dans Mon profil → Comptes ; le mot de passe généré n'est affiché qu'une fois. Chaque compte a sa bibliothèque, ses réflexions, ses discussions, ses refus, sa sauvegarde et ses notifications. Supprimer un compte efface ses données. Les clés TMDb et Gemini sont partagées.

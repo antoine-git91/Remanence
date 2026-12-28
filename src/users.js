@@ -6,6 +6,7 @@ const SCHEMA = [
   "CREATE TABLE IF NOT EXISTS owners (work_id TEXT PRIMARY KEY, user_id TEXT NOT NULL)",
   "CREATE TABLE IF NOT EXISTS user_dismissed (user_id TEXT NOT NULL, universe TEXT NOT NULL, title TEXT NOT NULL, PRIMARY KEY (user_id, universe, title))",
   "CREATE TABLE IF NOT EXISTS push_owners (endpoint TEXT PRIMARY KEY, user_id TEXT NOT NULL)",
+  "CREATE TABLE IF NOT EXISTS user_settings (user_id TEXT NOT NULL, key TEXT NOT NULL, value TEXT NOT NULL, PRIMARY KEY (user_id, key))",
   "CREATE TABLE IF NOT EXISTS dismissed (universe TEXT NOT NULL, title TEXT NOT NULL, PRIMARY KEY (universe, title))",
 ];
 

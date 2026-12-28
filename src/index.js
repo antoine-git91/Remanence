@@ -11,6 +11,7 @@ import { dismissed } from "./routes/dismissed.js";
 import { gemini } from "./routes/gemini.js";
 import { push } from "./routes/push.js";
 import { reflections } from "./routes/reflections.js";
+import { settings } from "./routes/settings.js";
 import { tmdb } from "./routes/tmdb.js";
 import { completeWork, works } from "./routes/works.js";
 
@@ -20,6 +21,7 @@ const DATA_ROUTES = {
   "/api/reflections": reflections,
   "/api/coach": coach,
   "/api/dismissed": dismissed,
+  "/api/settings": settings,
 };
 
 export default {

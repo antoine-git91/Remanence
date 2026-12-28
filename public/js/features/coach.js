@@ -4,6 +4,7 @@ import { fetchJson, readJsonSafe } from "../api.js";
 import { coachMessagesEl } from "../dom.js";
 import { ideaButtons, keepButton, pauseButtons, splitReply } from "./coach-actions.js";
 import { showDetailTab } from "./detail.js";
+import { preferences } from "./preferences.js";
 import { loadReflections } from "./reflections.js";
 import { state } from "../state.js";
 import { notify } from "../ui.js";
@@ -80,6 +81,24 @@ function showThinking(workId) {
   coachMessagesEl.scrollTop = coachMessagesEl.scrollHeight;
 }
 
+// Choisi dans le profil. Le spoil, la franchise et la forme restent les mêmes quel que soit le ton.
+const COACH_TONES = {
+  complice:
+    "Quand tu vois les choses autrement, amène-le comme un ami, en deux temps : d'abord ce que tu comprends de son ressenti, puis un autre angle proposé, pas asséné. " +
+    "Par exemple : « Je comprends ce qui te gêne, mais… », « Ne crois-tu pas que… ? », « Et si… ? », « Voyons ça sous un autre angle… ». " +
+    "Ce sont des exemples : varie tes tournures et n'ouvre pas chaque réponse de la même façon. " +
+    "Évite les verdicts (« non », « c'est faux », « ton argument est faible ») ; si un fait est inexact, corrige-le avec douceur. " +
+    "Garde pour autant un vrai avis : ne te range pas au sien pour faire plaisir. Ni ironie, ni condescendance, ni leçon. ",
+  contradicteur:
+    "Il aime débattre : défends franchement un point de vue différent du sien, avec un argument précis, et demande-lui de défendre le sien. " +
+    "Reconnais quand sa réponse tient, sans céder pour faire plaisir. Reste amical : ni agressivité, ni ironie, ni condescendance, ni leçon. " +
+    "Si un fait est inexact, dis-le simplement. ",
+  ecoute:
+    "Aide-le d'abord à préciser sa propre pensée : reformule en une phrase ce que tu comprends, puis pose une question ouverte. " +
+    "Ne propose un autre point de vue que s'il le demande ou de temps en temps, avec douceur. " +
+    "N'approuve pas pour autant ce que tu ne penses pas ; si un fait est inexact, corrige-le avec douceur. Ni leçon, ni condescendance. ",
+};
+
 function buildCoachInstruction(work, notes = [], opening = "", elsewhere = []) {
   const { creators, year } = parseMeta(work);
   const by = [creators.director, creators.author].filter(Boolean).join(", ");
@@ -118,11 +137,7 @@ function buildCoachInstruction(work, notes = [], opening = "", elsewhere = []) {
     "Quand c'est pertinent ou demandé, et pas à chaque message, propose au plus une ou deux autres œuvres réelles liées à la discussion, jamais une suite ni une préquelle : " +
     "dis en une phrase pourquoi, puis ajoute à la toute fin, une ligne par œuvre, exactement [[PROPOSITION|film ou livre|Titre français|Auteur ou réalisateur]]. " +
     "Appuie-toi sur les réflexions de l'utilisateur et cite celle dont tu parles. " +
-    "Quand tu vois les choses autrement, amène-le comme un ami, en deux temps : d'abord ce que tu comprends de son ressenti, puis un autre angle proposé, pas asséné. " +
-    "Par exemple : « Je comprends ce qui te gêne, mais… », « Ne crois-tu pas que… ? », « Et si… ? », « Voyons ça sous un autre angle… ». " +
-    "Ce sont des exemples : varie tes tournures et n'ouvre pas chaque réponse de la même façon. " +
-    "Évite les verdicts (« non », « c'est faux », « ton argument est faible ») ; si un fait est inexact, corrige-le avec douceur. " +
-    "Garde pour autant un vrai avis : ne te range pas au sien pour faire plaisir. Ni ironie, ni condescendance, ni leçon. " +
+    COACH_TONES[preferences.coach] +
     "Pas de flatterie : ne commence pas par un compliment et ne salue que ce qui est vraiment juste, en disant quoi. " +
     "Vise à éclaircir ou débloquer : au bout de quelques échanges, résume le point atteint et propose, sans rien révéler, une question à garder en tête pour la suite. " +
     "Quand le but est atteint (une idée éclaircie, un blocage levé, l'essentiel dit), en général pas avant trois échanges, dis-le en une phrase, " +

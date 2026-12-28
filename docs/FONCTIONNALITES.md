@@ -48,7 +48,11 @@ Google Books complète les autres catalogues quand la clé `GOOGLE_BOOKS_API_KEY
 
 **Conclure** : quand l'échange a porté ses fruits (ou via « Synthétiser »), une synthèse fidèle disant qui a dit quoi est proposée, corrigeable, puis enregistrée dans les réflexions ; la discussion est alors effacée. Il tient compte de l'heure et ne propose un objectif de lecture que de temps en temps.
 
-**Encouragements** : un message animé quand une œuvre commence ou que la progression avance (il disparaît seul), et un dessin animé en tête de l'invitation quand elle est terminée. Les mots suivent le contexte : saga, longueur, cap franchi.
+**Encouragements** : un message animé en haut de l'écran au début d'une œuvre, à la reprise, aux caps franchis et à la fin. Sans chiffres.
+
+**Profil** : un onglet « Bilan » (années, statistiques) et un onglet « Réglages » (préférences, comptes, mes données).
+
+**Préférences** : ton des encouragements (sobre, motivant, aucun) et ton du coach (complice, contradicteur, à l'écoute), enregistrés sur le compte.
 
 **En secours**, pour un livre introuvable : photographier la couverture et/ou la 4ᵉ de couverture. L'IA relève titre, auteur, éditeur et ISBN, et résume la 4ᵉ sans spoil ; la photo de couverture sert d'image s'il n'y en a pas. La fiche est à relire avant d'enregistrer.
 

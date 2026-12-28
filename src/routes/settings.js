@@ -1,0 +1,26 @@
+// Préférences du compte : ton des encouragements et ton du coach. La première valeur est celle par défaut.
+const CHOICES = {
+  cheer: ["sobre", "motivant", "aucun"],
+  coach: ["complice", "contradicteur", "ecoute"],
+};
+
+// Renvoie undefined si la méthode n'est pas prise en charge.
+export async function settings(request, env, url, user) {
+  if (request.method === "GET") {
+    const { results } = await env.DB.prepare("SELECT key, value FROM user_settings WHERE user_id = ?").bind(user.id).all();
+    const saved = Object.fromEntries(results.map((r) => [r.key, r.value]));
+    return Response.json(Object.fromEntries(Object.entries(CHOICES).map(([key, values]) => [key, values.includes(saved[key]) ? saved[key] : values[0]])));
+  }
+  if (request.method === "POST") {
+    const { key, value } = await request.json();
+    if (!Object.hasOwn(CHOICES, key) || !CHOICES[key].includes(value)) {
+      return Response.json({ error: "Préférence inconnue" }, { status: 400 });
+    }
+    await env.DB.prepare(
+      "INSERT INTO user_settings (user_id, key, value) VALUES (?, ?, ?) ON CONFLICT(user_id, key) DO UPDATE SET value=excluded.value"
+    )
+      .bind(user.id, key, value)
+      .run();
+    return Response.json({ ok: true });
+  }
+}

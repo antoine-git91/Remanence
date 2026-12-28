@@ -85,6 +85,7 @@ fetchJson("/api/me")
 
 export function renderAccounts(container) {
   const section = document.createElement("section");
+  section.className = "settings-card";
   container.appendChild(section);
   fill(section).catch(() => section.remove());
 }

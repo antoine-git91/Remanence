@@ -1,4 +1,4 @@
-# Le bouton grisé sous 10 œuvres commentées, la génération, la mise à jour et la désactivation.
+# Aucun bouton sous 10 œuvres commentées, la génération, la mise à jour et la désactivation.
 import json,mimetypes
 from playwright.sync_api import sync_playwright
 root=RACINE
@@ -26,10 +26,10 @@ with sync_playwright() as pw:
     pg.route('https://x.test/**',handle); pg.goto('https://x.test/'); pg.wait_for_timeout(600)
     hauts=pg.eval_on_selector_all('.subtabs__btn','l=>[...new Set(l.map(e=>e.offsetTop))].length'); assert hauts==1
     assert pg.evaluate("(()=>{const l=[...document.querySelectorAll('.subtabs__btn')];return l.at(-1).getBoundingClientRect().right<=360})()"), 'sous-onglet coupé'
-    pg.click('#btn-profile'); pg.wait_for_selector('.persona [data-write]')
-    assert pg.is_disabled('.persona [data-write]') and '9 œuvres commentées sur 10' in pg.inner_text('.persona')
+    pg.click('#btn-profile'); pg.wait_for_selector('.persona progress')
+    assert pg.locator('.persona [data-write]').count()==0 and '9 œuvres commentées sur 10' in pg.inner_text('.persona')
     notes.append(dict(notes[0],id='n9',work_id='9'))
-    pg.click('#btn-page-back'); pg.click('#btn-profile'); pg.wait_for_selector('.persona [data-write]:not([disabled])')
+    pg.click('#btn-page-back'); pg.click('#btn-profile'); pg.wait_for_selector('.persona [data-write]')
     pg.click('.persona [data-write]'); pg.wait_for_selector('.persona [data-off]')
     assert stored['done']==10 and len(envois)==1 and pg.locator('.persona [data-write]').count()==0
     pg.screenshot(path=SORTIE+'profil-personnalise.png')

@@ -142,7 +142,8 @@ export function renderProfile() {
   }
   const again = Object.assign(document.createElement("button"), { type: "button", id: "btn-recap", className: "btn", textContent: "Revoir mon bilan de la période" });
   again.addEventListener("click", showRecap);
-  panels.bilan.append(personaCard(), seg, body, again);
+  const numbers = Object.assign(document.createElement("div"), { className: "bilan__head", innerHTML: '<h3>Mes chiffres</h3><p class="muted">Calculés par l\'appli, sans IA.</p>' });
+  panels.bilan.append(numbers, seg, body, again);
   pick(shownUniverse);
   renderPreferences(panels.reglages);
   renderAccounts(panels.reglages);
@@ -162,6 +163,6 @@ export function renderProfile() {
     button.addEventListener("click", () => show(name));
     tabs.append(button);
   }
-  title.after(accountBar(), tabs, panels.bilan, panels.reglages);
+  title.after(accountBar(), personaCard(), tabs, panels.bilan, panels.reglages);
   show(profileTab);
 }

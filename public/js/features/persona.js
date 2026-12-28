@@ -30,14 +30,16 @@ async function fill(box) {
   const missing = `<progress max="${PERSONA_MIN}" value="${count}"></progress>
     <p class="muted">${count} œuvre${count > 1 ? "s" : ""} commentée${count > 1 ? "s" : ""} sur ${PERSONA_MIN} : terminée${count > 1 ? "s" : ""}, avec une impression d'au moins quelques phrases.</p>`;
 
-  box.innerHTML = `<p class="type__label">Mon profil Rémanence</p>${
+  box.innerHTML = `<h3>Mon profil Rémanence</h3><p class="muted">Tes goûts, films et livres réunis, racontés par l'IA.</p>${
     exists
       ? `<p class="type__title">${escapeHtml(stored.title)}</p><p>${escapeHtml(stored.text)}</p>
          <p class="muted">Rédigé par l'IA le ${escapeHtml(formatDate(`${stored.date} 12:00:00`))}.</p>
          <div class="persona__actions">${stale ? '<button type="button" class="btn btn--ai" data-write>Mettre à jour</button>' : ""}
          <button type="button" class="btn btn--ghost" data-off>Désactiver</button></div>`
-      : `${ready ? "" : missing}<button type="button" class="btn btn--ai" data-write${ready ? "" : " disabled"}>Connaître mon profil personnalisé</button>
-         <p class="muted">Tes impressions sans cadenas sont alors envoyées à l'IA de Google.</p>`
+      : ready
+        ? `<button type="button" class="btn btn--ai" data-write>Connaître mon profil personnalisé</button>
+           <p class="muted">Tes impressions sans cadenas sont alors envoyées à l'IA de Google.</p>`
+        : missing
   }`;
 
   const button = box.querySelector("[data-write]");

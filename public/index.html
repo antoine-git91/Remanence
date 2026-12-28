@@ -46,15 +46,10 @@
         </svg>
       </h1>
       <div class="row">
-        <div class="menu">
-          <button id="btn-photo" class="btn btn--icon" type="button" aria-label="Ajouter par photo" aria-haspopup="dialog"><svg class="ico" aria-hidden="true"><use href="#i-camera"></use></svg></button>
-          <input id="photo-camera-input" type="file" accept="image/*" capture="environment" hidden />
-          <input id="photo-upload-input" type="file" accept="image/*" hidden />
-        </div>
         <button id="btn-notifications" class="btn btn--icon" type="button" aria-label="Rappels">
           <svg class="ico" aria-hidden="true"><use href="#i-bell"></use></svg> <span id="notif-badge" class="badge">0</span>
         </button>
-        <button id="btn-profile" class="btn btn--icon" type="button" aria-label="Profil" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-user"></use></svg></button>
+        <button id="btn-profile" class="btn btn--icon profile-btn" type="button" aria-label="Profil" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-user"></use></svg><span id="profile-name" class="profile-btn__name hidden"></span></button>
       </div>
     </div>
     <nav class="tabs" aria-label="Univers">
@@ -112,7 +107,6 @@
         <button class="subtabs__btn" data-view="stats" type="button">Stats</button>
       </nav>
       <div class="toolbar__actions">
-        <button id="btn-open-add" class="btn btn--primary" type="button">+ Ajouter</button>
         <button id="btn-reco" class="btn hidden" type="button"><svg class="ico ico--lead" aria-hidden="true"><use href="#i-sparkle"></use></svg> Me proposer</button>
         <button id="btn-find-series" class="btn hidden" type="button"><svg class="ico ico--lead" aria-hidden="true"><use href="#i-books"></use></svg> Repérer les séries</button>
       </div>
@@ -182,9 +176,17 @@
     <div class="modal__body stack">
       <form id="form-search" class="stack">
         <div class="field">
-          <label id="search-q-label" for="search-q">Titre</label>
-          <input id="search-q" type="search" />
+          <label id="search-q-label" class="sr-only" for="search-q">Titre</label>
+          <div class="searchline">
+            <input id="search-q" type="search" enterkeyhint="search" />
+            <button id="btn-search" class="btn btn--primary" type="submit" aria-label="Chercher"><svg class="ico" aria-hidden="true"><use href="#i-search"></use></svg></button>
+          </div>
+          <label id="btn-scan" class="btn hidden" data-search="livre" for="scan-input"><svg class="ico ico--lead" aria-hidden="true"><use href="#i-camera"></use></svg> Scanner le code-barres</label>
+          <input id="scan-input" type="file" accept="image/*" capture="environment" hidden />
+
         </div>
+        <details id="search-more" class="more">
+          <summary>Plus de critères</summary>
         <div class="field" data-search="film">
           <label for="search-director">Réalisateur</label>
           <input id="search-director" type="search" placeholder="Ex : Denis Villeneuve" />
@@ -208,15 +210,18 @@
         <div class="field" data-search="livre">
           <label for="search-isbn">ISBN / code-barres</label>
           <input id="search-isbn" type="search" inputmode="numeric" placeholder="978..." />
-          <label id="btn-scan" class="btn hidden" for="scan-input"><svg class="ico ico--lead" aria-hidden="true"><use href="#i-camera"></use></svg> Scanner le code-barres</label>
-          <input id="scan-input" type="file" accept="image/*" capture="environment" hidden />
         </div>
-        <button id="btn-search" class="btn btn--primary" type="submit">Chercher</button>
+        </details>
       </form>
+      <div id="add-choices" class="add-choices hidden">
+        <button id="btn-add-photo" class="btn" type="button"><svg class="ico" aria-hidden="true"><use href="#i-camera"></use></svg> Photo ou image</button>
+        <button id="btn-add-manual" class="btn" type="button"><svg class="ico" aria-hidden="true"><use href="#i-pencil"></use></svg> Saisir à la main</button>
+      </div>
+      <p id="add-hint" class="muted hidden">Une photo peut contenir plusieurs œuvres : elles sont ajoutées ensemble.</p>
       <p id="search-notice" class="muted" role="status"></p>
       <ul id="search-results" class="search-results" aria-live="polite"></ul>
       <p id="search-google" class="muted hidden">Powered by Google</p>
-      <section class="rescue stack" data-search="livre" aria-label="Lire mon exemplaire">
+      <section id="rescue" class="rescue stack" data-search="livre" aria-label="Lire mon exemplaire">
         <p><strong>Introuvable ?</strong> <span class="muted">Photographie ton exemplaire.</span></p>
         <div class="row">
           <label class="btn" for="rescue-front"><svg class="ico ico--lead" aria-hidden="true"><use href="#i-camera"></use></svg> Couverture</label>
@@ -230,6 +235,11 @@
       </section>
     </div>
   </dialog>
+
+  <!-- Ajout : bouton flottant, à portée du pouce -->
+  <button id="btn-open-add" class="fab" type="button" aria-label="Ajouter un film"><svg class="ico" aria-hidden="true"><use href="#i-plus"></use></svg></button>
+  <input id="photo-camera-input" type="file" accept="image/*" capture="environment" hidden />
+  <input id="photo-upload-input" type="file" accept="image/*" hidden />
 
   <!-- Liens d'achat et de location -->
   <dialog id="modal-shop" class="modal">
@@ -343,6 +353,7 @@
   <!-- Modale : Ajouter / Modifier une œuvre -->
   <dialog id="modal-add" class="modal">
     <form method="dialog" class="modal__header">
+      <button id="btn-add-back" class="btn btn--ghost hidden" type="button" aria-label="Retour à la recherche"><svg class="ico" aria-hidden="true"><use href="#i-back"></use></svg></button>
       <h2 id="modal-add-title" class="modal__title">Ajouter une œuvre</h2>
       <button class="btn btn--ghost" value="cancel" aria-label="Fermer"><svg class="ico" aria-hidden="true"><use href="#i-close"></use></svg></button>
     </form>
@@ -364,11 +375,69 @@
         <input type="hidden" id="work-tmdb-url" />
         <input type="hidden" id="work-poster-url" />
 
+        <div id="add-preview" class="add-preview hidden">
+          <img id="add-preview-img" alt="" />
+          <button id="add-preview-nocover" class="btn add-preview__nocover" type="button" aria-label="Ajouter une image"><svg class="ico" aria-hidden="true"><use href="#i-image"></use></svg></button>
+          <div><strong id="add-preview-title"></strong><span id="add-preview-by" class="muted"></span><span id="add-preview-meta" class="muted"></span></div>
+        </div>
+        <p id="cover-note" class="muted hidden" role="status"></p>
+        <div id="work-identity">
         <div class="field">
           <label for="work-title">Titre</label>
           <input id="work-title" type="text" required />
         </div>
 
+        <div class="row">
+          <div class="field" data-only="film">
+            <label for="creator-director">Réalisateur</label>
+            <input id="creator-director" type="text" />
+          </div>
+          <div class="field" data-only="livre">
+            <label for="creator-author">Auteur</label>
+            <input id="creator-author" type="text" />
+          </div>
+        </div>
+
+        </div>
+        <div class="field">
+          <span id="status-label" class="field__label">Où en es-tu ?</span>
+          <div class="segmented" role="group" aria-labelledby="status-label"><button type="button" class="btn" data-status-pick="a_voir" aria-pressed="false">À découvrir</button><button type="button" class="btn" data-status-pick="en_cours" aria-pressed="false">En cours</button><button type="button" class="btn" data-status-pick="termine" aria-pressed="false">Terminé</button></div>
+          <select id="work-status" class="hidden">
+            <option value="en_cours">En cours</option>
+            <option value="a_voir">À découvrir</option>
+            <option value="termine">Terminé</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <span id="rating-label" class="field__label">Ta note</span>
+          <div class="starpick" role="group" aria-labelledby="rating-label"><button type="button" data-star="1" aria-label="1 sur 5"><svg class="ico" aria-hidden="true"><use href="#i-star"></use></svg></button><button type="button" data-star="2" aria-label="2 sur 5"><svg class="ico" aria-hidden="true"><use href="#i-star"></use></svg></button><button type="button" data-star="3" aria-label="3 sur 5"><svg class="ico" aria-hidden="true"><use href="#i-star"></use></svg></button><button type="button" data-star="4" aria-label="4 sur 5"><svg class="ico" aria-hidden="true"><use href="#i-star"></use></svg></button><button type="button" data-star="5" aria-label="5 sur 5"><svg class="ico" aria-hidden="true"><use href="#i-star"></use></svg></button></div>
+          <select id="work-rating" class="hidden">
+            <option value="0">Pas encore noté</option>
+            <option value="1">★</option>
+            <option value="2">★★</option>
+            <option value="3">★★★</option>
+            <option value="4">★★★★</option>
+            <option value="5">★★★★★</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="work-finished">Terminé le</label>
+          <input id="work-finished" type="date" />
+        </div>
+
+        <div class="field">
+          <label for="work-reflection">Ta réflexion (facultatif)</label>
+          <textarea id="work-reflection" rows="3" placeholder="Ce qui te reste : une idée, une scène, une gêne…"></textarea>
+        </div>
+
+          <div class="field" id="progress-field">
+            <label for="work-progress">Progression</label>
+            <input id="work-progress" type="number" min="0" value="0" />
+          </div>
+        <details id="work-more" class="more">
+          <summary>Plus de détails <span class="muted">série, édition, image…</span></summary>
         <div class="row">
           <div class="field">
             <label for="work-year">Année</label>
@@ -411,7 +480,6 @@
           <label for="work-cover">Couverture (ta propre photo)</label>
           <img id="cover-preview" class="cover-preview hidden" alt="Aperçu de la couverture" />
           <input id="work-cover" type="file" accept="image/*" />
-          <p id="cover-note" class="muted hidden" role="status"></p>
           <button id="btn-paste-cover" class="btn hidden" type="button"><svg class="ico ico--lead" aria-hidden="true"><use href="#i-clipboard"></use></svg> Coller la couverture</button>
           <button id="btn-use-cover" class="btn hidden" type="button">Utiliser la couverture trouvée</button>
           <input id="work-cover-url" type="url" placeholder="Ou colle l'adresse d'une image (https://…)" aria-label="Adresse d'une image" />
@@ -423,17 +491,6 @@
           <div class="field">
             <label for="work-genre">Genre</label>
             <input id="work-genre" type="text" placeholder="Rempli par la recherche, modifiable" />
-          </div>
-        </div>
-
-        <div class="row">
-          <div class="field" data-only="film">
-            <label for="creator-director">Réalisateur</label>
-            <input id="creator-director" type="text" />
-          </div>
-          <div class="field" data-only="livre">
-            <label for="creator-author">Auteur</label>
-            <input id="creator-author" type="text" />
           </div>
         </div>
 
@@ -454,57 +511,20 @@
         </div>
 
         <div class="field">
-          <label for="work-status">Statut</label>
-          <select id="work-status">
-            <option value="en_cours">En cours</option>
-            <option value="a_voir">À découvrir</option>
-            <option value="termine">Terminé</option>
-          </select>
-        </div>
-
-        <div class="field">
-          <label for="work-rating">Note</label>
-          <select id="work-rating">
-            <option value="0">Pas encore noté</option>
-            <option value="1">★</option>
-            <option value="2">★★</option>
-            <option value="3">★★★</option>
-            <option value="4">★★★★</option>
-            <option value="5">★★★★★</option>
-          </select>
-        </div>
-
-        <div class="field">
-          <label for="work-finished">Terminé le</label>
-          <input id="work-finished" type="date" />
-        </div>
-
-        <div class="field">
-          <label for="work-reflection">Ta réflexion (facultatif)</label>
-          <textarea id="work-reflection" rows="3" placeholder="Ce qui te reste : une idée, une scène, une gêne…"></textarea>
-        </div>
-
-        <div class="row">
-          <div class="field">
-            <label for="work-progress">Progression</label>
-            <input id="work-progress" type="number" min="0" value="0" />
-          </div>
-          <div class="field">
-            <label for="work-total">Nombre de pages</label>
-            <input id="work-total" type="number" min="0" value="0" />
-          </div>
-        </div>
-
-        <div class="field">
           <label for="work-synopsis">Synopsis / Cadrage</label>
           <textarea id="work-synopsis" rows="3" placeholder="Résumé court ou contexte de lecture/visionnage..."></textarea>
         </div>
 
-        <div class="row form-actions">
+          <div class="field">
+            <label for="work-total">Nombre de pages</label>
+            <input id="work-total" type="number" min="0" value="0" />
+          </div>
+        </details>
+        <button id="btn-delete-work" class="btn btn--danger hidden" type="button">Supprimer</button>
+        <div class="row form-actions form-actions--sticky">
           <button id="btn-cancel-edit" class="btn" type="button">Annuler</button>
           <button class="btn btn--primary" type="submit">Valider</button>
         </div>
-        <button id="btn-delete-work" class="btn btn--danger hidden" type="button">Supprimer</button>
       </form>
     </div>
   </dialog>

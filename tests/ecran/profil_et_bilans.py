@@ -23,7 +23,7 @@ with sync_playwright() as pw:
     pg.click('.card'); hs=[]
     for t in ('fiche','reflexions','coach'): pg.click(f'[data-tab={t}]'); hs.append(pg.locator('#modal-detail').bounding_box()['height'])
     print('hauteurs',hs); pg.keyboard.press('Escape')
-    pg.click('#btn-photo'); print('modale photo',vis('#modal-photo'),pg.locator('#btn-photo-camera').bounding_box()['height']); pg.screenshot(path=SORTIE+'photo.png')
+    pg.click('#btn-open-add'); pg.click('#btn-add-photo'); print('modale photo',vis('#modal-photo'),pg.locator('#btn-photo-camera').bounding_box()['height']); pg.screenshot(path=SORTIE+'photo.png')
     with pg.expect_file_chooser(): pg.click('#btn-photo-upload')
     print('fermée après choix',not vis('#modal-photo'))
     pg.click('#btn-notifications'); print('rappels: onglets',vis('.tabs'),'barre',vis('#toolbar'),'grille',vis('#works-grid'),'retour',vis('#btn-page-back'))

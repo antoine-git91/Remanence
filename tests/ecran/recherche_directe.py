@@ -24,7 +24,7 @@ with sync_playwright() as pw:
     t=lambda:pg.wait_for_timeout(600); v=pg.is_visible
     pg.click('[data-universe=livre]'); pg.click('[data-view=en_cours]'); t(); pg.click('text=Rechercher un livre'); t(); print('recherche directe',v('#modal-search'),pg.inner_text('#search-title')); pg.click('#modal-search [value=cancel]'); t(); print('fermée: plus de fenêtre',not v('dialog[open]'))
     pg.click('text=Rechercher un livre'); t(); pg.fill('#search-q','Germinal'); pg.click('#btn-search'); t(); pg.click('#search-results li'); t(); print('choix → fiche',v('#modal-add'),pg.input_value('#work-title')); pg.click('#modal-add [value=cancel]'); t()
-    pg.click('#btn-open-add'); pg.click('#btn-open-search'); pg.keyboard.press('Escape'); t(); print('depuis ajout: ajout reste',v('#modal-add')); pg.keyboard.press('Escape'); t()
+    pg.click('#btn-open-add'); t(); pg.keyboard.press('Escape'); t(); print('depuis ajout: tout est fermé',not v('dialog[open]'))
     pg.click('[data-view=a_voir]'); pg.click('#btn-reco'); pg.wait_for_selector('.reco__item'); print(pg.inner_text('#reco-status'))
     for x in pg.locator('.reco__item p').all_inner_texts(): print(' ',x)
     pg.screenshot(path=SORTIE+'reco.png')

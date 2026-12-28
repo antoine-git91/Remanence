@@ -3,9 +3,11 @@
 ## Navigation
 - Deux onglets, **Films** et **Livres**, chacun avec sa couleur.
 - Sous-onglets : **En cours**, **À découvrir**, **Terminés**, **Journal**, **Stats**.
-- En haut : ajout par photo, rappels, profil.
+- En haut : rappels et profil (avec le nom du compte). En bas à droite, un bouton **+** pour ajouter un film ou un livre selon l'onglet ; il est absent du Journal, des Stats, du profil et des rappels.
 
 ## Ajouter une œuvre
+Le bouton **+** ouvre la recherche, avec à côté « Photo ou image » et « Saisir à la main ». Un résultat choisi ouvre une fiche courte : statut, puis note, date et réflexion si l'œuvre est terminée, ou page actuelle si elle est en cours. Le reste (série, édition, image…) est sous « Plus de détails ». En modification (✏️), tous les champs sont visibles.
+
 - **Recherche** : TMDb pour les films (réalisateur, durée, genres), Open Library pour les livres.
 - **Photo** : Gemini identifie les œuvres visibles. S'il y en a plusieurs, on choisit lesquelles ajouter et le statut de chacune (avec un raccourci « pour toutes »).
 - **ISBN** : retrouve une édition précise d'un livre.
@@ -26,7 +28,7 @@ La barre accepte un titre, un auteur, un ISBN ou un code-barres (lisible aussi p
 Un appui long (ou un clic droit) sur une carte active la sélection : cocher, « Tout cocher », changer le statut ou supprimer en une fois.
 
 ## Recherche à plusieurs critères
-Dans l'ajout, « 🔎 Rechercher » ouvre une fenêtre. Films : titre, réalisateur, acteur, année. Livres : titre ou mots-clés, auteur, édition, année, ISBN (avec scan). Avec une édition, la BnF et Google Books sont interrogés ; s'ils n'ont rien, d'autres éditions sont proposées et c'est dit.
+La fenêtre de recherche montre un champ ; les autres critères sont sous « Plus de critères ». Films : titre, réalisateur, acteur, année. Livres : titre, auteur ou mots-clés, édition, année, ISBN (avec scan). Avec une édition, la BnF et Google Books sont interrogés ; s'ils n'ont rien, d'autres éditions sont proposées et c'est dit.
 
 Google Books complète les autres catalogues quand la clé `GOOGLE_BOOKS_API_KEY` est configurée (secret Cloudflare) ; sans elle, il est ignoré.
 

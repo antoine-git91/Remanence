@@ -74,6 +74,17 @@ async function fill(section) {
   });
 }
 
+// Le prénom sur le bouton profil : on voit tout de suite dans quel compte on est.
+fetchJson("/api/me")
+  .then((me) => {
+    if (!me?.name) return;
+    const label = document.getElementById("profile-name");
+    label.textContent = me.name;
+    label.classList.remove("hidden");
+    document.getElementById("btn-profile").setAttribute("aria-label", `Profil de ${me.name}`);
+  })
+  .catch(() => {});
+
 export function renderAccounts(container) {
   const section = document.createElement("section");
   container.appendChild(section);

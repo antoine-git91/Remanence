@@ -25,7 +25,7 @@ with sync_playwright() as pw:
     pg.click('#finish-close'); finir('Ubik')
     assert not pg.is_visible('#finish-stars'), 'étoiles affichées malgré la note'
     # La note du formulaire apparaît dès qu'on choisit « Terminé ».
-    pg.click('#finish-close'); pg.click('[data-view=en_cours]'); pg.click('#btn-open-add')
-    pg.select_option('#work-status','a_voir'); assert not pg.is_visible('#work-rating')
-    pg.select_option('#work-status','termine'); assert pg.is_visible('#work-rating')
+    pg.click('#finish-close'); pg.click('[data-view=en_cours]'); pg.click('#btn-open-add'); pg.click('#btn-add-manual')
+    pg.click('[data-status-pick=a_voir]'); assert not pg.is_visible('.starpick')
+    pg.click('[data-status-pick=termine]'); assert pg.is_visible('.starpick')
     print('notes : vérifiées'); b.close()

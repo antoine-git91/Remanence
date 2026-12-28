@@ -10,4 +10,4 @@ def handle(route):
 with sync_playwright() as pw:
     b=pw.chromium.launch(); pg=b.new_page(viewport={'width':390,'height':760}); errs=[]
     pg.on('pageerror',lambda e:errs.append(str(e))); pg.route('https://x.test/**',handle); pg.goto('https://x.test/')
-    pg.click('[data-universe=livre]'); pg.click('#btn-open-add'); pg.click('#btn-open-search'); pg.fill('#search-isbn','978-2-487149-23-6'); pg.click('#btn-search'); pg.wait_for_timeout(600); print(pg.inner_text('#search-notice'),'|',pg.input_value('#work-isbn'),errs); b.close()
+    pg.click('[data-universe=livre]'); pg.click('#btn-open-add'); pg.click('#search-more summary'); pg.fill('#search-isbn','978-2-487149-23-6'); pg.click('#btn-search'); pg.wait_for_timeout(600); print(pg.inner_text('#search-notice'),'|',pg.input_value('#work-isbn'),errs); b.close()

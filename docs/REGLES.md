@@ -34,6 +34,8 @@ le vérifier : après une modification, lire leur sortie. « — » : rien ne la
 | À la fin d'une œuvre, les étoiles enregistrent la note et n'apparaissent pas si elle existe déjà | `ecran/notes` (vérifié) |
 | Les encouragements ne contiennent aucun chiffre | `ecran/preferences_et_encouragements` |
 | Ajouter se fait dans l'onglet ouvert | `ecran/bouton_ajouter` |
+| L'ajout commence par la recherche ; photo et saisie à la main sont à côté | `ecran/ajout` (vérifié) |
+| En ajout, la note n'est proposée que pour une œuvre terminée | `ecran/ajout` (vérifié) |
 | La suppression (œuvre, réflexion) demande confirmation | `ecran/selection_multiple` (œuvres) |
 | Aucune erreur JavaScript | tous les tests d'écran |
 

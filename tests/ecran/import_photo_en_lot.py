@@ -33,7 +33,7 @@ with sync_playwright() as pw:
     print('bandeau',pg.inner_text('#import-banner').replace('\n',' | ')); pg.screenshot(path=SORTIE+'done.png')
     pg.click('#import-action'); pg.wait_for_timeout(500); print('bandeau fermé',not pg.is_visible('#import-banner'))
     print('grille',pg.inner_text('#works-grid').replace('\n',' '))
-    pg.wait_for_timeout(4000); pg.click('#btn-open-add'); pg.click('#btn-open-search'); pg.fill('#search-q','9782221252055'); pg.click('#btn-search'); pg.click('.book-result')
+    pg.wait_for_timeout(4000); pg.click('#btn-open-add'); pg.fill('#search-q','9782221252055'); pg.click('#btn-search'); pg.click('.book-result')
     print('isbn',pg.input_value('#work-publisher'),pg.input_value('#work-total'))
     pg.set_input_files('#work-cover',SORTIE+'photo.jpg'); pg.wait_for_timeout(500)
     print('couverture ko',len(pg.input_value('#work-poster-url'))//1000,pg.is_visible('#cover-preview'))

@@ -54,7 +54,7 @@ Google Books complète les autres catalogues quand la clé `GOOGLE_BOOKS_API_KEY
 
 **Encouragements** : un message animé en haut de l'écran au début d'une œuvre, à la reprise après deux semaines, au quart, à la moitié, vers la fin, après une grosse avancée (100 pages) et à la fin. Sans chiffres ; il disparaît seul, et la fiche se ferme pour le laisser voir.
 
-**Profil** : un onglet « Bilan » (années, statistiques) et un onglet « Réglages » (préférences, comptes, mes données).
+**Profil** : un onglet « Bilan » (livres ou films : profil de lecteur ou de spectateur, trois chiffres ; années, auteurs et autres chiffres dépliables) et un onglet « Réglages » (préférences, comptes, mes données).
 
 **Préférences** : ton des encouragements (sobre, motivant, aucun) et ton du coach (complice, contradicteur, à l'écoute), enregistrés sur le compte.
 

@@ -4,6 +4,7 @@ import { renderBackup } from "./backup.js";
 import { renderPreferences } from "./preferences.js";
 import { creatorButton } from "./creator.js";
 import { renderYears } from "./yearly.js";
+import { PROFILE_MIN, genresOf, readerProfile } from "./reader-profile.js";
 import { statsEl } from "../dom.js";
 import { state } from "../state.js";
 import { escapeHtml, parseMeta } from "../utils.js";
@@ -22,60 +23,123 @@ function summarize(universe) {
 const statCards = (items) =>
   `<div class="stats">${items.map(([label, value]) => `<div class="stat"><strong>${escapeHtml(value)}</strong>${escapeHtml(label)}</div>`).join("")}</div>`;
 
-function universeStats(universe) {
-  const s = summarize(universe);
-  const started = s.enCours + s.termine;
-  const list = state.allWorks.filter((w) => w.universe === universe);
+// « Bilan » ou « Réglages », l'univers regardé et les rubriques dépliées : gardés quand la page se redessine.
+let profileTab = "bilan";
+let shownUniverse = "";
+const unfolded = new Set();
+
+function averageRating(list) {
   const ratings = list.filter((w) => w.status !== "a_voir").map((w) => parseMeta(w).rating).filter((r) => r > 0);
-  const average = ratings.length ? `${(ratings.reduce((x, y) => x + y, 0) / ratings.length).toFixed(1).replace(".", ",")} / 5` : "—";
-  const genres = new Map();
-  for (const w of list) {
-    for (const g of parseMeta(w).genre.split(",").map((x) => x.trim()).filter(Boolean)) {
-      genres.set(g, (genres.get(g) || 0) + 1);
-    }
-  }
-  const topGenres = [...genres].sort((x, y) => y[1] - x[1]).slice(0, 3).map(([g]) => g).join(", ") || "—";
-  return statCards([
-    ["Note moyenne", average],
-    ["Genres favoris", topGenres],
-    [universe === "film" ? "Films au total" : "Livres au total", s.total],
-    ["En cours", s.enCours],
-    ["À découvrir", s.aVoir],
-    ["Terminés", s.termine],
-    [universe === "film" ? "Minutes vues" : "Pages lues", s.volume],
-    ["Achevés parmi les commencés", started ? `${Math.round((s.termine / started) * 100)} %` : "—"],
-  ]);
+  return ratings.length ? `${(ratings.reduce((x, y) => x + y, 0) / ratings.length).toFixed(1).replace(".", ",")} / 5` : "—";
 }
 
-// « Bilan » ou « Réglages » : l'onglet reste le même quand la page se redessine.
-let profileTab = "bilan";
+function profileCard(universe) {
+  const film = universe === "film";
+  const { count, title, chips } = readerProfile(state.allWorks, universe);
+  const head = `<p class="type__label">Profil de ${film ? "spectateur" : "lecteur"}</p>`;
+  if (!title) {
+    return `<div class="type">${head}
+      <p>Il manque encore quelques ${film ? "films" : "livres"} pour un profil qui tienne la route.</p>
+      <progress max="${PROFILE_MIN}" value="${count}"></progress>
+      <p class="muted">${count} ${film ? "film" : "livre"}${count > 1 ? "s" : ""} terminé${count > 1 ? "s" : ""} sur ${PROFILE_MIN}</p></div>`;
+  }
+  return `<div class="type">${head}<p class="type__title">${escapeHtml(title)}</p>
+    <ul class="type__chips">${chips.map((c) => `<li>${escapeHtml(c)}</li>`).join("")}</ul>
+    <p class="muted">D'après ${count} ${film ? "films vus" : "livres lus"}.</p></div>`;
+}
+
+function creatorsList(list, universe) {
+  const counts = new Map();
+  for (const w of list) {
+    const { creators } = parseMeta(w);
+    const names = universe === "film" ? creators.director : creators.author;
+    for (const name of String(names || "").split(",").map((n) => n.trim()).filter(Boolean)) counts.set(name, (counts.get(name) || 0) + 1);
+  }
+  return [...counts].sort((a, b) => b[1] - a[1]).slice(0, 5);
+}
+
+function fold(key, label, hint, content) {
+  const details = document.createElement("details");
+  details.className = "fold";
+  details.dataset.fold = key;
+  details.open = unfolded.has(key);
+  details.innerHTML = `<summary><span>${escapeHtml(label)}</span><span class="muted">${escapeHtml(hint)}</span></summary>`;
+  details.append(content);
+  details.addEventListener("toggle", () => (details.open ? unfolded.add(key) : unfolded.delete(key)));
+  return details;
+}
+
+const fragment = (html) => Object.assign(document.createElement("div"), { innerHTML: html });
+
+// L'essentiel d'un univers à la fois ; le reste se déplie.
+function renderUniverse(container, universe) {
+  const film = universe === "film";
+  const list = state.allWorks.filter((w) => w.universe === universe);
+  const s = summarize(universe);
+  const started = s.enCours + s.termine;
+  const creators = creatorsList(list, universe);
+  const genres = genresOf(list).slice(0, 3).map(([g]) => g).join(", ") || "—";
+
+  container.innerHTML =
+    profileCard(universe) +
+    statCards([
+      ["terminés", s.termine],
+      [film ? "minutes vues" : "pages lues", s.volume],
+      ["note moyenne", averageRating(list)],
+    ]);
+
+  const years = document.createElement("div");
+  renderYears(years);
+  const done = state.allWorks.filter((w) => w.status === "termine").length;
+  container.append(
+    fold("annees", "Mes années", done ? `${done} œuvre${done > 1 ? "s" : ""} terminée${done > 1 ? "s" : ""}` : "", years),
+    fold(
+      "auteurs",
+      film ? "Mes réalisateurs" : "Mes auteurs",
+      creators.slice(0, 2).map(([name]) => name).join(", "),
+      fragment(
+        creators.length
+          ? `<ul class="creators">${creators.map(([name, n]) => `<li>${creatorButton(name, universe)} (${n})</li>`).join("")}</ul>`
+          : `<p class="muted">Pas encore de données.</p>`
+      )
+    ),
+    fold(
+      "chiffres",
+      "Plus de chiffres",
+      "",
+      fragment(
+        statCards([
+          ["Genres favoris", genres],
+          [film ? "Films au total" : "Livres au total", s.total],
+          ["Achevés parmi les commencés", started ? `${Math.round((s.termine / started) * 100)} %` : "—"],
+        ])
+      )
+    )
+  );
+}
 
 export function renderProfile() {
-  const counts = new Map();
-  for (const w of state.allWorks) {
-    const { creators } = parseMeta(w);
-    const names = w.universe === "film" ? creators.director : creators.author;
-    for (const name of String(names || "").split(",").map((n) => n.trim()).filter(Boolean)) {
-      const key = `${w.universe}:${name}`;
-      counts.set(key, { name, universe: w.universe, count: (counts.get(key)?.count || 0) + 1 });
-    }
-  }
-  const top = [...counts.values()].sort((a, b) => b.count - a.count).slice(0, 5);
-  statsEl.innerHTML = `
-    <h2>Mon profil</h2>
-    <h3>Films</h3>${universeStats("film")}
-    <h3>Livres</h3>${universeStats("livre")}
-    <h3>Auteurs et réalisateurs les plus présents</h3>
-    ${top.length ? `<ul class="creators">${top.map((c) => `<li>${creatorButton(c.name, c.universe)} (${c.count})</li>`).join("")}</ul>` : `<p class="muted">Pas encore de données.</p>`}
-  `;
-  // Les bilans en tête ; la sauvegarde tout à la fin.
-  const years = document.createDocumentFragment();
-  renderYears(years);
-  statsEl.querySelector("h2").after(years);
+  shownUniverse ||= state.universe;
+  statsEl.innerHTML = "<h2>Mon profil</h2>";
   // Ce qu'on regarde d'un côté, ce qu'on règle de l'autre.
   const panels = { bilan: document.createElement("div"), reglages: document.createElement("div") };
   const title = statsEl.querySelector("h2");
-  panels.bilan.append(...[...statsEl.childNodes].filter((node) => node !== title));
+  const seg = document.createElement("div");
+  seg.className = "seg";
+  const body = document.createElement("div");
+  const pick = (universe) => {
+    shownUniverse = universe;
+    for (const button of seg.children) button.setAttribute("aria-pressed", String(button.dataset.seg === universe));
+    renderUniverse(body, universe);
+  };
+  for (const [universe, label] of [["livre", "Livres"], ["film", "Films"]]) {
+    const button = Object.assign(document.createElement("button"), { type: "button", textContent: label });
+    button.dataset.seg = universe;
+    button.addEventListener("click", () => pick(universe));
+    seg.append(button);
+  }
+  panels.bilan.append(seg, body);
+  pick(shownUniverse);
   renderPreferences(panels.reglages);
   renderAccounts(panels.reglages);
   renderBackup(panels.reglages);

@@ -120,8 +120,7 @@ export function renderYears(container) {
     byYear.get(year).push(work);
   }
   const section = document.createElement("section");
-  section.innerHTML = `<h3>Bilans annuels</h3>`;
-  if (!byYear.size) section.innerHTML += `<p class="muted">Termine une œuvre pour commencer ton premier bilan.</p>`;
+  if (!byYear.size) section.innerHTML = `<p class="muted">Termine une œuvre pour commencer ton premier bilan.</p>`;
   const list = document.createElement("div");
   list.className = "years";
   // Les années les plus récentes d'abord, « sans date » à la fin.

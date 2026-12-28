@@ -10,7 +10,7 @@ with sync_playwright() as pw:
     b=pw.chromium.launch(); pg=b.new_page(viewport={'width':390,'height':760}); errs=[]
     pg.on('pageerror',lambda e:errs.append(str(e))); pg.route('https://x.test/**',handle); pg.goto('https://x.test/')
     for u in ['film','livre','film']:
-        pg.click(f'[data-universe={u}]'); pg.click('#btn-open-add')
+        pg.click(f'[data-universe={u}]'); pg.click('#btn-open-add'); pg.click('#btn-add-manual'); pg.click('#work-more summary')
         print(u,pg.inner_text('#modal-add-title'),[t for t in pg.locator('#modal-add label:visible').all_inner_texts()])
         pg.click('#modal-add button[value=cancel]')
     print(errs); b.close()

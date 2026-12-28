@@ -16,6 +16,6 @@ def handle(route):
 with sync_playwright() as pw:
     b=pw.chromium.launch(); pg=b.new_page(viewport={'width':390,'height':844}); errs=[]
     pg.on('pageerror',lambda e:errs.append(str(e))); pg.route('https://x.test/**',handle); pg.route('https://image.tmdb.org/**',lambda r:r.fulfill(path=SORTIE+'c.png',content_type='image/png')); pg.goto('https://x.test/')
-    pg.click('[data-universe=film]'); pg.click('[data-view=termine]'); pg.click('.card'); pg.wait_for_timeout(1000)
+    pg.click('.tabs__btn[data-universe=film]'); pg.click('[data-view=termine]'); pg.click('.card'); pg.wait_for_timeout(1000)
     print(pg.inner_text('#detail-sheet'), pg.is_visible('#detail-cover'), saved, errs)
     b.close()

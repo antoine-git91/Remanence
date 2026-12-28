@@ -16,5 +16,5 @@ with sync_playwright() as pw:
     print('1:',pg.input_value('#group-name'),pg.input_value('#group-total'),pg.locator('#group-list li').count()); pg.click('#form-group button[type=submit]'); pg.wait_for_timeout(900)
     print('2:',pg.input_value('#group-name'),pg.locator('#group-list li').count()); pg.click('#modal-group [value=cancel]'); pg.wait_for_timeout(300)
     print('fini, fenêtres',pg.locator('dialog[open]').count(),'| Dune',meta('1').get('series'),'| Autre refusé',meta('3').get('series'),'| piles',pg.locator('.card--stack').count())
-    pg.click('[data-universe=film]'); pg.click('[data-view=a_voir]'); pg.click('#btn-open-add'); pg.click('#btn-open-search'); pg.fill('#search-q','tours'); pg.press('#search-q','Enter'); pg.click('#search-results li'); pg.wait_for_timeout(500)
+    pg.click('[data-universe=film]'); pg.click('[data-view=a_voir]'); pg.click('#btn-open-add'); pg.fill('#search-q','tours'); pg.press('#search-q','Enter'); pg.click('#search-results li'); pg.wait_for_timeout(500)
     print('saga',pg.input_value('#work-series'),pg.input_value('#work-series-number'),pg.input_value('#work-series-total'),errs); b.close()

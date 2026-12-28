@@ -256,7 +256,6 @@ uploadInput.addEventListener("change", async (e) => {
 
 // Choix de la source dans une fenêtre : de grandes cibles pour le doigt.
 const modalPhoto = document.getElementById("modal-photo");
-document.getElementById("btn-photo").addEventListener("click", () => modalPhoto.showModal());
 for (const [button, input] of [["btn-photo-camera", cameraInput], ["btn-photo-upload", uploadInput]]) {
   document.getElementById(button).addEventListener("click", () => {
     input.click();

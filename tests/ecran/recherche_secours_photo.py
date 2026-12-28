@@ -18,7 +18,7 @@ def handle(route):
 with sync_playwright() as pw:
     b=pw.chromium.launch(); pg=b.new_page(viewport={'width':390,'height':844},device_scale_factor=2); errs=[]
     pg.on('pageerror',lambda e:errs.append(str(e))); pg.route('https://x.test/**',handle); pg.goto('https://x.test/')
-    pg.click('[data-universe=livre]'); pg.click('#btn-open-add'); pg.click('#btn-open-search')
+    pg.click('[data-universe=livre]'); pg.click('#btn-open-add'); pg.fill('#search-q','x'); pg.press('#search-q','Enter'); pg.wait_for_timeout(500)
     pg.fill('#search-q','tuee'); pg.click('#btn-search'); pg.wait_for_timeout(700)
     print(pg.inner_text('#search-results'), pg.is_visible('#search-google'))
     pg.locator('.rescue').scroll_into_view_if_needed(); pg.screenshot(path=SORTIE+'cs.png')
@@ -26,6 +26,6 @@ with sync_playwright() as pw:
     pg.click('#btn-rescue'); pg.wait_for_timeout(800)
     for i in ['work-title','creator-author','work-publisher','work-year','work-isbn','work-synopsis','work-genre']: print(i,pg.input_value('#'+i))
     print(sent, pg.input_value('#work-poster-url')[:30], pg.is_visible('#modal-search'), errs)
-    pg.click('#btn-open-search'); print('reset', pg.is_disabled('#btn-rescue'), pg.inner_text('label[for=rescue-front]'))
-    pg.click('#modal-search [value=cancel]'); pg.select_option('#add-universe','film',force=True); pg.click('#btn-open-search'); print('film', pg.is_visible('.rescue'), errs)
+    pg.click('#btn-add-back'); pg.press('#search-q','Enter'); pg.wait_for_timeout(500); print('reset', pg.is_disabled('#btn-rescue'), pg.inner_text('label[for=rescue-front]'))
+    pg.click('#modal-search [value=cancel]'); pg.click('[data-universe=film]'); pg.click('#btn-open-add'); print('film', pg.is_visible('.rescue'), errs)
     b.close()

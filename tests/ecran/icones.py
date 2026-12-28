@@ -14,5 +14,5 @@ with sync_playwright() as pw:
     pg.wait_for_timeout(500); pg.screenshot(path=SORTIE+'i1.png')
     pg.click('[data-universe=livre]'); pg.wait_for_timeout(400); pg.screenshot(path=SORTIE+'i2.png')
     pg.click('.card'); pg.click('[data-tab=reflexions]'); pg.wait_for_timeout(400); pg.screenshot(path=SORTIE+'i3.png')
-    pg.click('#modal-detail [value=cancel]'); pg.click('#btn-open-add'); pg.click('#btn-open-search'); pg.wait_for_timeout(300); pg.screenshot(path=SORTIE+'i4.png')
+    pg.click('#modal-detail [value=cancel]'); pg.click('#btn-open-add'); pg.wait_for_timeout(300); pg.screenshot(path=SORTIE+'i4.png')
     print(errs); b.close()

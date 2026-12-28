@@ -39,6 +39,73 @@ comicBox.addEventListener("change", showComicFields);
 for (const id of ["work-genre", "work-format"]) document.getElementById(id).addEventListener("change", detectComic);
 
 // --- Couverture et ISBN ---
+// Fiche courte : le résultat choisi est résumé en haut, ses champs restent sous « Plus de détails ».
+const more = document.getElementById("work-more");
+const identity = document.getElementById("work-identity");
+const form = document.getElementById("form-add-work");
+let found = false;
+
+export function refreshSheet() {
+  const value = (id) => document.getElementById(id).value.trim();
+  const film = addUniverseSelect.value === "film";
+  const total = Number(value("work-total"));
+  document.getElementById("add-preview").classList.toggle("hidden", !found);
+  if (!found) return;
+  const img = document.getElementById("add-preview-img");
+  document.getElementById("add-preview-nocover").classList.toggle("hidden", Boolean(value("work-poster-url")));
+  img.classList.toggle("hidden", !value("work-poster-url"));
+  if (value("work-poster-url")) img.src = value("work-poster-url");
+  document.getElementById("add-preview-title").textContent = value("work-title");
+  document.getElementById("add-preview-by").textContent = value(film ? "creator-director" : "creator-author");
+  document.getElementById("add-preview-meta").textContent = [
+    film ? value("work-year") : value("work-publisher"),
+    total ? `${total} ${film ? "min" : "pages"}` : "",
+  ].filter(Boolean).join(" · ");
+}
+
+export function setFound(value) {
+  found = value;
+  // Sans résultat à résumer, titre et auteur se saisissent en premier.
+  if (found) more.querySelector("summary").after(identity);
+  else document.getElementById("status-label").closest(".field").before(identity);
+  refreshSheet();
+}
+
+// Pas d'image trouvée : un toucher mène aux moyens d'en ajouter une.
+document.getElementById("add-preview-nocover").addEventListener("click", () => {
+  more.open = true;
+  document.getElementById("work-cover").closest(".field").scrollIntoView({ block: "center" });
+});
+
+// Un champ refusé sous « Plus de détails » doit pouvoir se voir.
+form.addEventListener("invalid", () => (more.open = true), true);
+
+// Le statut et la note se choisissent d'un toucher ; les listes cachées gardent la valeur.
+function syncPicks() {
+  const status = document.getElementById("work-status").value;
+  for (const b of form.querySelectorAll("[data-status-pick]")) b.setAttribute("aria-pressed", String(b.dataset.statusPick === status));
+  const rating = Number(document.getElementById("work-rating").value);
+  for (const b of form.querySelectorAll("[data-star]")) {
+    b.classList.toggle("on", Number(b.dataset.star) <= rating);
+    b.setAttribute("aria-pressed", String(Number(b.dataset.star) === rating));
+  }
+  // En ajout, la progression n'a de sens que pour une œuvre en cours.
+  document.getElementById("progress-field").classList.toggle("hidden", !document.getElementById("work-id").value && status !== "en_cours");
+}
+form.addEventListener("click", (e) => {
+  const button = e.target.closest("[data-status-pick], [data-star]");
+  if (!button) return;
+  const select = document.getElementById(button.dataset.star ? "work-rating" : "work-status");
+  // Toucher à nouveau la note choisie l'efface.
+  const value = button.dataset.statusPick || (select.value === button.dataset.star ? "0" : button.dataset.star);
+  select.value = value;
+  select.dispatchEvent(new Event("change", { bubbles: true }));
+});
+form.addEventListener("change", () => {
+  syncPicks();
+  refreshSheet();
+});
+
 export function showCover() {
   const src = document.getElementById("work-poster-url").value;
   const preview = document.getElementById("cover-preview");
@@ -47,6 +114,7 @@ export function showCover() {
   document.getElementById("cover-note").classList.add("hidden");
   if (src) preview.src = src;
   else preview.removeAttribute("src");
+  refreshSheet();
 }
 
 function setCover(src) {
@@ -161,11 +229,8 @@ document.getElementById("form-add-work").addEventListener("submit", async (e) =>
             total: Number(document.getElementById("work-series-total").value) || 0,
           }
         : {},
-      // Pas de note pour une nouvelle œuvre « À découvrir » ; une note existante est conservée.
-      rating:
-        !document.getElementById("work-id").value && document.getElementById("work-status").value === "a_voir"
-          ? 0
-          : Number(document.getElementById("work-rating").value) || 0,
+      // Nouvelle œuvre : pas de note si le champ n'est pas proposé ; une note existante est conservée.
+      rating: !document.getElementById("work-id").value && !ratable() ? 0 : Number(document.getElementById("work-rating").value) || 0,
       status: document.getElementById("work-status").value,
       finishedAt: document.getElementById("work-status").value === "termine" ? document.getElementById("work-finished").value : undefined,
       progress: Number(document.getElementById("work-progress").value) || 0,
@@ -257,15 +322,19 @@ function toggleFinishedField(propose) {
 }
 document.getElementById("work-status").addEventListener("change", () => toggleFinishedField(true));
 
+// En ajout, on ne note qu'une œuvre terminée ; en modification, aussi celle en cours.
+function ratable() {
+  const status = document.getElementById("work-status").value;
+  return status === "termine" || (status === "en_cours" && Boolean(document.getElementById("work-id").value));
+}
 function toggleRatingField() {
-  const toDiscover = document.getElementById("work-status").value === "a_voir";
-  document.getElementById("work-rating").closest(".field").classList.toggle("hidden", toDiscover);
+  document.getElementById("work-rating").closest(".field").classList.toggle("hidden", !ratable());
 }
 document.getElementById("work-status").addEventListener("change", toggleRatingField);
 
 function toggleSearchBlocks() {
   const isFilm = addUniverseSelect.value === "film";
-  setIcon(document.getElementById("btn-open-search"), "search", `Rechercher un ${isFilm ? "film" : "livre"}`);
+  setIcon(document.getElementById("btn-open-search"), "search", `Compléter en cherchant le ${isFilm ? "film" : "livre"}`);
   for (const field of document.querySelectorAll("[data-only]")) {
     field.classList.toggle("hidden", field.dataset.only !== addUniverseSelect.value);
   }
@@ -283,6 +352,13 @@ function toggleSearchBlocks() {
 
   const editing = Boolean(document.getElementById("work-id").value);
   document.getElementById("btn-delete-work").classList.toggle("hidden", !editing);
+  // Ajout : retour à la recherche et un seul bouton. Modification : tout est déplié.
+  document.getElementById("btn-open-search").classList.toggle("hidden", !editing);
+  document.getElementById("btn-add-back").classList.toggle("hidden", editing);
+  document.getElementById("btn-cancel-edit").classList.toggle("hidden", !editing);
+  form.querySelector('[type="submit"]').textContent = editing ? "Valider" : "Ajouter";
+  form.classList.toggle("is-editing", editing);
+  more.open = editing;
   document.getElementById("modal-add-title").textContent =
     `${editing ? "Modifier le" : "Ajouter un"} ${isFilm ? "film" : "livre"}`;
 }
@@ -324,10 +400,13 @@ export function openAddModal(data = {}) {
     .map((name) => `<option value="${escapeHtml(name)}"></option>`)
     .join("");
   document.getElementById("btn-use-cover").classList.add("hidden");
+  setFound(!data.id && Boolean(data.title));
+  syncPicks();
   modalAdd.showModal();
   // Volet manquant d'une série : la recherche part tout de suite, dans la même édition.
   if (data.findNext) openSearch({ run: true, sagaOf: data.sagaOf });
-  else if (data.searchFirst) openSearch({ direct: true });
+  // Ajout vierge : la recherche d'abord, avec la photo et la saisie à la main à côté.
+  else if (!data.id && !data.title) openSearch({ direct: true, adding: true });
   // Œuvre déjà connue sans image (lue sur une photo, par exemple).
   else if (!data.id) findMissingCover();
 }
@@ -335,6 +414,7 @@ export function openAddModal(data = {}) {
 document.getElementById("btn-open-add").addEventListener("click", () =>
   openAddModal({ universe: state.universe, status: STATUS_LABELS[state.view] ? state.view : "en_cours" })
 );
+document.getElementById("btn-add-back").addEventListener("click", () => openSearch({ direct: true, adding: true }));
 addUniverseSelect.addEventListener("change", () => {
   toggleSearchBlocks();
   showComicFields();

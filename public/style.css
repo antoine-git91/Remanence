@@ -602,3 +602,48 @@ dialog.modal { border-color: var(--border); box-shadow: 0 1.5rem 4rem rgba(0, 0,
 .preferences select { width: 100%; max-width: 22rem; }
 .preferences p { margin: 0.3rem 0 0.9rem; font-size: 0.85rem; }
 .profile-tabs { margin-bottom: 1rem; }
+
+/* Bouton d'ajout flottant */
+.fab { position: fixed; right: max(1.25rem, calc((100vw - 1120px) / 2)); bottom: calc(1.25rem + env(safe-area-inset-bottom)); z-index: 20; width: 3.75rem; height: 3.75rem; border: 0; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--accent); color: #0b1020; box-shadow: 0 0.5rem 1.5rem rgba(0, 0, 0, 0.55); cursor: pointer; }
+.fab.hidden, .selecting .fab { display: none; }
+.fab .ico { width: 1.75rem; height: 1.75rem; stroke-width: 2.4; }
+body:has(.fab:not(.hidden)) .container { padding-bottom: 6rem; }
+body:has(.fab:not(.hidden)) .toasts { bottom: 6rem; }
+
+.profile-btn { display: inline-flex; align-items: center; gap: 0.45rem; }
+.profile-btn__name { max-width: 8rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-transform: capitalize; }
+
+/* Ajout : recherche, puis photo ou saisie */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.searchline { display: flex; gap: 0.5rem; }
+.searchline input { min-width: 0; min-height: 3rem; }
+.searchline .btn { flex: none; min-width: 3rem; }
+.add-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+.add-choices .btn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.5rem; min-height: 5rem; font-size: 0.95rem; }
+.add-choices.hidden { display: none; }
+.add-choices .ico { width: 1.6rem; height: 1.6rem; }
+.more > summary { min-height: 2.9rem; display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0 0.85rem; margin-bottom: 0.75rem; border: 1px solid var(--border); border-radius: 8px; cursor: pointer; }
+.more > summary .muted { margin: 0; }
+.is-editing .more > summary { display: none; }
+
+/* Fiche courte */
+#form-add-work { gap: 0.5rem; }
+.add-preview { display: flex; gap: 0.9rem; align-items: center; margin-bottom: 0.5rem; }
+.add-preview img { width: 4.5rem; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 6px; flex: none; }
+.add-preview div { display: flex; flex-direction: column; min-width: 0; }
+.add-preview.hidden, .add-preview img.hidden { display: none; }
+.add-preview__nocover { width: 4.5rem; aspect-ratio: 2 / 3; flex: none; }
+.field__label { font-size: 0.9rem; }
+.segmented { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; }
+.segmented .btn { min-height: 2.9rem; padding-inline: 0.3rem; }
+.segmented .btn[aria-pressed="true"] { border: 2px solid var(--accent); font-weight: 700; }
+.starpick { display: flex; gap: 0.25rem; }
+.starpick button { width: 2.9rem; height: 2.9rem; padding: 0; background: none; border: 0; color: var(--text); cursor: pointer; }
+.starpick .ico { width: 2rem; height: 2rem; }
+.starpick button.on .ico { fill: currentColor; }
+.form-actions--sticky { position: sticky; bottom: -1.25rem; margin: 0 -1.25rem -1.25rem; padding: 0.75rem 1.25rem calc(0.75rem + env(safe-area-inset-bottom)); background: var(--surface); border-top: 1px solid var(--border); }
+.form-actions--sticky .btn { min-height: 2.9rem; }
+
+@media (max-width: 600px) {
+  #modal-add[open], #modal-search[open] { width: 100%; max-width: 100%; height: 100vh; height: 100dvh; max-height: 100vh; max-height: 100dvh; margin: 0; border: 0; border-radius: 0; }
+}

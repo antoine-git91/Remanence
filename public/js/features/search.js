@@ -4,7 +4,7 @@ import { fetchJson } from "../api.js";
 import { addUniverseSelect, modalAdd } from "../dom.js";
 import { filmSaga } from "./enrich.js";
 import { filmExtras } from "./film-extra.js";
-import { detectComic, findMissingCover, offerCover, showCover } from "./form.js";
+import { detectComic, findMissingCover, offerCover, refreshSheet, setFound, showCover } from "./form.js";
 import { state } from "../state.js";
 import { notify } from "../ui.js";
 import { escapeHtml, normalize } from "../utils.js";
@@ -26,16 +26,24 @@ export function openSearch(options = {}) {
   list.innerHTML = "";
   notice.textContent = "";
   el("search-google").classList.add("hidden");
-  el("search-title").textContent = `Rechercher un ${film ? "film" : "livre"}`;
-  el("search-q-label").textContent = film ? "Titre" : "Titre ou mots-clés";
+  el("search-title").textContent = `${options.adding ? "Ajouter" : "Rechercher"} un ${film ? "film" : "livre"}`;
+  el("search-q-label").textContent = film ? "Titre" : "Titre, auteur ou ISBN";
+  el("search-q").placeholder = film ? "Titre du film" : "Titre, auteur ou ISBN";
+  el("add-choices").classList.toggle("hidden", !options.adding);
+  el("add-hint").classList.toggle("hidden", !options.adding);
+  el("search-more").open = false;
   for (const field of modal.querySelectorAll("[data-search]")) {
     field.classList.toggle("hidden", field.dataset.search !== addUniverseSelect.value);
   }
   el("search-q").value = value("work-title") || value("work-series");
-  el("search-director").value = options.run ? "" : value("creator-director");
-  el("search-author").value = value("creator-author").split(",")[0];
-  el("search-publisher").value = value("work-publisher");
+  // En ajout on repart du seul titre : l'auteur d'un mauvais résultat ne doit pas filtrer le suivant.
+  el("search-director").value = options.run || options.adding ? "" : value("creator-director");
+  el("search-author").value = options.adding ? "" : value("creator-author").split(",")[0];
+  el("search-publisher").value = options.adding ? "" : value("work-publisher");
+  // En ajout, « Introuvable ? » n'apparaît qu'après une première recherche.
+  el("rescue").classList.toggle("hidden", film || Boolean(options.adding));
   modal.showModal();
+  if (options.adding) el("search-q").focus();
   if (options.run) run();
 }
 
@@ -51,6 +59,7 @@ async function run() {
   if (running) return;
   running = true;
   el("btn-search").disabled = true;
+  el("add-hint").classList.add("hidden");
   notice.textContent = "";
   list.innerHTML = `<li class="searching"><span class="import__spinner" aria-hidden="true"></span>Recherche en cours…</li>`;
   try {
@@ -61,6 +70,7 @@ async function run() {
   }
   running = false;
   el("btn-search").disabled = false;
+  el("rescue").classList.toggle("hidden", isFilm());
 }
 
 el("form-search").addEventListener("submit", (e) => {
@@ -72,8 +82,26 @@ el("form-search").addEventListener("submit", (e) => {
 function choose(pick) {
   preset.direct = false;
   modal.close();
+  if (!el("work-id").value) setFound(true);
   pick();
+  refreshSheet();
 }
+
+el("btn-add-manual").addEventListener("click", () => {
+  const q = value("search-q");
+  preset.direct = false;
+  modal.close();
+  setFound(false);
+  // Ce qui a été tapé n'est pas perdu.
+  const field = asIsbn(q) ? "work-isbn" : "work-title";
+  if (q && !el(field).value) el(field).value = q;
+  el("work-title").focus();
+});
+// La photo suit son propre chemin : la fiche vide se ferme avec la recherche.
+el("btn-add-photo").addEventListener("click", () => {
+  modal.close();
+  el("modal-photo").showModal();
+});
 
 // Un livre lu sur les photos : même chemin qu'un résultat de recherche.
 export const useBook = (book) => choose(() => pickBook(book));
@@ -199,6 +227,8 @@ async function pickFilm(movie, year) {
     }
   } catch {
     notify("Réalisateur, durée et genre introuvables, à saisir à la main", true);
+  } finally {
+    refreshSheet();
   }
 }
 

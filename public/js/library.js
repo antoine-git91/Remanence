@@ -40,7 +40,11 @@ function render() {
   const inPage = Boolean(state.page);
   document.getElementById("toolbar").classList.toggle("hidden", inPage);
   // Journal et Stats ne sont que des vues : « Ajouter » y laisserait croire qu'on les alimente.
-  document.querySelector(".toolbar__actions").classList.toggle("hidden", state.view === "journal" || state.view === "stats");
+  const viewOnly = state.view === "journal" || state.view === "stats";
+  document.querySelector(".toolbar__actions").classList.toggle("hidden", viewOnly);
+  const fab = document.getElementById("btn-open-add");
+  fab.classList.toggle("hidden", inPage || viewOnly);
+  fab.setAttribute("aria-label", `Ajouter un ${state.universe === "film" ? "film" : "livre"}`);
   document.querySelector(".tabs").classList.toggle("hidden", inPage);
   document.getElementById("btn-page-back").classList.toggle("hidden", !inPage);
   remindersPanel.classList.toggle("hidden", state.page !== "notifications");

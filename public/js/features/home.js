@@ -78,10 +78,14 @@ function startSection(list) {
     button(`${icon("search", true)} Rechercher un ${state.universe === "film" ? "film" : "livre"}`, () =>
       openAddModal({ universe: state.universe, status: "en_cours", searchFirst: true })
     ),
-    button(`${icon("sparkle", true)} Me proposer`, () => {
-      document.querySelector('.subtabs__btn[data-view="a_voir"]').click();
-      document.getElementById("btn-reco").click();
-    })
+    button(
+      `${icon("sparkle", true)} Me proposer`,
+      () => {
+        document.querySelector('.subtabs__btn[data-view="a_voir"]').click();
+        document.getElementById("btn-reco").click();
+      },
+      "btn btn--ai"
+    )
   );
   section.appendChild(actions);
   return section;

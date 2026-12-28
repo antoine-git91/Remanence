@@ -79,9 +79,9 @@ export async function completeFilm(work) {
     if (state.activeWork?.id !== work.id) return;
     state.activeWork = state.allWorks.find((w) => w.id === work.id) || state.activeWork;
     if (synopsis) {
-      const paragraph = document.querySelector("#detail-sheet .tech-sheet__synopsis");
-      paragraph.textContent = synopsis;
-      paragraph.classList.remove("hidden");
+      const block = document.querySelector("#detail-sheet .tech-sheet__synopsis");
+      block.querySelector("p").textContent = synopsis;
+      block.classList.remove("hidden");
     }
     if (posterUrl) {
       const cover = document.getElementById("detail-cover");

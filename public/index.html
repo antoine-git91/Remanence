@@ -11,6 +11,8 @@
 </head>
 <body data-universe="film">
   <svg class="sprite" aria-hidden="true">
+    <linearGradient id="ai-grad" gradientUnits="userSpaceOnUse" x1="3" y1="3" x2="21" y2="21"><stop offset="0" stop-color="#6fb1ff"/><stop offset="0.35" stop-color="#b98cff"/><stop offset="0.7" stop-color="#ff7eb6"/><stop offset="1" stop-color="#ffb457"/></linearGradient>
+    <symbol id="i-zoom" viewBox="0 0 24 24"><circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500 21 21M10.500 8v5M8 10.500h5"/></symbol>
     <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M12 11v5.500M12 7.500h.1"/></symbol>
     <symbol id="i-film" viewBox="0 0 24 24"><rect x="3.500" y="10" width="17" height="10" rx="1.500"/><path d="M3.500 10 2.800 6.600 19 3.200 19.700 6.600z"/><path d="M7.500 5.600l2.200 2.900M13 4.500l2.200 2.900"/></symbol>
     <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6.500C9.800 4.800 6.800 4.500 3.500 5v14c3.300-.5 6.300-.2 8.500 1.500 2.200-1.700 5.200-2 8.500-1.500V5c-3.300-.5-6.300-.2-8.500 1.500zM12 6.500v14"/></symbol>
@@ -107,7 +109,7 @@
         <button class="subtabs__btn" data-view="stats" type="button">Stats</button>
       </nav>
       <div class="toolbar__actions">
-        <button id="btn-reco" class="btn hidden" type="button"><svg class="ico ico--lead" aria-hidden="true"><use href="#i-sparkle"></use></svg> Me proposer</button>
+        <button id="btn-reco" class="btn btn--ai hidden" type="button"><svg class="ico ico--lead" aria-hidden="true"><use href="#i-sparkle"></use></svg> Me proposer</button>
         <button id="btn-find-series" class="btn hidden" type="button"><svg class="ico ico--lead" aria-hidden="true"><use href="#i-books"></use></svg> Repérer les séries</button>
       </div>
     </div>
@@ -240,6 +242,11 @@
   <button id="btn-open-add" class="fab" type="button" aria-label="Ajouter un film"><svg class="ico" aria-hidden="true"><use href="#i-plus"></use></svg></button>
   <input id="photo-camera-input" type="file" accept="image/*" capture="environment" hidden />
   <input id="photo-upload-input" type="file" accept="image/*" hidden />
+
+  <!-- Affiche ou couverture en grand : un toucher la referme -->
+  <dialog id="modal-zoom" class="zoom" aria-label="Image agrandie">
+    <form method="dialog"><button class="zoom__close" aria-label="Fermer l'image"><img id="zoom-img" alt="" /><svg class="ico" aria-hidden="true"><use href="#i-close"></use></svg></button></form>
+  </dialog>
 
   <!-- Liens d'achat et de location -->
   <dialog id="modal-shop" class="modal">
@@ -551,7 +558,7 @@
       </nav>
 
       <section class="tech-sheet" data-panel="fiche">
-        <img id="detail-cover" class="detail-cover hidden" alt="" />
+        <button id="btn-zoom" class="detail-cover-btn" type="button" aria-label="Agrandir l'image"><img id="detail-cover" class="detail-cover hidden" alt="" /><svg class="ico" aria-hidden="true"><use href="#i-zoom"></use></svg></button>
         <div id="detail-sheet" class="tech-sheet__grid"></div>
         <form id="form-quick-progress" class="row tech-sheet__progress">
           <select id="quick-status">

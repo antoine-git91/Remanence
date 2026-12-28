@@ -82,8 +82,11 @@ export async function openDetail(work, tab = "fiche") {
     ${seriesLine}
     ${work.status === "termine" && meta.finishedAt ? `<div><strong>Terminé le :</strong> ${escapeHtml(formatDate(`${meta.finishedAt} 12:00:00`))}</div>` : ""}
     ${rows.filter(([k]) => !irrelevant.includes(k)).map(([k, v]) => `<div><strong>${k} :</strong> ${v}</div>`).join("")}
-    ${meta.why ? `<div><strong>Pourquoi cette proposition :</strong> ${escapeHtml(meta.why)}${meta.whyFrom ? `<br /><span class="muted">${escapeHtml(meta.whyFrom)}</span>` : ""}</div>` : ""}
-    <p class="tech-sheet__synopsis${meta.synopsis ? "" : " hidden"}">${escapeHtml(meta.synopsis || "")}</p>
+    <div class="tech-sheet__synopsis${meta.synopsis ? "" : " hidden"}">
+      <strong>${work.universe === "film" ? "Synopsis" : "Résumé"}</strong>
+      <p>${escapeHtml(meta.synopsis || "")}</p>
+    </div>
+    ${meta.why ? `<aside class="why">${icon("sparkle")}<div><strong>Pourquoi cette proposition</strong><p>${escapeHtml(meta.why)}</p>${meta.whyFrom ? `<p class="muted">${escapeHtml(meta.whyFrom)}</p>` : ""}</div></aside>` : ""}
   `;
   // Une œuvre à découvrir reste à trouver.
   if (work.status === "a_voir") {
@@ -123,6 +126,15 @@ export async function openDetail(work, tab = "fiche") {
   completeFilm(work);
   await Promise.all([loadReflections(work.id), loadCoach(work.id)]);
 }
+
+// Toucher la miniature l'affiche en grand.
+document.getElementById("btn-zoom").addEventListener("click", () => {
+  const cover = document.getElementById("detail-cover");
+  const large = document.getElementById("zoom-img");
+  large.src = cover.src;
+  large.alt = cover.alt;
+  document.getElementById("modal-zoom").showModal();
+});
 
 document.getElementById("form-quick-progress").addEventListener("submit", async (e) => {
   e.preventDefault();

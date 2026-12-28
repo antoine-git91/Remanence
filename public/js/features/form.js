@@ -342,6 +342,7 @@ function toggleSearchBlocks() {
   const label = (id, text) => {
     document.querySelector(`label[for="${id}"]`).textContent = text;
   };
+  label("work-synopsis", isFilm ? "Synopsis" : "Résumé");
   label("work-total", isFilm ? "Durée (minutes)" : "Nombre de pages");
   label("work-progress", isFilm ? "Minutes vues" : "Page actuelle");
   label("work-series", isFilm ? "Saga" : "Série");

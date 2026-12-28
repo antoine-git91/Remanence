@@ -42,3 +42,8 @@ le vérifier : après une modification, lire leur sortie. « — » : rien ne la
 
 ## Secrets
 Les clés et mots de passe restent dans les secrets Cloudflare, jamais dans le dépôt.
+
+## Connexion
+- Sans session, aucune route ni aucun fichier de l'application n'est servi, hors la liste `PUBLIC`.
+- Le mot de passe n'est ni enregistré dans le navigateur par l'application, ni écrit dans une adresse.
+- Supprimer un compte ou renouveler son mot de passe ferme ses sessions et oublie ses appareils abonnés.

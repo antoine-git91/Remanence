@@ -9,6 +9,15 @@ export async function push(request, env, path, user) {
     const sent = await notifyDevices(env, { title: "Rémanence", body: "Les relances du coach sont bien activées." }, user.id);
     return Response.json({ sent });
   }
+  // Déconnexion : cet appareil ne doit plus recevoir les relances du compte.
+  if (path === "/api/push" && request.method === "DELETE") {
+    const { endpoint } = await request.json();
+    await ensureTables(env);
+    const mine = "SELECT endpoint FROM push_owners WHERE endpoint = ? AND user_id = ?";
+    await env.DB.prepare(`DELETE FROM push_subscriptions WHERE endpoint IN (${mine})`).bind(String(endpoint), user.id).run();
+    await env.DB.prepare("DELETE FROM push_owners WHERE endpoint = ? AND user_id = ?").bind(String(endpoint), user.id).run();
+    return Response.json({ ok: true });
+  }
   if (path === "/api/push" && request.method === "POST") {
     const { endpoint, keys } = await request.json();
     if (!String(endpoint).startsWith("https://") || !keys?.p256dh || !keys?.auth) {

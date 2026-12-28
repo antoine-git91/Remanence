@@ -8,6 +8,15 @@ export function newPassword() {
   return [0, 4, 8].map((i) => letters.slice(i, i + 4).join("")).join("-");
 }
 
+async function forgetDevices(env, id) {
+  // La table des abonnements n'existe qu'après la première activation des notifications.
+  await env.DB.prepare("DELETE FROM push_subscriptions WHERE endpoint IN (SELECT endpoint FROM push_owners WHERE user_id = ?)")
+    .bind(id)
+    .run()
+    .catch(() => {});
+  await env.DB.prepare("DELETE FROM push_owners WHERE user_id = ?").bind(id).run();
+}
+
 async function remove(env, id) {
   const works = "(SELECT work_id FROM owners WHERE user_id = ?)";
   for (const table of ["reflections", "coach_messages"]) {
@@ -16,11 +25,8 @@ async function remove(env, id) {
   // La table des relances n'existe qu'après le premier passage du soir.
   await env.DB.prepare(`DELETE FROM nudges WHERE work_id IN ${works}`).bind(id).run().catch(() => {});
   await env.DB.prepare(`DELETE FROM works WHERE id IN ${works} AND ${mine("works.id")}`).bind(id, id).run();
-  await env.DB.prepare("DELETE FROM push_subscriptions WHERE endpoint IN (SELECT endpoint FROM push_owners WHERE user_id = ?)")
-    .bind(id)
-    .run()
-    .catch(() => {});
-  for (const table of ["owners", "user_dismissed", "push_owners", "user_settings"]) {
+  await forgetDevices(env, id);
+  for (const table of ["owners", "user_dismissed", "user_settings", "sessions"]) {
     await env.DB.prepare(`DELETE FROM ${table} WHERE user_id = ?`).bind(id).run();
   }
   await env.DB.prepare("DELETE FROM users WHERE id = ?").bind(id).run();
@@ -41,6 +47,8 @@ export async function account(request, env, url, path, user) {
     if (!/^[\p{L}\p{N}][\p{L}\p{N} _-]{1,29}$/u.test(name)) {
       return Response.json({ error: "Identifiant : 2 à 30 lettres ou chiffres" }, { status: 400 });
     }
+    const existing = await env.DB.prepare("SELECT id FROM users WHERE name = ?").bind(name).first();
+    if (existing) await forgetDevices(env, existing.id);
     const password = newPassword();
     const salt = crypto.randomUUID();
     await env.DB.prepare(

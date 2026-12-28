@@ -4,9 +4,11 @@ Un worker Cloudflare sert le site et l'API. JavaScript sans étape de constructi
 
 ```
 public/                 site (servi tel quel)
-  index.html, style.css, sw.js, logo.svg, manifest, icônes
+  index.html, login.html, style.css, sw.js, manifest, logos, icônes
   js/
     main.js             point d'entrée
+    login.js            page de connexion
+    session.js          renvoi à la connexion, déconnexion
     state.js            état partagé
     dom.js              éléments de la page partagés
     api.js              appels au worker
@@ -48,7 +50,7 @@ public/                 site (servi tel quel)
       finished.js       invitation du coach après une œuvre terminée
 src/                    worker
   index.js              aiguillage
-  auth.js               mot de passe
+  auth.js               connexion, sessions, accès
   users.js              comptes, appartenance, tables ajoutées
   googlebooks.js        catalogue Google Books
   book-genre.js         genres des livres
@@ -74,10 +76,18 @@ Quand un comportement change : mettre à jour FONCTIONNALITES.md, REGLES.md et l
 
 Sans `APP_PASSWORD`, le site reste fermé.
 
+## Connexion
+`src/auth.js` passe avant tout le reste, fichiers compris (`run_worker_first`). Sans session, seuls la page de connexion, ses fichiers, les icônes et le manifeste sont servis (liste `PUBLIC`) : ajouter un fichier à cette liste le rend visible de tous.
+
+- Cookie `__Host-remanence` (`HttpOnly`, `Secure`, `SameSite=Lax`), 30 jours. La base ne garde qu'une empreinte du jeton.
+- Une session tombe si le mot de passe du compte change, si le compte est supprimé, ou si `APP_PASSWORD` change (propriétaire).
+- Toute écriture exige une `Origin` identique à l'adresse du site.
+- 8 échecs en 15 minutes bloquent une adresse (IPv6 : son préfixe /64). Il n'y a pas de plafond global : un mot de passe long reste nécessaire.
+
 ## Base de données
 `works`, `reflections` et `coach_messages` existaient avant le dépôt : leur schéma n'y est pas. Les champs ajoutés au fil du temps (genre, note, édition, ISBN, série) sont dans `works.data_json`.
 
-Tables créées par le code au premier usage (`src/users.js`) : `users`, `owners` (œuvre → compte), `user_dismissed`, `push_owners`, `user_settings`, `dismissed`. Une œuvre sans ligne dans `owners` est au propriétaire. Toute route de données vérifie l'appartenance.
+Tables créées par le code au premier usage (`src/users.js`) : `users`, `owners` (œuvre → compte), `user_dismissed`, `push_owners`, `user_settings`, `dismissed`, `sessions`, `login_attempts`. Une œuvre sans ligne dans `owners` est au propriétaire. Toute route de données vérifie l'appartenance.
 
 ## Mise en ligne
 Chaque fusion dans `main` est déployée par Cloudflare.

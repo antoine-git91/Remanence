@@ -1,4 +1,5 @@
 // Point d'entrée : chaque module branche ses propres boutons.
+import "./session.js";
 import { loadWorks } from "./library.js";
 import { openDetail } from "./features/detail.js";
 import { state } from "./state.js";

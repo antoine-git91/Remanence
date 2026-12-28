@@ -1,5 +1,6 @@
 // Comptes : le propriétaire en crée pour faire tester ; chacun a sa propre bibliothèque.
 import { fetchJson } from "../api.js";
+import { logout } from "../session.js";
 import { notify } from "../ui.js";
 import { escapeHtml } from "../utils.js";
 
@@ -86,7 +87,11 @@ fetchJson("/api/me")
   .catch(() => {});
 
 export function renderAccounts(container) {
+  const out = document.createElement("section");
+  out.innerHTML = `<h3>Cet appareil</h3><button type="button" id="btn-logout" class="btn">Se déconnecter</button>`;
+  out.querySelector("button").addEventListener("click", () => logout().catch((err) => notify(err.message, true)));
   const section = document.createElement("section");
   container.appendChild(section);
+  container.appendChild(out);
   fill(section).catch(() => section.remove());
 }

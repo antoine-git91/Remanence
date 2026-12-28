@@ -30,42 +30,66 @@ export default {
   },
 
   async fetch(request, env) {
-    const url = new URL(request.url);
-    const path = url.pathname;
-
-    try {
-      const { refusal, user } = await checkAccess(request, env);
-      if (refusal) return refusal;
-
-      if (path === "/api/me" || path === "/api/users") return await account(request, env, url, path, user);
-      if (path === "/api/ping") return Response.json({ ok: true, worker: "remanence-back" });
-      if (path.startsWith("/api/tmdb/")) return await tmdb(request, env, url, path);
-      if (path === "/api/books/isbn" && request.method === "GET") return await bookByIsbn(url, env);
-      if (path === "/api/books/cover" && request.method === "GET") return await findCover(url, env);
-      if (path === "/api/books/search" && request.method === "GET") return await searchBooks(url, env);
-      if (path === "/api/books/author" && request.method === "GET") return await booksByAuthor(url);
-      if (path === "/api/gemini" && request.method === "POST") return await gemini(request, env);
-
-      if (path === "/api/export" || path === "/api/import") {
-        await ensureSchema(env);
-        const response = await backup(request, env, path, user);
-        if (response) return response;
-      }
-
-      if (path === "/api/push" || path.startsWith("/api/push/")) {
-        await ensureSchema(env);
-        return await push(request, env, path, user);
-      }
-
-      if (Object.hasOwn(DATA_ROUTES, path)) {
-        await ensureSchema(env);
-        const response = await DATA_ROUTES[path](request, env, url, user);
-        if (response) return response;
-      }
-
-      return env.ASSETS.fetch(request);
-    } catch (err) {
-      return Response.json({ error: err.message }, { status: 500 });
-    }
+    return protect(request, await handle(request, env));
   },
 };
+
+const CSP_LOGIN =
+  "default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src 'self'; connect-src 'self'; manifest-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'";
+
+// En-têtes de sécurité sur toutes les réponses.
+function protect(request, response) {
+  const safe = new Response(response.body, response);
+  const { pathname } = new URL(request.url);
+  safe.headers.set("X-Content-Type-Options", "nosniff");
+  safe.headers.set("X-Frame-Options", "DENY");
+  safe.headers.set("Strict-Transport-Security", "max-age=31536000");
+  if (pathname.startsWith("/api/")) safe.headers.set("Cache-Control", "no-store");
+  if (pathname === "/login") safe.headers.set("Content-Security-Policy", CSP_LOGIN);
+  return safe;
+}
+
+async function handle(request, env) {
+  const url = new URL(request.url);
+  const path = url.pathname;
+
+  // Jamais de mot de passe ni de cookie en clair.
+  if (url.protocol === "http:" && url.hostname.includes(".")) {
+    return Response.redirect(`https://${url.host}${url.pathname}${url.search}`, 301);
+  }
+
+  try {
+    const { response: early, user } = await checkAccess(request, env);
+    if (early) return early;
+
+    if (path === "/api/me" || path === "/api/users") return await account(request, env, url, path, user);
+    if (path === "/api/ping") return Response.json({ ok: true, worker: "remanence-back" });
+    if (path.startsWith("/api/tmdb/")) return await tmdb(request, env, url, path);
+    if (path === "/api/books/isbn" && request.method === "GET") return await bookByIsbn(url, env);
+    if (path === "/api/books/cover" && request.method === "GET") return await findCover(url, env);
+    if (path === "/api/books/search" && request.method === "GET") return await searchBooks(url, env);
+    if (path === "/api/books/author" && request.method === "GET") return await booksByAuthor(url);
+    if (path === "/api/gemini" && request.method === "POST") return await gemini(request, env);
+
+    if (path === "/api/export" || path === "/api/import") {
+      await ensureSchema(env);
+      const response = await backup(request, env, path, user);
+      if (response) return response;
+    }
+
+    if (path === "/api/push" || path.startsWith("/api/push/")) {
+      await ensureSchema(env);
+      return await push(request, env, path, user);
+    }
+
+    if (Object.hasOwn(DATA_ROUTES, path)) {
+      await ensureSchema(env);
+      const response = await DATA_ROUTES[path](request, env, url, user);
+      if (response) return response;
+    }
+
+    return env.ASSETS.fetch(request);
+  } catch (err) {
+    return Response.json({ error: err.message }, { status: 500 });
+  }
+}

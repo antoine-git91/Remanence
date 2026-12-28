@@ -10,6 +10,7 @@
 
 **Limite** : ce sont surtout des tests de parcours. Ils échouent si un écran ou une route casse
 (erreur, élément introuvable), mais la plupart affichent leurs résultats sans les vérifier un à un.
+`ecran/connexion.py` lance le vrai worker en HTTPS local (il faut `openssl`).
 Aucun service réel (Gemini, TMDb, catalogues de livres, Cloudflare) n'est appelé.
 
 Ces fichiers sont publics : n'y mettre ni mot de passe, ni clé, ni donnée personnelle.

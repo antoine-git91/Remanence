@@ -85,6 +85,9 @@ Sans réflexion sur une œuvre, c'est son histoire qui compte (résumé enregist
 ## Fiche d'ajout
 Une œuvre enregistrée en « Terminé » peut recevoir une réflexion tout de suite ; « Déjà vu / Déjà lu » sur une proposition ouvre la fiche ainsi. Illustrateur et coloriste n'apparaissent que pour une BD, un manga ou des comics (case cochée d'office quand les données le disent) ; l'auteur s'appelle alors scénariste.
 
+## Onglet Fiche
+Le texte de l'œuvre est titré « Résumé » (livre) ou « Synopsis » (film). Pour une œuvre venue d'une proposition, « Pourquoi cette proposition » suit dans un encadré à part. Toucher la couverture ou l'affiche l'affiche en grand. Les boutons qui font appel à l'IA pour proposer (« Me proposer ») ont un contour multicolore.
+
 ## Se le procurer
 Sur une œuvre à découvrir, une proposition, une œuvre d'un auteur ou un volet manquant : liens de recherche (librairies indépendantes et Amazon, Momox Shop et Rakuten), sans prix ni affiliation. Pour un film, les offres de streaming, location et achat en France (TMDb, données JustWatch).
 

@@ -25,7 +25,9 @@ public/                 site (servi tel quel)
       enrich.js         complète une œuvre détectée
       detail.js         fiche et onglets
       reflections.js    réflexions
-      coach.js          consigne, discussion et synthèse du coach
+      coach.js          discussion avec le coach
+      coach-prompt.js   consigne envoyée à l'IA, objectifs et moment de conclure
+      coach-synthesis.js synthèse d'un échange
       coach-actions.js  boutons dans la discussion
       reco.js           propositions
       journal.js        journal

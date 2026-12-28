@@ -9,6 +9,8 @@ le vérifier : après une modification, lire leur sortie. « — » : rien ne la
 | Règle | Test |
 |---|---|
 | Aucun spoil, quel que soit le ton choisi | — (dépend de l'IA) |
+| Le coach ne propose pas de conclure au premier message, fait le point après six, et attend après « Continuer » (la consigne le demande ; l'IA peut s'en écarter) | `serveur/coach_consigne_regles` (vérifié) |
+| L'interdiction de spoiler ouvre et ferme toute consigne | `serveur/coach_consigne_regles` (vérifié) |
 | Une synthèse dit qui a dit quoi et n'ajoute aucune idée | — (dépend de l'IA) |
 | La discussion n'est effacée qu'après l'enregistrement de la synthèse | `ecran/coach_synthese` |
 | Une synthèse n'est jamais citée comme une note de l'utilisateur dans les propositions | — |

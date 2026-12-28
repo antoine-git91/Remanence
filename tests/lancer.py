@@ -36,6 +36,7 @@ def main():
     sortie = tempfile.mkdtemp(prefix="remanence-tests-")
     # Le serveur est copié à côté des tests pour être chargé comme module.
     shutil.copytree(DEPOT / "src", Path(sortie) / "src")
+    shutil.copytree(DEPOT / "public" / "js", Path(sortie) / "js")
     (Path(sortie) / "package.json").write_text('{"type":"module"}')
     if (TESTS / "node_modules").exists():
         (Path(sortie) / "node_modules").symlink_to(TESTS / "node_modules")

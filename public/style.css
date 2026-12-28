@@ -199,10 +199,15 @@ html:has(dialog.modal[open]) { overflow: hidden; }
 
 .tech-sheet__grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.6rem 1rem;
   font-size: 0.88rem;
 }
+@media (min-width: 700px) { .tech-sheet__grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+/* Deux données par ligne sur téléphone : le nom au-dessus de la valeur */
+.fact { min-width: 0; overflow-wrap: anywhere; }
+.fact > strong { display: block; color: var(--muted); font-size: 0.78rem; font-weight: 600; }
+.tech-sheet__grid > .btn { grid-column: 1 / -1; }
 
 .tech-sheet__synopsis { grid-column: 1 / -1; margin-top: 0.25rem; }
 .tech-sheet__synopsis p { color: var(--muted); margin: 0.25rem 0 0; }

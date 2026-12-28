@@ -30,6 +30,7 @@ with sync_playwright() as pw:
     assert not pg.query_selector('.card__stars'), 'note affichée sur une œuvre en cours'
     pg.click('.card'); t()
     assert 'Format' not in pg.inner_text('#detail-sheet')
+    a,c=[pg.locator('#detail-sheet .fact').nth(i).bounding_box() for i in (0,1)]; assert a['y']==c['y'], 'une seule donnée par ligne'
     assert pg.is_visible('.more-text') and not pg.is_visible('#quick-stars') and pg.is_visible('#quick-progress') and not pg.is_visible('#quick-submit')
     box=pg.locator('#form-quick-progress').bounding_box(); assert box['y']+box['height']<=845, 'mise à jour rapide hors écran'
     pg.screenshot(path=SORTIE+'fiche-encours.png')

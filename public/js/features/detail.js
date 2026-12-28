@@ -116,7 +116,7 @@ export async function openDetail(work, tab = "fiche") {
   document.getElementById("detail-sheet").innerHTML = `
     ${seriesLine}
     ${work.status === "termine" && meta.finishedAt ? `<div><strong>Terminé le :</strong> ${escapeHtml(formatDate(`${meta.finishedAt} 12:00:00`))}</div>` : ""}
-    ${rows.filter(([k]) => !irrelevant.includes(k)).map(([k, v]) => `<div><strong>${k} :</strong> ${v}</div>`).join("")}
+    ${rows.filter(([k]) => !irrelevant.includes(k)).map(([k, v]) => `<div class="fact"><strong>${k}</strong> ${v}</div>`).join("")}
     <div class="tech-sheet__synopsis${meta.synopsis ? "" : " hidden"}">
       <strong>${work.universe === "film" ? "Synopsis" : "Résumé"}</strong>
       <p class="clamped">${escapeHtml(meta.synopsis || "")}</p>

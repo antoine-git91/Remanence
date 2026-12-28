@@ -5,6 +5,12 @@
 - Sous-onglets : **En cours**, **À découvrir**, **Terminés**, puis, séparé par un trait, **Mes réflexions**.
 - En haut : rappels et profil (avec le nom du compte). En bas à droite, un bouton **+** pour ajouter un film ou un livre selon l'onglet ; il est absent de Mes réflexions, du profil et des rappels.
 
+## Aide
+L'icône « ? » de l'en-tête ouvre le mode d'emploi en rubriques repliables (`#modal-help` dans `index.html` : à mettre à jour avec les fonctionnalités). La page de connexion indique quoi faire en cas de mot de passe oublié.
+
+## Visite guidée
+À la première connexion, quatre écrans (ajouter, suivre, coach, propositions) précèdent la notice sur l'IA ; « Passer » la ferme, l'Aide la rouvre. Captures dans `public/img/`, refaites par `python3 tests/captures_visite.py`.
+
 ## Ajouter une œuvre
 Le bouton **+** ouvre la recherche, avec à côté « Photo ou image » et « Saisir à la main ». Un résultat choisi ouvre une fiche courte : statut, puis note, date et réflexion si l'œuvre est terminée, ou page actuelle pour un livre en cours. Le reste (série, édition, image…) est sous « Plus de détails ». En modification (✏️), tous les champs sont visibles.
 
@@ -93,7 +99,7 @@ Le texte de l'œuvre est titré « Résumé » (livre) ou « Synopsis » (film).
 Sur une œuvre à découvrir, une proposition, une œuvre d'un auteur ou un volet manquant : liens de recherche (librairies indépendantes et Amazon, Momox Shop et Rakuten), sans prix ni affiliation. Pour un film, les offres de streaming, location et achat en France (TMDb, données JustWatch).
 
 ## Connexion
-Une page de connexion demande l'identifiant et le mot de passe ; la session dure 30 jours sur l'appareil. « Se déconnecter » (icône à droite de l'en-tête, avec confirmation, ou Mon profil, « Cet appareil ») ferme la session et coupe les notifications de cet appareil. Après 8 essais ratés, l'adresse doit attendre 15 minutes.
+Une page de connexion demande l'identifiant et le mot de passe ; la session dure 30 jours sur l'appareil. « Se déconnecter » (en tête de Mon profil, à côté du nom du compte, avec confirmation) ferme la session et coupe les notifications de cet appareil. Après 8 essais ratés, l'adresse doit attendre 15 minutes.
 
 ## Bilan de période
 Tous les 3, 6 (par défaut) ou 12 mois, ou jamais (Réglages), une fenêtre félicite à l'ouverture : œuvres terminées, synthèse par l'IA des réflexions de la période (à partir de 3, consultables), « Trouver ma prochaine œuvre » et un cadeau. La première apparaît dès 3 œuvres terminées dans la période, les suivantes à partir de 2. « Revoir mon bilan de la période » est dans le profil.
@@ -131,7 +137,7 @@ Le coach a pour consigne de ne rien révéler au-delà de la progression enregis
 - **Profil**, onglet Bilan : note moyenne, genres favoris, volume lu ou vu, auteurs et réalisateurs fréquents.
 
 ## Rappels
-Une œuvre « En cours » sans mise à jour depuis plus de 3 jours est signalée à l'ouverture de l'application.
+Une œuvre « En cours » sans mise à jour depuis plus de 7 jours est signalée à l'ouverture de l'application.
 
 ## Pas encore fait
 - Propositions hebdomadaires automatiques.

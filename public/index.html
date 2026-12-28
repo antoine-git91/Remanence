@@ -36,17 +36,18 @@
     <symbol id="i-cart" viewBox="0 0 24 24"><path d="M3 4h2.500l2.200 11h10.500l2.300-8H6.200"/><circle cx="9.500" cy="19" r="1.400"/><circle cx="16.500" cy="19" r="1.400"/></symbol>
     <symbol id="i-external" viewBox="0 0 24 24"><path d="M13.500 4.500h6v6M19.500 4.500 11 13M18 14v5.500H4.500V6H10"/></symbol>
     <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3.500l2.600 5.300 5.800.8-4.200 4.100 1 5.800-5.200-2.700-5.200 2.700 1-5.8-4.2-4.1 5.8-.8z"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.700.300-1 .900-1 1.700M12 16.500h.01"/></symbol>
     <symbol id="i-logout" viewBox="0 0 24 24"><path d="M10 4.500H5v15h5M14.500 8l4.500 4-4.500 4M19 12H9.500"/></symbol>
   </svg>
   <header class="header">
     <div class="header__inner">
       <h1 class="logo"><img src="/logo-marque.png" alt="Rémanence" height="34" /></h1>
       <div class="row">
+        <button id="btn-help" class="btn btn--icon" type="button" aria-label="Aide" title="Aide"><svg class="ico" aria-hidden="true"><use href="#i-help"></use></svg></button>
         <button id="btn-notifications" class="btn btn--icon" type="button" aria-label="Rappels">
           <svg class="ico" aria-hidden="true"><use href="#i-bell"></use></svg> <span id="notif-badge" class="badge">0</span>
         </button>
         <button id="btn-profile" class="btn btn--icon profile-btn" type="button" aria-label="Profil" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-user"></use></svg><span id="profile-name" class="profile-btn__name hidden"></span></button>
-        <button id="btn-logout-header" class="btn btn--icon" type="button" aria-label="Se déconnecter" title="Se déconnecter"><svg class="ico" aria-hidden="true"><use href="#i-logout"></use></svg></button>
       </div>
     </div>
     <nav class="tabs" aria-label="Univers">
@@ -280,6 +281,87 @@
   <input id="backup-input" type="file" accept="application/json,.json" hidden />
 
   <!-- Bilan d'une année -->
+  <!-- Visite guidée de la première connexion (contenu : features/tour.js) -->
+  <dialog id="modal-tour" class="modal tour" aria-labelledby="tour-title">
+    <div class="modal__body tour__body">
+      <img id="tour-img" alt="" />
+      <h2 id="tour-title"></h2>
+      <p id="tour-text"></p>
+      <div id="tour-dots" class="tour__dots" aria-hidden="true"></div>
+      <div class="tour__actions">
+        <button id="tour-skip" class="btn btn--ghost" type="button">Passer</button>
+        <button id="tour-prev" class="btn" type="button">Précédent</button>
+        <button id="tour-next" class="btn btn--primary" type="button">Suivant</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Mode d'emploi -->
+  <dialog id="modal-help" class="modal" aria-labelledby="help-title">
+    <form method="dialog" class="modal__header">
+      <h2 id="help-title" class="modal__title">Aide</h2>
+      <button class="btn btn--ghost" value="cancel" aria-label="Fermer"><svg class="ico" aria-hidden="true"><use href="#i-close"></use></svg></button>
+    </form>
+    <div class="modal__body help">
+      <button id="btn-tour" class="btn" type="button">Revoir la visite guidée</button>
+      <details class="help__part"><summary>L'écran</summary><ul>
+        <li><b>En haut à droite :</b> l'aide, la cloche (rappels) et ton profil avec ton nom. La déconnexion est dans le profil.</li>
+        <li><b>Films</b> (orange) et <b>Livres</b> (bleu) : deux bibliothèques séparées.</li>
+        <li><b>En dessous :</b> En cours, À découvrir, Terminés, puis Mes réflexions.</li>
+        <li><b>En bas à droite :</b> le bouton + pour ajouter.</li>
+        <li><b>Sur une fiche :</b> les onglets Fiche, Réflexions et Coach, et le crayon pour modifier.</li>
+      </ul></details>
+      <details class="help__part"><summary>Commencer</summary><ul>
+        <li>Touche <b>+</b> : recherche, photo ou saisie à la main.</li>
+        <li>Range chaque œuvre : À découvrir, En cours ou Terminé.</li>
+      </ul></details>
+      <details class="help__part"><summary>Ajouter par photo</summary><ul>
+        <li>Touche +, puis « Photo ou image » : prends une photo ou choisis-en une.</li>
+        <li><b>Plusieurs livres ou films à la fois :</b> une seule photo suffit. Tu choisis ensuite lesquels ajouter et le statut de chacun.</li>
+        <li>L'analyse ne bloque pas l'appli, mais ne ferme pas la page avant la fin.</li>
+        <li><b>Réussir sa photo :</b> bonne lumière sans reflet, téléphone bien en face, titres lisibles, quelques œuvres à la fois.</li>
+        <li>Rien de personnel dans le champ : la photo part à l'IA.</li>
+        <li>Vérifie les résultats : l'IA peut se tromper de titre ou d'édition.</li>
+      </ul></details>
+      <details class="help__part"><summary>Les couvertures</summary><ul>
+        <li>Elles sont cherchées automatiquement. Une couverture d'une autre édition est signalée.</li>
+        <li><b>Il en manque une :</b> avec le crayon, ajoute ta photo, colle une image ou son adresse, ou cherche sur le web.</li>
+        <li><b>Livre introuvable :</b> photographie la couverture et la 4ᵉ de couverture, puis relis la fiche.</li>
+        <li><b>Citation :</b> dans les réflexions d'un livre, « Photographier une citation » recopie le passage.</li>
+      </ul></details>
+      <details class="help__part"><summary>Suivre une œuvre</summary><ul>
+        <li>Mets à jour la page, ou note l'œuvre une fois terminée.</li>
+        <li>Écris une <b>réflexion</b> : une idée, une citation, ce qui t'a marqué. Le cadenas la garde hors de l'IA.</li>
+        <li>Un appui long sur une œuvre permet d'en sélectionner plusieurs.</li>
+      </ul></details>
+      <details class="help__part"><summary>Les séries et sagas</summary><ul>
+        <li><b>La pile :</b> à partir de deux tomes ou films d'une série dans un onglet, ils s'empilent. Touche la pile pour voir toute la série et ce qui manque.</li>
+        <li><b>Un tome seul</b> affiche le nom de la série et son numéro.</li>
+        <li>Si d'autres tomes sont dans un autre onglet, la pile l'indique.</li>
+        <li><b>Volet manquant :</b> touche-le pour lancer la recherche et l'ajouter.</li>
+        <li><b>Regrouper :</b> appui long pour sélectionner, ou champ « Série » de la fiche. « Repérer les séries » (Terminés, À découvrir) demande des propositions à l'IA.</li>
+        <li>« Retour à la série » t'y ramène après un tome.</li>
+      </ul></details>
+      <details class="help__part"><summary>Le coach</summary><ul>
+        <li>Il débat avec toi et t'aide quand tu bloques, avec la consigne de ne rien dévoiler de la suite (il peut se tromper).</li>
+        <li>« Synthétiser » garde l'essentiel dans tes réflexions et efface la discussion.</li>
+      </ul></details>
+      <details class="help__part"><summary>La cloche</summary><ul>
+        <li><b>Le chiffre</b> compte les œuvres en cours sans mise à jour depuis plus de 7 jours. Touche la cloche pour les voir.</li>
+        <li><b>Activer les relances du coach :</b> une notification quand un <b>livre</b> n'avance plus depuis 7 jours, vers 19 h. Sans réponse, une seconde suit une semaine plus tard, puis il n'insiste pas.</li>
+        <li><b>Tester :</b> envoie tout de suite une notification d'essai.</li>
+        <li>L'activation se fait sur chaque appareil, et à refaire après une déconnexion.</li>
+      </ul></details>
+      <details class="help__part"><summary>Découvrir</summary><ul>
+        <li>Dans À découvrir, « Me proposer » suggère des œuvres à partir de tes notes et réflexions.</li>
+      </ul></details>
+      <details class="help__part"><summary>Astuces</summary><ul>
+        <li><b>Comme une appli :</b> menu du navigateur (Partager sur iPhone), puis « Ajouter à l'écran d'accueil ».</li>
+        <li><b>Mot de passe oublié :</b> demande à la personne qui t'a invité.</li>
+      </ul></details>
+    </div>
+  </dialog>
+
   <!-- Comment l'appli utilise l'IA -->
   <dialog id="modal-ai" class="modal" aria-labelledby="ai-title">
     <form method="dialog" class="modal__header">

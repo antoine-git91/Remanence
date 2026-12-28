@@ -26,7 +26,7 @@ try:
         pg.check('#login-show'); assert pg.get_attribute('#login-password','type')=='text'
         pg.fill('#login-password','mot-de-passe-de-test'); pg.click('button[type=submit]')
         # Première ouverture : la notice sur l'IA passe avant la discussion.
-        pg.wait_for_selector('#modal-ai[open]'); pg.click('#modal-ai .btn--primary'); pg.wait_for_selector('#modal-detail[open]'); attendre("document.querySelector('#detail-title').textContent")
+        pg.wait_for_selector('#modal-tour[open]'); pg.click('#tour-skip'); pg.wait_for_selector('#modal-ai[open]'); pg.click('#modal-ai .btn--primary'); pg.wait_for_selector('#modal-detail[open]'); attendre("document.querySelector('#detail-title').textContent")
         assert pg.inner_text('#detail-title')=='Dune', 'la notification doit mener à la discussion'
         c=cx.cookies()[0]; assert c['name']=='__Host-remanence' and c['httpOnly'] and c['secure'] and c['sameSite']=='Lax'
         assert pg.evaluate('document.cookie')=='', 'cookie lisible par un script'
@@ -41,14 +41,15 @@ try:
         pg.click('.subtabs__btn[data-view=en_cours]'); pg.click('.tabs__btn[data-universe=film]')
         # Une écriture depuis l'app passe (l'origine est la bonne).
         assert pg.evaluate("fetch('/api/settings',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key:'cheer',value:'sobre'})}).then(r=>r.status)")==200
-        # Bouton de l'en-tête : refuser la confirmation ne change rien.
-        pg.once('dialog',lambda d:d.dismiss()); pg.click('#btn-logout-header'); t()
+        # Déconnexion depuis le profil : refuser la confirmation ne change rien.
+        pg.click('#btn-profile'); t(); assert pg.inner_text('.account-bar strong').lower()=='antoine'
+        pg.once('dialog',lambda d:d.dismiss()); pg.click('#btn-logout'); t()
         assert pg.url==url+'/' and cx.cookies()
-        pg.once('dialog',lambda d:d.accept()); pg.click('#btn-logout-header'); pg.wait_for_url(url+'/login'); t()
+        pg.once('dialog',lambda d:d.accept()); pg.click('#btn-logout'); pg.wait_for_url(url+'/login'); t()
         assert not cx.cookies()
         pg.fill('#login-name','Antoine'); pg.fill('#login-password','mot-de-passe-de-test'); pg.click('button[type=submit]'); pg.wait_for_url(url+'/'); t()
         # Déconnexion depuis le profil.
-        pg.click('#btn-profile'); t(); pg.click('[data-profile=reglages]'); t(); pg.click('#btn-logout'); pg.wait_for_url(url+'/login'); t()
+        pg.click('#btn-profile'); t(); pg.once('dialog',lambda d:d.accept()); pg.click('#btn-logout'); pg.wait_for_url(url+'/login'); t()
         assert not cx.cookies()
         pg.go_back(); t(); assert pg.evaluate("fetch('/api/works').then(r=>r.status)")==401
         # Session perdue pendant que l'app est ouverte : retour à la connexion.

@@ -10,6 +10,7 @@ public/                 site (servi tel quel)
     login.js            page de connexion
     session.js          renvoi à la connexion, déconnexion
     state.js            état partagé
+    ai-notes.js         ce qui peut partir vers l'IA
     dom.js              éléments de la page partagés
     api.js              appels au worker
     ui.js               messages à l'écran
@@ -90,7 +91,7 @@ Sans `APP_PASSWORD`, le site reste fermé.
 ## Base de données
 `works`, `reflections` et `coach_messages` existaient avant le dépôt : leur schéma n'y est pas. Les champs ajoutés au fil du temps (genre, note, édition, ISBN, série) sont dans `works.data_json`.
 
-Tables créées par le code au premier usage (`src/users.js`) : `users`, `owners` (œuvre → compte), `user_dismissed`, `push_owners`, `user_settings`, `dismissed`, `sessions`, `login_attempts`. Une œuvre sans ligne dans `owners` est au propriétaire. Toute route de données vérifie l'appartenance.
+Tables créées par le code au premier usage (`src/users.js`) : `users`, `owners` (œuvre → compte), `user_dismissed`, `push_owners`, `user_settings`, `dismissed`, `sessions`, `login_attempts`, `private_reflections`. Une œuvre sans ligne dans `owners` est au propriétaire. Toute route de données vérifie l'appartenance.
 
 ## Mise en ligne
 Chaque fusion dans `main` est déployée par Cloudflare.

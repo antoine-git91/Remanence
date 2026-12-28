@@ -743,3 +743,11 @@ dialog.modal a:not(.btn) { color: var(--accent); }
 #recap-gift-image { float: right; width: 70px; margin: 0 0 0.5rem 0.75rem; border-radius: 7px; }
 #recap-gift-card .row { display: flex; gap: 0.5rem; margin-top: 0.8rem; clear: both; }
 #recap-gift-card .row .btn { flex: 1; }
+
+/* Cadenas des réflexions et notice sur l'IA */
+.check { display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; color: var(--muted); }
+.check input { width: 1.1rem; height: 1.1rem; margin: 0; flex: none; }
+.note__lock--on { color: var(--accent); border-color: var(--accent); }
+.ai-notice h3 { margin: 0.8rem 0 0.2rem; font-size: 0.95rem; }
+.ai-notice h3:first-child { margin-top: 0; }
+.ai-notice p { margin: 0 0 0.4rem; }

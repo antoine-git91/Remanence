@@ -3,6 +3,7 @@ const CHOICES = {
   cheer: ["sobre", "motivant", "aucun"],
   coach: ["complice", "contradicteur", "ecoute"],
   recap: ["6", "3", "12", "jamais"],
+  ai_notice: ["non", "oui"],
 };
 
 // Renvoie undefined si la méthode n'est pas prise en charge.

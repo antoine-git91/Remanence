@@ -73,5 +73,8 @@ export function renderPreferences(container) {
       explain();
     });
   }
+  const notice = Object.assign(document.createElement("button"), { type: "button", id: "btn-ai-notice", className: "btn", textContent: "Comment l'appli utilise l'IA" });
+  notice.addEventListener("click", () => document.getElementById("modal-ai").showModal());
+  section.append(notice);
   container.appendChild(section);
 }

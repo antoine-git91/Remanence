@@ -280,6 +280,26 @@
   <input id="backup-input" type="file" accept="application/json,.json" hidden />
 
   <!-- Bilan d'une année -->
+  <!-- Comment l'appli utilise l'IA -->
+  <dialog id="modal-ai" class="modal" aria-labelledby="ai-title">
+    <form method="dialog" class="modal__header">
+      <h2 id="ai-title" class="modal__title">Comment Rémanence utilise l'IA</h2>
+      <button class="btn btn--ghost" value="cancel" aria-label="Fermer"><svg class="ico" aria-hidden="true"><use href="#i-close"></use></svg></button>
+    </form>
+    <div class="modal__body ai-notice">
+      <h3>Ce qui est envoyé à Google (Gemini)</h3>
+      <p>Quand tu demandes des propositions, parles au coach, reçois un bilan ou utilises une photo : des informations sur tes œuvres, tes messages au coach, tes photos et tes réflexions sans cadenas.</p>
+      <h3>Ce qui peut être conservé</h3>
+      <p>Google peut garder ces textes et, selon l'offre utilisée, s'en servir pour améliorer ses services, avec une relecture humaine possible.</p>
+      <h3>À ne pas écrire</h3>
+      <p>Nom, adresse, téléphone, santé, religion, opinions politiques, sexualité, ni rien sur tes proches.</p>
+      <h3>Le cadenas</h3>
+      <p>Une réflexion « Gardée pour moi » n'est jamais envoyée à l'IA. Elle reste enregistrée dans l'appli, dont l'administrateur peut consulter la base. Le cadenas ne rappelle pas ce qui a déjà été envoyé.</p>
+      <p class="muted">L'IA peut se tromper : garde tes propres mots.</p>
+      <form method="dialog"><button class="btn btn--primary">J'ai compris</button></form>
+    </div>
+  </dialog>
+
   <!-- Bilan de période -->
   <dialog id="modal-recap" class="modal recap" aria-labelledby="recap-title">
     <form method="dialog" class="recap__close">
@@ -613,16 +633,17 @@
             <button id="btn-quote" class="btn" type="button" data-only="livre"><svg class="ico ico--lead" aria-hidden="true"><use href="#i-camera"></use></svg> Photographier une citation</button>
             <input id="quote-input" type="file" accept="image/*" capture="environment" hidden />
             <textarea id="reflection-content" rows="3" required placeholder="Note une idée, une citation, un lien conceptuel..."></textarea>
+            <label class="check"><input id="reflection-private" type="checkbox" /> Garder pour moi (jamais envoyée à l'IA)</label>
             <button class="btn btn--primary" type="submit">Ajouter la note</button>
           </form>
-          <small class="muted privacy"><svg class="ico ico--lead" aria-hidden="true"><use href="#i-lock"></use></svg> Tes réflexions peuvent être envoyées à l'IA de Google : n'y mets jamais de données personnelles (nom, adresse, santé…).</small>
+          <small class="muted privacy"><svg class="ico ico--lead" aria-hidden="true"><use href="#i-lock"></use></svg> Tes réflexions sans cadenas peuvent être envoyées à l'IA de Google : n'y mets jamais de données personnelles (nom, adresse, santé…).</small>
           <ul id="reflections-list" class="notes-list"></ul>
         </section>
 
       <section class="panel" data-panel="coach">
           <details class="privacy privacy--coach">
             <summary><svg class="ico ico--lead" aria-hidden="true"><use href="#i-lock"></use></svg> <strong>N'écris rien de personnel.</strong> <span class="privacy__more">Détail</span></summary>
-            <p>Ni nom, adresse, téléphone ou e-mail, ni santé, argent ou mot de passe, ni rien sur tes proches. Tes messages et tes réflexions sont envoyés à l'IA de Google.</p>
+            <p>Ni nom, adresse, téléphone ou e-mail, ni santé, argent ou mot de passe, ni rien sur tes proches. Tes messages et tes réflexions sans cadenas sont envoyés à l'IA de Google.</p>
           </details>
           <div id="coach-messages" class="chat"></div>
           <div class="chips">

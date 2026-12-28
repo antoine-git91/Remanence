@@ -22,7 +22,7 @@ export async function renderJournal() {
       const entry = document.createElement("button");
       entry.type = "button";
       entry.className = "entry";
-      entry.innerHTML = `<strong>${escapeHtml(note.title)}</strong><span class="muted">${escapeHtml(formatDate(note.created_at))}</span><span>${escapeHtml(note.content)}</span><span class="entry__open">Ouvrir dans la fiche ›</span>`;
+      entry.innerHTML = `<strong>${escapeHtml(note.title)}</strong><span class="muted">${escapeHtml(formatDate(note.created_at))}</span><span>${escapeHtml(note.content)}</span>${note.private ? '<span class="muted">Gardée pour moi</span>' : ""}<span class="entry__open">Ouvrir dans la fiche ›</span>`;
       entry.addEventListener("click", () => {
         const work = state.allWorks.find((w) => w.id === note.work_id);
         if (work) openDetail(work, "reflexions");

@@ -9,6 +9,7 @@ import { showDetailTab } from "./detail.js";
 import { preferences } from "./preferences.js";
 import { loadReflections } from "./reflections.js";
 import { state } from "../state.js";
+import { redact, shareable } from "../ai-notes.js";
 import { notify } from "../ui.js";
 import { replyText } from "../utils.js";
 
@@ -135,7 +136,9 @@ async function answer(work, text, replaced) {
     let history = await fetchJson(`/api/coach?workId=${encodeURIComponent(work.id)}`);
     // Pour refaire une réponse, on repart de ce qui précède la question.
     if (replaced) history = history.slice(0, history.map((m) => m.role).lastIndexOf("user"));
-    const all = await fetchJson("/api/reflections");
+    const every = await fetchJson("/api/reflections");
+    const all = shareable(every);
+    history = redact(history, every);
     const notes = all.filter((r) => r.work_id === work.id).slice(0, 15).map((r) => r.content);
     const elsewhere = all
       .filter((r) => r.work_id !== work.id)
@@ -152,7 +155,7 @@ async function answer(work, text, replaced) {
     const reply = await generate(
       JSON.stringify({
         systemInstruction: { parts: [{ text: instruction }] },
-        contents: buildCoachContents(history, text),
+        contents: buildCoachContents(history, redact([{ content: text }], every)[0].content),
       })
     );
     await saveCoachMessage(work.id, "model", reply.text);
@@ -227,7 +230,7 @@ async function synthesize() {
   showThinking(work.id);
   try {
     const history = await fetchJson(`/api/coach?workId=${encodeURIComponent(work.id)}`);
-    const exchange = history
+    const exchange = redact(history, await fetchJson("/api/reflections"))
       .filter((m) => !(m.role === "model" && m.content.startsWith("Erreur : ")))
       .slice(-COACH_HISTORY_LIMIT * 2)
       .map((m) => ({ qui: m.role === "user" ? "utilisateur" : "coach", message: m.role === "user" ? m.content : splitReply(m.content).text }));

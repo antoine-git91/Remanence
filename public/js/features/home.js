@@ -117,7 +117,7 @@ async function addOldNote(container, universe) {
     },
     "btn btn--primary"
   );
-  card.appendChild(talk);
+  if (!note.private) card.appendChild(talk);
   section.appendChild(card);
   container.appendChild(section);
 }

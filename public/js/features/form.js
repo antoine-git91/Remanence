@@ -1,7 +1,7 @@
 // Formulaire d'ajout et de modification, couverture et ISBN.
 import { icon, setIcon } from "../icons.js";
 import { deleteWork, fetchJson, saveWork } from "../api.js";
-import { cheerProgress, cheerStart } from "./cheer.js";
+import { cheerProgress, cheerStart, hasAdvanced } from "./cheer.js";
 import { addUniverseSelect, modalAdd } from "../dom.js";
 import { openDetail } from "./detail.js";
 import { loadWorks } from "../library.js";
@@ -207,14 +207,16 @@ document.getElementById("form-add-work").addEventListener("submit", async (e) =>
       await shareTotal(seriesKey({ universe: payload.universe, data_json: JSON.stringify(payload) }), payload.series.total);
       await loadWorks();
     }
-    const edited = state.allWorks.find((w) => w.id === editedId);
+    const started = payload.status === "en_cours" && previous !== "en_cours";
+    const advanced = payload.status === "en_cours" && !started && hasAdvanced(payload, Number(before?.progress) || 0);
+    const finished = payload.status === "termine" && previous !== "termine";
+    // Un encouragement s'affiche sur la page : la fiche ne se rouvre pas devant.
+    const edited = started || advanced || finished ? null : state.allWorks.find((w) => w.id === editedId);
     if (edited) openDetail(edited);
     resumeYear();
-    if (payload.status === "en_cours") {
-      if (previous !== "en_cours") cheerStart(payload);
-      else cheerProgress(payload, Number(before.progress) || 0);
-    }
-    if (payload.status === "termine" && previous !== "termine") {
+    if (started) cheerStart(payload);
+    if (advanced) cheerProgress(payload, Number(before.progress) || 0);
+    if (finished) {
       document.dispatchEvent(new CustomEvent("work-finished", { detail: { ...payload, id: saved.id } }));
     }
   } catch (err) {

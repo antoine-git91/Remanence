@@ -5,7 +5,7 @@ import { completeFilm } from "./film-extra.js";
 import { seriesKey } from "./series.js";
 import { shopButton } from "./shop.js";
 import { readJsonSafe, saveWork } from "../api.js";
-import { cheerProgress, cheerStart } from "./cheer.js";
+import { cheerProgress, cheerStart, hasAdvanced } from "./cheer.js";
 import { coachMessagesEl, modalDetail } from "../dom.js";
 import { loadCoach } from "./coach.js";
 import { openAddModal } from "./form.js";
@@ -148,7 +148,9 @@ document.getElementById("form-quick-progress").addEventListener("submit", async 
     }
     notify(`Mis à jour : ${statusLabel(updated.status)}`);
     await loadWorks();
-    if (updated.status === "en_cours") {
+    // La fiche se ferme : le mot d'encouragement s'affiche sur la page.
+    if (updated.status === "en_cours" && (previous !== "en_cours" || hasAdvanced(updated, readBefore))) {
+      modalDetail.close();
       if (previous !== "en_cours") cheerStart(updated);
       else cheerProgress(updated, readBefore);
     }

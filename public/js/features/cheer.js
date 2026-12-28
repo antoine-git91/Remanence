@@ -97,16 +97,17 @@ function show(work, [title, text]) {
   card.querySelector("strong").textContent = title;
   card.querySelector("span").textContent = text;
   card.addEventListener("click", () => card.remove());
-  // Dans la fenêtre ouverte s'il y en a une, pour rester devant et pouvoir être touché.
-  (document.querySelector("dialog[open]") || document.body).appendChild(card);
+  document.body.appendChild(card);
   card.showPopover?.();
   timer = setTimeout(() => card.remove(), 3500);
 }
 
 export const cheerStart = (work) => show(work, startWords(work));
 
+export const hasAdvanced = (work, before) => (Number(work.progress) || 0) > before;
+
 export function cheerProgress(work, before) {
-  if ((Number(work.progress) || 0) > before) show(work, progressWords(work, before));
+  if (hasAdvanced(work, before)) show(work, progressWords(work, before));
 }
 
 // `recent` : l'œuvre vient d'être terminée ; sinon on la range parmi les souvenirs.

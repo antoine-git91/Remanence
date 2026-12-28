@@ -1,0 +1,38 @@
+# Règles à préserver
+
+Ce que l'application doit toujours faire. À relire avant de modifier une fonctionnalité.
+
+« Test » indique le fichier de `tests/` qui parcourt la règle. La plupart affichent le résultat sans
+le vérifier : après une modification, lire leur sortie. « — » : rien ne la couvre.
+
+## Coach
+| Règle | Test |
+|---|---|
+| Aucun spoil, quel que soit le ton choisi | — (dépend de l'IA) |
+| Une synthèse dit qui a dit quoi et n'ajoute aucune idée | — (dépend de l'IA) |
+| La discussion n'est effacée qu'après l'enregistrement de la synthèse | `ecran/coach_synthese` |
+| Une synthèse n'est jamais citée comme une note de l'utilisateur dans les propositions | — |
+| Une œuvre n'est ajoutée « À découvrir » que si un catalogue la connaît | `ecran/coach_actions` |
+| Une réponse coupée est redemandée une fois | `ecran/coach_reponse_coupee` |
+
+## Données
+| Règle | Test |
+|---|---|
+| Un compte ne voit ni ne modifie les données d'un autre | `serveur/comptes_separation`, `serveur/comptes_messages` |
+| Compléter un synopsis ou une image n'écrase rien et ne change pas la date de mise à jour | `serveur/comptes_fiche_completee` |
+| La restauration ajoute ce qui manque, sans écraser ni supprimer | `serveur/sauvegarde` |
+| Les changements groupés n'inventent pas de date de fin | `serveur/sauvegarde`, `ecran/selection_multiple` |
+| Une proposition n'est gardée que si un catalogue la connaît | `ecran/coach_et_propositions` |
+
+## Écrans
+| Règle | Test |
+|---|---|
+| Les fenêtres gardent un style neutre, sans la couleur du thème | — (à l'œil) |
+| Profil et rappels sont des pages, sans les onglets Films et Livres | `ecran/profil_et_bilans` |
+| Les encouragements ne contiennent aucun chiffre | `ecran/preferences_et_encouragements` |
+| Ajouter se fait dans l'onglet ouvert | `ecran/bouton_ajouter` |
+| La suppression (œuvre, réflexion) demande confirmation | `ecran/selection_multiple` (œuvres) |
+| Aucune erreur JavaScript | tous les tests d'écran |
+
+## Secrets
+Les clés et mots de passe restent dans les secrets Cloudflare, jamais dans le dépôt.

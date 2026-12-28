@@ -100,6 +100,10 @@ Tous les 3, 6 (par défaut) ou 12 mois, ou jamais (Réglages), une fenêtre fél
 
 Le cadeau est une seule œuvre, un pas à côté des habitudes, liée à une réflexion citée mot pour mot ou à un thème d'une œuvre terminée. Sans idée vérifiable, il n'apparaît pas. S'il est accepté, le bilan suivant le salue.
 
+## L'IA et la vie privée
+- « Garder pour moi » (case à l'ajout, cadenas sur chaque réflexion) : la réflexion n'est jamais envoyée à l'IA (propositions, coach, bilan, cadeau), ni proposée au débat ; les citations qu'en contiendraient d'anciens échanges sont retirées avant envoi.
+- La notice « Comment Rémanence utilise l'IA » s'affiche à la première ouverture, puis depuis les Réglages.
+
 ## Comptes
 Le propriétaire (mot de passe du secret `APP_PASSWORD`) crée des comptes dans Mon profil → Comptes ; le mot de passe généré n'est affiché qu'une fois. Chaque compte a sa bibliothèque, ses réflexions, ses discussions, ses refus, sa sauvegarde et ses notifications. Supprimer un compte efface ses données. Les clés TMDb et Gemini sont partagées.
 

@@ -14,6 +14,9 @@ const MAX_ROWS = 40;
 // Chaque compte ne sauvegarde que ses données.
 function exportQuery(env, table, user) {
   if (table === "works") return env.DB.prepare(`SELECT * FROM works WHERE ${mine("works.id")}`).bind(user.id);
+  if (table === "reflections") {
+    return env.DB.prepare(`SELECT *, EXISTS (SELECT 1 FROM private_reflections p WHERE p.id = reflections.id) AS private FROM reflections WHERE ${mine("reflections.work_id")}`).bind(user.id);
+  }
   if (table !== "dismissed") return env.DB.prepare(`SELECT * FROM ${table} WHERE ${mine(`${table}.work_id`)}`).bind(user.id);
   if (user.owner) return env.DB.prepare("SELECT universe, title FROM dismissed");
   return env.DB.prepare("SELECT universe, title FROM user_dismissed WHERE user_id = ?").bind(user.id);
@@ -64,6 +67,15 @@ export async function backup(request, env, path, user) {
     for (const row of rows) {
       const result = await importStatement(env, table, row, user).run();
       added += result.meta?.changes || 0;
+    }
+    // Les cadenas suivent la sauvegarde, en une seule requête.
+    const locked = table === "reflections" ? rows.filter((row) => row?.private).map((row) => row.id) : [];
+    if (locked.length) {
+      await env.DB.prepare(
+        `INSERT OR IGNORE INTO private_reflections (id) SELECT id FROM reflections WHERE id IN (SELECT value FROM json_each(?)) AND ${mine("reflections.work_id")}`
+      )
+        .bind(JSON.stringify(locked), user.id)
+        .run();
     }
     return Response.json({ added });
   }

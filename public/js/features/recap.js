@@ -3,6 +3,7 @@ import { fetchJson, saveWork } from "../api.js";
 import { loadWorks } from "../library.js";
 import { closePage } from "../pages.js";
 import { state } from "../state.js";
+import { shareable } from "../ai-notes.js";
 import { notify } from "../ui.js";
 import { escapeHtml, normalize, parseMeta, replyText, statusLabel } from "../utils.js";
 import { enrich } from "./enrich.js";
@@ -65,7 +66,7 @@ async function open(fresh) {
   if (fresh) await save();
 
   const [me, reflections] = await Promise.all([fetchJson("/api/me").catch(() => ({})), fetchJson("/api/reflections").catch(() => [])]);
-  notes = Array.isArray(reflections) ? reflections : [];
+  notes = shareable(reflections);
   render(me.name || "", done, months);
   modal.showModal();
   writeSynthesis(from, to);

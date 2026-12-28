@@ -10,6 +10,8 @@ const SCHEMA = [
   // Connexion : l'empreinte du jeton (jamais le jeton), et les essais de mot de passe par adresse.
   "CREATE TABLE IF NOT EXISTS sessions (token TEXT PRIMARY KEY, user_id TEXT NOT NULL, name TEXT NOT NULL, proof TEXT NOT NULL, expires INTEGER NOT NULL)",
   "CREATE TABLE IF NOT EXISTS login_attempts (source TEXT PRIMARY KEY, count INTEGER NOT NULL, since INTEGER NOT NULL)",
+  // Réflexions gardées pour soi : jamais envoyées à l'IA.
+  "CREATE TABLE IF NOT EXISTS private_reflections (id TEXT PRIMARY KEY)",
   "CREATE TABLE IF NOT EXISTS dismissed (universe TEXT NOT NULL, title TEXT NOT NULL, PRIMARY KEY (universe, title))",
 ];
 

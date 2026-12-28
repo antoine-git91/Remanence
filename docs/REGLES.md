@@ -50,6 +50,9 @@ Les clés et mots de passe restent dans les secrets Cloudflare, jamais dans le d
 - La synthèse reprend les mots de l'utilisateur ; les synthèses d'échange avec le coach en sont exclues (`serveur/bilan_periode`).
 - Le cadeau cite une note vérifiée ou un thème, jamais une œuvre déjà connue ou invérifiable (`ecran/bilan_periode`).
 
+## Vie privée
+- Toute lecture de réflexions destinée à l'IA passe par `shareable` ou `redact` (`public/js/ai-notes.js`) (`ecran/cadenas`, `serveur/cadenas`).
+
 ## Connexion
 - Sans session, aucune route ni aucun fichier de l'application n'est servi, hors la liste `PUBLIC`.
 - Le mot de passe n'est ni enregistré dans le navigateur par l'application, ni écrit dans une adresse.

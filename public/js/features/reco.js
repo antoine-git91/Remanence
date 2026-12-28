@@ -6,6 +6,7 @@ import { loadWorks } from "../library.js";
 import { shopButton } from "./shop.js";
 import { openAddModal } from "./form.js";
 import { state } from "../state.js";
+import { shareable } from "../ai-notes.js";
 import { notify } from "../ui.js";
 import { escapeHtml, normalize, parseMeta, statusLabel, replyText } from "../utils.js";
 
@@ -162,7 +163,8 @@ export async function verifySuggestion(s, universe, from) {
 }
 
 async function suggest(universe) {
-  const [reflections, dismissed] = await Promise.all([fetchJson("/api/reflections"), fetchJson("/api/dismissed")]);
+  const [all, dismissed] = await Promise.all([fetchJson("/api/reflections"), fetchJson("/api/dismissed")]);
+  const reflections = shareable(all);
   if (!state.allWorks.length) throw new Error("Ajoute d'abord quelques œuvres : je n'ai rien sur quoi m'appuyer.");
 
   const profile = state.allWorks.map((w) => {

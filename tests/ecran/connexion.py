@@ -24,7 +24,9 @@ try:
         pg.fill('#login-name','Antoine'); pg.fill('#login-password','faux'); pg.click('button[type=submit]'); attendre("document.querySelector('#login-error').textContent")
         assert pg.inner_text('#login-error')=='Identifiant ou mot de passe incorrect' and 'faux' not in pg.url
         pg.check('#login-show'); assert pg.get_attribute('#login-password','type')=='text'
-        pg.fill('#login-password','mot-de-passe-de-test'); pg.click('button[type=submit]'); pg.wait_for_selector('#modal-detail[open]'); attendre("document.querySelector('#detail-title').textContent")
+        pg.fill('#login-password','mot-de-passe-de-test'); pg.click('button[type=submit]')
+        # Première ouverture : la notice sur l'IA passe avant la discussion.
+        pg.wait_for_selector('#modal-ai[open]'); pg.click('#modal-ai .btn--primary'); pg.wait_for_selector('#modal-detail[open]'); attendre("document.querySelector('#detail-title').textContent")
         assert pg.inner_text('#detail-title')=='Dune', 'la notification doit mener à la discussion'
         c=cx.cookies()[0]; assert c['name']=='__Host-remanence' and c['httpOnly'] and c['secure'] and c['sameSite']=='Lax'
         assert pg.evaluate('document.cookie')=='', 'cookie lisible par un script'

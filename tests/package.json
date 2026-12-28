@@ -1,0 +1,6 @@
+{
+  "private": true,
+  "devDependencies": {
+    "http_ece": "^1.2.0"
+  }
+}

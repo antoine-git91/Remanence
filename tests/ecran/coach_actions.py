@@ -1,0 +1,31 @@
+exec(open(ICI+'/_photo.py').read())
+w=[{'id':'w1','universe':'livre','title':'Dune','status':'en_cours','tmdb_id':None,'tmdb_url':None,'poster_url':None,'progress':100,'total':600,'data_json':'{}','updated_at':'2026-01-01 00:00:00'}]
+msgs=[{'role':'user','content':'Je trouve que le pouvoir transforme Paul bien trop vite à mon goût.'},{'role':'model','content':'Regarde du côté de la retenue.\n[[PROPOSITION|livre|Les Dépossédés|Ursula Le Guin]]\n[[PROPOSITION|livre|Livre inventé|X]]'}]
+notes=[]; added=[]
+def handle(route):
+    r=route.request; u=r.url.split('https://x.test')[1]; p=u.split('?')[0]
+    j=lambda d,s=200:route.fulfill(status=s,body=json.dumps(d),content_type='application/json')
+    if p=='/api/works':
+        if r.method=='POST': added.append(json.loads(r.post_data)); return j({'ok':True,'id':'n'})
+        return j(w)
+    if p=='/api/coach': return j(msgs)
+    if p=='/api/reflections':
+        if r.method=='POST': notes.append(json.loads(r.post_data)); return j({'ok':True})
+        return j([{'id':str(i),'work_id':'w1','content':n['content'],'created_at':'2026-12-27 10:00:00'} for i,n in enumerate(notes)])
+    if p=='/api/books/search':
+        return j({'results':[{'title':'Les Dépossédés','author':'Ursula Le Guin','sourceUrl':'https://s','posterUrl':''}] if 'D%C3%A9poss' in u else []})
+    if p=='/api/books/cover': return j({'url':''})
+    if p.startswith('/api/'): return j([])
+    f='/index.html' if p=='/' else p
+    route.fulfill(path=root+f,content_type=mimetypes.guess_type(f)[0])
+with sync_playwright() as pw:
+    b=pw.chromium.launch(); pg=b.new_page(viewport={'width':390,'height':844},device_scale_factor=2); errs=[]
+    pg.on('pageerror',lambda e:errs.append(str(e))); pg.route('https://x.test/**',handle); pg.goto('https://x.test/')
+    pg.click('[data-universe=livre]'); pg.click('.card'); pg.click('[data-tab=coach]'); pg.wait_for_timeout(500)
+    print(pg.inner_text('#coach-messages'))
+    pg.screenshot(path=SORTIE+'ca.png')
+    pg.click('text=Garder dans mes réflexions'); pg.wait_for_timeout(400)
+    pg.click('text=À découvrir : Les Dépossédés'); pg.wait_for_timeout(700)
+    pg.click('text=À découvrir : Livre inventé'); pg.wait_for_timeout(700)
+    print(notes, [(a['title'],a['status'],a.get('why')) for a in added]); print(pg.inner_text('#coach-messages'), errs)
+    b.close()

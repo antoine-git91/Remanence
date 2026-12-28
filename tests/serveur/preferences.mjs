@@ -1,0 +1,10 @@
+import { DatabaseSync } from "node:sqlite";
+import { settings } from "./src/routes/settings.js";
+import { ensureSchema } from "./src/users.js";
+const db = new DatabaseSync(":memory:");
+const DB = { prepare(sql) { const q = (a) => ({ bind: (...b) => q(b), run: async () => db.prepare(sql).run(...a), all: async () => ({ results: db.prepare(sql).all(...a) }), first: async () => db.prepare(sql).get(...a) }); return q([]); } };
+const env = { DB }; await ensureSchema(env);
+const call = async (user, method, body) => (await settings(new Request("https://x/api/settings", { method, body: body && JSON.stringify(body) }), env, null, { id: user })).json();
+console.log(await call("", "GET"));
+await call("", "POST", { key: "coach", value: "ecoute" }); await call("", "POST", { key: "coach", value: "contradicteur" }); await call("u2", "POST", { key: "cheer", value: "aucun" });
+console.log(await call("", "GET"), await call("u2", "GET"), await call("u2", "POST", { key: "cheer", value: "x" }), await call("u2", "POST", { key: "constructor", value: "x" }));

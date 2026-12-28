@@ -2,7 +2,7 @@
 // comptes, restent telles quelles. Les tables existantes ne changent pas : l'appartenance est à côté.
 const SCHEMA = [
   "CREATE TABLE IF NOT EXISTS users (id TEXT PRIMARY KEY, name TEXT NOT NULL UNIQUE, salt TEXT NOT NULL, hash TEXT NOT NULL)",
-  // Une œuvre sans ligne ici est au propriétaire ; réflexions et messages suivent leur œuvre.
+  // Une œuvre sans ligne ici est au propriétaire ; impressions et messages suivent leur œuvre.
   "CREATE TABLE IF NOT EXISTS owners (work_id TEXT PRIMARY KEY, user_id TEXT NOT NULL)",
   "CREATE TABLE IF NOT EXISTS user_dismissed (user_id TEXT NOT NULL, universe TEXT NOT NULL, title TEXT NOT NULL, PRIMARY KEY (user_id, universe, title))",
   "CREATE TABLE IF NOT EXISTS push_owners (endpoint TEXT PRIMARY KEY, user_id TEXT NOT NULL)",
@@ -10,7 +10,7 @@ const SCHEMA = [
   // Connexion : l'empreinte du jeton (jamais le jeton), et les essais de mot de passe par adresse.
   "CREATE TABLE IF NOT EXISTS sessions (token TEXT PRIMARY KEY, user_id TEXT NOT NULL, name TEXT NOT NULL, proof TEXT NOT NULL, expires INTEGER NOT NULL)",
   "CREATE TABLE IF NOT EXISTS login_attempts (source TEXT PRIMARY KEY, count INTEGER NOT NULL, since INTEGER NOT NULL)",
-  // Réflexions gardées pour soi : jamais envoyées à l'IA.
+  // Impressions gardées pour soi : jamais envoyées à l'IA.
   "CREATE TABLE IF NOT EXISTS private_reflections (id TEXT PRIMARY KEY)",
   "CREATE TABLE IF NOT EXISTS dismissed (universe TEXT NOT NULL, title TEXT NOT NULL, PRIMARY KEY (universe, title))",
 ];

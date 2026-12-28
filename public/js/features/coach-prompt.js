@@ -36,7 +36,7 @@ const TONES = {
 export function goalOf(messages, shortcuts) {
   for (let i = messages.length - 1; i >= 0; i--) {
     if (messages[i].role !== "user") continue;
-    if (messages[i].content.startsWith("Débattons de cette réflexion")) return "debat";
+    if (/^Débattons de cette (impression|r\u00e9flexion)/.test(messages[i].content)) return "debat";
     if (shortcuts.has(messages[i].content)) return shortcuts.get(messages[i].content);
   }
   return "libre";
@@ -130,7 +130,7 @@ export function buildCoachInstruction({ work, messages, goal, tone, notes = [], 
           : "")
     );
   } else {
-    rules.push("Il n'a noté aucune réflexion sur cette œuvre : ne lui en prête aucune.");
+    rules.push("Il n'a noté aucune impression sur cette œuvre : ne lui en prête aucune.");
   }
   if (elsewhere.length) {
     rules.push(

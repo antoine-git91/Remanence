@@ -5,6 +5,7 @@ import { renderPreferences } from "./preferences.js";
 import { creatorButton } from "./creator.js";
 import { renderYears } from "./yearly.js";
 import { showRecap } from "./recap.js";
+import { personaCard } from "./persona.js";
 import { PROFILE_MIN, genresOf, readerProfile } from "./reader-profile.js";
 import { statsEl } from "../dom.js";
 import { state } from "../state.js";
@@ -141,7 +142,7 @@ export function renderProfile() {
   }
   const again = Object.assign(document.createElement("button"), { type: "button", id: "btn-recap", className: "btn", textContent: "Revoir mon bilan de la période" });
   again.addEventListener("click", showRecap);
-  panels.bilan.append(seg, body, again);
+  panels.bilan.append(personaCard(), seg, body, again);
   pick(shownUniverse);
   renderPreferences(panels.reglages);
   renderAccounts(panels.reglages);

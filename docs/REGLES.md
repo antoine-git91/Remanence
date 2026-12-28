@@ -37,7 +37,7 @@ le vérifier : après une modification, lire leur sortie. « — » : rien ne la
 | L'ajout commence par la recherche ; photo et saisie à la main sont à côté | `ecran/ajout` (vérifié) |
 | On ne note qu'une œuvre terminée ; une note ancienne est gardée mais masquée | `ecran/fiche`, `ecran/notes` (vérifié) |
 | La mise à jour rapide est visible sans faire défiler | `ecran/fiche` (vérifié) |
-| La suppression (œuvre, réflexion) demande confirmation | `ecran/selection_multiple` (œuvres) |
+| La suppression (œuvre, impression) demande confirmation | `ecran/selection_multiple` (œuvres) |
 | Aucune erreur JavaScript | tous les tests d'écran |
 
 ## Secrets
@@ -51,7 +51,7 @@ Les clés et mots de passe restent dans les secrets Cloudflare, jamais dans le d
 - Le cadeau cite une note vérifiée ou un thème, jamais une œuvre déjà connue ou invérifiable (`ecran/bilan_periode`).
 
 ## Vie privée
-- Toute lecture de réflexions destinée à l'IA passe par `shareable` ou `redact` (`public/js/ai-notes.js`) (`ecran/cadenas`, `serveur/cadenas`).
+- Toute lecture d'impressions destinée à l'IA passe par `shareable` ou `redact` (`public/js/ai-notes.js`) (`ecran/cadenas`, `serveur/cadenas`).
 
 ## Connexion
 - Sans session, aucune route ni aucun fichier de l'application n'est servi, hors la liste `PUBLIC`.

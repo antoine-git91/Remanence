@@ -16,7 +16,7 @@ import { notify } from "../ui.js";
 import { escapeHtml, formatDate, parseMeta, statusLabel, toPayload, isComic } from "../utils.js";
 
 // --- Détail & Fiche technique ---
-// Une œuvre « À découvrir » n'a pas encore de note ni de réflexions.
+// Une œuvre « À découvrir » n'a pas encore de note ni d'impressions.
 const hasStarted = (status) => status !== "a_voir";
 
 // Mise à jour rapide : la seconde ligne dépend du statut choisi, et le bouton n'apparaît que s'il y a un changement.

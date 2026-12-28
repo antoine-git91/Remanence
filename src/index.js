@@ -9,6 +9,7 @@ import { bookByIsbn } from "./routes/books-isbn.js";
 import { coach } from "./routes/coach.js";
 import { dismissed } from "./routes/dismissed.js";
 import { gemini } from "./routes/gemini.js";
+import { persona } from "./routes/persona.js";
 import { push } from "./routes/push.js";
 import { recap } from "./routes/recap.js";
 import { reflections } from "./routes/reflections.js";
@@ -24,6 +25,7 @@ const DATA_ROUTES = {
   "/api/dismissed": dismissed,
   "/api/settings": settings,
   "/api/recap": recap,
+  "/api/persona": persona,
 };
 
 export default {

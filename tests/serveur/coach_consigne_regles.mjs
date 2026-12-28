@@ -17,7 +17,7 @@ assert.equal(exchangeState([...paused, ...turns(5), me("6")]), "long");
 
 const shortcuts = new Map([["Je bloque.", "bloque"]]);
 assert.equal(goalOf([me("Je bloque."), coach("?"), me("la fin")], shortcuts), "bloque");
-assert.equal(goalOf([me("Débattons de cette réflexion : « x »")], shortcuts), "debat");
+assert.equal(goalOf([me("Débattons de cette impression : « x »")], shortcuts), "debat");
 assert.equal(goalOf([me("salut")], shortcuts), "libre");
 
 const work = (status, progress) => ({ title: "Dune", universe: "livre", status, progress, total: 600, data_json: "{}" });

@@ -1,4 +1,4 @@
-// « Mes réflexions » : toutes les notes d'un univers, de la plus récente à la plus ancienne.
+// « Mes impressions » : toutes les notes d'un univers, de la plus récente à la plus ancienne.
 import { readJsonSafe } from "../api.js";
 import { modalDetail, statsEl } from "../dom.js";
 import { openDetail } from "./detail.js";
@@ -6,7 +6,7 @@ import { state } from "../state.js";
 import { notify } from "../ui.js";
 import { escapeHtml, formatDate } from "../utils.js";
 
-// --- Journal des réflexions ---
+// --- Journal des impressions ---
 export async function renderJournal() {
   const universe = state.universe;
   const stillHere = () => !state.page && state.view === "journal" && state.universe === universe;
@@ -14,10 +14,10 @@ export async function renderJournal() {
   try {
     const res = await fetch("/api/reflections");
     const notes = await readJsonSafe(res);
-    if (!res.ok || !Array.isArray(notes)) throw new Error(notes?.error || "Erreur chargement des réflexions");
+    if (!res.ok || !Array.isArray(notes)) throw new Error(notes?.error || "Erreur chargement des impressions");
     if (!stillHere()) return;
     const list = notes.filter((n) => n.universe === universe);
-    statsEl.innerHTML = list.length ? "" : `<p class="muted">Aucune réflexion pour l'instant.</p>`;
+    statsEl.innerHTML = list.length ? "" : `<p class="muted">Aucune impression pour l'instant.</p>`;
     for (const note of list) {
       const entry = document.createElement("button");
       entry.type = "button";

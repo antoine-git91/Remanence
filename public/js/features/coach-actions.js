@@ -66,7 +66,7 @@ const worthKeeping = (text) =>
 function saveButton(text, work, kept, label) {
   if (kept.has(text)) {
     const done = Object.assign(document.createElement("button"), { type: "button", className: "btn msg__action", disabled: true });
-    return setIcon(done, "check", "Dans tes réflexions");
+    return setIcon(done, "check", "Dans tes impressions");
   }
   return actionButton("chat", label, async () => {
     await fetchJson("/api/reflections", {
@@ -75,13 +75,13 @@ function saveButton(text, work, kept, label) {
       body: JSON.stringify({ workId: work.id, content: text }),
     });
     await loadReflections(work.id);
-    return "Dans tes réflexions";
+    return "Dans tes impressions";
   });
 }
 
 export function keepButton(text, work, kept) {
   if (work.status === "a_voir" || !worthKeeping(text)) return null;
-  return saveButton(text, work, kept, "Garder dans mes réflexions");
+  return saveButton(text, work, kept, "Garder dans mes impressions");
 }
 
 // Le coach pense que l'échange a porté ses fruits : s'arrêter là ou continuer.

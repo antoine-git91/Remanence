@@ -5,9 +5,9 @@ import { preferences } from "./preferences.js";
 
 const SLIDES = [
   ["ajouter", "Ajoute tes œuvres", "Touche + : cherche un titre, photographie une couverture ou toute une étagère, ou saisis à la main."],
-  ["suivre", "Suis ta lecture", "Sur la fiche, mets à jour ta page. Une fois terminée, note l'œuvre. Tes réflexions gardent ce qui t'a marqué."],
+  ["suivre", "Suis ta lecture", "Sur la fiche, mets à jour ta page. Une fois terminée, note l'œuvre. Tes impressions gardent ce qui t'a marqué."],
   ["coach", "Parle avec le coach", "Il débat avec toi et t'aide quand tu bloques, sans dévoiler la suite. Il peut se tromper."],
-  ["proposer", "Découvre la suite", "Dans À découvrir, « Me proposer » s'appuie sur tes notes et réflexions."],
+  ["proposer", "Découvre la suite", "Dans À découvrir, « Me proposer » s'appuie sur tes notes et impressions."],
 ];
 
 const modal = document.getElementById("modal-tour");

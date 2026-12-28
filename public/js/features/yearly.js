@@ -78,7 +78,7 @@ async function openYear(year, list) {
   body.append(block("Dans l'ordre de l'année", months.map(workButton)));
   modal.showModal();
 
-  // Les réflexions arrivent ensuite, sans retarder le reste.
+  // Les impressions arrivent ensuite, sans retarder le reste.
   const notes = await fetchJson("/api/reflections").catch(() => []);
   const ids = new Set(list.map((w) => w.id));
   const mine = notes.filter((n) => ids.has(n.work_id)).slice(0, 8);

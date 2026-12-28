@@ -140,7 +140,7 @@ el("selection-group").addEventListener("click", () => {
   openGroup(state.allWorks.filter((w) => selected.has(w.id)), clear);
 });
 el("selection-delete").addEventListener("click", () => {
-  if (!confirm(`Supprimer ${plural(selected.size)}, avec leurs réflexions ?`)) return;
+  if (!confirm(`Supprimer ${plural(selected.size)}, avec leurs impressions ?`)) return;
   applyToSelection(
     (work) => deleteWork(work.id),
     (what, s) => `${what} supprimée${s}`

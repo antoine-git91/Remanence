@@ -12,7 +12,7 @@
 
 /* Un thème par univers */
 body[data-universe="film"] { --bg: #120f0d; --surface: #1d1815; --surface-2: #29211b; --border: #3b2f25; --accent: #f0a04b; }
-body[data-universe="livre"] { --bg: #0d1210; --surface: #151d19; --surface-2: #1c2822; --border: #293a31; --accent: #93ae9c; }
+body[data-universe="livre"] { --bg: #0d1015; --surface: #151a22; --surface-2: #1d2531; --border: #2b3749; --accent: #8db9ee; }
 
 * { box-sizing: border-box; }
 
@@ -555,7 +555,7 @@ dialog.modal { border-color: var(--border); box-shadow: 0 1.5rem 4rem rgba(0, 0,
 /* Chaque onglet garde la couleur de son univers, actif ou non */
 .tabs__btn .ico { width: 1.3em; height: 1.3em; margin-inline-end: 0.45em; vertical-align: -0.28em; }
 .tabs__btn[data-universe="film"] .ico { color: #f0a04b; }
-.tabs__btn[data-universe="livre"] .ico { color: #93ae9c; }
+.tabs__btn[data-universe="livre"] .ico { color: #8db9ee; }
 .card__stars .ico, .entry .ico { fill: currentColor; width: 0.95em; height: 0.95em; }
 .finish__stars .ico { width: 1.8rem; height: 1.8rem; }
 .finish__stars button.on .ico { fill: currentColor; }

@@ -99,7 +99,7 @@ function renderWorks() {
         ${genre ? `<p class="card__meta">${escapeHtml(genre)}</p>` : ""}
         ${info ? `<button type="button" class="linkish card__series">${icon("books")} ${escapeHtml(info.name)}${series.number ? ` · ${series.number}/${info.total}` : ""}</button>` : ""}
         ${elsewhere.length ? `<p class="card__elsewhere">Autres tomes : ${escapeHtml(statusBreakdown(elsewhere))}</p>` : ""}
-        ${rating && work.status !== "a_voir" ? `<p class="card__stars" aria-label="Note : ${rating} sur 5">${stars(rating)}</p>` : ""}
+        ${rating && work.status === "termine" ? `<p class="card__stars" aria-label="Note : ${rating} sur 5">${stars(rating)}</p>` : ""}
       </div>
     `;
     attachCard(card, [work], (e) => {

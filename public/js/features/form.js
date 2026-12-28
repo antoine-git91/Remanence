@@ -90,7 +90,9 @@ function syncPicks() {
     b.setAttribute("aria-pressed", String(Number(b.dataset.star) === rating));
   }
   // En ajout, la progression n'a de sens que pour une œuvre en cours.
-  document.getElementById("progress-field").classList.toggle("hidden", !document.getElementById("work-id").value && status !== "en_cours");
+  // Pour un film, on ne demande pas les minutes vues à l'ajout.
+  const unneeded = status !== "en_cours" || addUniverseSelect.value === "film";
+  document.getElementById("progress-field").classList.toggle("hidden", !document.getElementById("work-id").value && unneeded);
 }
 form.addEventListener("click", (e) => {
   const button = e.target.closest("[data-status-pick], [data-star]");
@@ -322,11 +324,8 @@ function toggleFinishedField(propose) {
 }
 document.getElementById("work-status").addEventListener("change", () => toggleFinishedField(true));
 
-// En ajout, on ne note qu'une œuvre terminée ; en modification, aussi celle en cours.
-function ratable() {
-  const status = document.getElementById("work-status").value;
-  return status === "termine" || (status === "en_cours" && Boolean(document.getElementById("work-id").value));
-}
+// On ne note qu'une œuvre terminée ; une note déjà saisie est gardée, seulement masquée.
+const ratable = () => document.getElementById("work-status").value === "termine";
 function toggleRatingField() {
   document.getElementById("work-rating").closest(".field").classList.toggle("hidden", !ratable());
 }

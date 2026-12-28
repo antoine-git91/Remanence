@@ -29,6 +29,6 @@ with sync_playwright() as pw:
     pg.fill('#series-total','5'); pg.press('#series-total','Tab'); pg.wait_for_timeout(900); print('total 5 →',[meta(i)['series']['total'] for i in '1235'],pg.locator('.tile').count())
     pg.locator('.tile--missing').first.click(); print('manquant: série',pg.input_value('#work-series'),pg.input_value('#work-series-number'),'statut',pg.input_value('#work-status'),'recherche',pg.input_value('#search-q'),'auteur',pg.input_value('#creator-author')); pg.keyboard.press('Escape'); pg.keyboard.press('Escape')
     pg.click('.card .card__title'); pg.click('.tile--here'); print('fiche:',pg.inner_text('[data-series]')); pg.click('[data-series]'); print('vue depuis fiche',pg.is_visible('#modal-series'),'fiche fermée',not pg.is_visible('#modal-detail')); pg.keyboard.press('Escape')
-    pg.click('.card .card__title'); pg.click('.tile--here'); pg.select_option('#quick-status','termine'); pg.click('#form-quick-progress button[type=submit]'); pg.wait_for_timeout(600)
+    pg.click('.card .card__title'); pg.click('.tile--here'); pg.click('[data-quick-status=termine]'); pg.click('#form-quick-progress button[type=submit]'); pg.wait_for_timeout(600)
     pg.click('#finish-close'); pg.click('[data-view=termine]'); print('après tome 3 terminé:',pg.inner_text('.card--stack').replace('\n',' | '),meta('3')['series'])
     pg.click('.card--stack'); print('pile → vue',pg.is_visible('#modal-series')); pg.keyboard.press('Escape'); pg.locator('.card--stack').click(button='right'); print('pile cochée:',pg.inner_text('#selection-count'),errs); b.close()

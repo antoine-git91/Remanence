@@ -22,7 +22,7 @@ with sync_playwright() as pw:
     b=pw.chromium.launch(); errs=[]
     def page():
         pg=b.new_page(viewport={'width':390,'height':844},device_scale_factor=2); pg.on('pageerror',lambda e:errs.append(str(e))); pg.route('https://x.test/**',handle); pg.goto('https://x.test/'); pg.click('[data-universe=livre]'); return pg
-    pg=page(); pg.click('.card'); pg.select_option('#quick-status','termine'); pg.click('#form-quick-progress [type=submit]'); pg.wait_for_timeout(700)
+    pg=page(); pg.click('.card'); pg.click('[data-quick-status=termine]'); pg.click('#form-quick-progress [type=submit]'); pg.wait_for_timeout(700)
     print(pg.inner_text('#finish-banner'))
     pg.click('#finish-stars [data-rating="4"]'); pg.wait_for_timeout(400); print('notes',ratings, pg.inner_text('#finish-stars'))
     pg.screenshot(path=SORTIE+'fn.png')

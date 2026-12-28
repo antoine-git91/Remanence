@@ -19,11 +19,32 @@ import { escapeHtml, formatDate, parseMeta, statusLabel, toPayload, isComic } fr
 // Une œuvre « À découvrir » n'a pas encore de note ni de réflexions.
 const hasStarted = (status) => status !== "a_voir";
 
-function toggleQuickRating() {
+// Mise à jour rapide : la seconde ligne dépend du statut choisi, et le bouton n'apparaît que s'il y a un changement.
+const quick = document.getElementById("form-quick-progress");
+const quickValues = () => ["quick-status", "quick-progress", "quick-rating"].map((id) => document.getElementById(id).value).join("|");
+function syncQuick() {
   const status = document.getElementById("quick-status").value;
-  document.getElementById("quick-rating").classList.toggle("hidden", !hasStarted(status));
+  const rating = Number(document.getElementById("quick-rating").value);
+  for (const b of quick.querySelectorAll("[data-quick-status]")) b.setAttribute("aria-pressed", String(b.dataset.quickStatus === status));
+  for (const b of quick.querySelectorAll("[data-quick-star]")) {
+    b.classList.toggle("on", Number(b.dataset.quickStar) <= rating);
+    b.setAttribute("aria-pressed", String(Number(b.dataset.quickStar) === rating));
+  }
+  // On ne note qu'une œuvre terminée ; la page ne concerne qu'un livre en cours.
+  document.getElementById("quick-stars").classList.toggle("hidden", status !== "termine");
+  document.getElementById("quick-page").classList.toggle("hidden", status !== "en_cours" || state.activeWork?.universe === "film");
+  document.getElementById("quick-submit").classList.toggle("hidden", quickValues() === quick.dataset.saved);
 }
-document.getElementById("quick-status").addEventListener("change", toggleQuickRating);
+quick.addEventListener("input", syncQuick);
+quick.addEventListener("click", (e) => {
+  const button = e.target.closest("[data-quick-status], [data-quick-star]");
+  if (!button) return;
+  const star = button.dataset.quickStar;
+  const select = document.getElementById(star ? "quick-rating" : "quick-status");
+  // Toucher à nouveau la note choisie l'efface.
+  select.value = button.dataset.quickStatus || (select.value === star ? "0" : star);
+  syncQuick();
+});
 
 // Suit le statut enregistré, pas celui en cours de choix dans la liste.
 function toggleReflectionsTab(status) {
@@ -45,6 +66,21 @@ for (const tab of document.querySelectorAll("[data-tab]")) {
   tab.addEventListener("click", () => showDetailTab(tab.dataset.tab));
 }
 
+// Quatre lignes, puis « Voir plus » seulement si le texte dépasse.
+function clampSynopsis() {
+  const text = document.querySelector("#detail-sheet .tech-sheet__synopsis p");
+  const button = document.querySelector("#detail-sheet .more-text");
+  // Mesuré quand le texte s'affiche ou change (onglet ouvert, synopsis complété).
+  new ResizeObserver(() => {
+    if (text.classList.contains("clamped")) button.classList.toggle("hidden", text.scrollHeight <= text.clientHeight + 1);
+  }).observe(text);
+  button.addEventListener("click", () => {
+    const open = !text.classList.toggle("clamped");
+    button.textContent = open ? "Voir moins" : "Voir plus";
+    button.setAttribute("aria-expanded", String(open));
+  });
+}
+
 export async function openDetail(work, tab = "fiche") {
   state.activeWork = work;
   document.getElementById("btn-series-back").classList.toggle("hidden", !state.fromSeries || seriesKey(work) !== state.fromSeries);
@@ -54,7 +90,6 @@ export async function openDetail(work, tab = "fiche") {
 
   const rows = [
     ["Année", escapeHtml(meta.year || "—")],
-    ["Format", escapeHtml(meta.format || "—")],
     ["Édition", escapeHtml(meta.publisher || "—")],
     ["Genre", escapeHtml(meta.genre || "—")],
     ["Réalisateur", creatorLinks(meta.creators.director, "film")],
@@ -84,10 +119,12 @@ export async function openDetail(work, tab = "fiche") {
     ${rows.filter(([k]) => !irrelevant.includes(k)).map(([k, v]) => `<div><strong>${k} :</strong> ${v}</div>`).join("")}
     <div class="tech-sheet__synopsis${meta.synopsis ? "" : " hidden"}">
       <strong>${work.universe === "film" ? "Synopsis" : "Résumé"}</strong>
-      <p>${escapeHtml(meta.synopsis || "")}</p>
+      <p class="clamped">${escapeHtml(meta.synopsis || "")}</p>
+      <button type="button" class="linkish more-text hidden" aria-expanded="false">Voir plus</button>
     </div>
     ${meta.why ? `<aside class="why">${icon("sparkle")}<div><strong>Pourquoi cette proposition</strong><p>${escapeHtml(meta.why)}</p>${meta.whyFrom ? `<p class="muted">${escapeHtml(meta.whyFrom)}</p>` : ""}</div></aside>` : ""}
   `;
+  clampSynopsis();
   // Une œuvre à découvrir reste à trouver.
   if (work.status === "a_voir") {
     document.getElementById("detail-sheet").appendChild(
@@ -118,8 +155,9 @@ export async function openDetail(work, tab = "fiche") {
     cover.removeAttribute("src");
   }
 
+  quick.dataset.saved = quickValues();
+  syncQuick();
   modalDetail.showModal();
-  toggleQuickRating();
   document.getElementById("btn-quote").classList.toggle("hidden", work.universe !== "livre");
   toggleReflectionsTab(work.status);
   showDetailTab(hasStarted(work.status) || tab !== "reflexions" ? tab : "fiche");
@@ -147,6 +185,8 @@ document.getElementById("form-quick-progress").addEventListener("submit", async 
   };
   const previous = state.activeWork.status;
   const before = state.activeWork;
+  // Terminer, c'est être arrivé au bout.
+  if (updated.status === "termine" && previous !== "termine" && state.activeWork.total > 0) updated.progress = state.activeWork.total;
   try {
     await saveWork(updated);
     state.activeWork = { ...state.activeWork, status: updated.status, progress: updated.progress, data_json: JSON.stringify(updated) };
@@ -158,6 +198,8 @@ document.getElementById("form-quick-progress").addEventListener("submit", async 
       state.universe = updated.universe;
       state.view = updated.status;
     }
+    quick.dataset.saved = quickValues();
+    syncQuick();
     notify(`Mis à jour : ${statusLabel(updated.status)}`);
     await loadWorks();
     // Un mot à saluer : la fiche se ferme et il s'affiche sur la page.

@@ -50,7 +50,7 @@ with sync_playwright() as pw:
     pg.click('#modal-recap [value=cancel]')
     # Rechargement : pas de seconde fenêtre ; le profil permet de la revoir sans rien redemander à l'IA.
     n=len(envois); pg.reload(); pg.wait_for_timeout(800); assert not pg.is_visible('#modal-recap')
-    pg.click('#btn-profile'); pg.click('#btn-recap'); pg.wait_for_selector('#modal-recap[open]'); pg.wait_for_timeout(500)
+    pg.click('#btn-profile'); pg.click('[data-profile=bilan]'); pg.click('#btn-recap'); pg.wait_for_selector('#modal-recap[open]'); pg.wait_for_timeout(500)
     assert len(envois)==n and not pg.is_visible('#recap-gift') and pg.is_visible('#recap-synthesis')
     pg.click('#recap-next'); pg.wait_for_timeout(700)
     assert not pg.is_visible('#modal-recap') and pg.is_visible('#reco-panel'), 'propositions attendues'

@@ -13,7 +13,7 @@ import { loadReflections } from "./reflections.js";
 import { loadWorks } from "../library.js";
 import { state } from "../state.js";
 import { notify } from "../ui.js";
-import { escapeHtml, formatDate, parseMeta, statusLabel, toPayload, isComic } from "../utils.js";
+import { escapeHtml, formatDate, parseMeta, statusLabel, toPayload, isComic, finishedText } from "../utils.js";
 
 // --- Détail & Fiche technique ---
 // Une œuvre « À découvrir » n'a pas encore de note ni d'impressions.
@@ -115,7 +115,7 @@ export async function openDetail(work, tab = "fiche") {
     : "";
   document.getElementById("detail-sheet").innerHTML = `
     ${seriesLine}
-    ${work.status === "termine" && meta.finishedAt ? `<div><strong>Terminé le :</strong> ${escapeHtml(formatDate(`${meta.finishedAt} 12:00:00`))}</div>` : ""}
+    ${work.status === "termine" && meta.finishedAt ? `<div><strong>Terminé en :</strong> ${escapeHtml(finishedText(meta.finishedAt))}</div>` : ""}
     ${rows.filter(([k]) => !irrelevant.includes(k)).map(([k, v]) => `<div class="fact"><strong>${k}</strong> ${v}</div>`).join("")}
     <div class="tech-sheet__synopsis${meta.synopsis ? "" : " hidden"}">
       <strong>${work.universe === "film" ? "Synopsis" : "Résumé"}</strong>

@@ -18,6 +18,7 @@ import "./features/reflections.js";
 import "./features/coach.js";
 import { loadPreferences } from "./features/preferences.js";
 import { firstTour, showTour } from "./features/tour.js";
+import { checkPortrait } from "./features/portrait-signal.js";
 import { firstAiNotice } from "./features/ai-notice.js";
 import { maybeShowRecap } from "./features/recap.js";
 
@@ -37,6 +38,7 @@ async function start() {
   await preferences;
   await firstTour();
   await firstAiNotice();
+  checkPortrait();
   if (!id) return maybeShowRecap();
   history.replaceState(null, "", "/");
   const work = state.allWorks.find((w) => w.id === id);

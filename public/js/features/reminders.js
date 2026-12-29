@@ -19,10 +19,12 @@ function computeReminders() {
 
 export function renderReminders() {
   const items = computeReminders();
-  notifBadgeEl.textContent = String(items.length);
-  remindersListEl.innerHTML = items.length
-    ? items.map((t) => `<li class="reminders__item">${escapeHtml(t)}</li>`).join("")
-    : `<li class="muted">Aucun rappel en attente.</li>`;
+  const portrait = state.portraitReminder;
+  notifBadgeEl.textContent = String(items.length + (portrait ? 1 : 0));
+  remindersListEl.innerHTML =
+    (portrait ? `<li class="reminders__item">${escapeHtml(portrait)} <button type="button" class="btn" data-portrait>Voir</button></li>` : "") +
+    items.map((t) => `<li class="reminders__item">${escapeHtml(t)}</li>`).join("") || `<li class="muted">Aucun rappel en attente.</li>`;
+  remindersListEl.querySelector("[data-portrait]")?.addEventListener("click", () => document.dispatchEvent(new CustomEvent("portrait-see")));
 }
 
 // Abonne cet appareil aux relances envoyées par le worker.

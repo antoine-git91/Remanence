@@ -1,4 +1,5 @@
 // Formulaire d'ajout et de modification, couverture et ISBN.
+import { setFinished } from "./finished-date.js";
 import { icon, setIcon } from "../icons.js";
 import { deleteWork, fetchJson, saveWork } from "../api.js";
 import { cheerFor } from "./cheer.js";
@@ -320,7 +321,8 @@ function toggleFinishedField(propose) {
   const input = document.getElementById("work-finished");
   input.closest(".field").classList.toggle("hidden", !done);
   document.getElementById("work-reflection").closest(".field").classList.toggle("hidden", !done);
-  if (done && propose && !input.value) input.value = new Intl.DateTimeFormat("fr-CA").format(new Date());
+  // Aujourd'hui est proposé : le jour reste enregistré si on n'y touche pas.
+  if (done && propose && !input.value) setFinished(new Intl.DateTimeFormat("fr-CA").format(new Date()));
 }
 document.getElementById("work-status").addEventListener("change", () => toggleFinishedField(true));
 
@@ -378,7 +380,7 @@ export function openAddModal(data = {}) {
   document.getElementById("work-rating").value = String(data.rating || 0);
   document.getElementById("work-status").value = data.status || "en_cours";
   toggleRatingField();
-  document.getElementById("work-finished").value = data.finishedAt || "";
+  setFinished(data.finishedAt);
   // Nouvel ajout directement « Terminé » : la date du jour est proposée, modifiable.
   toggleFinishedField(!data.id);
   document.getElementById("work-progress").value = data.progress ?? 0;

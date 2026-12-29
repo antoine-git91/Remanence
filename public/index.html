@@ -81,6 +81,14 @@
       <button id="import-action" class="btn btn--primary hidden" type="button"></button>
     </section>
 
+    <section id="portrait-banner" class="import finish hidden" aria-live="polite">
+      <div class="import__head">
+        <div class="import__text"><p class="import__title">✨ Ton portrait peut être dessiné</p><p class="muted">Tu as commenté assez d'œuvres.</p></div>
+        <button id="portrait-close" class="btn btn--ghost" type="button" aria-label="Plus tard"><svg class="ico" aria-hidden="true"><use href="#i-close"></use></svg></button>
+      </div>
+      <button id="portrait-see" class="btn btn--primary" type="button">Voir</button>
+    </section>
+
     <section id="finish-banner" class="import finish hidden" aria-live="polite">
       <div class="import__head">
         <div class="import__text">
@@ -357,7 +365,7 @@
         <li>Dans À découvrir, « Me proposer » suggère des œuvres à partir de tes notes et impressions.</li>
       </ul></details>
       <details class="help__part"><summary>Ton profil</summary><ul>
-        <li><b>Mon profil Rémanence</b>, en haut, résume tes goûts à partir de tes chiffres, sans IA. Le Bilan donne le détail des chiffres.</li>
+        <li><b>Mon profil Rémanence</b>, en haut, est dans l'onglet Portrait (ce que j'aime), avec tes genres et auteurs. L'onglet Bilan (ce que j'ai lu et vu) montre tes chiffres, mois par mois et par année, sans IA.</li>
         <li><b>Profil personnalisé :</b> à partir de 10 œuvres terminées, chacune avec une impression de quelques phrases, l'IA peut dessiner ton portrait de lecteur et de spectateur à ta demande.</li>
         <li>Une mise à jour est proposée après 5 nouvelles œuvres terminées. « Pourquoi ce profil ? » montre les œuvres derrière chaque phrase. « Désactiver » efface le texte.</li>
       </ul></details>
@@ -365,6 +373,19 @@
         <li><b>Comme une appli :</b> menu du navigateur (Partager sur iPhone), puis « Ajouter à l'écran d'accueil ».</li>
       </ul></details>
     </div>
+  </dialog>
+
+  <!-- Terminer plusieurs œuvres d'un coup -->
+  <dialog id="modal-when" class="modal" aria-labelledby="when-title">
+    <form method="dialog" class="modal__header">
+      <h2 id="when-title" class="modal__title">Terminées aujourd'hui ?</h2>
+      <button class="btn btn--ghost" value="cancel" aria-label="Annuler"><svg class="ico" aria-hidden="true"><use href="#i-close"></use></svg></button>
+    </form>
+    <form method="dialog" class="modal__body when">
+      <p class="muted">Si tu les as finies il y a longtemps, laisse la date inconnue : ton bilan restera juste.</p>
+      <button class="btn btn--primary" value="today">Oui, aujourd'hui</button>
+      <button class="btn" value="unknown">Date inconnue</button>
+    </form>
   </dialog>
 
   <!-- Comment l'appli utilise l'IA -->
@@ -563,8 +584,12 @@
         </div>
 
         <div class="field">
-          <label for="work-finished">Terminé le</label>
-          <input id="work-finished" type="date" />
+          <label for="finished-year">Terminé en</label>
+          <div class="row finished-when">
+            <select id="finished-month" aria-label="Mois de fin (facultatif)"></select>
+            <select id="finished-year" aria-label="Année de fin"></select>
+          </div>
+          <input id="work-finished" type="hidden" />
         </div>
 
         <div class="field">

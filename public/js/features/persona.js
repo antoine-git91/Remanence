@@ -73,6 +73,7 @@ async function fill(box) {
     button.textContent = "L'IA rédige ton profil…";
     try {
       await write(notes);
+      document.dispatchEvent(new CustomEvent("portrait-changed", { detail: "oui" }));
       await fill(box);
     } catch (err) {
       notify(err.message, true);
@@ -84,6 +85,7 @@ async function fill(box) {
     if (!confirm("Désactiver le profil personnalisé ? Le texte sera effacé.")) return;
     try {
       await fetchJson("/api/persona", { method: "DELETE" });
+      document.dispatchEvent(new CustomEvent("portrait-changed", { detail: "off" }));
       await fill(box);
     } catch (err) {
       notify(err.message, true);

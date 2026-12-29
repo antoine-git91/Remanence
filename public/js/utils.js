@@ -98,3 +98,17 @@ export function toPayload(work) {
     posterUrl: work.poster_url,
   };
 }
+
+// « Terminé en » : un jour complet (rempli par l'appli), un mois (AAAA-MM) ou une année (AAAA).
+export function finishedDay(value) {
+  const text = String(value || "");
+  const day = /^\d{4}-\d{2}-\d{2}/.test(text) ? text.slice(0, 10) : /^\d{4}-\d{2}$/.test(text) ? `${text}-15` : /^\d{4}$/.test(text) ? `${text}-07-01` : "";
+  const today = new Intl.DateTimeFormat("fr-CA").format(new Date());
+  return day > today && text.length < 10 ? today : day;
+}
+
+export function finishedText(value) {
+  const text = String(value || "");
+  if (text.length < 7) return text;
+  return new Date(`${text.slice(0, 7)}-15T12:00:00Z`).toLocaleDateString("fr-FR", { month: "long", year: "numeric" });
+}

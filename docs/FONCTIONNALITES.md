@@ -60,7 +60,7 @@ Google Books complète les autres catalogues quand la clé `GOOGLE_BOOKS_API_KEY
 
 **Encouragements** : un message animé en haut de l'écran au début d'une œuvre, à la reprise après deux semaines, au quart, à la moitié, vers la fin, après une grosse avancée (100 pages) et à la fin. Sans chiffres ; il disparaît seul, et la fiche se ferme pour le laisser voir.
 
-**Profil** : un onglet « Bilan » (livres ou films : trois chiffres ; années, auteurs et autres chiffres dépliables) et un onglet « Réglages » (préférences, comptes, mes données).
+**Profil** : deux onglets, « Portrait » et « Bilan » (voir plus bas). Les réglages (préférences, comptes, mes données) ont leur page.
 
 **Préférences** : ton des encouragements (sobre, motivant, aucun) et ton du coach (complice, contradicteur, à l'écoute), enregistrés sur le compte.
 
@@ -74,7 +74,7 @@ Deux tomes ou plus d'une même série dans un onglet forment une pile ; un tome 
 Dans les impressions d'un livre, « 📷 Photographier une citation » : Gemini recopie le passage surligné (ou le paragraphe principal) ; tu le relis avant de l'ajouter.
 
 ## Bilan annuel
-Dans le profil, une carte par année : films et livres terminés, pages, minutes, genres, coups de cœur et impressions. La date « Terminé le » est enregistrée au passage en Terminé et modifiable. Les imports et changements groupés n'en inventent pas : ces œuvres sont listées « Sans date ».
+Dans le profil, une carte par année : films et livres terminés, pages, minutes, genres, coups de cœur et impressions. La date « Terminé en » est enregistrée au passage en Terminé et modifiable. Les imports n'en inventent pas, et un changement groupé demande « Terminées aujourd'hui ? » : sans réponse datée, les œuvres sont listées « Sans date ».
 
 ## Sauvegarde
 Dans le profil : « Sauvegarder » télécharge un fichier (œuvres, impressions, discussions) ; « Restaurer » ajoute ce qui manque, sans écraser ni supprimer.
@@ -110,8 +110,15 @@ Le cadeau est une seule œuvre, un pas à côté des habitudes, liée à une imp
 - « Garder pour moi » (case à l'ajout, cadenas sur chaque impression) : l'impression n'est jamais envoyée à l'IA (propositions, coach, bilan, cadeau), ni proposée au débat ; les citations qu'en contiendraient d'anciens échanges sont retirées avant envoi.
 - La notice « Comment Rémanence utilise l'IA » s'affiche à la première ouverture, puis depuis les Réglages.
 
+## Portrait et Bilan
+La page profil a deux onglets, sous le nom du compte et « Réglages ». Films précède Livres ; la couleur suit ce choix.
+- **Portrait** (ce que j'aime) : profil Rémanence, genres des œuvres terminées (nombre et note moyenne), auteurs ou réalisateurs.
+- **Bilan** (ce que j'ai lu et vu) : trois chiffres, œuvres terminées sur douze mois, années, bilan de période. Graphiques à partir de 5 œuvres terminées par univers.
+- Date de fin : mois (facultatif) et année ; le jour n'est gardé que lorsque l'appli date elle-même. En sélection multiple, « Terminées aujourd'hui ? » est demandé.
+- Portrait prêt (10 œuvres commentées) : un bandeau une fois, puis un rappel dans la cloche ; coupé si le profil est désactivé.
+
 ## Mon profil Rémanence
-Au-dessus des onglets Bilan et Réglages. Sans profil personnalisé : une ligne calculée sans IA, puis un bloc « Profil personnalisé » qui explique le seuil (bouton grisé tant qu'il n'est pas atteint). Une fois généré, le portrait remplace les deux blocs. « Pourquoi ce profil ? » montre les œuvres derrière chaque phrase de l'IA ; une œuvre absente de la bibliothèque est écartée, une phrase sans œuvre retirée. « Connaître mon profil personnalisé » s'active avec 10 œuvres terminées ayant chacune une impression d'au moins 80 signes, écrite par la personne (ni verrouillée, ni synthèse du coach). L'IA reçoit les chiffres de toute la bibliothèque, au plus 40 œuvres et 30 impressions choisies par règles (`persona-rules.js`), et rend un titre et quelques phrases sur ses goûts. « Mettre à jour » apparaît après 5 nouvelles œuvres terminées ; « Désactiver » efface le texte.
+En tête de l'onglet Portrait. Sans profil personnalisé : une ligne calculée sans IA, puis un bloc « Profil personnalisé » qui explique le seuil (bouton grisé tant qu'il n'est pas atteint). Une fois généré, le portrait remplace les deux blocs. « Pourquoi ce profil ? » montre les œuvres derrière chaque phrase de l'IA ; une œuvre absente de la bibliothèque est écartée, une phrase sans œuvre retirée. « Connaître mon profil personnalisé » s'active avec 10 œuvres terminées ayant chacune une impression d'au moins 80 signes, écrite par la personne (ni verrouillée, ni synthèse du coach). L'IA reçoit les chiffres de toute la bibliothèque, au plus 40 œuvres et 30 impressions choisies par règles (`persona-rules.js`), et rend un titre et quelques phrases sur ses goûts. « Mettre à jour » apparaît après 5 nouvelles œuvres terminées ; « Désactiver » efface le texte.
 
 ## Comptes
 Le propriétaire (mot de passe du secret `APP_PASSWORD`) crée des comptes dans Mon profil → Comptes ; le mot de passe généré n'est affiché qu'une fois. Chaque compte a sa bibliothèque, ses impressions, ses discussions, ses refus, sa sauvegarde et ses notifications. Supprimer un compte efface ses données. Les clés TMDb et Gemini sont partagées.
@@ -137,7 +144,7 @@ Le coach a pour consigne de ne rien révéler au-delà de la progression enregis
 ## Découvrir et faire le point
 - **Me proposer** (dans À découvrir) : jusqu'à trois propositions reliées à ses impressions et notes, vérifiées dans TMDb ou Open Library. « Pas intéressé » est mémorisé.
 - **Mes impressions** : toutes les impressions d'un univers ; toucher une impression ouvre la fiche de l'œuvre.
-- **Profil**, onglet Bilan : note moyenne, genres favoris, volume lu ou vu, auteurs et réalisateurs fréquents.
+- **Profil** : onglet Bilan (note moyenne, volume lu ou vu, mois par mois) et onglet Portrait (genres, auteurs et réalisateurs).
 
 ## Rappels
 Une œuvre « En cours » sans mise à jour depuis plus de 7 jours est signalée à l'ouverture de l'application.

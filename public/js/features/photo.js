@@ -2,12 +2,13 @@
 import { readJsonSafe, saveWork } from "../api.js";
 import { cameraInput, uploadInput } from "../dom.js";
 import { enrich } from "./enrich.js";
-import { openAddModal } from "./form.js";
+import { duplicateOf, withEdition } from "./match-rules.js";
+import { propose } from "./proposals.js";
 import { loadWorks } from "../library.js";
 import { closePage } from "../pages.js";
 import { state } from "../state.js";
 import { notify } from "../ui.js";
-import { escapeHtml, normalize, shrinkImage, statusLabel, replyText } from "../utils.js";
+import { escapeHtml, shrinkImage, statusLabel, replyText, toPayload } from "../utils.js";
 
 // --- Prise de photo & upload vers /api/gemini ---
 const el = (id) => document.getElementById(id);
@@ -18,7 +19,6 @@ const options = (first) => (first ? `<option value="">${first}</option>` : "") +
 let busy = false;
 let thumbUrl = "";
 let action = null; // ce que fait le bouton principal du bandeau
-let single = null; // œuvre unique en attente de vérification
 
 // Affiche le bandeau dans un état donné ; tout ce qui n'est pas demandé est masqué.
 function showBanner({ title, sub = "", spinner = false, progress, list = false, button, onButton, closable = false }) {
@@ -43,7 +43,6 @@ function showBanner({ title, sub = "", spinner = false, progress, list = false, 
 
 function closeBanner() {
   el("import-banner").classList.add("hidden");
-  single = null;
 }
 
 el("import-close").addEventListener("click", closeBanner);
@@ -55,9 +54,6 @@ el("import-toggle").addEventListener("click", () => {
 });
 window.addEventListener("beforeunload", (e) => {
   if (busy) e.preventDefault();
-});
-document.addEventListener("work-added", (e) => {
-  if (single && normalize(e.detail.title) === normalize(single.title)) closeBanner();
 });
 
 const PHOTO_PROMPT =
@@ -73,6 +69,7 @@ function toWork(info) {
     title: String(info.title || ""),
     year: String(info.year || ""),
     format: info.format || "",
+    volume: String(info.volume || ""),
     publisher: info.publisher || "",
     isbn: String(info.isbn || ""),
     synopsis: info.synopsis || "",
@@ -90,7 +87,6 @@ async function analyzeImageFile(file) {
   if (!file) return;
   if (busy) return notify("Un import est déjà en cours", true);
   busy = true;
-  single = null;
   URL.revokeObjectURL(thumbUrl);
   thumbUrl = URL.createObjectURL(file);
   el("import-thumb").src = thumbUrl;
@@ -120,8 +116,7 @@ async function analyzeImageFile(file) {
     const found = (Array.isArray(parsed) ? parsed : [parsed]).filter((x) => x?.title).map(toWork);
     if (!found.length) throw new Error("Aucune œuvre détectée");
 
-    if (found.length === 1) showSingle(found[0]);
-    else openDetected(found);
+    openDetected(found);
   } catch (err) {
     showBanner({ title: "Import impossible", sub: err.message || "Erreur analyse image", closable: true });
     notify("L'import de la photo a échoué", true);
@@ -130,37 +125,104 @@ async function analyzeImageFile(file) {
   }
 }
 
-function showSingle(item) {
-  single = item;
-  showBanner({
-    title: `« ${item.title} » reconnu`,
-    sub: alreadyOwned(item) ? "Déjà dans ta liste." : "",
-    button: "Vérifier et ajouter",
-    onButton: () => openAddModal(item),
-    closable: true,
-  });
-}
-
-const alreadyOwned = (item) =>
-  state.allWorks.some((w) => w.universe === item.universe && normalize(w.title) === normalize(item.title));
-
 function openDetected(found) {
   detected = found;
   detectedListEl.innerHTML = found
     .map((item, i) => {
-      const owned = alreadyOwned(item);
-      const meta = [item.creators.author || item.creators.director, item.publisher, owned ? "déjà dans ta liste" : ""]
-        .filter(Boolean)
-        .join(" · ");
-      return `<li><label><input type="checkbox" value="${i}" ${owned ? "" : "checked"} />
-        <span>${escapeHtml(item.title)}<small class="muted">${escapeHtml(meta)}</small></span></label>
-        <select data-status="${i}" aria-label="Statut de ${escapeHtml(item.title)}">${options()}</select>
-        <select class="hidden" data-note="${i}" aria-label="Note de ${escapeHtml(item.title)}">${notes}</select></li>`;
+      const owned = duplicateOf(state.allWorks, item);
+      const meta = [item.creators.author || item.creators.director, item.publisher].filter(Boolean).join(" · ");
+      const dup = owned
+        ? `<p class="detected__dup">Déjà dans ta liste (${escapeHtml(statusLabel(owned.status).toLowerCase())})</p>
+           <select data-dup="${i}" aria-label="Que faire de ${escapeHtml(item.title)}"><option value="skip">Ne pas ajouter</option>
+           <option value="update">Mettre à jour l'édition</option><option value="both">Garder les deux</option></select>`
+        : "";
+      return `<li data-row="${i}"><label><input type="checkbox" value="${i}" ${owned ? "" : "checked"} />
+        <span class="detected__name">${escapeHtml(item.title)}<small class="muted">${escapeHtml(meta)}</small></span>
+        <span class="detected__cover" data-cover></span></label>
+        ${dup}<select data-status="${i}" aria-label="Statut de ${escapeHtml(item.title)}">${options()}</select>
+        <select class="hidden" data-note="${i}" aria-label="Note de ${escapeHtml(item.title)}">${notes}</select>
+        <button type="button" class="linkish detected__toggle" data-toggle aria-expanded="false">Recherche de la couverture…</button>
+        <div class="props hidden"></div></li>`;
     })
     .join("");
   el("detected-all").innerHTML = options("Choisir pour toutes…");
-  showList(`${found.length} œuvres trouvées`, "Décoche celles à ignorer, choisis le statut de chacune, puis ajoute.");
+  el("detected-all").classList.toggle("hidden", found.length === 1);
+  showList(`${found.length} œuvre${found.length > 1 ? "s trouvées" : " trouvée"}`, "Vérifie les couvertures, choisis le statut, puis ajoute.");
+  search(found);
 }
+
+// La liste s'affiche tout de suite ; les couvertures arrivent ensuite, deux à la fois.
+function search(found) {
+  let next = 0;
+  const waiting = found.map((item) => {
+    let done;
+    item.lookup = new Promise((resolve) => (done = resolve));
+    return done;
+  });
+  const worker = async () => {
+    while (next < found.length && detected === found) {
+      const i = next++;
+      const result = await propose(found[i]);
+      found[i].result = result;
+      found[i].choice = result.choice;
+      waiting[i]();
+      if (detected === found) showProposals(i);
+    }
+  };
+  worker();
+  worker();
+}
+
+const coverImg = (p) => (p?.posterUrl ? `<img src="${escapeHtml(p.posterUrl)}" alt="" />` : "");
+
+function showProposals(i) {
+  const row = detectedListEl.querySelector(`li[data-row="${i}"]`);
+  if (!row) return;
+  const { result, choice } = detected[i];
+  const { list, warning } = result;
+  row.querySelector("[data-cover]").innerHTML = coverImg(choice);
+  const toggle = row.querySelector("[data-toggle]");
+  const state_ = !list.length ? "Aucune proposition trouvée" : choice?.posterUrl ? `Voir les propositions (${list.length})` : `Couverture à choisir (${list.length})`;
+  toggle.textContent = warning ? `${state_} · ${warning}` : state_;
+  toggle.disabled = !list.length;
+  toggle.classList.toggle("detected__toggle--todo", Boolean(list.length) && !choice?.posterUrl);
+  row.querySelector(".props").innerHTML =
+    list
+      .map((p, n) => {
+        const about = [p.publisher, p.year].filter(Boolean).join(" · ");
+        return `<button type="button" class="prop" data-pick="${n}" aria-pressed="${p === choice}">
+          ${coverImg(p) || '<span class="prop__none">Sans image</span>'}<span>${escapeHtml(p.title)}</span><small class="muted">${escapeHtml(about)}</small></button>`;
+      })
+      .join("") + `<button type="button" class="prop" data-pick="-1" aria-pressed="${!choice}"><span class="prop__none">Aucune</span></button>`;
+}
+
+detectedListEl.addEventListener("click", (e) => {
+  const row = e.target.closest("li[data-row]");
+  if (!row) return;
+  const panel = row.querySelector(".props");
+  const toggle = e.target.closest("[data-toggle]");
+  if (toggle) {
+    toggle.setAttribute("aria-expanded", String(!panel.classList.toggle("hidden")));
+    return;
+  }
+  const pick = e.target.closest("[data-pick]");
+  if (!pick) return;
+  const item = detected[Number(row.dataset.row)];
+  item.choice = item.result.list[Number(pick.dataset.pick)] || null;
+  showProposals(Number(row.dataset.row));
+  panel.classList.add("hidden");
+  row.querySelector("[data-toggle]").setAttribute("aria-expanded", "false");
+});
+
+// Doublon : la case et le choix disent la même chose.
+detectedListEl.addEventListener("change", (e) => {
+  const row = e.target.closest("li[data-row]");
+  const dup = row?.querySelector("select[data-dup]");
+  if (!dup) return;
+  const box = row.querySelector("input[type=checkbox]");
+  if (e.target === dup) box.checked = dup.value !== "skip";
+  else if (e.target === box) dup.value = box.checked ? "both" : "skip";
+});
 
 const notes = ["Pas encore noté", "★", "★★", "★★★", "★★★★", "★★★★★"].map((label, n) => `<option value="${n}">${label}</option>`).join("");
 // La note n'est proposée que pour une œuvre terminée.
@@ -205,12 +267,22 @@ el("import-body").addEventListener("submit", async (e) => {
       progress: { value: index, max: boxes.length },
     });
     try {
-      const work = await enrich(item);
-      // Import en lot : on ne devine pas quand ces œuvres ont été terminées.
-      await saveWork({ ...work, status, rating, progress: 0, total: work.total || 0, finishedAt: "" });
+      await item.lookup;
+      const { lookup, result, choice, volume, ...read } = item;
+      const work = await enrich(read, choice);
+      const owned = detectedListEl.querySelector(`select[data-dup="${box.value}"]`)?.value === "update" && duplicateOf(state.allWorks, item);
+      let shownStatus = status;
+      if (owned) {
+        // Statut, note, dates et impressions restent ceux d'avant.
+        await saveWork(withEdition(toPayload(owned), work));
+        shownStatus = owned.status;
+      } else {
+        // Import en lot : on ne devine pas quand ces œuvres ont été terminées.
+        await saveWork({ ...work, status, rating, progress: 0, total: work.total || 0, finishedAt: "" });
+      }
       // « Voir » mènera à la première œuvre ajoutée.
-      if (!view) [universe, view] = [work.universe, status];
-      counts[status] = (counts[status] || 0) + 1;
+      if (!view) [universe, view] = [work.universe, shownStatus];
+      counts[shownStatus] = (counts[shownStatus] || 0) + 1;
       added += 1;
       // Décochée et grisée : un nouvel essai ne créera pas de doublon.
       box.checked = false;
@@ -226,7 +298,7 @@ el("import-body").addEventListener("submit", async (e) => {
   busy = false;
 
   if (failed.length) return showList(`${added} ajoutée(s), ${failed.length} en échec`, failed.join(" · "));
-  const done = `${added} œuvre${added > 1 ? "s ajoutées" : " ajoutée"}`;
+  const done = `${added} œuvre${added > 1 ? "s enregistrées" : " enregistrée"}`;
   showBanner({
     title: done,
     sub: STATUSES.filter((s) => counts[s]).map((s) => `${counts[s]} dans « ${statusLabel(s)} »`).join(", "),

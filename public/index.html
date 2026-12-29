@@ -398,6 +398,21 @@
     </form>
   </dialog>
 
+  <!-- Ajout d'une œuvre déjà dans la liste -->
+  <dialog id="modal-duplicate" class="modal" aria-labelledby="duplicate-title">
+    <form method="dialog" class="modal__header">
+      <h2 id="duplicate-title" class="modal__title">Déjà dans ta liste</h2>
+      <button class="btn btn--ghost" value="" aria-label="Fermer"><svg class="ico" aria-hidden="true"><use href="#i-close"></use></svg></button>
+    </form>
+    <form method="dialog" class="modal__body stack">
+      <p id="duplicate-text"></p>
+      <p class="muted">Mettre à jour change la couverture et l'édition. Tes impressions, ta note et tes dates restent.</p>
+      <button class="btn btn--primary" value="update">Mettre à jour l'édition</button>
+      <button class="btn" value="both">Garder les deux</button>
+      <button class="btn btn--ghost" value="">Annuler</button>
+    </form>
+  </dialog>
+
   <!-- Revoir ou relire : une proposition liée à ce qu'on a écrit -->
   <dialog id="modal-revisit" class="modal" aria-labelledby="revisit-title">
     <form method="dialog" class="modal__header">

@@ -23,13 +23,12 @@ async function write(notes) {
   return persona;
 }
 
-// Tant qu'il n'y a pas de profil personnalisé : un titre par univers, tiré des chiffres.
-const simple = () =>
-  ["livre", "film"]
-    .map((universe) => readerProfile(state.allWorks, universe).title)
-    .filter(Boolean)
-    .map((title) => `<p class="type__title">${escapeHtml(title)}</p>`)
-    .join("");
+// Tant qu'il n'y a pas de profil personnalisé : une ligne tirée des chiffres, sans IA.
+function simple() {
+  const titles = ["livre", "film"].map((universe) => readerProfile(state.allWorks, universe).title).filter(Boolean);
+  const line = titles.join(" · ") || "Il se précise au fil des œuvres que tu termines.";
+  return `<div class="type"><h3>Mon profil Rémanence</h3><p class="persona__line">${escapeHtml(line)}</p></div>`;
+}
 
 const why = (sentences) =>
   sentences?.length
@@ -38,30 +37,34 @@ const why = (sentences) =>
         .join("")}</ul></details>`
     : "";
 
-const head = (about) => `<h3>Mon profil Rémanence</h3><p class="muted">${about}</p>`;
-
 async function fill(box) {
   const [stored, notes] = await Promise.all([fetchJson("/api/persona"), fetchJson("/api/reflections")]);
   const count = commented(state.allWorks, notes).length;
   const exists = Boolean(stored?.title);
   const ready = count >= PERSONA_MIN;
   const stale = exists && ready && finished(state.allWorks).length - stored.done >= PERSONA_EVERY;
-  const missing = `<progress max="${PERSONA_MIN}" value="${count}"></progress>
-    <p class="muted">${count} œuvre${count > 1 ? "s" : ""} commentée${count > 1 ? "s" : ""} sur ${PERSONA_MIN} : terminée${count > 1 ? "s" : ""}, avec une impression d'au moins quelques phrases.</p>`;
+  // La fonctionnalité a son propre bloc : ce qu'elle fait, ce qu'il lui faut, où l'on en est.
+  const feature = `<div class="type persona__feature">
+    <h3><svg class="ico ico--lead" aria-hidden="true"><use href="#i-sparkle"></use></svg> Profil personnalisé</h3>
+    <p>L'IA dessine ton <strong>portrait de lecteur et de spectateur</strong> à partir de tes impressions. Il lui faut <strong>${PERSONA_MIN} œuvres commentées</strong>, sinon le trait serait trop vague.</p>
+    ${
+      ready
+        ? ""
+        : `<progress max="${PERSONA_MIN}" value="${count}"></progress>
+           <p class="muted">${count} sur ${PERSONA_MIN}. Commentée : terminée, avec une impression de quelques phrases.</p>`
+    }
+    <button type="button" class="btn btn--ai" data-write${ready ? "" : " disabled"}>Connaître mon profil personnalisé</button>
+    ${ready ? `<p class="muted">Tes impressions sans cadenas sont alors envoyées à l'IA de Google.</p>` : ""}
+  </div>`;
 
   box.innerHTML = exists
-    ? `${head("Tes goûts, films et livres réunis, racontés par l'IA.")}
+    ? `<div class="type"><h3>Mon profil Rémanence</h3>
        <p class="type__title">${escapeHtml(stored.title)}</p><p>${escapeHtml(stored.text)}</p>
        ${why(stored.sentences)}
-       <p class="muted">Rédigé le ${escapeHtml(formatDate(`${stored.date} 12:00:00`))}.</p>
+       <p class="muted">Dessiné par l'IA le ${escapeHtml(formatDate(`${stored.date} 12:00:00`))}.</p>
        <div class="persona__actions">${stale ? '<button type="button" class="btn btn--ai" data-write>Mettre à jour</button>' : ""}
-       <button type="button" class="btn btn--ghost" data-off>Désactiver</button></div>`
-    : `${head("Tes goûts, films et livres réunis.")}${simple()}${
-        ready
-          ? `<button type="button" class="btn btn--ai" data-write>Connaître mon profil personnalisé</button>
-             <p class="muted">Tes impressions sans cadenas sont alors envoyées à l'IA de Google.</p>`
-          : missing
-      }`;
+       <button type="button" class="btn btn--ghost" data-off>Désactiver</button></div></div>`
+    : simple() + feature;
 
   const button = box.querySelector("[data-write]");
   button?.addEventListener("click", async () => {
@@ -90,8 +93,8 @@ async function fill(box) {
 
 export function personaCard() {
   const box = document.createElement("div");
-  box.className = "type persona";
+  box.className = "persona";
   // Sans réponse du serveur, les lignes calculées restent.
-  fill(box).catch(() => (box.innerHTML = head("Tes goûts, films et livres réunis.") + simple()));
+  fill(box).catch(() => (box.innerHTML = simple()));
   return box;
 }

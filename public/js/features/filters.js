@@ -1,10 +1,14 @@
-// Filtres de l'onglet « Terminés » : un panneau, puis des étiquettes qu'on peut retirer.
+// Filtres des onglets : un panneau, puis des étiquettes qu'on peut retirer. Chaque onglet garde les siens.
 import { icon } from "../icons.js";
 import { state } from "../state.js";
 import { escapeHtml, normalize, parseMeta } from "../utils.js";
 
 const empty = () => ({ text: "", genre: "", rating: 0 });
-const applied = { film: empty(), livre: empty() };
+const applied = {};
+const current = () => (applied[`${state.universe}:${state.view}`] ||= empty());
+const inView = () => state.allWorks.filter((w) => w.universe === state.universe && w.status === state.view);
+// En cours, la liste est courte : le filtre n'apparaît qu'à partir de six œuvres.
+const MIN = { en_cours: 6, a_voir: 2, termine: 1 };
 
 const el = (id) => document.getElementById(id);
 const form = el("filter-panel");
@@ -24,19 +28,20 @@ function matches(work, { text, genre, rating }) {
 }
 
 export function filterWorks(list) {
-  return state.view === "termine" ? list.filter((w) => matches(w, applied[state.universe])) : list;
+  return MIN[state.view] ? list.filter((w) => matches(w, current())) : list;
 }
 
 function fillForm() {
-  const current = applied[state.universe];
-  const done = state.allWorks.filter((w) => w.universe === state.universe && w.status === "termine");
-  const names = [...new Set([...done.flatMap(genres), current.genre].filter(Boolean))].sort((a, b) => a.localeCompare(b, "fr"));
+  const chosen = current();
+  const names = [...new Set([...inView().flatMap(genres), chosen.genre].filter(Boolean))].sort((a, b) => a.localeCompare(b, "fr"));
   el("filter-genre").innerHTML =
     `<option value="">Tous les genres</option>` +
     names.map((g) => `<option value="${escapeHtml(g)}">${escapeHtml(g)}</option>`).join("");
-  el("filter-text").value = current.text;
-  el("filter-genre").value = current.genre;
-  el("filter-rating").value = String(current.rating);
+  el("filter-text").value = chosen.text;
+  el("filter-genre").value = chosen.genre;
+  el("filter-rating").value = String(chosen.rating);
+  // Une note ne se donne qu'à une œuvre terminée.
+  el("filter-rating").closest(".field").classList.toggle("hidden", state.view !== "termine");
 }
 
 function setOpen(open) {
@@ -56,17 +61,18 @@ function tags(current) {
 let shownFor = "";
 
 export function renderFilters() {
-  const visible = !state.page && state.view === "termine";
+  const active = MIN[state.view] ? tags(current()).length : 0;
+  const visible = !state.page && Boolean(MIN[state.view]) && (inView().length >= MIN[state.view] || active > 0);
   el("filter-bar").classList.toggle("hidden", !visible);
   // Le panneau se referme quand on change d'onglet, pas quand la liste se recharge.
-  const key = `${visible}:${state.universe}`;
+  const key = `${visible}:${state.universe}:${state.view}`;
   if (key !== shownFor) setOpen(false);
   shownFor = key;
   if (!visible) return;
 
-  const current = applied[state.universe];
+  const chosen = current();
   el("filter-tags").innerHTML = "";
-  for (const [name, label] of tags(current)) {
+  for (const [name, label] of tags(chosen)) {
     const tag = document.createElement("button");
     tag.type = "button";
     tag.className = "tag";
@@ -74,7 +80,7 @@ export function renderFilters() {
     tag.insertAdjacentHTML("beforeend", icon("close"));
     tag.setAttribute("aria-label", `Retirer le filtre ${label}`);
     tag.addEventListener("click", () => {
-      current[name] = empty()[name];
+      chosen[name] = empty()[name];
       if (!form.classList.contains("hidden")) fillForm();
       onChange();
     });
@@ -86,7 +92,7 @@ el("btn-filter").addEventListener("click", () => setOpen(form.classList.contains
 
 form.addEventListener("submit", (e) => {
   e.preventDefault();
-  applied[state.universe] = {
+  applied[`${state.universe}:${state.view}`] = {
     text: el("filter-text").value.trim(),
     genre: el("filter-genre").value,
     rating: Number(el("filter-rating").value),
@@ -96,7 +102,7 @@ form.addEventListener("submit", (e) => {
 });
 
 el("filter-reset").addEventListener("click", () => {
-  applied[state.universe] = empty();
+  applied[`${state.universe}:${state.view}`] = empty();
   fillForm();
   onChange();
 });

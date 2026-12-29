@@ -24,8 +24,8 @@ Le formulaire change selon qu'il s'agit d'un film ou d'un livre.
 ## Onglet « En cours » vide
 Trois titres de la liste « À découvrir » à commencer d'un toucher (ou, si elle est vide, photo, recherche et propositions), la dernière œuvre terminée et une ancienne impression avec sa couverture, à débattre d'un toucher avec le coach.
 
-## Filtres des « Terminés »
-Recherche par titre, auteur ou réalisateur, genre et note minimale. Les filtres validés s'affichent en étiquettes qu'on retire d'un toucher. Ils sont propres à Films et à Livres, et s'effacent au rechargement.
+## Filtres
+Dans Terminés, À découvrir (dès deux œuvres) et En cours (à partir de six) : titre, auteur ou réalisateur, genre, et note minimale pour les terminés. Les filtres validés s'affichent en étiquettes qu'on retire d'un toucher. Chaque onglet de chaque univers garde les siens ; ils s'effacent au rechargement.
 
 ## Trouver et compléter un livre
 La barre accepte un titre, un auteur, un ISBN ou un code-barres (lisible aussi par photo sur Android). La suppression se fait depuis la modification (✏️). La recherche interroge Open Library et le catalogue de la BnF (données sous Licence ouverte). En modification (✏️), choisir un résultat ne remplit que les champs vides ; la couverture n'est remplacée que sur demande. Si aucun catalogue n'a l'image : photo, adresse d'une image, ou recherche sur le web.

@@ -32,7 +32,7 @@ export function closePage() {
 }
 
 window.addEventListener("popstate", () => show(history.state?.page || ""));
-document.getElementById("btn-ai").addEventListener("click", () => openPage("ai"));
 document.getElementById("btn-profile").addEventListener("click", () => openPage("profile"));
 document.getElementById("btn-notifications").addEventListener("click", () => openPage("notifications"));
-document.getElementById("btn-page-back").addEventListener("click", closePage);
+// Seuls les réglages ont un retour : ils sont rangés sous le profil.
+document.getElementById("btn-page-back").addEventListener("click", () => history.back());

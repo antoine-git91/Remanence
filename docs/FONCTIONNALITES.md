@@ -182,9 +182,11 @@ L'accès est protégé par une connexion. Les données sont dans une base Cloudf
 
 ## Bouton IA et propositions
 
-- **Bouton « IA »** (barre du bas) : demandes libres, films et livres seulement, sans spoil. Seules les œuvres retrouvées
+- **Bouton « IA »** (à part du menu, à gauche du « + ») : ouvre une fenêtre disposée comme le coach, demandes libres, films et livres seulement, sans spoil. Seules les œuvres retrouvées
   dans un catalogue sont montrées. Une discussion sur une œuvre de la liste renvoie vers son coach, message prérempli.
   La conversation n'est pas enregistrée. Chaque demande est un appel à Gemini.
 - **Propositions du coach** : toutes celles de la discussion, films et livres, dans une fenêtre en bas, numérotées.
   Aucun bouton sous les réponses ; un point signale les nouvelles.
 - **Même carte** pour le coach, l'IA et « Me proposer ».
+- **Retour** : seuls les Réglages ont un bouton, vers le profil. Ailleurs, on passe par le menu.
+- **Notifications** : datées, et toute la ligne se touche.

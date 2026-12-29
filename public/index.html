@@ -60,12 +60,12 @@
       <button class="tabs__btn tabs__btn--active" data-universe="film" type="button"><svg class="ico" aria-hidden="true"><use href="#i-film"></use></svg> Films</button>
       <button class="tabs__btn" data-universe="livre" type="button"><svg class="ico" aria-hidden="true"><use href="#i-book"></use></svg> Livres</button>
     </div>
-    <button id="btn-ai" class="bar__ai" type="button" aria-label="Demander à l'IA" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-sparkle"></use></svg> IA</button>
     <button id="btn-profile" class="bar__profile" type="button" aria-label="Profil" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-user"></use></svg><span id="profile-name" class="profile-btn__name">Profil</span></button>
   </nav>
+  <button id="btn-ai" class="ai-fab" type="button" aria-label="Demander à l'IA" aria-haspopup="dialog"><svg class="ico" aria-hidden="true"><use href="#i-sparkle"></use></svg> IA</button>
 
   <main class="container">
-    <button id="btn-page-back" class="btn page-back hidden" type="button"><svg class="ico ico--lead" aria-hidden="true"><use href="#i-back"></use></svg> <span id="page-back-label">Retour à la liste</span></button>
+    <button id="btn-page-back" class="btn page-back hidden" type="button"><svg class="ico ico--lead" aria-hidden="true"><use href="#i-back"></use></svg> <span id="page-back-label">Retour au profil</span></button>
 
     <!-- Import par photo : bandeau non bloquant -->
     <section id="import-banner" class="import hidden">
@@ -173,26 +173,6 @@
       <ul id="reminders-list" class="reminders__list"></ul>
     </section>
 
-    <section id="ai-panel" class="ai hidden">
-      <h2 class="panel__title">Demander à l'IA</h2>
-      <p class="muted">Une envie, un auteur, une ambiance, un film à ajouter ou non : films et livres seulement.</p>
-      <details class="privacy">
-        <summary><svg class="ico ico--lead" aria-hidden="true"><use href="#i-lock"></use></svg> <strong>N'écris rien de personnel.</strong> <span class="privacy__more">Détail</span></summary>
-        <p>Ta demande, tes œuvres et tes impressions sans cadenas sont envoyées à l'IA de Google. Cette conversation n'est pas enregistrée.</p>
-      </details>
-      <div id="ai-examples" class="chips">
-        <button type="button" class="btn" data-example="Des romans comme ceux de ">Comme un auteur que j'aime…</button>
-        <button type="button" class="btn" data-example="Un film ou un livre où ">Une histoire où…</button>
-        <button type="button" class="btn" data-example="Est-ce que j'ajoute à ma liste ">J'ajoute ce titre ?</button>
-      </div>
-      <div id="ai-thread" class="ai__thread" aria-live="polite"></div>
-      <button id="btn-ai-clear" type="button" class="btn btn--ghost hidden">Effacer</button>
-      <form id="form-ai" class="composer ai__composer">
-        <textarea id="ai-input" rows="2" required placeholder="Ce que tu cherches…" aria-label="Ta demande à l'IA"></textarea>
-        <button type="submit" class="btn btn--primary">Envoyer</button>
-      </form>
-    </section>
-
     <section id="reco-panel" class="reco hidden" aria-live="polite">
       <p id="reco-status" class="muted"></p>
       <ul id="reco-list" class="reco__list pcards"></ul>
@@ -279,6 +259,34 @@
   <input id="photo-upload-input" type="file" accept="image/*" hidden />
 
   <!-- Affiche ou couverture en grand : un toucher la referme -->
+  <dialog id="modal-chat-ai" class="modal modal--chat" aria-labelledby="chat-ai-title">
+    <form method="dialog" class="modal__header">
+      <div><h2 id="chat-ai-title" class="modal__title">Demander à l'IA</h2><p class="muted">Films et livres</p></div>
+      <button class="btn btn--ghost" value="cancel" aria-label="Fermer"><svg class="ico" aria-hidden="true"><use href="#i-close"></use></svg></button>
+    </form>
+    <div class="ai__body">
+      <details class="privacy privacy--coach">
+        <summary><svg class="ico ico--lead" aria-hidden="true"><use href="#i-lock"></use></svg> <strong>N'écris rien de personnel.</strong> <span class="privacy__more">Détail</span></summary>
+        <p>Ta demande, tes œuvres et tes impressions sans cadenas sont envoyées à l'IA de Google. Cette conversation n'est pas enregistrée.</p>
+      </details>
+      <div id="ai-thread" class="chat" aria-live="polite"></div>
+      <div class="chips">
+        <button type="button" class="btn" data-example="Des romans comme ceux de ">Comme un auteur que j'aime…</button>
+        <button type="button" class="btn" data-example="Un film ou un livre où ">Une histoire où…</button>
+        <button type="button" class="btn" data-example="Est-ce que j'ajoute à ma liste ">J'ajoute ce titre ?</button>
+        <button type="button" class="btn hidden" data-refine="Quelque chose de plus léger.">Plus léger</button>
+        <button type="button" class="btn hidden" data-refine="Plutôt des films.">Des films plutôt</button>
+        <button type="button" class="btn hidden" data-refine="Plutôt des livres.">Des livres plutôt</button>
+        <button type="button" class="btn hidden" data-refine="Propose-en d'autres.">D'autres idées</button>
+        <button id="btn-ai-clear" type="button" class="btn btn--ghost hidden">Réinitialiser</button>
+      </div>
+      <form id="form-ai" class="composer">
+        <textarea id="ai-input" rows="1" required placeholder="Écris ici…" aria-label="Ta demande à l'IA"></textarea>
+        <button type="submit" class="btn btn--primary">Envoyer</button>
+      </form>
+    </div>
+  </dialog>
+
   <dialog id="modal-ideas" class="modal sheet" aria-label="Propositions du coach">
     <form method="dialog" class="sheet__head">
       <h2>Propositions du coach (<span id="ideas-count">0</span>)</h2>

@@ -3,6 +3,7 @@ import { icon } from "../icons.js";
 import { fetchJson } from "../api.js";
 import { addUniverseSelect, modalAdd } from "../dom.js";
 import { filmSaga } from "./enrich.js";
+import { groupEditions } from "./match-rules.js";
 import { filmExtras } from "./film-extra.js";
 import { detectComic, findMissingCover, offerCover, refreshSheet, setFound, showCover } from "./form.js";
 import { state } from "../state.js";
@@ -125,6 +126,24 @@ function show(nodes, message = "") {
   list.append(...nodes);
   notice.textContent = message;
   if (nodes.length || message) (message ? notice : list).scrollIntoView({ block: "nearest", behavior: "smooth" });
+}
+
+// Plusieurs éditions d'un même livre : une seule ligne, qu'on fait défiler.
+function editions({ title, author, editions: books }) {
+  const li = document.createElement("li");
+  li.className = "book-group";
+  li.innerHTML = `<strong>${escapeHtml(title)}</strong><span class="muted">${escapeHtml([author, `${books.length} éditions`].filter(Boolean).join(" · "))}</span><div class="props"></div>`;
+  for (const book of books) {
+    const box = document.createElement("div");
+    box.className = "prop-box";
+    const google = book.googleUrl || (book.source === "Google Books" ? book.sourceUrl : "");
+    box.innerHTML = `<button type="button" class="prop">${book.posterUrl ? `<img src="${escapeHtml(book.posterUrl)}" alt="" />` : '<span class="prop__none">Sans image</span>'}
+      <span>${escapeHtml(book.publisher || "Éditeur inconnu")}</span><small class="muted">${escapeHtml([book.year, book.source].filter(Boolean).join(" · "))}</small></button>
+      ${google ? `<a href="${escapeHtml(google)}" target="_blank" rel="noopener noreferrer">Google ${icon("external")}</a>` : ""}`;
+    box.querySelector("button").addEventListener("click", () => choose(() => pickBook(book)));
+    li.querySelector(".props").append(box);
+  }
+  return li;
 }
 
 // --- Films ---
@@ -306,8 +325,10 @@ async function searchBooks() {
     message = [missing, data.warning].filter(Boolean).join(" ");
   }
   show(
-    books.map((book) =>
-      result(
+    groupEditions(books).map((group) => {
+      if (group.editions.length > 1) return editions(group);
+      const [book] = group.editions;
+      return result(
         {
           posterUrl: book.posterUrl,
           title: book.title,
@@ -315,8 +336,8 @@ async function searchBooks() {
           googleUrl: book.googleUrl || (book.source === "Google Books" ? book.sourceUrl : ""),
         },
         () => pickBook(book)
-      )
-    ),
+      );
+    }),
     message
   );
   el("search-google").classList.toggle("hidden", !books.some((b) => b.googleUrl || b.source === "Google Books"));

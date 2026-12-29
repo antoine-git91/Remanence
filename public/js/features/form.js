@@ -11,7 +11,8 @@ import { resumeYear } from "./yearly.js";
 import { seriesKey, shareTotal, resumeSeries } from "./series.js";
 import { state } from "../state.js";
 import { notify } from "../ui.js";
-import { STATUS_LABELS, escapeHtml, isComic, parseMeta, shrinkImage } from "../utils.js";
+import { STATUS_LABELS, escapeHtml, isComic, parseMeta, shrinkImage, statusLabel, toPayload } from "../utils.js";
+import { addEdition, duplicateOf, withEdition } from "./match-rules.js";
 
 // La raison d'une proposition reste attachée à l'œuvre quand on la modifie.
 function whyOf(id) {
@@ -211,6 +212,24 @@ document.getElementById("work-cover").addEventListener("change", async (e) => {
   }
 });
 
+const addThought = (workId, content) =>
+  fetchJson("/api/reflections", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ workId, content }),
+  }).catch(() => notify("Œuvre enregistrée, mais pas l'impression", true));
+
+// Répond « update », « add », ou rien si on annule.
+function askDuplicate(owned) {
+  const modal = document.getElementById("modal-duplicate");
+  const by = parseMeta(owned).creators;
+  document.getElementById("duplicate-text").textContent =
+    `« ${owned.title} »${by.author || by.director ? ` de ${by.author || by.director}` : ""} est déjà dans ta liste (${statusLabel(owned.status).toLowerCase()}).`;
+  modal.returnValue = "";
+  modal.showModal();
+  return new Promise((resolve) => modal.addEventListener("close", () => resolve(modal.returnValue), { once: true }));
+}
+
 document.getElementById("form-add-work").addEventListener("submit", async (e) => {
   e.preventDefault();
   try {
@@ -248,17 +267,26 @@ document.getElementById("form-add-work").addEventListener("submit", async (e) =>
         colorist: comicBox.checked ? document.getElementById("creator-colorist").value.trim() : "",
       },
     };
+    // Déjà dans la liste : on demande avant d'ajouter.
+    const owned = !payload.id && duplicateOf(state.allWorks, payload);
+    if (owned) {
+      const answer = await askDuplicate(owned);
+      if (!answer) return;
+      // Seule l'édition change ; une impression écrite dans la fiche rejoint l'œuvre gardée.
+      const thought = payload.status === "termine" ? document.getElementById("work-reflection").value.trim() : "";
+      const next = answer === "add" ? addEdition(toPayload(owned), payload) : withEdition(toPayload(owned), payload);
+      if (next) await saveWork(next);
+      if (thought) await addThought(owned.id, thought);
+      modalAdd.close();
+      notify(!next ? "Cette édition est déjà là" : answer === "add" ? "Édition ajoutée" : "Édition mise à jour");
+      await loadWorks();
+      return;
+    }
     const before = state.allWorks.find((w) => w.id === payload.id);
     const previous = before?.status;
     const saved = await saveWork(payload);
     const thought = payload.status === "termine" ? document.getElementById("work-reflection").value.trim() : "";
-    if (thought) {
-      await fetchJson("/api/reflections", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ workId: saved.id, content: thought }),
-      }).catch(() => notify("Œuvre enregistrée, mais pas l'impression", true));
-    }
+    if (thought) await addThought(saved.id, thought);
     // Ouverte depuis un bilan, on y retourne ; sinon la liste suit l'œuvre dans son onglet.
     const fromYear = state.fromYear !== null;
     const editedId = fromYear ? null : state.returnToId;

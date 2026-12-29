@@ -24,21 +24,24 @@ import { normalize } from "../utils.js";
 
 // Complète une œuvre détectée avec Open Library ou TMDb, sans remplacer ce qui a été lu sur la photo.
 // Un résultat dont le titre diffère est ignoré : mieux vaut pas de couverture qu'une mauvaise.
-export async function enrich(item) {
+// « choice » : le résultat retenu dans les propositions (null = aucun) ; sans lui, on cherche ici.
+export async function enrich(item, choice) {
   const work = { ...item, creators: { ...item.creators } };
   const sameTitle = (title) => normalize(title) === normalize(work.title);
   try {
     if (work.universe === "film") {
-      const data = await fetchJson(`/api/tmdb/search/movie?query=${encodeURIComponent(work.title)}`);
-      const movie = (data.results || []).find(
-        (m) => sameTitle(m.title) && (!work.year || String(m.release_date).startsWith(work.year))
-      );
+      let movie = choice;
+      if (movie === undefined) {
+        const data = await fetchJson(`/api/tmdb/search/movie?query=${encodeURIComponent(work.title)}`);
+        movie = (data.results || []).find((m) => sameTitle(m.title) && (!work.year || String(m.release_date).startsWith(work.year)));
+      }
       if (!movie) return work;
       const details = await fetchJson(`/api/tmdb/movie/${movie.id}?append_to_response=credits`);
       work.tmdbId = movie.id;
       work.tmdbUrl = `https://www.themoviedb.org/movie/${movie.id}`;
-      work.posterUrl = movie.poster_path ? `https://image.tmdb.org/t/p/w500${movie.poster_path}` : "";
-      work.year = work.year || String(movie.release_date || "").slice(0, 4);
+      const poster = movie.poster_path || details.poster_path;
+      work.posterUrl = movie.posterUrl || (poster ? `https://image.tmdb.org/t/p/w500${poster}` : "");
+      work.year = work.year || String(movie.year || movie.release_date || "").slice(0, 4);
       work.total = details.runtime || 0;
       work.synopsis = work.synopsis || (await filmExtras(movie.id)).synopsis;
       work.series = (await filmSaga(details)) || work.series;
@@ -48,15 +51,18 @@ export async function enrich(item) {
       return work;
     }
 
-    const byIsbn = work.isbn
-      ? await fetchJson(`/api/books/isbn?isbn=${encodeURIComponent(work.isbn)}`).catch(() => null)
-      : null;
-    let book = byIsbn;
-    if (!book) {
-      const query = `${work.title} ${work.creators.author}`.trim();
-      const data = await fetchJson(`/api/books/search?q=${encodeURIComponent(query)}`);
-      const matches = (data.results || []).filter((b) => sameTitle(b.title));
-      book = matches.find((b) => b.posterUrl) || matches[0];
+    let book = choice;
+    if (book === undefined) {
+      const byIsbn = work.isbn
+        ? await fetchJson(`/api/books/isbn?isbn=${encodeURIComponent(work.isbn)}`).catch(() => null)
+        : null;
+      book = byIsbn;
+      if (!book) {
+        const query = `${work.title} ${work.creators.author}`.trim();
+        const data = await fetchJson(`/api/books/search?q=${encodeURIComponent(query)}`);
+        const matches = (data.results || []).filter((b) => sameTitle(b.title));
+        book = matches.find((b) => b.posterUrl) || matches[0];
+      }
     }
     if (!book) return work;
     work.posterUrl = book.posterUrl || "";

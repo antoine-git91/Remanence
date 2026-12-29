@@ -37,10 +37,11 @@ with sync_playwright() as pw:
     print('isbn',pg.input_value('#work-publisher'),pg.input_value('#work-total'))
     pg.set_input_files('#work-cover',SORTIE+'photo.jpg'); pg.wait_for_timeout(500)
     print('couverture ko',len(pg.input_value('#work-poster-url'))//1000,pg.is_visible('#cover-preview'))
-    pg.click('#form-add-work button[type=submit]'); pg.wait_for_timeout(500); print('cartes avec image',pg.locator('img.card__poster').count(),'erreurs',errs); found[:]=[{'title':'Fondation','universe':'livre'}]
-    pg.set_input_files('#photo-upload-input',SORTIE+'photo.jpg'); pg.wait_for_selector('#import-action:not(.hidden)')
-    print('unique',pg.inner_text('#import-title'),'| modale ouverte',pg.locator('dialog[open]').count()); pg.screenshot(path=SORTIE+'single.png')
-    pg.click('#import-action'); pg.click('#form-add-work button[type=submit]'); pg.wait_for_timeout(800); print('bandeau fermé après ajout',not pg.is_visible('#import-banner'))
+    pg.click('#form-add-work button[type=submit]'); pg.click('#modal-duplicate [value=add]'); pg.wait_for_timeout(500); print('cartes avec image',pg.locator('img.card__poster').count(),'erreurs',errs); found[:]=[{'title':'Fondation','universe':'livre'}]
+    pg.set_input_files('#photo-upload-input',SORTIE+'photo.jpg'); pg.wait_for_selector('#import-body:not(.hidden)')
+    assert pg.inner_text('#import-title')=='1 œuvre trouvée' and not pg.is_visible('#detected-all')
+    pg.screenshot(path=SORTIE+'single.png'); pg.click('#btn-add-detected'); pg.wait_for_selector('#import-action:not(.hidden)')
+    assert db[-1]['title']=='Fondation', 'œuvre seule non ajoutée'
     pg.unroute('https://x.test/**'); pg.route('https://x.test/**',lambda r:r.fulfill(status=503,body='{"error":"Gemini est saturé"}',content_type='application/json') if 'gemini' in r.request.url else handle(r))
     pg.set_input_files('#photo-upload-input',SORTIE+'photo.jpg'); pg.wait_for_selector('#import-close:not(.hidden)')
     print('erreur',pg.inner_text('#import-banner').replace('\n',' | '),errs); b.close()

@@ -110,6 +110,12 @@ Le cadeau est une seule œuvre, un pas à côté des habitudes, liée à une imp
 - « Garder pour moi » (case à l'ajout, cadenas sur chaque impression) : l'impression n'est jamais envoyée à l'IA (propositions, coach, bilan, cadeau), ni proposée au débat ; les citations qu'en contiendraient d'anciens échanges sont retirées avant envoi.
 - La notice « Comment Rémanence utilise l'IA » s'affiche à la première ouverture, puis depuis les Réglages.
 
+## Ajout par photo, éditions et doublons
+- Recherche de livres et import par photo : une ligne par livre (même titre et même auteur), ses éditions côte à côte. Au moindre doute (titre ou auteur différent), deux lignes. Les films ne sont pas regroupés.
+- Photo : choix automatique seulement si le titre et l'auteur concordent. Choisir un autre livre reprend son titre et son auteur. Un refus d'un catalogue est affiché.
+- Œuvre déjà dans la liste (même titre et auteur, même année pour un film) : « Mettre à jour l'édition », « Ajouter cette édition » ou annuler. Impressions, note, dates et statut restent uniques.
+- Plusieurs éditions : pastille sur la carte ; dans la fiche, toucher une couverture pour l'afficher, ou la retirer.
+
 ## Revoir et relire
 - Une fenêtre propose une œuvre terminée il y a plus d'un an, liée à une impression récente (thème, auteur ou réalisateur). Livre et film peuvent se répondre. Elle affiche le lien et les impressions d'origine.
 - Deuxième chance : œuvre notée 1 ou 2 il y a plus de deux ans, si une œuvre liée a depuis été notée 4 ou 5. Au plus une sur cinq.

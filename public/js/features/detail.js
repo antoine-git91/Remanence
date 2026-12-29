@@ -1,4 +1,5 @@
 // Fiche d'une œuvre et ses onglets.
+import { editionsBlock } from "./editions.js";
 import { icon } from "../icons.js";
 import { creatorLinks } from "./creator.js";
 import { completeFilm } from "./film-extra.js";
@@ -126,6 +127,7 @@ export async function openDetail(work, tab = "fiche") {
     ${meta.why ? `<aside class="why">${icon("sparkle")}<div><strong>Pourquoi cette proposition</strong><p>${escapeHtml(meta.why)}</p>${meta.whyFrom ? `<p class="muted">${escapeHtml(meta.whyFrom)}</p>` : ""}</div></aside>` : ""}
   `;
   clampSynopsis();
+  if (meta.editions.length) document.getElementById("detail-sheet").appendChild(editionsBlock(work, openDetail));
   // Une œuvre à découvrir reste à trouver.
   if (work.status === "a_voir") {
     document.getElementById("detail-sheet").appendChild(

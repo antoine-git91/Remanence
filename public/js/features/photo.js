@@ -2,12 +2,13 @@
 import { readJsonSafe, saveWork } from "../api.js";
 import { cameraInput, uploadInput } from "../dom.js";
 import { enrich } from "./enrich.js";
-import { openAddModal } from "./form.js";
+import { addEdition, duplicateOf, groupEditions, isSure, withEdition } from "./match-rules.js";
+import { propose } from "./proposals.js";
 import { loadWorks } from "../library.js";
 import { closePage } from "../pages.js";
 import { state } from "../state.js";
 import { notify } from "../ui.js";
-import { escapeHtml, normalize, shrinkImage, statusLabel, replyText } from "../utils.js";
+import { escapeHtml, shrinkImage, statusLabel, replyText, toPayload } from "../utils.js";
 
 // --- Prise de photo & upload vers /api/gemini ---
 const el = (id) => document.getElementById(id);
@@ -18,7 +19,6 @@ const options = (first) => (first ? `<option value="">${first}</option>` : "") +
 let busy = false;
 let thumbUrl = "";
 let action = null; // ce que fait le bouton principal du bandeau
-let single = null; // œuvre unique en attente de vérification
 
 // Affiche le bandeau dans un état donné ; tout ce qui n'est pas demandé est masqué.
 function showBanner({ title, sub = "", spinner = false, progress, list = false, button, onButton, closable = false }) {
@@ -43,7 +43,6 @@ function showBanner({ title, sub = "", spinner = false, progress, list = false, 
 
 function closeBanner() {
   el("import-banner").classList.add("hidden");
-  single = null;
 }
 
 el("import-close").addEventListener("click", closeBanner);
@@ -55,9 +54,6 @@ el("import-toggle").addEventListener("click", () => {
 });
 window.addEventListener("beforeunload", (e) => {
   if (busy) e.preventDefault();
-});
-document.addEventListener("work-added", (e) => {
-  if (single && normalize(e.detail.title) === normalize(single.title)) closeBanner();
 });
 
 const PHOTO_PROMPT =
@@ -73,6 +69,7 @@ function toWork(info) {
     title: String(info.title || ""),
     year: String(info.year || ""),
     format: info.format || "",
+    volume: String(info.volume || ""),
     publisher: info.publisher || "",
     isbn: String(info.isbn || ""),
     synopsis: info.synopsis || "",
@@ -90,7 +87,6 @@ async function analyzeImageFile(file) {
   if (!file) return;
   if (busy) return notify("Un import est déjà en cours", true);
   busy = true;
-  single = null;
   URL.revokeObjectURL(thumbUrl);
   thumbUrl = URL.createObjectURL(file);
   el("import-thumb").src = thumbUrl;
@@ -120,8 +116,7 @@ async function analyzeImageFile(file) {
     const found = (Array.isArray(parsed) ? parsed : [parsed]).filter((x) => x?.title).map(toWork);
     if (!found.length) throw new Error("Aucune œuvre détectée");
 
-    if (found.length === 1) showSingle(found[0]);
-    else openDetected(found);
+    openDetected(found);
   } catch (err) {
     showBanner({ title: "Import impossible", sub: err.message || "Erreur analyse image", closable: true });
     notify("L'import de la photo a échoué", true);
@@ -130,37 +125,134 @@ async function analyzeImageFile(file) {
   }
 }
 
-function showSingle(item) {
-  single = item;
-  showBanner({
-    title: `« ${item.title} » reconnu`,
-    sub: alreadyOwned(item) ? "Déjà dans ta liste." : "",
-    button: "Vérifier et ajouter",
-    onButton: () => openAddModal(item),
-    closable: true,
-  });
+// Ce qui sera enregistré : un autre livre choisi apporte son titre et son auteur.
+function effective(item) {
+  const { choice } = item;
+  if (!choice || item.universe === "film" || isSure(item, choice)) return item;
+  return { ...item, title: choice.title, creators: { ...item.creators, author: choice.author || "" }, publisher: "", year: "", isbn: "" };
 }
+const about = (item) => [item.creators.author || item.creators.director, item.publisher].filter(Boolean).join(" · ");
 
-const alreadyOwned = (item) =>
-  state.allWorks.some((w) => w.universe === item.universe && normalize(w.title) === normalize(item.title));
+function duplicateBlock(item, i) {
+  const owned = duplicateOf(state.allWorks, item);
+  return owned
+    ? `<p class="detected__dup">Déjà dans ta liste (${escapeHtml(statusLabel(owned.status).toLowerCase())})</p>
+       <select data-dup="${i}" aria-label="Que faire de ${escapeHtml(item.title)}"><option value="skip">Ne pas ajouter</option>
+       <option value="update">Mettre à jour l'édition</option><option value="add">Ajouter cette édition</option></select>`
+    : "";
+}
 
 function openDetected(found) {
   detected = found;
   detectedListEl.innerHTML = found
     .map((item, i) => {
-      const owned = alreadyOwned(item);
-      const meta = [item.creators.author || item.creators.director, item.publisher, owned ? "déjà dans ta liste" : ""]
-        .filter(Boolean)
-        .join(" · ");
-      return `<li><label><input type="checkbox" value="${i}" ${owned ? "" : "checked"} />
-        <span>${escapeHtml(item.title)}<small class="muted">${escapeHtml(meta)}</small></span></label>
-        <select data-status="${i}" aria-label="Statut de ${escapeHtml(item.title)}">${options()}</select>
-        <select class="hidden" data-note="${i}" aria-label="Note de ${escapeHtml(item.title)}">${notes}</select></li>`;
+      const owned = duplicateOf(state.allWorks, item);
+      return `<li data-row="${i}" data-owned="${owned?.id || ""}"><label><input type="checkbox" value="${i}" ${owned ? "" : "checked"} />
+        <span class="detected__name"><span data-title>${escapeHtml(item.title)}</span><small class="muted" data-about>${escapeHtml(about(item))}</small></span>
+        <span class="detected__cover" data-cover></span></label>
+        <div data-dupbox>${duplicateBlock(item, i)}</div><select data-status="${i}" aria-label="Statut de ${escapeHtml(item.title)}">${options()}</select>
+        <select class="hidden" data-note="${i}" aria-label="Note de ${escapeHtml(item.title)}">${notes}</select>
+        <button type="button" class="linkish detected__toggle" data-toggle aria-expanded="false">Recherche de la couverture…</button>
+        <div class="choices hidden"></div></li>`;
     })
     .join("");
   el("detected-all").innerHTML = options("Choisir pour toutes…");
-  showList(`${found.length} œuvres trouvées`, "Décoche celles à ignorer, choisis le statut de chacune, puis ajoute.");
+  el("detected-all").classList.toggle("hidden", found.length === 1);
+  showList(`${found.length} œuvre${found.length > 1 ? "s trouvées" : " trouvée"}`, "Vérifie, puis ajoute.");
+  search(found);
 }
+
+// La liste s'affiche tout de suite ; les couvertures arrivent ensuite, deux à la fois.
+function search(found) {
+  let next = 0;
+  const waiting = found.map((item) => {
+    let done;
+    item.lookup = new Promise((resolve) => (done = resolve));
+    return done;
+  });
+  const worker = async () => {
+    while (next < found.length && detected === found) {
+      const i = next++;
+      const result = await propose(found[i]);
+      found[i].result = result;
+      found[i].choice = result.choice;
+      waiting[i]();
+      if (detected === found) showProposals(i);
+    }
+  };
+  worker();
+  worker();
+}
+
+const coverImg = (p) => (p?.posterUrl ? `<img src="${escapeHtml(p.posterUrl)}" alt="" />` : "");
+
+function showProposals(i) {
+  const row = detectedListEl.querySelector(`li[data-row="${i}"]`);
+  if (!row) return;
+  const item = detected[i];
+  const { result, choice } = item;
+  const { list, warning } = result;
+  const film = item.universe === "film";
+  const shown = effective(item);
+  row.querySelector("[data-title]").textContent = shown.title;
+  row.querySelector("[data-about]").textContent = about(shown);
+  row.querySelector("[data-cover]").innerHTML = coverImg(choice);
+  // Un autre livre choisi peut être, ou ne plus être, un doublon.
+  const owned = duplicateOf(state.allWorks, shown)?.id || "";
+  if (owned !== row.dataset.owned) {
+    row.dataset.owned = owned;
+    row.querySelector("[data-dupbox]").innerHTML = duplicateBlock(shown, i);
+    row.querySelector("input[type=checkbox]").checked = !owned;
+  }
+  const toggle = row.querySelector("[data-toggle]");
+  const what = choice ? (film ? "Changer de film" : "Choisir l'édition") : film ? "Film à choisir" : "Livre à choisir";
+  const label = list.length ? `${what} (${list.length})` : "Aucune proposition trouvée";
+  toggle.textContent = warning ? `${label} · ${warning}` : label;
+  toggle.disabled = !list.length;
+  toggle.classList.toggle("detected__toggle--todo", Boolean(list.length) && !choice);
+
+  const button = (p) => {
+    const under = film ? [p.title, p.year] : [p.publisher || "Éditeur inconnu", p.year];
+    return `<button type="button" class="prop" data-pick="${list.indexOf(p)}" aria-pressed="${p === choice}">
+      ${coverImg(p) || '<span class="prop__none">Sans image</span>'}<span>${escapeHtml(under[0])}</span><small class="muted">${escapeHtml(under[1] || "")}</small></button>`;
+  };
+  // Un livre par ligne (titre et auteur), ses éditions côte à côte.
+  const lines = film
+    ? [`<div class="props">${list.map(button).join("")}</div>`]
+    : groupEditions(list).map(
+        (g) => `<p class="choices__name">${escapeHtml([g.title, g.author].filter(Boolean).join(" · "))}</p><div class="props">${g.editions.map(button).join("")}</div>`
+      );
+  row.querySelector(".choices").innerHTML = `${lines.join("")}<button type="button" class="linkish choices__none" data-pick="-1">Aucune de ces propositions</button>`;
+}
+
+detectedListEl.addEventListener("click", (e) => {
+  const row = e.target.closest("li[data-row]");
+  if (!row) return;
+  const panel = row.querySelector(".choices");
+  const toggle = e.target.closest("[data-toggle]");
+  if (toggle) {
+    toggle.setAttribute("aria-expanded", String(!panel.classList.toggle("hidden")));
+    return;
+  }
+  const pick = e.target.closest("[data-pick]");
+  if (!pick) return;
+  const item = detected[Number(row.dataset.row)];
+  item.choice = item.result.list[Number(pick.dataset.pick)] || null;
+  item.picked = true;
+  showProposals(Number(row.dataset.row));
+  panel.classList.add("hidden");
+  row.querySelector("[data-toggle]").setAttribute("aria-expanded", "false");
+});
+
+// Doublon : la case et le choix disent la même chose.
+detectedListEl.addEventListener("change", (e) => {
+  const row = e.target.closest("li[data-row]");
+  const dup = row?.querySelector("select[data-dup]");
+  if (!dup) return;
+  const box = row.querySelector("input[type=checkbox]");
+  if (e.target === dup) box.checked = dup.value !== "skip";
+  else if (e.target === box) dup.value = box.checked ? "add" : "skip";
+});
 
 const notes = ["Pas encore noté", "★", "★★", "★★★", "★★★★", "★★★★★"].map((label, n) => `<option value="${n}">${label}</option>`).join("");
 // La note n'est proposée que pour une œuvre terminée.
@@ -205,12 +297,27 @@ el("import-body").addEventListener("submit", async (e) => {
       progress: { value: index, max: boxes.length },
     });
     try {
-      const work = await enrich(item);
-      // Import en lot : on ne devine pas quand ces œuvres ont été terminées.
-      await saveWork({ ...work, status, rating, progress: 0, total: work.total || 0, finishedAt: "" });
+      await item.lookup;
+      const { lookup, result, choice, volume, picked, ...read } = effective(item);
+      // Une édition choisie à la main l'emporte sur ce qui a été lu sur la photo.
+      if (picked && choice && read.universe === "livre") Object.assign(read, { publisher: "", year: "", isbn: "" });
+      const work = await enrich(read, choice);
+      if (choice?.isbn && !work.isbn) work.isbn = choice.isbn;
+      const action = detectedListEl.querySelector(`select[data-dup="${box.value}"]`)?.value;
+      const owned = (action === "update" || action === "add") && duplicateOf(state.allWorks, read);
+      let shownStatus = status;
+      if (owned) {
+        // Statut, note, dates et impressions restent ceux d'avant.
+        const next = action === "add" ? addEdition(toPayload(owned), work) : withEdition(toPayload(owned), work);
+        if (next) await saveWork(next);
+        shownStatus = owned.status;
+      } else {
+        // Import en lot : on ne devine pas quand ces œuvres ont été terminées.
+        await saveWork({ ...work, status, rating, progress: 0, total: work.total || 0, finishedAt: "" });
+      }
       // « Voir » mènera à la première œuvre ajoutée.
-      if (!view) [universe, view] = [work.universe, status];
-      counts[status] = (counts[status] || 0) + 1;
+      if (!view) [universe, view] = [work.universe, shownStatus];
+      counts[shownStatus] = (counts[shownStatus] || 0) + 1;
       added += 1;
       // Décochée et grisée : un nouvel essai ne créera pas de doublon.
       box.checked = false;
@@ -226,7 +333,7 @@ el("import-body").addEventListener("submit", async (e) => {
   busy = false;
 
   if (failed.length) return showList(`${added} ajoutée(s), ${failed.length} en échec`, failed.join(" · "));
-  const done = `${added} œuvre${added > 1 ? "s ajoutées" : " ajoutée"}`;
+  const done = `${added} œuvre${added > 1 ? "s enregistrées" : " enregistrée"}`;
   showBanner({
     title: done,
     sub: STATUSES.filter((s) => counts[s]).map((s) => `${counts[s]} dans « ${statusLabel(s)} »`).join(", "),

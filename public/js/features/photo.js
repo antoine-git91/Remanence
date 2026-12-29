@@ -4,6 +4,7 @@ import { cameraInput, uploadInput } from "../dom.js";
 import { enrich } from "./enrich.js";
 import { addEdition, duplicateOf, groupEditions, isSure, withEdition } from "./match-rules.js";
 import { propose } from "./proposals.js";
+import { loupe } from "./zoom.js";
 import { loadWorks } from "../library.js";
 import { closePage } from "../pages.js";
 import { state } from "../state.js";
@@ -213,8 +214,8 @@ function showProposals(i) {
 
   const button = (p) => {
     const under = film ? [p.title, p.year] : [p.publisher || "Éditeur inconnu", p.year];
-    return `<button type="button" class="prop" data-pick="${list.indexOf(p)}" aria-pressed="${p === choice}">
-      ${coverImg(p) || '<span class="prop__none">Sans image</span>'}<span>${escapeHtml(under[0])}</span><small class="muted">${escapeHtml(under[1] || "")}</small></button>`;
+    return `<div class="prop-box"><button type="button" class="prop" data-pick="${list.indexOf(p)}" aria-pressed="${p === choice}">
+      ${coverImg(p) || '<span class="prop__none">Sans image</span>'}<span>${escapeHtml(under[0])}</span><small class="muted">${escapeHtml(under[1] || "")}</small></button>${loupe(p.posterUrl)}</div>`;
   };
   // Un livre par ligne (titre et auteur), ses éditions côte à côte.
   const lines = film

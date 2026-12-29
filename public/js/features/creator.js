@@ -3,6 +3,7 @@ import { setIcon } from "../icons.js";
 import { fetchJson, saveWork } from "../api.js";
 import { enrich } from "./enrich.js";
 import { shopButton } from "./shop.js";
+import { trailerButton } from "./trailer.js";
 import { loadWorks } from "../library.js";
 import { state } from "../state.js";
 import { notify } from "../ui.js";
@@ -93,6 +94,7 @@ function row(item) {
     shopButton({ universe: item.universe, title: item.title, year: item.year, author: item.creators.author, isbn: item.isbn, tmdbId: item.tmdbId }, ""),
     add
   );
+  if (item.universe === "film") li.insertBefore(trailerButton({ universe: "film", title: item.title, year: item.year, tmdbId: item.tmdbId }, ""), add);
   return li;
 }
 

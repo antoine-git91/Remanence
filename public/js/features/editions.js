@@ -5,6 +5,7 @@ import { state } from "../state.js";
 import { notify } from "../ui.js";
 import { escapeHtml, parseMeta, toPayload } from "../utils.js";
 import { editionOf, showEdition } from "./match-rules.js";
+import { loupe } from "./zoom.js";
 
 export function editionsBlock(work, reopen) {
   const { editions } = parseMeta(work);
@@ -16,7 +17,7 @@ export function editionsBlock(work, reopen) {
       (e, i) => `<div class="prop-box"><button type="button" class="prop" data-show="${i - 1}" aria-pressed="${i === 0}">
         ${e.posterUrl ? `<img src="${escapeHtml(e.posterUrl)}" alt="" />` : '<span class="prop__none">Sans image</span>'}
         <span>${escapeHtml(e.publisher || e.format || "Édition")}</span><small class="muted">${escapeHtml(e.year || "")}</small></button>
-        ${i ? `<button type="button" class="linkish" data-drop="${i - 1}">Retirer</button>` : '<small class="muted">Affichée</small>'}</div>`
+        ${loupe(e.posterUrl)}${i ? `<button type="button" class="linkish" data-drop="${i - 1}">Retirer</button>` : '<small class="muted">Affichée</small>'}</div>`
     )
     .join("")}</div>`;
   block.addEventListener("click", async (e) => {

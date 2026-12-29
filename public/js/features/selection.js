@@ -29,6 +29,7 @@ function update() {
   }
   // Fusionner n'a de sens qu'à partir de deux fiches.
   el("selection-merge").classList.toggle("hidden", selected.size < 2 || selected.size > 10);
+  el("selection-group").textContent = state.universe === "film" ? "Même saga" : "Même série";
   el("selection-merge").textContent = state.universe === "film" ? "Même film" : "Même livre";
   for (const control of bar.querySelectorAll("button, select")) control.disabled = busy;
 }

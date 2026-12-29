@@ -117,6 +117,10 @@ Le cadeau est une seule œuvre, un pas à côté des habitudes, liée à une imp
 - Fusion : appui long, cocher au moins deux fiches, « Même livre » (ou film), choisir celle à garder. Impressions, échanges, dates et éditions sont réunis ; irréversible.
 - Plusieurs éditions : pastille sur la carte ; dans la fiche, toucher une couverture pour l'afficher, ou la retirer.
 
+## Bandes-annonces et zoom
+- Films proposés, à découvrir, d'un réalisateur ou en cours d'ajout : « Bande-annonce » (TMDb), lue dans l'appli par youtube-nocookie, chargée seulement à l'ouverture. VF si TMDb l'indique, sinon la version est précisée.
+- Loupe sur les vignettes (recherche, propositions, éditions) : agrandit sans choisir. La recherche signale « Déjà dans ta liste ».
+
 ## Revoir et relire
 - Une fenêtre propose une œuvre terminée il y a plus d'un an, liée à une impression récente (thème, auteur ou réalisateur). Livre et film peuvent se répondre. Elle affiche le lien et les impressions d'origine.
 - Deuxième chance : œuvre notée 1 ou 2 il y a plus de deux ans, si une œuvre liée a depuis été notée 4 ou 5. Au plus une sur cinq.

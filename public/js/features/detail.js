@@ -5,6 +5,8 @@ import { creatorLinks } from "./creator.js";
 import { completeFilm } from "./film-extra.js";
 import { seriesKey } from "./series.js";
 import { shopButton } from "./shop.js";
+import { trailerButton } from "./trailer.js";
+import { zoom } from "./zoom.js";
 import { readJsonSafe, saveWork } from "../api.js";
 import { cheerFor } from "./cheer.js";
 import { coachMessagesEl, modalDetail } from "../dom.js";
@@ -130,6 +132,9 @@ export async function openDetail(work, tab = "fiche") {
   if (meta.editions.length) document.getElementById("detail-sheet").appendChild(editionsBlock(work, openDetail));
   // Une œuvre à découvrir reste à trouver.
   if (work.status === "a_voir") {
+    if (work.universe === "film") {
+      document.getElementById("detail-sheet").appendChild(trailerButton({ universe: "film", title: work.title, year: meta.year, tmdbId: work.tmdb_id }));
+    }
     document.getElementById("detail-sheet").appendChild(
       shopButton({
         universe: work.universe,
@@ -171,10 +176,7 @@ export async function openDetail(work, tab = "fiche") {
 // Toucher la miniature l'affiche en grand.
 document.getElementById("btn-zoom").addEventListener("click", () => {
   const cover = document.getElementById("detail-cover");
-  const large = document.getElementById("zoom-img");
-  large.src = cover.src;
-  large.alt = cover.alt;
-  document.getElementById("modal-zoom").showModal();
+  zoom(cover.src, cover.alt);
 });
 
 document.getElementById("form-quick-progress").addEventListener("submit", async (e) => {

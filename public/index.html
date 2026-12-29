@@ -13,6 +13,7 @@
 <body data-universe="film">
   <svg class="sprite" aria-hidden="true">
     <linearGradient id="ai-grad" gradientUnits="userSpaceOnUse" x1="3" y1="3" x2="21" y2="21"><stop offset="0" stop-color="#6fb1ff"/><stop offset="0.35" stop-color="#b98cff"/><stop offset="0.7" stop-color="#ff7eb6"/><stop offset="1" stop-color="#ffb457"/></linearGradient>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.500v13l10.500-6.500z"/></symbol>
     <symbol id="i-zoom" viewBox="0 0 24 24"><circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500 21 21M10.500 8v5M8 10.500h5"/></symbol>
     <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M12 11v5.500M12 7.500h.1"/></symbol>
     <symbol id="i-film" viewBox="0 0 24 24"><rect x="3.500" y="10" width="17" height="10" rx="1.500"/><path d="M3.500 10 2.800 6.600 19 3.200 19.700 6.600z"/><path d="M7.500 5.600l2.200 2.900M13 4.500l2.200 2.900"/></symbol>
@@ -261,6 +262,18 @@
     <form method="dialog"><button class="zoom__close" aria-label="Fermer l'image"><img id="zoom-img" alt="" /><svg class="ico" aria-hidden="true"><use href="#i-close"></use></svg></button></form>
   </dialog>
 
+  <!-- Bande-annonce : la vidéo n'est demandée à YouTube qu'à l'ouverture -->
+  <dialog id="modal-trailer" class="modal modal--wide" aria-labelledby="trailer-title">
+    <form method="dialog" class="modal__header">
+      <div><h2 id="trailer-title" class="modal__title"></h2><p id="trailer-version" class="muted"></p></div>
+      <button class="btn btn--ghost" value="cancel" aria-label="Fermer"><svg class="ico" aria-hidden="true"><use href="#i-close"></use></svg></button>
+    </form>
+    <div class="modal__body trailer">
+      <iframe id="trailer-frame" title="Bande-annonce" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+      <a id="trailer-link" class="muted" target="_blank" rel="noopener noreferrer">La vidéo ne se lance pas ? Voir sur YouTube <svg class="ico" aria-hidden="true"><use href="#i-external"></use></svg></a>
+    </div>
+  </dialog>
+
   <!-- Liens d'achat et de location -->
   <dialog id="modal-shop" class="modal">
     <form method="dialog" class="modal__header">
@@ -359,7 +372,7 @@
         <li><b>Un tome seul</b> affiche le nom de la série et son numéro.</li>
         <li>Si d'autres tomes sont dans un autre onglet, la pile l'indique.</li>
         <li><b>Volet manquant :</b> touche-le pour lancer la recherche et l'ajouter.</li>
-        <li><b>Regrouper :</b> appui long pour sélectionner, ou champ « Série » de la fiche. « Repérer les séries » (Terminés, À découvrir) demande des propositions à l'IA.</li>
+        <li><b>Même série ou saga :</b> appui long pour sélectionner, ou champ « Série » de la fiche. « Repérer les séries » (Terminés, À découvrir) demande des propositions à l'IA.</li>
         <li>« Retour à la série » t'y ramène après un tome.</li>
       </ul></details>
       <details class="help__part"><summary>Le coach</summary><ul>
@@ -554,7 +567,7 @@
         <option value="a_voir">À découvrir</option>
         <option value="termine">Terminé</option>
       </select>
-      <button id="selection-group" class="btn" type="button">Regrouper</button>
+      <button id="selection-group" class="btn" type="button">Même série</button>
       <button id="selection-merge" class="btn hidden" type="button">Même livre</button>
       <button id="selection-delete" class="btn btn--danger" type="button">Supprimer</button>
     </div>
@@ -592,6 +605,7 @@
           <button id="add-preview-nocover" class="btn add-preview__nocover" type="button" aria-label="Ajouter une image"><svg class="ico" aria-hidden="true"><use href="#i-image"></use></svg></button>
           <div><strong id="add-preview-title"></strong><span id="add-preview-by" class="muted"></span><span id="add-preview-meta" class="muted"></span></div>
         </div>
+        <div id="add-trailer"></div>
         <p id="cover-note" class="muted hidden" role="status"></p>
         <div id="work-identity">
         <div class="field">

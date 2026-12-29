@@ -2,6 +2,7 @@
 import { deleteWork, saveWork } from "../api.js";
 import { loadWorks } from "../library.js";
 import { openGroup } from "./series.js";
+import { openMerge } from "./merge.js";
 import { state } from "../state.js";
 import { notify } from "../ui.js";
 import { parseMeta, statusLabel, toPayload } from "../utils.js";
@@ -26,6 +27,9 @@ function update() {
     card.classList.toggle("card--selected", checked);
     card.querySelector(".card__check").checked = checked;
   }
+  // Fusionner n'a de sens qu'à partir de deux fiches.
+  el("selection-merge").classList.toggle("hidden", selected.size < 2 || selected.size > 10);
+  el("selection-merge").textContent = state.universe === "film" ? "Même film" : "Même livre";
   for (const control of bar.querySelectorAll("button, select")) control.disabled = busy;
 }
 
@@ -149,6 +153,10 @@ el("selection-status").addEventListener("change", async (e) => {
 el("selection-group").addEventListener("click", () => {
   if (busy) return;
   openGroup(state.allWorks.filter((w) => selected.has(w.id)), clear);
+});
+el("selection-merge").addEventListener("click", () => {
+  if (busy) return;
+  openMerge(state.allWorks.filter((w) => selected.has(w.id)), clear);
 });
 el("selection-delete").addEventListener("click", () => {
   if (!confirm(`Supprimer ${plural(selected.size)}, avec leurs impressions ?`)) return;

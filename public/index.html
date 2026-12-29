@@ -414,6 +414,20 @@
     </form>
   </dialog>
 
+  <!-- Fusion de fiches d'une même œuvre -->
+  <dialog id="modal-merge" class="modal" aria-labelledby="merge-title">
+    <form method="dialog" class="modal__header">
+      <h2 id="merge-title" class="modal__title">Une seule fiche</h2>
+      <button class="btn btn--ghost" value="" aria-label="Fermer"><svg class="ico" aria-hidden="true"><use href="#i-close"></use></svg></button>
+    </form>
+    <form method="dialog" class="modal__body stack">
+      <p class="muted">Laquelle garder à l'écran ? Impressions, échanges, dates et éditions sont réunis. La fusion ne peut pas être annulée.</p>
+      <div id="merge-list" class="stack"></div>
+      <button class="btn btn--primary" value="merge">Fusionner</button>
+      <button class="btn btn--ghost" value="">Annuler</button>
+    </form>
+  </dialog>
+
   <!-- Revoir ou relire : une proposition liée à ce qu'on a écrit -->
   <dialog id="modal-revisit" class="modal" aria-labelledby="revisit-title">
     <form method="dialog" class="modal__header">
@@ -541,6 +555,7 @@
         <option value="termine">Terminé</option>
       </select>
       <button id="selection-group" class="btn" type="button">Regrouper</button>
+      <button id="selection-merge" class="btn hidden" type="button">Même livre</button>
       <button id="selection-delete" class="btn btn--danger" type="button">Supprimer</button>
     </div>
   </div>
@@ -638,7 +653,7 @@
             <input id="work-progress" type="number" min="0" value="0" />
           </div>
         <details id="work-more" class="more">
-          <summary>Plus de détails <span class="muted">série, édition, image…</span></summary>
+          <summary><svg class="ico" aria-hidden="true"><use href="#i-plus"></use></svg> Plus de détails <span class="muted">série, édition, image…</span></summary>
         <div class="row">
           <div class="field">
             <label for="work-year">Année</label>

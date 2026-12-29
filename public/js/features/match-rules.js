@@ -92,3 +92,37 @@ export function showEdition(kept, index) {
   for (const key of EDITION) next[key] = key === "total" ? Number(chosen[key]) || kept.total : chosen[key] || "";
   return capped(next);
 }
+
+// Deux fiches d'une même œuvre réunies en une : « kept » donne le titre et la couverture affichée.
+const RANK = { en_cours: 2, termine: 1, a_voir: 0 };
+export function mergeWorks(kept, others) {
+  const all = [kept, ...others];
+  let merged = { ...kept, creators: { ...kept.creators } };
+  for (const other of others) {
+    for (const edition of [editionOf(other), ...(other.editions || [])]) merged = addEdition(merged, edition) || merged;
+    for (const key of ["synopsis", "genre", "tmdbId", "why", "whyFrom"]) if (!merged[key]) merged[key] = other[key];
+    for (const [role, name] of Object.entries(other.creators || {})) if (!merged.creators[role]) merged.creators[role] = name;
+    if (!merged.series?.name && other.series?.name) merged.series = other.series;
+    if (!merged.rating) merged.rating = other.rating;
+  }
+  merged.status = all.map((w) => w.status).sort((a, b) => RANK[b] - RANK[a])[0];
+  merged.progress = Math.max(0, ...all.filter((w) => w.status === merged.status).map((w) => Number(w.progress) || 0));
+
+  // Une même fois notée sur les deux fiches ne compte qu'une : un mois par lecture, l'inconnue s'efface devant une date.
+  const times = all.flatMap((w) => [...(w.history || []), ...(w.status === "termine" ? [{ finishedAt: w.finishedAt || "", rating: w.rating || 0 }] : [])]);
+  const byMonth = new Map();
+  for (const t of times) {
+    const month = String(t.finishedAt || "").slice(0, 7);
+    const known = byMonth.get(month);
+    if (!known || (!known.rating && t.rating)) byMonth.set(month, t);
+  }
+  if (byMonth.size > 1) byMonth.delete("");
+  const sorted = [...byMonth].sort(([a], [b]) => a.localeCompare(b)).map(([, t]) => t);
+  if (merged.status === "termine") {
+    const last = sorted.pop();
+    merged.finishedAt = last?.finishedAt || "";
+    merged.rating = last?.rating || merged.rating || 0;
+  } else delete merged.finishedAt;
+  merged.history = sorted;
+  return capped(merged);
+}

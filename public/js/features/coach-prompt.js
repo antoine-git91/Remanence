@@ -117,7 +117,8 @@ export function buildCoachInstruction({ work, messages, goal, tone, notes = [], 
   if (said.length >= 2 || goal === "decouvrir" || /propos|conseill|découvr|quoi (lire|voir)/i.test(last)) {
     rules.push(
       "AUTRES ŒUVRES : seulement si c'est pertinent ou demandé, une ou deux œuvres réelles, jamais une suite ni une préquelle ; dis pourquoi en une phrase, " +
-        "puis à la toute fin, une ligne par œuvre, exactement [[PROPOSITION|film ou livre|Titre français|Auteur ou réalisateur]]."
+        "puis à la toute fin, une ligne par œuvre, exactement [[PROPOSITION|film ou livre|Titre français|Auteur ou réalisateur]]. " +
+        "Dans tes phrases, écris toujours le titre en toutes lettres : cette ligne ne le remplace jamais."
     );
   }
   rules.push(`FIN DE RÉPONSE : ${ending(exchangeState(messages), goal)}`);

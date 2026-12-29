@@ -6,7 +6,7 @@ import { creatorButton } from "./creator.js";
 import { renderYears } from "./yearly.js";
 import { showRecap } from "./recap.js";
 import { personaCard } from "./persona.js";
-import { PROFILE_MIN, genresOf, readerProfile } from "./reader-profile.js";
+import { genresOf } from "./reader-profile.js";
 import { statsEl } from "../dom.js";
 import { state } from "../state.js";
 import { escapeHtml, parseMeta } from "../utils.js";
@@ -33,21 +33,6 @@ const unfolded = new Set();
 function averageRating(list) {
   const ratings = list.filter((w) => w.status !== "a_voir").map((w) => parseMeta(w).rating).filter((r) => r > 0);
   return ratings.length ? `${(ratings.reduce((x, y) => x + y, 0) / ratings.length).toFixed(1).replace(".", ",")} / 5` : "—";
-}
-
-function profileCard(universe) {
-  const film = universe === "film";
-  const { count, title, chips } = readerProfile(state.allWorks, universe);
-  const head = `<p class="type__label">Profil de ${film ? "spectateur" : "lecteur"}</p>`;
-  if (!title) {
-    return `<div class="type">${head}
-      <p>Il manque encore quelques ${film ? "films" : "livres"} pour un profil qui tienne la route.</p>
-      <progress max="${PROFILE_MIN}" value="${count}"></progress>
-      <p class="muted">${count} ${film ? "film" : "livre"}${count > 1 ? "s" : ""} terminé${count > 1 ? "s" : ""} sur ${PROFILE_MIN}</p></div>`;
-  }
-  return `<div class="type">${head}<p class="type__title">${escapeHtml(title)}</p>
-    <ul class="type__chips">${chips.map((c) => `<li>${escapeHtml(c)}</li>`).join("")}</ul>
-    <p class="muted">D'après ${count} ${film ? "films vus" : "livres lus"}.</p></div>`;
 }
 
 function creatorsList(list, universe) {
@@ -83,7 +68,6 @@ function renderUniverse(container, universe) {
   const genres = genresOf(list).slice(0, 3).map(([g]) => g).join(", ") || "—";
 
   container.innerHTML =
-    profileCard(universe) +
     statCards([
       ["terminés", s.termine],
       [film ? "minutes vues" : "pages lues", s.volume],

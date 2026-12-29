@@ -1,6 +1,6 @@
 // Profil personnalisé rédigé par l'IA : un texte par compte, effacé quand on le désactive.
 const KEY = "persona_state";
-const MAX = 3000;
+const MAX = 8000;
 
 // Renvoie undefined si la méthode n'est pas prise en charge.
 export async function persona(request, env, url, user) {

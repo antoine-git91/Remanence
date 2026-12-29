@@ -15,7 +15,7 @@ def handle(route):
         if r.method=='PUT': stored.update(r.post_data_json)
         if r.method=='DELETE': stored.clear()
         return j(stored)
-    if p=='/api/gemini': envois.append(r.post_data); return j({'candidates':[{'content':{'parts':[{'text':json.dumps({'title':'Le goût des personnages qui restent','text':'Tu sembles chercher des personnages qui t\'accompagnent après la dernière page.'})}]}}]})
+    if p=='/api/gemini': envois.append(r.post_data); return j({'candidates':[{'content':{'parts':[{'text':json.dumps({'title':'Le goût des personnages qui restent','sentences':[{'text':'Tu sembles chercher des personnages qui t\'accompagnent.','works':['Livre 1','Livre 2','Inventé']},{'text':'Phrase sans preuve.','works':['Inventé']}]})}]}}]})
     if p=='/api/me': return j({'name':'marie','owner':False})
     if p.startswith('/api/'): return j([])
     f='/index.html' if p=='/' else p
@@ -32,7 +32,9 @@ with sync_playwright() as pw:
     pg.click('#btn-page-back'); pg.click('#btn-profile'); pg.wait_for_selector('.persona [data-write]')
     pg.click('.persona [data-write]'); pg.wait_for_selector('.persona [data-off]')
     assert stored['done']==10 and len(envois)==1 and pg.locator('.persona [data-write]').count()==0
-    pg.screenshot(path=SORTIE+'profil-personnalise.png')
+    texte=pg.inner_text('.persona'); assert 'Phrase sans preuve' not in texte and 'Inventé' not in texte
+    assert not pg.is_visible('.persona__why li'); pg.click('text=Pourquoi ce profil ?'); assert '« Livre 1 », « Livre 2 »' in pg.inner_text('.persona__why')
+    pg.screenshot(path=SORTIE+'profil-personnalise.png',full_page=True)
     stored['done']=5; pg.click('#btn-page-back'); pg.click('#btn-profile'); pg.wait_for_selector('text=Mettre à jour')
     pg.once('dialog',lambda d:d.accept()); pg.click('.persona [data-off]'); pg.wait_for_selector('.persona [data-write]'); assert not stored
     assert not errs, errs; print('profil personnalisé : vérifié'); b.close()

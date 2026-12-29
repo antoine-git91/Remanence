@@ -60,7 +60,7 @@ Google Books complète les autres catalogues quand la clé `GOOGLE_BOOKS_API_KEY
 
 **Encouragements** : un message animé en haut de l'écran au début d'une œuvre, à la reprise après deux semaines, au quart, à la moitié, vers la fin, après une grosse avancée (100 pages) et à la fin. Sans chiffres ; il disparaît seul, et la fiche se ferme pour le laisser voir.
 
-**Profil** : un onglet « Bilan » (livres ou films : profil de lecteur ou de spectateur, trois chiffres ; années, auteurs et autres chiffres dépliables) et un onglet « Réglages » (préférences, comptes, mes données).
+**Profil** : un onglet « Bilan » (livres ou films : trois chiffres ; années, auteurs et autres chiffres dépliables) et un onglet « Réglages » (préférences, comptes, mes données).
 
 **Préférences** : ton des encouragements (sobre, motivant, aucun) et ton du coach (complice, contradicteur, à l'écoute), enregistrés sur le compte.
 
@@ -111,7 +111,7 @@ Le cadeau est une seule œuvre, un pas à côté des habitudes, liée à une imp
 - La notice « Comment Rémanence utilise l'IA » s'affiche à la première ouverture, puis depuis les Réglages.
 
 ## Mon profil Rémanence
-Profil général, au-dessus des onglets Bilan et Réglages, en plus du profil calculé sans IA. « Connaître mon profil personnalisé » s'active avec 10 œuvres terminées ayant chacune une impression d'au moins 80 signes, écrite par la personne (ni verrouillée, ni synthèse du coach). L'IA reçoit les chiffres de toute la bibliothèque, au plus 40 œuvres et 30 impressions choisies par règles (`persona-rules.js`), et rend un titre et quelques phrases sur ses goûts. « Mettre à jour » apparaît après 5 nouvelles œuvres terminées ; « Désactiver » efface le texte.
+Une seule carte, au-dessus des onglets Bilan et Réglages : sans profil personnalisé, un titre de lecteur et de spectateur calculé sans IA. « Pourquoi ce profil ? » montre les œuvres derrière chaque phrase de l'IA ; une œuvre absente de la bibliothèque est écartée, une phrase sans œuvre retirée. « Connaître mon profil personnalisé » s'active avec 10 œuvres terminées ayant chacune une impression d'au moins 80 signes, écrite par la personne (ni verrouillée, ni synthèse du coach). L'IA reçoit les chiffres de toute la bibliothèque, au plus 40 œuvres et 30 impressions choisies par règles (`persona-rules.js`), et rend un titre et quelques phrases sur ses goûts. « Mettre à jour » apparaît après 5 nouvelles œuvres terminées ; « Désactiver » efface le texte.
 
 ## Comptes
 Le propriétaire (mot de passe du secret `APP_PASSWORD`) crée des comptes dans Mon profil → Comptes ; le mot de passe généré n'est affiché qu'une fois. Chaque compte a sa bibliothèque, ses impressions, ses discussions, ses refus, sa sauvegarde et ses notifications. Supprimer un compte efface ses données. Les clés TMDb et Gemini sont partagées.

@@ -1,7 +1,7 @@
 // Ce qui compte pour le profil personnalisé, ce qui part à l'IA, et la route qui le garde.
 import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
-import { commented, material, personaPrompt } from "./js/features/persona-rules.js";
+import { commented, grounded, material, personaPrompt } from "./js/features/persona-rules.js";
 import { persona } from "./src/routes/persona.js";
 import { ensureSchema } from "./src/users.js";
 
@@ -20,6 +20,12 @@ assert.equal(data.statistiques.terminés, 120);
 assert.ok(!personaPrompt(data).includes("SECRET") && !data.oeuvres.some((o) => o.titre === "T500"));
 assert.ok(personaPrompt(data).length < 20000, "envoi borné");
 
+const sures = grounded(
+  [{ text: "Vraie.", works: ["t1", "Inventée"] }, { text: "Sans preuve.", works: ["Inventée"] }, { text: "À découvrir.", works: ["T500"] }],
+  works
+);
+assert.deepEqual(sures, [{ text: "Vraie.", works: ["T1"] }]);
+
 const db = new DatabaseSync(":memory:");
 const DB = { prepare(sql) { let a = []; const o = { bind: (...x) => ((a = x), o), run: async () => ({ meta: { changes: db.prepare(sql).run(...a).changes } }), first: async () => db.prepare(sql).get(...a) ?? null }; return o; } };
 await ensureSchema({ DB });
@@ -29,7 +35,7 @@ const call = async (id, method, body) => {
 };
 assert.equal((await call("a", "PUT", { title: "Titre", text: "Texte" }))[0], 200);
 assert.deepEqual((await call("b", "GET"))[1], {});
-assert.equal((await call("a", "PUT", { title: "x", text: "y".repeat(4000) }))[0], 400);
+assert.equal((await call("a", "PUT", { title: "x", text: "y".repeat(9000) }))[0], 400);
 await call("a", "DELETE");
 assert.deepEqual((await call("a", "GET"))[1], {});
 console.log("profil personnalisé : vérifié");

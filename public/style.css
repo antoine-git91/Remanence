@@ -786,3 +786,8 @@ dialog.modal a:not(.btn) { color: var(--accent); }
 .persona [data-write] { margin: 0.4rem 0 0.6rem; width: 100%; justify-content: center; }
 #btn-recap { width: 100%; justify-content: center; margin-top: 0.9rem; }
 .bilan__head { margin-top: 0.4rem; }
+.persona__why { margin: 0.4rem 0 0.6rem; }
+.persona__why summary { min-height: 2.5rem; display: flex; align-items: center; cursor: pointer; text-decoration: underline; }
+.persona__why ul { margin: 0; padding-left: 1.1rem; }
+.persona__why li { margin-bottom: 0.6rem; }
+.persona__why li span { display: block; font-size: 0.85rem; }

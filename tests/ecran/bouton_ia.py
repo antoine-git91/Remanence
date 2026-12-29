@@ -1,0 +1,39 @@
+# Bouton « IA » : demande libre, cartes vérifiées, renvoi vers le coach avec le message.
+import json,mimetypes
+exec(open(ICI+'/_photo.py').read().split("sent=[]")[0])
+db=[dict(id='a',universe='film',title='Le Phare',status='a_voir',progress=0,total=100,tmdb_id=1,poster_url='',data_json='{}',updated_at='2026-10-01 10:00:00')]
+asked=[]; added=[]
+def handle(route):
+    r=route.request; u=r.url
+    p=u.split('https://x.test')[1].split('?')[0]
+    j=lambda d:route.fulfill(body=json.dumps(d),content_type='application/json')
+    if p=='/api/works':
+        if r.method=='POST': added.append(r.post_data_json); return j({'ok':True,'id':'n'})
+        return j(db)
+    if p=='/api/settings': return j({'ai_notice':'oui','tour':'oui','recap':'jamais','revisit':'non','portrait_signal':'off'})
+    if p=='/api/reflections': return j([{'id':'p','work_id':'a','content':'secret verrouillé très personnel','private':1,'created_at':'2026-10-01 10:00:00'}])
+    if p=='/api/gemini':
+        asked.append(r.post_data_json)
+        if len(asked)==1: data={'reply':'Deux pistes pour toi.','discuss':'','ideas':[{'universe':'livre','title':'Une île','creator':'Victoria Test','reason':'Un huis clos.'},{'universe':'livre','title':'Livre inventé','creator':'Personne','reason':'x'}]}
+        else: data={'reply':'Parlons-en sur sa fiche.','discuss':'Le Phare','ideas':[]}
+        return j({'candidates':[{'content':{'parts':[{'text':json.dumps(data)}]}}]})
+    if p=='/api/books/search': return j({'results':[{'title':'Une île','author':'Victoria Test','year':2019,'pages':300,'posterUrl':'','sourceUrl':'https://s'}]})
+    if p.startswith('/api/'): return j([])
+    f='/index.html' if p=='/' else p
+    route.fulfill(path=RACINE+f,content_type=mimetypes.guess_type(f)[0])
+with sync_playwright() as pw:
+    b=pw.chromium.launch(); pg=b.new_page(viewport={'width':390,'height':844},service_workers='block'); errs=[]
+    pg.on('pageerror',lambda e:errs.append(str(e))); pg.route('https://x.test/**',handle); pg.goto('https://x.test/'); t=lambda:pg.wait_for_timeout(700)
+    pg.wait_for_timeout(1500); pg.click('#btn-ai'); t(); assert pg.is_visible('#ai-panel') and not pg.is_visible('#works-grid')
+    pg.screenshot(path=SORTIE+'ia-vide.png')
+    pg.fill('#ai-input','Des romans comme ceux de Colleen Hoover'); pg.click('#form-ai [type=submit]'); pg.wait_for_timeout(1200)
+    assert pg.locator('#ai-thread .pcard').count()==1 and 'écarté' in pg.inner_text('#ai-thread')
+    pg.screenshot(path=SORTIE+'ia-reponse.png')
+    pg.click('#ai-thread >> text=+ À découvrir'); t(); assert added[0]['title']=='Une île' and added[0]['status']=='a_voir'
+    pg.fill('#ai-input','Je pensais à la fin du Phare'); pg.click('#form-ai [type=submit]'); pg.wait_for_timeout(1200)
+    assert 'secret' not in json.dumps(asked,ensure_ascii=False)
+    pg.click('text=En parler sur sa fiche : Le Phare'); t()
+    assert pg.is_visible('#modal-detail') and pg.input_value('#coach-input')=='Je pensais à la fin du Phare' and pg.is_visible('#coach-input')
+    pg.click('#modal-detail [value=cancel]'); t(); pg.click('#btn-page-back'); t(); assert pg.is_visible('#works-grid') and not pg.is_visible('#ai-panel')
+    assert not errs, errs
+    print('bouton IA : vérifié'); b.close()

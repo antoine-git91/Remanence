@@ -15,5 +15,10 @@ assert.equal(splitReply(`Qu'en dis-tu ? ${code}`).text, "Qu'en dis-tu ?");
 assert.equal(splitReply("Vois [[PROPOSITION|Heat]] aussi.").text, "Vois « Heat » aussi.");
 assert.equal(splitReply("Un avis.\n[[PROPOSITION|film|He").text, "Un avis.");
 const three = splitReply(`${code}\n[[PROPOSITION|livre|B|x]]\n[[PROPOSITION|livre|C|y]]`);
-assert.deepEqual([three.text, three.ideas.length, three.ideas[0].title], ["", 2, "Dune : Deuxième partie"]);
+assert.deepEqual([three.text, three.ideas.length, three.ideas[0].title], ["", 3, "Dune : Deuxième partie"]);
+// Une liste annoncée garde ses titres : plus de vide à l'écran.
+const list = splitReply(`Voici quelques pistes :\n[[PROPOSITION|livre|Une île|x|Un huis clos.]]\n[[PROPOSITION|livre|B|y]]\n\nLaquelle ?`);
+assert.equal(list.text, "Voici quelques pistes :\n• « Une île »\n• « B »\n\nLaquelle ?");
+assert.equal(list.ideas[0].reason, "Un huis clos.");
+assert.equal(splitReply("Tu aimerais *Jamais plus* et **Heat**.").text, "Tu aimerais Jamais plus et Heat.");
 console.log("titres du coach : vérifiés");

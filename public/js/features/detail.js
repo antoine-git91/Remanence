@@ -133,10 +133,11 @@ export async function openDetail(work, tab = "fiche") {
   // Une œuvre à découvrir reste à trouver.
   if (work.status === "a_voir") {
     if (work.universe === "film") {
-      document.getElementById("detail-sheet").appendChild(trailerButton({ universe: "film", title: work.title, year: meta.year, tmdbId: work.tmdb_id }));
+      const trailer = trailerButton({ universe: "film", title: work.title, year: meta.year, tmdbId: work.tmdb_id });
+      trailer.dataset.tone = work.universe;
+      document.getElementById("detail-sheet").appendChild(trailer);
     }
-    document.getElementById("detail-sheet").appendChild(
-      shopButton({
+    const shop = shopButton({
         universe: work.universe,
         title: work.title,
         year: meta.year,
@@ -145,8 +146,9 @@ export async function openDetail(work, tab = "fiche") {
         publisher: meta.publisher,
         format: meta.format,
         tmdbId: work.tmdb_id,
-      })
-    );
+    });
+    shop.dataset.tone = work.universe;
+    document.getElementById("detail-sheet").appendChild(shop);
   }
 
   document.getElementById("quick-status").value = work.status || "en_cours";

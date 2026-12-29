@@ -179,3 +179,12 @@ Une œuvre « En cours » sans mise à jour depuis plus de 7 jours est signalée
 
 ## Données et services
 L'accès est protégé par une connexion. Les données sont dans une base Cloudflare D1. Gemini reçoit les questions au coach, les impressions, les photos à identifier et, pour les propositions, la liste des œuvres. TMDb et Open Library reçoivent les recherches.
+
+## Bouton IA et propositions
+
+- **Bouton « IA »** (barre du bas) : demandes libres, films et livres seulement, sans spoil. Seules les œuvres retrouvées
+  dans un catalogue sont montrées. Une discussion sur une œuvre de la liste renvoie vers son coach, message prérempli.
+  La conversation n'est pas enregistrée. Chaque demande est un appel à Gemini.
+- **Propositions du coach** : toutes celles de la discussion, films et livres, dans une fenêtre en bas, numérotées.
+  Aucun bouton sous les réponses ; un point signale les nouvelles.
+- **Même carte** pour le coach, l'IA et « Me proposer ».

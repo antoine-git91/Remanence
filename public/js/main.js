@@ -17,6 +17,7 @@ import "./features/cover-scan.js";
 import "./features/detail.js";
 import "./features/reflections.js";
 import "./features/coach.js";
+import "./features/ai.js";
 import { loadPreferences } from "./features/preferences.js";
 import { firstTour, showTour } from "./features/tour.js";
 import { checkPortrait } from "./features/portrait-signal.js";

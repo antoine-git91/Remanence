@@ -74,7 +74,7 @@ Deux tomes ou plus d'une même série dans un onglet forment une pile ; un tome 
 Dans les impressions d'un livre, « 📷 Photographier une citation » : Gemini recopie le passage surligné (ou le paragraphe principal) ; tu le relis avant de l'ajouter.
 
 ## Bilan annuel
-Dans le profil, une carte par année : films et livres terminés, pages, minutes, genres, coups de cœur et impressions. La date « Terminé en » est enregistrée au passage en Terminé et modifiable. Les imports n'en inventent pas, et un changement groupé demande « Terminées aujourd'hui ? » : sans réponse datée, les œuvres sont listées « Sans date ».
+Dans l'onglet Bilan, une carte par année et par univers (films ou livres) : nombre terminé, pages ou minutes, genres, coups de cœur et impressions. La date « Terminé en » est enregistrée au passage en Terminé et modifiable. Les imports n'en inventent pas, et un changement groupé demande « Terminées aujourd'hui ? » : sans réponse datée, les œuvres sont listées « Sans date ».
 
 ## Sauvegarde
 Dans le profil : « Sauvegarder » télécharge un fichier (œuvres, impressions, discussions) ; « Restaurer » ajoute ce qui manque, sans écraser ni supprimer.

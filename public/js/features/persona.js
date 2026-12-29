@@ -46,15 +46,20 @@ async function fill(box) {
   // La fonctionnalité a son propre bloc : ce qu'elle fait, ce qu'il lui faut, où l'on en est.
   const feature = `<div class="type persona__feature">
     <h3><svg class="ico ico--lead" aria-hidden="true"><use href="#i-sparkle"></use></svg> Profil personnalisé</h3>
-    <p>L'IA dessine ton <strong>portrait de lecteur et de spectateur</strong> à partir de tes impressions. Il lui faut <strong>${PERSONA_MIN} œuvres commentées</strong>, sinon le trait serait trop vague.</p>
+    <p>L'IA dessine ton <strong>portrait</strong> à partir de tes impressions sur <strong>${PERSONA_MIN} œuvres</strong>.</p>
     ${
       ready
         ? ""
         : `<progress max="${PERSONA_MIN}" value="${count}"></progress>
-           <p class="muted">${count} sur ${PERSONA_MIN}. Commentée : terminée, avec une impression de quelques phrases.</p>`
+           <p class="muted">${count} sur ${PERSONA_MIN} œuvres commentées.</p>`
     }
     <button type="button" class="btn btn--ai" data-write${ready ? "" : " disabled"}>Connaître mon profil personnalisé</button>
     ${ready ? `<p class="muted">Tes impressions sans cadenas sont alors envoyées à l'IA de Google.</p>` : ""}
+    <details class="persona__why"><summary>En savoir plus</summary>
+      <p>C'est un portrait de lecteur et de spectateur : un titre et quelques phrases sur tes goûts.</p>
+      <p>Une œuvre est « commentée » quand elle est terminée et que tu y as écrit une impression de quelques phrases. En dessous de ${PERSONA_MIN}, le trait serait trop vague.</p>
+      <p>Les impressions verrouillées ne sont jamais envoyées à l'IA.</p>
+    </details>
   </div>`;
 
   box.innerHTML = exists

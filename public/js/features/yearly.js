@@ -7,21 +7,18 @@ import { escapeHtml, formatDate, parseMeta, stars } from "../utils.js";
 const modal = document.getElementById("modal-year");
 const body = document.getElementById("year-body");
 let wanted = "";
+// Les années se lisent par univers : celui choisi dans le Bilan.
+let shown = "livre";
 
 const finishedYear = (work) => String(parseMeta(work).finishedAt || "").slice(0, 4);
-const count = (list, film) => list.filter((w) => (w.universe === "film") === film).length;
-const summary = (list) => {
-  const films = count(list, true);
-  const books = count(list, false);
-  return `${films} film${films > 1 ? "s" : ""} · ${books} livre${books > 1 ? "s" : ""}`;
-};
+const summary = (list) => `${list.length} ${shown === "film" ? "film" : "livre"}${list.length > 1 ? "s" : ""}`;
 
 function workButton(work) {
   const { rating } = parseMeta(work);
   const node = document.createElement("button");
   node.type = "button";
   node.className = "entry";
-  node.innerHTML = `<strong>${escapeHtml(work.title)}</strong><span class="muted">${work.universe === "film" ? "Film" : "Livre"} ${stars(rating)}</span>`;
+  node.innerHTML = `<strong>${escapeHtml(work.title)}</strong><span class="muted">${stars(rating)}</span>`;
   node.addEventListener("click", () => {
     state.fromYear = wanted;
     modal.close();
@@ -39,9 +36,7 @@ function block(title, nodes) {
 }
 
 function facts(list) {
-  const books = list.filter((w) => w.universe === "livre");
-  const films = list.filter((w) => w.universe === "film");
-  const sum = (items) => items.reduce((total, w) => total + (Number(w.total) || 0), 0);
+  const volume = list.reduce((total, w) => total + (Number(w.total) || 0), 0);
   const genres = new Map();
   for (const w of list) {
     for (const g of parseMeta(w).genre.split(",").map((x) => x.trim()).filter(Boolean)) genres.set(g, (genres.get(g) || 0) + 1);
@@ -50,8 +45,7 @@ function facts(list) {
   const node = document.createElement("div");
   node.className = "stats";
   node.innerHTML = [
-    ["Pages lues", sum(books)],
-    ["Minutes de films", sum(films)],
+    [shown === "film" ? "Minutes de films" : "Pages lues", volume],
     ["Genres favoris", top || "—"],
   ]
     .map(([label, value]) => `<div class="stat"><strong>${escapeHtml(value)}</strong>${label}</div>`)
@@ -96,7 +90,8 @@ async function openYear(year, list) {
   );
 }
 
-const finishedIn = (year) => state.allWorks.filter((w) => w.status === "termine" && finishedYear(w) === year);
+const done = () => state.allWorks.filter((w) => w.status === "termine" && w.universe === shown);
+const finishedIn = (year) => done().filter((w) => finishedYear(w) === year);
 
 // Après une modification faite depuis un bilan, on le rouvre (s'il reste des œuvres dedans).
 export function resumeYear() {
@@ -112,15 +107,16 @@ document.getElementById("modal-detail").addEventListener("close", () => {
   if (!document.querySelector("dialog[open]")) resumeYear();
 });
 
-export function renderYears(container) {
+export function renderYears(container, universe) {
+  shown = universe;
   const byYear = new Map();
-  for (const work of state.allWorks.filter((w) => w.status === "termine")) {
+  for (const work of done()) {
     const year = finishedYear(work);
     if (!byYear.has(year)) byYear.set(year, []);
     byYear.get(year).push(work);
   }
   const section = document.createElement("section");
-  if (!byYear.size) section.innerHTML = `<p class="muted">Termine une œuvre pour commencer ton premier bilan.</p>`;
+  if (!byYear.size) section.innerHTML = `<p class="muted">Termine un ${shown === "film" ? "film" : "livre"} pour commencer ton premier bilan.</p>`;
   const list = document.createElement("div");
   list.className = "years";
   // Les années les plus récentes d'abord, « sans date » à la fin.

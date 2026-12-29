@@ -155,15 +155,14 @@ function renderActivity(container, universe) {
     ["note moyenne", averageRating(all)],
   ]);
   const years = document.createElement("div");
-  renderYears(years);
-  const done = state.allWorks.filter((w) => w.status === "termine").length;
+  renderYears(years, universe);
   container.append(
     list.length < ENOUGH
       ? block("Au fil du temps", note(`Encore ${ENOUGH - list.length} ${film ? "films" : "livres"} à terminer pour voir le graphique.`))
       : timeline(universe, list),
     block(
       "En détail",
-      fold("annees", "Mes années", done ? "films et livres" : "", years),
+      fold(`annees-${universe}`, "Mes années", "", years),
       fold(
         "chiffres",
         "Plus de chiffres",

@@ -24,10 +24,10 @@ async function write(notes) {
 }
 
 // Tant qu'il n'y a pas de profil personnalisé : une ligne tirée des chiffres, sans IA.
-function simple() {
+function simple(extra) {
   const titles = ["livre", "film"].map((universe) => readerProfile(state.allWorks, universe).title).filter(Boolean);
   const line = titles.join(" · ") || "Il se précise au fil des œuvres que tu termines.";
-  return `<div class="type"><h3>Mon profil Rémanence</h3><p class="persona__line">${escapeHtml(line)}</p></div>`;
+  return `<div class="type"><h3>Mon profil Rémanence</h3><p class="persona__line">${escapeHtml(line)}</p>${extra}</div>`;
 }
 
 const why = (sentences) =>
@@ -43,10 +43,8 @@ async function fill(box) {
   const exists = Boolean(stored?.title);
   const ready = count >= PERSONA_MIN;
   const stale = exists && ready && finished(state.allWorks).length - stored.done >= PERSONA_EVERY;
-  // La fonctionnalité a son propre bloc : ce qu'elle fait, ce qu'il lui faut, où l'on en est.
-  const feature = `<div class="type persona__feature">
-    <h3><svg class="ico ico--lead" aria-hidden="true"><use href="#i-sparkle"></use></svg> Profil personnalisé</h3>
-    <p>L'IA dessine ton <strong>portrait</strong> à partir de tes impressions sur <strong>${PERSONA_MIN} œuvres</strong>.</p>
+  // Sous la ligne calculée sans IA : seulement de quoi agir, le reste est à déplier.
+  const feature = `<div class="persona__feature">
     ${
       ready
         ? ""
@@ -56,7 +54,7 @@ async function fill(box) {
     <button type="button" class="btn btn--ai" data-write${ready ? "" : " disabled"}>Connaître mon profil personnalisé</button>
     ${ready ? `<p class="muted">Tes impressions sans cadenas sont alors envoyées à l'IA de Google.</p>` : ""}
     <details class="persona__why"><summary>En savoir plus</summary>
-      <p>C'est un portrait de lecteur et de spectateur : un titre et quelques phrases sur tes goûts.</p>
+      <p>L'IA dessine ton portrait de lecteur et de spectateur à partir de tes impressions : un titre et quelques phrases sur tes goûts.</p>
       <p>Une œuvre est « commentée » quand elle est terminée et que tu y as écrit une impression de quelques phrases. En dessous de ${PERSONA_MIN}, le trait serait trop vague.</p>
       <p>Les impressions verrouillées ne sont jamais envoyées à l'IA.</p>
     </details>
@@ -69,7 +67,7 @@ async function fill(box) {
        <p class="muted">Dessiné par l'IA le ${escapeHtml(formatDate(`${stored.date} 12:00:00`))}.</p>
        <div class="persona__actions">${stale ? '<button type="button" class="btn btn--ai" data-write>Mettre à jour</button>' : ""}
        <button type="button" class="btn btn--ghost" data-off>Désactiver</button></div></div>`
-    : simple() + feature;
+    : simple(feature);
 
   const button = box.querySelector("[data-write]");
   button?.addEventListener("click", async () => {

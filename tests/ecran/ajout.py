@@ -18,7 +18,7 @@ with sync_playwright() as pw:
     pg.on('pageerror',lambda e:errs.append(str(e))); pg.route('https://x.test/**',handle); pg.goto('https://x.test/')
     t=lambda:pg.wait_for_timeout(500); v=pg.is_visible
     pg.click('[data-universe=livre]'); t()
-    assert pg.inner_text('#btn-profile').strip().lower()=='antoine'
+    assert pg.inner_text('#btn-profile').strip()=='Profil'
     assert not pg.query_selector('#btn-photo'), 'icône photo encore dans l\'en-tête'
     pg.screenshot(path=SORTIE+'ajout-liste.png')
     # Recherche d'abord.

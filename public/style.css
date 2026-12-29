@@ -1003,3 +1003,11 @@ dialog.sheet[data-tone="film"] { --accent: #f0a04b; }
 dialog.sheet[data-tone="livre"] { --accent: #8db9ee; }
 :root[data-theme="clair"] dialog.sheet[data-tone="film"] { --accent: #9a5200; }
 :root[data-theme="clair"] dialog.sheet[data-tone="livre"] { --accent: #1f5c9e; }
+
+/* Rappel : toute la ligne se touche. */
+button.reminders__item { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; width: 100%; text-align: left; font: inherit; color: inherit; border: 0; cursor: pointer; }
+.reminders__item small { display: block; margin-top: 0.15rem; font-size: 0.78rem; }
+.reminders__go { font-size: 1.4rem; line-height: 1; color: var(--muted); }
+/* Bouton « IA » : les couleurs des fonctions qui font appel à l'IA. */
+.bar__ai .ico { stroke: url(#ai-grad); }
+.bar .bar__ai[aria-pressed="true"] { border: 2px solid transparent; background: linear-gradient(var(--surface-2), var(--surface-2)) padding-box, linear-gradient(100deg, #6fb1ff, #b98cff, #ff7eb6, #ffb457) border-box; }

@@ -6,25 +6,60 @@ import { notify } from "../ui.js";
 import { escapeHtml } from "../utils.js";
 
 // --- Rappels & notifications ---
+const DAY = 86400 * 1000;
+// La base écrit ses dates en temps universel, sans le préciser.
+const stamp = (value) => Date.parse(String(value || "").replace(" ", "T").replace(/(T[\d:.]+)$/, "$1Z"));
+const dated = (time) => new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long" }).format(time);
+
+// Un rappel naît sept jours après la dernière progression.
 function computeReminders() {
   const now = Date.now();
   return state.allWorks
     .filter((w) => w.status === "en_cours")
-    .filter((w) => {
-      const updated = Date.parse(w.updated_at || "");
-      return Number.isNaN(updated) || now - updated > 7 * 86400 * 1000;
-    })
-    .map((w) => `Reprendre « ${w.title} » (${w.progress}/${w.total || "?"})`);
+    .filter((w) => Number.isNaN(stamp(w.updated_at)) || now - stamp(w.updated_at) > 7 * DAY)
+    .map((w) => ({
+      id: w.id,
+      text: `Reprendre « ${w.title} » (${w.progress}/${w.total || "?"})`,
+      time: stamp(w.updated_at) + 7 * DAY,
+    }));
+}
+
+// Le portrait n'a pas de date en base : on retient le jour où cet appareil l'a signalé.
+function portraitSince(text) {
+  const key = "portrait-notice";
+  try {
+    const saved = JSON.parse(localStorage.getItem(key) || "null");
+    if (saved?.text === text) return saved.time;
+    localStorage.setItem(key, JSON.stringify({ text, time: Date.now() }));
+  } catch {
+    // Sans stockage, la date du jour.
+  }
+  return Date.now();
+}
+
+// Toute la ligne se touche.
+function reminder(text, time, open, portrait = false) {
+  const li = document.createElement("li");
+  const button = Object.assign(document.createElement("button"), { type: "button", className: "reminders__item" });
+  if (portrait) button.dataset.portrait = "";
+  button.innerHTML = `<span>${escapeHtml(text)}${Number.isNaN(time) ? "" : `<small class="muted">${escapeHtml(dated(time))}</small>`}</span><span class="reminders__go" aria-hidden="true">›</span>`;
+  button.addEventListener("click", open);
+  li.append(button);
+  return li;
 }
 
 export function renderReminders() {
   const items = computeReminders();
   const portrait = state.portraitReminder;
   notifBadgeEl.textContent = String(items.length + (portrait ? 1 : 0));
-  remindersListEl.innerHTML =
-    (portrait ? `<li class="reminders__item">${escapeHtml(portrait)} <button type="button" class="btn" data-portrait>Voir</button></li>` : "") +
-    items.map((t) => `<li class="reminders__item">${escapeHtml(t)}</li>`).join("") || `<li class="muted">Aucun rappel en attente.</li>`;
-  remindersListEl.querySelector("[data-portrait]")?.addEventListener("click", () => document.dispatchEvent(new CustomEvent("portrait-see")));
+  const rows = items.map(({ id, text, time }) =>
+    reminder(text, time, () => document.dispatchEvent(new CustomEvent("reminder-open", { detail: id })))
+  );
+  if (portrait) {
+    rows.unshift(reminder(portrait, portraitSince(portrait), () => document.dispatchEvent(new CustomEvent("portrait-see")), true));
+  }
+  if (!rows.length) rows.push(Object.assign(document.createElement("li"), { className: "muted", textContent: "Aucun rappel en attente." }));
+  remindersListEl.replaceChildren(...rows);
 }
 
 // Abonne cet appareil aux relances envoyées par le worker.

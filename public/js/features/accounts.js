@@ -77,7 +77,6 @@ async function fill(section) {
 fetchJson("/api/me")
   .then((me) => {
     if (!me?.name) return;
-    document.getElementById("profile-name").textContent = me.name;
     document.getElementById("btn-profile").setAttribute("aria-label", `Profil de ${me.name}`);
   })
   .catch(() => {});

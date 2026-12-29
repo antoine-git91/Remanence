@@ -36,5 +36,5 @@ with sync_playwright() as pw:
     pg.click('#modal-detail button[value=cancel]'); pg.click('[data-view=a_voir]'); pg.click('#btn-reco'); pg.wait_for_selector('.reco__item'); pg.wait_for_timeout(500)
     print('propositions',pg.locator('.reco__item strong').all_inner_texts()); pg.screenshot(path=SORTIE+'l32.png')
     pg.locator('.reco__item >> text=Pas intéressé').first.click(); pg.wait_for_timeout(300)
-    pg.locator('.reco__item >> text=Ajouter').first.click(); pg.wait_for_timeout(400)
+    pg.locator('.reco__item >> text=À découvrir').first.click(); pg.wait_for_timeout(400)
     print('refusé',dismissed,'liste',pg.inner_text('#works-grid').replace('\n',' '),'erreurs',errs); b.close()

@@ -114,10 +114,12 @@ export function buildCoachInstruction({ work, messages, goal, tone, notes = [], 
     );
   }
   // Les autres œuvres n'ont pas leur place dès le premier message, sauf s'il les demande.
-  if (said.length >= 2 || goal === "decouvrir" || /propos|conseill|découvr|quoi (lire|voir)/i.test(last)) {
+  if (said.length >= 2 || goal === "decouvrir" || /propos|conseill|découvr|quoi (lire|voir)|idées|pistes|d'autres (romans|livres|films|auteurs)/i.test(last)) {
     rules.push(
-      "AUTRES ŒUVRES : seulement si c'est pertinent ou demandé, une ou deux œuvres réelles, jamais une suite ni une préquelle ; dis pourquoi en une phrase, " +
-        "puis à la toute fin, une ligne par œuvre, exactement [[PROPOSITION|film ou livre|Titre français|Auteur ou réalisateur]]. " +
+      "AUTRES ŒUVRES : seulement si c'est pertinent ou demandé, une ou deux œuvres réelles (ou autant qu'il en demande, cinq au plus), " +
+        "films comme livres quelle que soit l'œuvre discutée, jamais une suite ni une préquelle ; dis pourquoi en une phrase, " +
+        "puis à la toute fin, une ligne par œuvre, exactement [[PROPOSITION|film ou livre|Titre français|Auteur ou réalisateur|pourquoi, en moins de quinze mots, sans spoil]]. " +
+        "Ces lignes ne comptent pas dans les 120 mots. " +
         "Dans tes phrases, écris toujours le titre en toutes lettres : cette ligne ne le remplace jamais."
     );
   }

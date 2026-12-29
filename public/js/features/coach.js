@@ -2,8 +2,9 @@
 import { setIcon } from "../icons.js";
 import { fetchJson, readJsonSafe } from "../api.js";
 import { coachMessagesEl } from "../dom.js";
-import { ideaButtons, keepButton, pauseButtons, splitReply } from "./coach-actions.js";
+import { keepButton, pauseButtons, splitReply } from "./coach-actions.js";
 import { buildCoachInstruction, goalOf } from "./coach-prompt.js";
+import { setIdeas } from "./coach-ideas.js";
 import { showSynthesis, SYNTHESIS_RULES } from "./coach-synthesis.js";
 import { showDetailTab } from "./detail.js";
 import { preferences } from "./preferences.js";
@@ -16,6 +17,7 @@ import { replyText } from "../utils.js";
 // --- Coach Gemini cadré ---
 export async function loadCoach(workId) {
   coachMessagesEl.innerHTML = "";
+  setIdeas(null, []);
   document.getElementById("btn-synthesize").classList.add("hidden");
   // « Donne-moi envie » n'a de sens que pour une œuvre en cours.
   for (const button of document.querySelectorAll("[data-while]")) {
@@ -38,6 +40,7 @@ export async function loadCoach(workId) {
       appendCoachBubble(m.role, m.content, kept, index === messages.length - 1);
     }
     retryButton(messages);
+    setIdeas(state.activeWork, messages.filter((m) => m.role === "model").flatMap((m) => splitReply(m.content).ideas));
     showThinking(workId);
   } catch (err) {
     notify(err.message, true);
@@ -46,7 +49,7 @@ export async function loadCoach(workId) {
 
 function appendCoachBubble(role, content, kept, last = false) {
   const mine = role === "user";
-  const { text, ideas, pause } = mine ? { text: content } : splitReply(content);
+  const { text, pause } = mine ? { text: content } : splitReply(content);
   const div = document.createElement("div");
   div.className = `msg msg--${mine ? "user" : "model"}`;
   div.textContent = text;
@@ -56,7 +59,9 @@ function appendCoachBubble(role, content, kept, last = false) {
     ? []
     : mine
       ? [keepButton(content, work, kept)].filter(Boolean)
-      : [...ideaButtons(ideas, work), ...(pause && last ? pauseButtons(synthesize) : [])];
+      : pause && last
+        ? pauseButtons(synthesize)
+        : [];
   if (actions.length) {
     const row = document.createElement("div");
     row.className = `msg__actions${mine ? " msg__actions--user" : ""}`;
@@ -276,6 +281,7 @@ document.getElementById("btn-clear-coach").addEventListener("click", async () =>
   if (!state.activeWork || !confirm("Effacer toute la discussion avec le coach pour cette œuvre ?")) return;
   await fetch(`/api/coach?workId=${encodeURIComponent(state.activeWork.id)}`, { method: "DELETE" });
   coachMessagesEl.innerHTML = "";
+  setIdeas(null, []);
   document.getElementById("btn-synthesize").classList.add("hidden");
   notify("Historique du coach effacé");
 });

@@ -60,6 +60,7 @@
       <button class="tabs__btn tabs__btn--active" data-universe="film" type="button"><svg class="ico" aria-hidden="true"><use href="#i-film"></use></svg> Films</button>
       <button class="tabs__btn" data-universe="livre" type="button"><svg class="ico" aria-hidden="true"><use href="#i-book"></use></svg> Livres</button>
     </div>
+    <button id="btn-ai" class="bar__ai" type="button" aria-label="Demander à l'IA" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-sparkle"></use></svg> IA</button>
     <button id="btn-profile" class="bar__profile" type="button" aria-label="Profil" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-user"></use></svg><span id="profile-name" class="profile-btn__name">Profil</span></button>
   </nav>
 
@@ -172,9 +173,29 @@
       <ul id="reminders-list" class="reminders__list"></ul>
     </section>
 
+    <section id="ai-panel" class="ai hidden">
+      <h2 class="panel__title">Demander à l'IA</h2>
+      <p class="muted">Une envie, un auteur, une ambiance, un film à ajouter ou non : films et livres seulement.</p>
+      <details class="privacy">
+        <summary><svg class="ico ico--lead" aria-hidden="true"><use href="#i-lock"></use></svg> <strong>N'écris rien de personnel.</strong> <span class="privacy__more">Détail</span></summary>
+        <p>Ta demande, tes œuvres et tes impressions sans cadenas sont envoyées à l'IA de Google. Cette conversation n'est pas enregistrée.</p>
+      </details>
+      <div id="ai-examples" class="chips">
+        <button type="button" class="btn" data-example="Des romans comme ceux de ">Comme un auteur que j'aime…</button>
+        <button type="button" class="btn" data-example="Un film ou un livre où ">Une histoire où…</button>
+        <button type="button" class="btn" data-example="Est-ce que j'ajoute à ma liste ">J'ajoute ce titre ?</button>
+      </div>
+      <div id="ai-thread" class="ai__thread" aria-live="polite"></div>
+      <button id="btn-ai-clear" type="button" class="btn btn--ghost hidden">Effacer</button>
+      <form id="form-ai" class="composer ai__composer">
+        <textarea id="ai-input" rows="2" required placeholder="Ce que tu cherches…" aria-label="Ta demande à l'IA"></textarea>
+        <button type="submit" class="btn btn--primary">Envoyer</button>
+      </form>
+    </section>
+
     <section id="reco-panel" class="reco hidden" aria-live="polite">
       <p id="reco-status" class="muted"></p>
-      <ul id="reco-list" class="reco__list"></ul>
+      <ul id="reco-list" class="reco__list pcards"></ul>
     </section>
     <section id="works-grid" class="grid" aria-live="polite">
       <!-- Tant que les œuvres arrivent ; le premier affichage de la liste l'efface. -->
@@ -258,6 +279,14 @@
   <input id="photo-upload-input" type="file" accept="image/*" hidden />
 
   <!-- Affiche ou couverture en grand : un toucher la referme -->
+  <dialog id="modal-ideas" class="modal sheet" aria-label="Propositions du coach">
+    <form method="dialog" class="sheet__head">
+      <h2>Propositions du coach (<span id="ideas-count">0</span>)</h2>
+      <button class="btn btn--icon" value="cancel" aria-label="Fermer">×</button>
+    </form>
+    <ul id="ideas-list" class="pcards"></ul>
+  </dialog>
+
   <dialog id="modal-zoom" class="zoom" aria-label="Image agrandie">
     <form method="dialog"><button class="zoom__close" aria-label="Fermer l'image"><img id="zoom-img" alt="" /><svg class="ico" aria-hidden="true"><use href="#i-close"></use></svg></button></form>
   </dialog>
@@ -375,7 +404,13 @@
         <li><b>Même série ou saga :</b> appui long pour sélectionner, ou champ « Série » de la fiche. « Repérer les séries » (Terminés, À découvrir) demande des propositions à l'IA.</li>
         <li>« Retour à la série » t'y ramène après un tome.</li>
       </ul></details>
+      <details class="help__part"><summary>Le bouton IA</summary><ul>
+        <li>Demande librement des films ou des livres : une envie, un auteur, une ambiance, ou « j'ajoute ce titre ? ».</li>
+        <li>Pour réfléchir sur une œuvre de ta liste, il te renvoie sur sa fiche, ton message déjà écrit.</li>
+        <li>La conversation n'est pas enregistrée.</li>
+      </ul></details>
       <details class="help__part"><summary>Le coach</summary><ul>
+        <li><b>Propositions du coach :</b> les œuvres citées dans la discussion sont réunies sous le fil, avec « À découvrir ».</li>
         <li>Il débat avec toi et t'aide quand tu bloques, avec la consigne de ne rien dévoiler de la suite (il peut se tromper).</li>
         <li>« Synthétiser » garde l'essentiel dans tes impressions et efface la discussion.</li>
       </ul></details>
@@ -458,7 +493,7 @@
     </form>
     <div class="modal__body ai-notice">
       <h3>Ce qui est envoyé à Google (Gemini)</h3>
-      <p>Quand tu demandes des propositions, parles au coach, reçois un bilan, demandes ton profil personnalisé ou utilises une photo : des informations sur tes œuvres, tes messages au coach, tes photos et tes impressions sans cadenas.</p>
+      <p>Quand tu demandes des propositions, utilises le bouton IA, parles au coach, reçois un bilan, demandes ton profil personnalisé ou utilises une photo : des informations sur tes œuvres, tes messages au coach, tes photos et tes impressions sans cadenas.</p>
       <p>Une fois dix œuvres commentées, l'appli peut aussi le faire d'elle-même, pour te proposer de revoir ou relire une œuvre. Tu peux couper cela dans les réglages.</p>
       <h3>Ce qui peut être conservé</h3>
       <p>Google peut garder ces textes et, selon l'offre utilisée, s'en servir pour améliorer ses services, avec une relecture humaine possible.</p>
@@ -825,6 +860,7 @@
             <p>Ni nom, adresse, téléphone ou e-mail, ni santé, argent ou mot de passe, ni rien sur tes proches. Tes messages et tes impressions sans cadenas sont envoyés à l'IA de Google.</p>
           </details>
           <div id="coach-messages" class="chat"></div>
+          <button id="coach-ideas" type="button" class="coach-ideas hidden" aria-haspopup="dialog"><svg class="ico ico--lead" aria-hidden="true"><use href="#i-sparkle"></use></svg> <span>Propositions du coach (<span id="coach-ideas-count">0</span>)</span></button>
           <div class="chips">
             <button id="btn-synthesize" type="button" class="btn hidden">Synthétiser</button>
             <button type="button" class="btn" data-while="en_cours" data-goal="rappel" data-ask="Rappelle-moi où j'en étais, seulement à partir de mes notes et de nos échanges.">Où j'en étais ?</button>

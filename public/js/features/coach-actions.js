@@ -2,39 +2,55 @@
 import { setIcon } from "../icons.js";
 import { fetchJson, saveWork } from "../api.js";
 import { enrich } from "./enrich.js";
+import { trailerButton } from "./trailer.js";
 import { loadReflections } from "./reflections.js";
 import { loadWorks } from "../library.js";
 import { state } from "../state.js";
 import { notify } from "../ui.js";
 import { normalize } from "../utils.js";
 
-// Le coach signale une œuvre par une ligne [[PROPOSITION|film ou livre|Titre|Auteur]].
-const MARKER = /\[\[PROPOSITION\|(film|livre)\|([^|\]]+)\|?([^\]]*)\]\]/gi;
+// Le coach signale une œuvre par une ligne [[PROPOSITION|film ou livre|Titre|Auteur|Pourquoi]].
+const MARKER = /\[\[PROPOSITION\|(film|livre)\|([^|\]]+)\|?([^|\]]*)\|?([^\]]*)\]\]/gi;
 
 // Tout ce qui ressemble à ce code, même mal écrit ou coupé.
 const ANY = /\[\[\s*PROPOSITION\b([^\]\n]*)(?:\]\]?)?/gi;
 
 // Le code ne s'affiche jamais. Seul sur sa ligne ou après la phrase, il disparaît ;
-// glissé dans une phrase, il laisse le titre à sa place.
+// glissé dans une phrase, il laisse le titre à sa place. Une liste annoncée par « : » garde ses titres.
 function readable(text) {
   return text.replace(ANY, (code, inside, at) => {
     const before = text.slice(0, at).split("\n").at(-1).replace(ANY, "").trim();
     const after = text.slice(at + code.length).split("\n")[0].replace(ANY, "").replace(PAUSE, "").trim();
-    if (!after && (!before || /[.!?…]["»]?$/.test(before))) return "";
     const parts = inside.split("|").map((part) => part.trim()).filter(Boolean);
     const title = /^(film|livre)$/i.test(parts[0] || "") ? parts[1] : parts[0];
+    if (!after && (!before || /[.!?…]["»]?$/.test(before))) {
+      const listed = !before && text.slice(0, at).replace(ANY, "").trim().endsWith(":");
+      return listed && title ? `• « ${title} »` : "";
+    }
     return title ? `« ${title} »` : "";
   });
 }
+
+// Pas d'astérisques à l'écran : la discussion n'affiche que du texte.
+const plain = (text) =>
+  text
+    .replace(/^[ \t]*[*-][ \t]+/gm, "• ")
+    .replace(/(\*{1,2})(?=\S)([^*\n]*?\S)\1/g, "$2")
+    .replace(/\n{3,}/g, "\n\n");
 
 // Et [[PAUSE]] : le but de l'échange est atteint.
 const PAUSE = /\[\[PAUSE\]\]/gi;
 
 export function splitReply(text) {
-  const ideas = [...text.matchAll(MARKER)].map((m) => ({ universe: m[1].toLowerCase(), title: m[2].trim(), creator: m[3].trim() }));
+  const ideas = [...text.matchAll(MARKER)].map((m) => ({
+    universe: m[1].toLowerCase(),
+    title: m[2].trim(),
+    creator: m[3].trim(),
+    reason: m[4].trim(),
+  }));
   return {
-    text: readable(text).replace(PAUSE, "").trim(),
-    ideas: ideas.slice(0, 2),
+    text: plain(readable(text).replace(PAUSE, "")).trim(),
+    ideas,
     pause: text.search(PAUSE) >= 0,
   };
 }
@@ -60,17 +76,26 @@ async function addIdea(idea, from) {
   const creators = idea.universe === "film" ? { director: idea.creator } : { author: idea.creator };
   const found = await enrich({ universe: idea.universe, title: idea.title, year: "", creators });
   if (!found.tmdbId && !found.tmdbUrl) throw new Error(`« ${idea.title} » introuvable dans les catalogues : pas ajouté`);
-  await saveWork({ ...found, status: "a_voir", progress: 0, total: found.total || 0, why: `Proposé par ton coach en parlant de « ${from} ».` });
+  const origin = `Proposé par ton coach en parlant de « ${from} ».`;
+  await saveWork({
+    ...found,
+    status: "a_voir",
+    progress: 0,
+    total: found.total || 0,
+    why: idea.reason || origin,
+    whyFrom: idea.reason ? origin : "",
+  });
   await loadWorks();
   return "Dans « À découvrir »";
 }
 
-export function ideaButtons(ideas, work) {
-  return ideas.map((idea) => {
-    const button = actionButton("plus", `À découvrir : ${idea.title}`, () => addIdea(idea, work.title));
-    if (owned(idea)) Object.assign(button, { disabled: true, textContent: `${idea.title} : déjà dans ta liste` });
-    return button;
-  });
+// Les boutons d'une proposition du coach : l'ajouter, et pour un film voir sa bande-annonce.
+export function ideaActions(idea, work) {
+  let add = actionButton("plus", "À découvrir", () => addIdea(idea, work.title));
+  if (owned(idea)) add = Object.assign(document.createElement("span"), { className: "owned", textContent: "✓ Déjà dans ta liste" });
+  const trailer = idea.universe === "film" ? trailerButton({ universe: "film", title: idea.title, tmdbId: idea.tmdbId }) : null;
+  trailer?.classList.add("msg__action");
+  return [add, trailer];
 }
 
 // Une demande toute faite (« Débattons… », raccourci, amorce courte) n'est pas une pensée à garder.

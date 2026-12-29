@@ -28,4 +28,4 @@ with sync_playwright() as pw:
     pg.click('[data-view=a_voir]'); pg.click('#btn-reco'); pg.wait_for_selector('.reco__item'); print(pg.inner_text('#reco-status'))
     for x in pg.locator('.reco__item p').all_inner_texts(): print(' ',x)
     pg.screenshot(path=SORTIE+'reco.png')
-    pg.click('.reco__item .btn--primary >> nth=0'); t(); pg.click('.card'); t(); print(pg.inner_text('#detail-sheet').split('\n')[-6:]); pg.click('#btn-edit-work'); pg.click('#form-add-work button[type=submit]'); pg.wait_for_timeout(900); print('après modif',json.loads(db[-1]['data_json']).get('why'),errs); b.close()
+    pg.click('.reco__item >> text=+ À découvrir >> nth=0'); t(); pg.click('.card'); t(); print(pg.inner_text('#detail-sheet').split('\n')[-6:]); pg.click('#btn-edit-work'); pg.click('#form-add-work button[type=submit]'); pg.wait_for_timeout(900); print('après modif',json.loads(db[-1]['data_json']).get('why'),errs); b.close()

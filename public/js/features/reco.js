@@ -5,11 +5,12 @@ import { enrich } from "./enrich.js";
 import { loadWorks } from "../library.js";
 import { shopButton } from "./shop.js";
 import { trailerButton } from "./trailer.js";
+import { ideaCard } from "./cards.js";
 import { openAddModal } from "./form.js";
 import { state } from "../state.js";
 import { shareable } from "../ai-notes.js";
 import { notify } from "../ui.js";
-import { escapeHtml, normalize, parseMeta, statusLabel, replyText } from "../utils.js";
+import { normalize, parseMeta, statusLabel, replyText } from "../utils.js";
 
 // Une proposition enregistrée depuis la fiche quitte la liste.
 document.addEventListener("work-added", (e) => {
@@ -42,25 +43,13 @@ export function renderReco() {
   }
   const list = document.getElementById("reco-list");
   list.innerHTML = "";
-  for (const item of box.items) {
-    const li = document.createElement("li");
-    li.className = "reco__item";
-    const by = item.creators.author || item.creators.director;
-    li.innerHTML = `
-      ${item.posterUrl ? `<img src="${escapeHtml(item.posterUrl)}" alt="" />` : ""}
-      <div>
-        <strong>${escapeHtml(item.title)}</strong>
-        <span class="muted">${escapeHtml([by, item.year].filter(Boolean).join(" · "))}</span>
-        <p><strong>Pourquoi :</strong> ${escapeHtml(item.reason || "aucune raison précise donnée.")}</p>
-        <p class="muted">${escapeHtml(item.from || "Aucune œuvre précise de ta bibliothèque derrière ce choix.")}</p>
-        <div class="row"><button type="button" class="btn btn--primary">Ajouter</button><button type="button" class="btn">Pas intéressé</button></div>
-      </div>`;
-    const [add, dismiss] = li.querySelectorAll("button");
+  for (const [index, item] of box.items.entries()) {
+    const button = (text, className = "btn msg__action") =>
+      Object.assign(document.createElement("button"), { type: "button", className, textContent: text });
+    const add = button("+ À découvrir");
+    const dismiss = button("Pas intéressé");
     // Déjà vu ou lu : la fiche s'ouvre en « Terminé », avec la place pour une impression.
-    const seen = document.createElement("button");
-    seen.type = "button";
-    seen.className = "btn";
-    seen.textContent = universe === "film" ? "Déjà vu" : "Déjà lu";
+    const seen = button(universe === "film" ? "Déjà vu" : "Déjà lu");
     seen.addEventListener("click", async () => {
       seen.disabled = true;
       const { reason, from, ...data } = item;
@@ -68,11 +57,25 @@ export function renderReco() {
       openAddModal({ ...work, status: "termine", progress: work.total || 0 });
       seen.disabled = false;
     });
-    dismiss.before(seen);
-    li.querySelector(".row").appendChild(
-      shopButton({ universe, title: item.title, year: item.year, author: item.creators.author, tmdbId: item.tmdbId }, "")
+    const shop = shopButton({ universe, title: item.title, year: item.year, author: item.creators.author, tmdbId: item.tmdbId }, "");
+    const trailer =
+      universe === "film" ? trailerButton({ universe, title: item.title, year: item.year, tmdbId: item.tmdbId }, "") : null;
+    shop.classList.add("msg__action");
+    trailer?.classList.add("msg__action");
+    const li = ideaCard(
+      {
+        universe,
+        title: item.title,
+        creator: item.creators.author || item.creators.director,
+        year: item.year,
+        posterUrl: item.posterUrl,
+        reason: item.reason || "Aucune raison précise donnée.",
+        note: item.from || "Aucune œuvre précise de ta bibliothèque derrière ce choix.",
+        number: index + 1,
+      },
+      [add, seen, dismiss, shop, trailer]
     );
-    if (universe === "film") li.querySelector(".row").appendChild(trailerButton({ universe, title: item.title, year: item.year, tmdbId: item.tmdbId }, ""));
+    li.classList.add("reco__item");
     const act = async (action) => {
       add.disabled = dismiss.disabled = true;
       try {

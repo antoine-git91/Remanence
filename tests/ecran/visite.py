@@ -28,6 +28,11 @@ with sync_playwright() as pw:
     pg.click('#btn-help'); pg.click('#btn-tour'); assert pg.is_visible('#modal-tour') and not pg.is_visible('#modal-help')
     pg.click('#tour-skip'); assert not pg.is_visible('#modal-tour')
     assert pg.locator('#btn-logout-header').count()==0
-    pg.click('#btn-profile'); pg.wait_for_timeout(500); assert pg.inner_text('.account-bar strong').lower()=='marie' and pg.is_visible('#btn-logout')
+    pg.click('#btn-profile'); pg.wait_for_timeout(500); assert pg.inner_text('.account-bar strong').lower()=='marie' and pg.locator('#btn-logout').count()==0 and pg.locator('#stats-panel [role=tab]').count()==0
+    assert 'Mon bilan' in pg.inner_text('#stats-panel')
+    pg.click('#btn-settings'); pg.wait_for_timeout(300); assert pg.is_visible('#btn-logout') and pg.inner_text('#btn-page-back').strip()=='Retour au profil'
+    pg.click('#btn-page-back'); pg.wait_for_timeout(300); assert pg.is_visible('#btn-settings') and pg.inner_text('#btn-page-back').strip()=='Retour à la liste'
+    pg.click('#btn-settings'); pg.click('#btn-profile'); pg.wait_for_timeout(300); assert pg.is_visible('#btn-settings')
+    pg.go_back(); pg.wait_for_timeout(300); assert pg.is_visible('.tabs'); pg.click('#btn-profile'); pg.wait_for_timeout(300)
     pg.screenshot(path=SORTIE+'profil.png')
     assert not errs, errs; print('visite et profil : vérifiés'); b.close()

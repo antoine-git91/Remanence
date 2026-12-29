@@ -43,13 +43,14 @@ try:
         assert pg.evaluate("fetch('/api/settings',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key:'cheer',value:'sobre'})}).then(r=>r.status)")==200
         # Déconnexion depuis le profil : refuser la confirmation ne change rien.
         pg.click('#btn-profile'); t(); assert pg.inner_text('.account-bar strong').lower()=='antoine'
+        pg.click('#btn-settings'); t()
         pg.once('dialog',lambda d:d.dismiss()); pg.click('#btn-logout'); t()
         assert pg.url==url+'/' and cx.cookies()
         pg.once('dialog',lambda d:d.accept()); pg.click('#btn-logout'); pg.wait_for_url(url+'/login'); t()
         assert not cx.cookies()
         pg.fill('#login-name','Antoine'); pg.fill('#login-password','mot-de-passe-de-test'); pg.click('button[type=submit]'); pg.wait_for_url(url+'/'); t()
         # Déconnexion depuis le profil.
-        pg.click('#btn-profile'); t(); pg.once('dialog',lambda d:d.accept()); pg.click('#btn-logout'); pg.wait_for_url(url+'/login'); t()
+        pg.click('#btn-profile'); t(); pg.click('#btn-settings'); t(); pg.once('dialog',lambda d:d.accept()); pg.click('#btn-logout'); pg.wait_for_url(url+'/login'); t()
         assert not cx.cookies()
         pg.go_back(); t(); assert pg.evaluate("fetch('/api/works').then(r=>r.status)")==401
         # Session perdue pendant que l'app est ouverte : retour à la connexion.

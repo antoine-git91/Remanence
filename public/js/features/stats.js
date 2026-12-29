@@ -1,5 +1,5 @@
 // Statistiques par univers et profil.
-import { accountBar, renderAccounts } from "./accounts.js";
+import { accountBar, logoutButton, renderAccounts } from "./accounts.js";
 import { renderBackup } from "./backup.js";
 import { renderPreferences } from "./preferences.js";
 import { creatorButton } from "./creator.js";
@@ -26,7 +26,6 @@ const statCards = (items) =>
   `<div class="stats">${items.map(([label, value]) => `<div class="stat"><strong>${escapeHtml(value)}</strong>${escapeHtml(label)}</div>`).join("")}</div>`;
 
 // « Bilan » ou « Réglages », l'univers regardé et les rubriques dépliées : gardés quand la page se redessine.
-let profileTab = "bilan";
 let shownUniverse = "";
 const unfolded = new Set();
 
@@ -107,9 +106,6 @@ function renderUniverse(container, universe) {
 export function renderProfile() {
   shownUniverse ||= state.universe;
   statsEl.innerHTML = "<h2>Mon profil</h2>";
-  // Ce qu'on regarde d'un côté, ce qu'on règle de l'autre.
-  const panels = { bilan: document.createElement("div"), reglages: document.createElement("div") };
-  const title = statsEl.querySelector("h2");
   const seg = document.createElement("div");
   seg.className = "seg";
   const body = document.createElement("div");
@@ -126,27 +122,16 @@ export function renderProfile() {
   }
   const again = Object.assign(document.createElement("button"), { type: "button", id: "btn-recap", className: "btn", textContent: "Revoir mon bilan de la période" });
   again.addEventListener("click", showRecap);
-  const numbers = Object.assign(document.createElement("div"), { className: "bilan__head", innerHTML: '<h3>Mes chiffres</h3><p class="muted">Calculés par l\'appli, sans IA.</p>' });
-  panels.bilan.append(numbers, seg, body, again);
+  const heading = Object.assign(document.createElement("div"), { className: "bilan__head", innerHTML: '<h3>Mon bilan</h3><p class="muted">Calculé par l\'appli, sans IA.</p>' });
+  statsEl.append(accountBar(), personaCard(), heading, seg, body, again);
   pick(shownUniverse);
-  renderPreferences(panels.reglages);
-  renderAccounts(panels.reglages);
-  renderBackup(panels.reglages);
-  const tabs = document.createElement("nav");
-  tabs.className = "detail-tabs profile-tabs";
-  tabs.setAttribute("role", "tablist");
-  const show = (name) => {
-    profileTab = name;
-    for (const button of tabs.children) button.setAttribute("aria-selected", String(button.dataset.profile === name));
-    for (const [key, panel] of Object.entries(panels)) panel.classList.toggle("hidden", key !== name);
-  };
-  for (const [name, label] of [["bilan", "Bilan"], ["reglages", "Réglages"]]) {
-    const button = Object.assign(document.createElement("button"), { type: "button", textContent: label });
-    button.dataset.profile = name;
-    button.setAttribute("role", "tab");
-    button.addEventListener("click", () => show(name));
-    tabs.append(button);
-  }
-  title.after(accountBar(), personaCard(), tabs, panels.bilan, panels.reglages);
-  show(profileTab);
+}
+
+// Les réglages ont leur page : on les change rarement.
+export function renderSettings() {
+  statsEl.innerHTML = "<h2>Réglages</h2>";
+  renderPreferences(statsEl);
+  renderAccounts(statsEl);
+  renderBackup(statsEl);
+  statsEl.append(logoutButton());
 }

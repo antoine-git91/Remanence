@@ -99,7 +99,7 @@ Le texte de l'œuvre est titré « Résumé » (livre) ou « Synopsis » (film).
 Sur une œuvre à découvrir, une proposition, une œuvre d'un auteur ou un volet manquant : liens de recherche (librairies indépendantes et Amazon, Momox Shop et Rakuten), sans prix ni affiliation. Pour un film, les offres de streaming, location et achat en France (TMDb, données JustWatch).
 
 ## Connexion
-Une page de connexion demande l'identifiant et le mot de passe ; la session dure 30 jours sur l'appareil. « Se déconnecter » (en tête de Mon profil, à côté du nom du compte, avec confirmation) ferme la session et coupe les notifications de cet appareil. Après 8 essais ratés, l'adresse doit attendre 15 minutes.
+Une page de connexion demande l'identifiant et le mot de passe ; la session dure 30 jours sur l'appareil. « Se déconnecter » (en bas de la page Réglages, ouverte depuis Mon profil, avec confirmation) ferme la session et coupe les notifications de cet appareil. Après 8 essais ratés, l'adresse doit attendre 15 minutes.
 
 ## Bilan de période
 Tous les 3, 6 (par défaut) ou 12 mois, ou jamais (Réglages), une fenêtre félicite à l'ouverture : œuvres terminées, synthèse par l'IA des impressions de la période (à partir de 3, consultables), « Trouver ma prochaine œuvre » et un cadeau. La première apparaît dès 3 œuvres terminées dans la période, les suivantes à partir de 2. « Revoir mon bilan de la période » est dans le profil.

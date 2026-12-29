@@ -19,7 +19,7 @@ try:
             raise AssertionError('jamais vrai : '+expression)
         pg.goto(url+'/?coach=w1'); t()
         assert pg.url==url+'/login?coach=w1', pg.url
-        attendre("document.querySelector('h1 img').naturalWidth>0")
+        attendre("document.querySelectorAll('#logo polygon').length>=4")
         pg.screenshot(path=SORTIE+'connexion.png')
         pg.fill('#login-name','Antoine'); pg.fill('#login-password','faux'); pg.click('button[type=submit]'); attendre("document.querySelector('#login-error').textContent")
         assert pg.inner_text('#login-error')=='Identifiant ou mot de passe incorrect' and 'faux' not in pg.url
@@ -31,7 +31,7 @@ try:
         c=cx.cookies()[0]; assert c['name']=='__Host-remanence' and c['httpOnly'] and c['secure'] and c['sameSite']=='Lax'
         assert pg.evaluate('document.cookie')=='', 'cookie lisible par un script'
         pg.click('#modal-detail [value=cancel]'); t()
-        attendre("document.querySelector('.logo img').naturalWidth>0")
+        attendre("document.querySelector('#page-title').textContent.length>0")
         pg.screenshot(path=SORTIE+'connecte.png')
         pg.evaluate("fetch('/api/reflections',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({workId:'w1',content:'Le pouvoir use ceux qui le veulent le moins.'})})")
         pg.click('.tabs__btn[data-universe=livre]'); pg.click('.subtabs__btn[data-view=journal]'); pg.wait_for_selector('.entry__open'); t()

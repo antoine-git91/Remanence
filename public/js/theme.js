@@ -25,4 +25,11 @@
   };
   phone.addEventListener("change", apply);
   apply();
+  // L'ouverture animée : au lancement seulement, ni au retour dans l'appli, ni depuis une notification.
+  try {
+    if (!sessionStorage.getItem("remanence-open") && !location.search && location.pathname !== "/login") {
+      sessionStorage.setItem("remanence-open", "1");
+      document.documentElement.dataset.splash = "";
+    }
+  } catch {}
 })();

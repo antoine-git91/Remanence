@@ -34,7 +34,7 @@ for (const path of api) {
     assert.equal(res.headers.get("X-Session"), "absente");
   }
 }
-const pages = ["/", "/index.html", "/style.css", "/sw.js", "/login.html", "/login/", "/LOGIN", "/js/main.js", "/js/features/coach.js", "/js/login.js/../main.js", "/js%2Flogin.js", "/logo-complet.png/x", "/logo-marque.png", "//api/works"];
+const pages = ["/", "/index.html", "/style.css", "/sw.js", "/login.html", "/login/", "/LOGIN", "/js/main.js", "/js/features/coach.js", "/js/login.js/../main.js", "/js%2Flogin.js", "/js/figures.js/x", "/fonts/LICENCE.txt", "/js/theme.js", "//api/works"];
 for (const path of pages) {
   served.length = 0;
   const res = await req(path);
@@ -43,7 +43,7 @@ for (const path of pages) {
 }
 assert.equal((await req("/?coach=abc&next=https://pirate.test")).headers.get("Location"), "/login?coach=abc", "redirection libre");
 // Seuls ces fichiers sont publics.
-for (const path of ["/login", "/js/login.js", "/js/theme.js", "/logo-complet.png", "/logo-complet-clair.png", "/icon-192.png", "/icon-512.png", "/manifest.webmanifest"]) {
+for (const path of ["/login", "/js/login.js", "/js/figures.js", "/fonts/crimson-semibold.ttf", "/icon-192.png", "/icon-512.png", "/manifest.webmanifest"]) {
   assert.equal((await req(path)).status, 200, path);
 }
 const page = await req("/login");

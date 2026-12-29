@@ -73,13 +73,11 @@ async function fill(section) {
   });
 }
 
-// Le prénom sur le bouton profil : on voit tout de suite dans quel compte on est.
+// Le prénom sous l'icône du profil : on voit tout de suite dans quel compte on est.
 fetchJson("/api/me")
   .then((me) => {
     if (!me?.name) return;
-    const label = document.getElementById("profile-name");
-    label.textContent = me.name;
-    label.classList.remove("hidden");
+    document.getElementById("profile-name").textContent = me.name;
     document.getElementById("btn-profile").setAttribute("aria-label", `Profil de ${me.name}`);
   })
   .catch(() => {});
@@ -96,11 +94,13 @@ export function accountBar() {
   const bar = document.createElement("div");
   bar.className = "account-bar";
   bar.innerHTML = `<p><span class="muted">Connecté en tant que</span> <strong></strong></p>
-    <button type="button" id="btn-settings" class="btn"><svg class="ico ico--lead" aria-hidden="true"><use href="#i-settings"></use></svg> Réglages</button>`;
+    <div class="row"><button type="button" id="btn-help" class="btn" aria-label="Aide" title="Aide"><svg class="ico" aria-hidden="true"><use href="#i-help"></use></svg></button>
+    <button type="button" id="btn-settings" class="btn"><svg class="ico ico--lead" aria-hidden="true"><use href="#i-settings"></use></svg> Réglages</button></div>`;
   fetchJson("/api/me")
     .then((me) => (bar.querySelector("strong").textContent = me?.name || ""))
     .catch(() => {});
-  bar.querySelector("button").addEventListener("click", () => openPage("settings"));
+  bar.querySelector("#btn-help").addEventListener("click", () => document.getElementById("modal-help").showModal());
+  bar.querySelector("#btn-settings").addEventListener("click", () => openPage("settings"));
   return bar;
 }
 

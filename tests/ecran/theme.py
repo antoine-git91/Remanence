@@ -27,6 +27,7 @@ with sync_playwright() as pw:
     pg.locator('.card:visible').first.click(); pg.wait_for_timeout(400); pg.screenshot(path=SORTIE+'clair_fiche.png'); pg.keyboard.press('Escape')
     pg.click('#btn-profile'); pg.wait_for_timeout(500); pg.screenshot(path=SORTIE+'clair_portrait.png')
     pg.click('[data-profile=bilan]'); pg.screenshot(path=SORTIE+'clair_bilan.png')
-    pg.goto('https://x.test/login'); pg.wait_for_timeout(500); pg.screenshot(path=SORTIE+'clair_connexion.png')
     pg.evaluate("window.remanenceTheme.set('auto')"); assert pg.evaluate('document.documentElement.dataset.theme')=='sombre'
     pg.emulate_media(color_scheme='light'); pg.wait_for_timeout(100); assert pg.evaluate('document.documentElement.dataset.theme')=='clair'
+    pg.goto('https://x.test/login'); pg.wait_for_timeout(3200); assert pg.evaluate(fond)=='rgb(15, 17, 21)'
+    pg.screenshot(path=SORTIE+'clair_connexion.png')

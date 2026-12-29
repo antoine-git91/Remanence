@@ -1,3 +1,20 @@
+import { MOVE, STEP, between, figure, still } from "./figures.js";
+
+// La caméra, le livre, le crayon, puis le R ; le formulaire reste utilisable pendant ce temps.
+const logo = document.getElementById("logo");
+const sequence = ["camera", "livre", "crayon", "r"];
+if (!still()) {
+  figure(logo, sequence[0]);
+  let start;
+  const play = (now) => {
+    start ??= now;
+    const i = Math.min(sequence.length - 1, Math.floor((now - start) / STEP));
+    between(logo, sequence[Math.max(0, i - 1)], sequence[i], Math.min(1, (now - start - i * STEP) / MOVE));
+    if (now - start < STEP * (sequence.length - 1) + MOVE + 50) requestAnimationFrame(play);
+  };
+  requestAnimationFrame(play);
+}
+
 const form = document.getElementById("form-login");
 const error = document.getElementById("login-error");
 const password = document.getElementById("login-password");

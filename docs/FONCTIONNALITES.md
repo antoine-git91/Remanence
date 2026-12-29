@@ -110,8 +110,13 @@ Le cadeau est une seule œuvre, un pas à côté des habitudes, liée à une imp
 - « Garder pour moi » (case à l'ajout, cadenas sur chaque impression) : l'impression n'est jamais envoyée à l'IA (propositions, coach, bilan, cadeau), ni proposée au débat ; les citations qu'en contiendraient d'anciens échanges sont retirées avant envoi.
 - La notice « Comment Rémanence utilise l'IA » s'affiche à la première ouverture, puis depuis les Réglages.
 
+## Écran et identité
+- En bas : Films, Livres, Profil, et le bouton + à part. En haut : le titre et la cloche. L'aide est dans le profil.
+- Un coin plié marque les œuvres qui ont une impression.
+- Logo : un R en triangles. Ouverture animée au lancement ; la page de connexion (toujours sombre) enchaîne caméra, livre, crayon et R ; les attentes les font tourner. Rien ne bouge si le téléphone demande moins d'animations.
+
 ## Thème
-Réglages, « Affichage » : sombre (par défaut), clair ou automatique. Le choix reste sur l'appareil et vaut aussi pour la page de connexion.
+Réglages, « Affichage » : sombre (par défaut), clair ou automatique. Le choix reste sur l'appareil. La page de connexion reste sombre.
 
 ## Portrait et Bilan
 La page profil a deux onglets, sous le nom du compte et « Réglages ». Films précède Livres ; la couleur suit ce choix.

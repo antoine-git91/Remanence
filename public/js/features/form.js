@@ -12,6 +12,8 @@ import { seriesKey, shareTotal, resumeSeries } from "./series.js";
 import { state } from "../state.js";
 import { notify } from "../ui.js";
 import { STATUS_LABELS, escapeHtml, isComic, parseMeta, shrinkImage, statusLabel, toPayload } from "../utils.js";
+import { trailerButton } from "./trailer.js";
+import { zoom } from "./zoom.js";
 import { addEdition, duplicateOf, withEdition } from "./match-rules.js";
 
 // La raison d'une proposition reste attachée à l'œuvre quand on la modifie.
@@ -52,6 +54,7 @@ export function refreshSheet() {
   const film = addUniverseSelect.value === "film";
   const total = Number(value("work-total"));
   document.getElementById("add-preview").classList.toggle("hidden", !found);
+  showAddTrailer(found && film);
   if (!found) return;
   const img = document.getElementById("add-preview-img");
   document.getElementById("add-preview-nocover").classList.toggle("hidden", Boolean(value("work-poster-url")));
@@ -65,6 +68,17 @@ export function refreshSheet() {
   ].filter(Boolean).join(" · ");
 }
 
+// Le film trouvé : sa bande-annonce aide à savoir si c'est le bon.
+let trailerFor = "";
+function showAddTrailer(shown) {
+  const box = document.getElementById("add-trailer");
+  const id = shown ? document.getElementById("work-tmdb-id").value : "";
+  if (id === trailerFor) return;
+  trailerFor = id;
+  box.replaceChildren();
+  if (id) box.append(trailerButton({ universe: "film", title: document.getElementById("work-title").value, tmdbId: Number(id) }));
+}
+
 export function setFound(value) {
   found = value;
   // Sans résultat à résumer, titre et auteur se saisissent en premier.
@@ -72,6 +86,8 @@ export function setFound(value) {
   else document.getElementById("status-label").closest(".field").before(identity);
   refreshSheet();
 }
+
+document.getElementById("add-preview-img").addEventListener("click", (e) => zoom(e.target.src, "Image de l'œuvre"));
 
 // Pas d'image trouvée : un toucher mène aux moyens d'en ajouter une.
 document.getElementById("add-preview-nocover").addEventListener("click", () => {

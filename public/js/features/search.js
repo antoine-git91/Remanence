@@ -3,7 +3,8 @@ import { icon } from "../icons.js";
 import { fetchJson } from "../api.js";
 import { addUniverseSelect, modalAdd } from "../dom.js";
 import { filmSaga } from "./enrich.js";
-import { groupEditions } from "./match-rules.js";
+import { duplicateOf, groupEditions } from "./match-rules.js";
+import { loupe } from "./zoom.js";
 import { filmExtras } from "./film-extra.js";
 import { detectComic, findMissingCover, offerCover, refreshSheet, setFound, showCover } from "./form.js";
 import { state } from "../state.js";
@@ -107,11 +108,11 @@ el("btn-add-photo").addEventListener("click", () => {
 // Un livre lu sur les photos : même chemin qu'un résultat de recherche.
 export const useBook = (book) => choose(() => pickBook(book));
 
-function result({ posterUrl, title, meta, googleUrl }, pick) {
+function result({ posterUrl, title, meta, googleUrl, owned = "" }, pick) {
   const li = document.createElement("li");
   li.className = "book-result";
-  li.innerHTML = `${posterUrl ? `<img src="${escapeHtml(posterUrl)}" alt="" />` : `<span class="book-result__empty"></span>`}
-    <span><strong>${escapeHtml(title)}</strong><span class="muted">${escapeHtml(meta)}</span>${
+  li.innerHTML = `${posterUrl ? `<span class="thumb"><img src="${escapeHtml(posterUrl)}" alt="" />${loupe(posterUrl)}</span>` : `<span class="book-result__empty"></span>`}
+    <span><strong>${escapeHtml(title)}</strong><span class="muted">${escapeHtml(meta)}</span>${owned}${
       googleUrl ? `<a href="${escapeHtml(googleUrl)}" target="_blank" rel="noopener noreferrer">Voir sur Google Books ${icon("external")}</a>` : ""
     }</span>`;
   li.querySelector("a")?.addEventListener("click", (e) => e.stopPropagation());
@@ -128,18 +129,23 @@ function show(nodes, message = "") {
   if (nodes.length || message) (message ? notice : list).scrollIntoView({ block: "nearest", behavior: "smooth" });
 }
 
+const inList = (universe, title, creator = "", year = "") =>
+  duplicateOf(state.allWorks, { universe, title, year, creators: universe === "film" ? { director: creator } : { author: creator } })
+    ? `<span class="owned">${icon("check")} Déjà dans ta liste</span>`
+    : "";
+
 // Plusieurs éditions d'un même livre : une seule ligne, qu'on fait défiler.
 function editions({ title, author, editions: books }) {
   const li = document.createElement("li");
   li.className = "book-group";
-  li.innerHTML = `<strong>${escapeHtml(title)}</strong><span class="muted">${escapeHtml([author, `${books.length} éditions`].filter(Boolean).join(" · "))}</span><div class="props"></div>`;
+  li.innerHTML = `<strong>${escapeHtml(title)}</strong><span class="muted">${escapeHtml([author, `${books.length} éditions`].filter(Boolean).join(" · "))}</span>${inList("livre", title, author)}<div class="props"></div>`;
   for (const book of books) {
     const box = document.createElement("div");
     box.className = "prop-box";
     const google = book.googleUrl || (book.source === "Google Books" ? book.sourceUrl : "");
     box.innerHTML = `<button type="button" class="prop">${book.posterUrl ? `<img src="${escapeHtml(book.posterUrl)}" alt="" />` : '<span class="prop__none">Sans image</span>'}
       <span>${escapeHtml(book.publisher || "Éditeur inconnu")}</span><small class="muted">${escapeHtml([book.year, book.source].filter(Boolean).join(" · "))}</small></button>
-      ${google ? `<a href="${escapeHtml(google)}" target="_blank" rel="noopener noreferrer">Google ${icon("external")}</a>` : ""}`;
+      ${loupe(book.posterUrl)}${google ? `<a href="${escapeHtml(google)}" target="_blank" rel="noopener noreferrer">Google ${icon("external")}</a>` : ""}`;
     box.querySelector("button").addEventListener("click", () => choose(() => pickBook(book)));
     li.querySelector(".props").append(box);
   }
@@ -197,6 +203,7 @@ async function searchFilms() {
         {
           posterUrl: movie.poster_path ? `https://image.tmdb.org/t/p/w92${movie.poster_path}` : "",
           title: movie.title,
+          owned: inList("film", movie.title, "", released),
           meta: [movie.sagaNumber ? `Volet ${movie.sagaNumber} de la saga` : "", released].filter(Boolean).join(" · "),
         },
         () => pickFilm(movie, released)
@@ -332,6 +339,7 @@ async function searchBooks() {
         {
           posterUrl: book.posterUrl,
           title: book.title,
+          owned: inList("livre", book.title, book.author),
           meta: [book.author, book.publisher, book.year, book.source].filter(Boolean).join(" · "),
           googleUrl: book.googleUrl || (book.source === "Google Books" ? book.sourceUrl : ""),
         },

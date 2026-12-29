@@ -4,6 +4,7 @@ import { fetchJson, saveWork } from "../api.js";
 import { enrich } from "./enrich.js";
 import { loadWorks } from "../library.js";
 import { shopButton } from "./shop.js";
+import { trailerButton } from "./trailer.js";
 import { openAddModal } from "./form.js";
 import { state } from "../state.js";
 import { shareable } from "../ai-notes.js";
@@ -71,6 +72,7 @@ export function renderReco() {
     li.querySelector(".row").appendChild(
       shopButton({ universe, title: item.title, year: item.year, author: item.creators.author, tmdbId: item.tmdbId }, "")
     );
+    if (universe === "film") li.querySelector(".row").appendChild(trailerButton({ universe, title: item.title, year: item.year, tmdbId: item.tmdbId }, ""));
     const act = async (action) => {
       add.disabled = dismiss.disabled = true;
       try {

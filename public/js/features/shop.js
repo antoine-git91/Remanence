@@ -41,7 +41,7 @@ const link = ([label, url]) => `<a class="btn" href="${escapeHtml(url)}" target=
 const OFFERS = [["flatrate", "Dans un abonnement"], ["free", "Gratuit"], ["ads", "Gratuit avec publicité"], ["rent", "Location"], ["buy", "Achat en ligne"]];
 
 // Le film exact : son identifiant TMDb, le volet de sa saga, ou un titre identique.
-async function findFilm(item) {
+export async function findFilm(item) {
   if (item.tmdbId) return { id: item.tmdbId };
   if (item.sagaOf && item.number) {
     const details = await fetchJson(`/api/tmdb/movie/${item.sagaOf}`);

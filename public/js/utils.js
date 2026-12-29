@@ -26,11 +26,12 @@ export function parseMeta(work) {
       series: parsed.series || {},
       finishedAt: parsed.finishedAt,
       history: Array.isArray(parsed.history) ? parsed.history : [],
+      editions: Array.isArray(parsed.editions) ? parsed.editions : [],
       why: parsed.why,
       whyFrom: parsed.whyFrom,
     };
   } catch {
-    return { creators: {}, year: "", format: "", synopsis: "", genre: "", publisher: "", isbn: "", rating: 0, series: {}, history: [] };
+    return { creators: {}, year: "", format: "", synopsis: "", genre: "", publisher: "", isbn: "", rating: 0, series: {}, history: [], editions: [] };
   }
 }
 

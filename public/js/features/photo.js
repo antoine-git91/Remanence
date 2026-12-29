@@ -2,7 +2,7 @@
 import { readJsonSafe, saveWork } from "../api.js";
 import { cameraInput, uploadInput } from "../dom.js";
 import { enrich } from "./enrich.js";
-import { duplicateOf, withEdition } from "./match-rules.js";
+import { addEdition, duplicateOf, groupEditions, isSure, withEdition } from "./match-rules.js";
 import { propose } from "./proposals.js";
 import { loadWorks } from "../library.js";
 import { closePage } from "../pages.js";
@@ -125,29 +125,40 @@ async function analyzeImageFile(file) {
   }
 }
 
+// Ce qui sera enregistré : un autre livre choisi apporte son titre et son auteur.
+function effective(item) {
+  const { choice } = item;
+  if (!choice || item.universe === "film" || isSure(item, choice)) return item;
+  return { ...item, title: choice.title, creators: { ...item.creators, author: choice.author || "" }, publisher: "", year: "", isbn: "" };
+}
+const about = (item) => [item.creators.author || item.creators.director, item.publisher].filter(Boolean).join(" · ");
+
+function duplicateBlock(item, i) {
+  const owned = duplicateOf(state.allWorks, item);
+  return owned
+    ? `<p class="detected__dup">Déjà dans ta liste (${escapeHtml(statusLabel(owned.status).toLowerCase())})</p>
+       <select data-dup="${i}" aria-label="Que faire de ${escapeHtml(item.title)}"><option value="skip">Ne pas ajouter</option>
+       <option value="update">Mettre à jour l'édition</option><option value="add">Ajouter cette édition</option></select>`
+    : "";
+}
+
 function openDetected(found) {
   detected = found;
   detectedListEl.innerHTML = found
     .map((item, i) => {
       const owned = duplicateOf(state.allWorks, item);
-      const meta = [item.creators.author || item.creators.director, item.publisher].filter(Boolean).join(" · ");
-      const dup = owned
-        ? `<p class="detected__dup">Déjà dans ta liste (${escapeHtml(statusLabel(owned.status).toLowerCase())})</p>
-           <select data-dup="${i}" aria-label="Que faire de ${escapeHtml(item.title)}"><option value="skip">Ne pas ajouter</option>
-           <option value="update">Mettre à jour l'édition</option><option value="both">Garder les deux</option></select>`
-        : "";
-      return `<li data-row="${i}"><label><input type="checkbox" value="${i}" ${owned ? "" : "checked"} />
-        <span class="detected__name">${escapeHtml(item.title)}<small class="muted">${escapeHtml(meta)}</small></span>
+      return `<li data-row="${i}" data-owned="${owned?.id || ""}"><label><input type="checkbox" value="${i}" ${owned ? "" : "checked"} />
+        <span class="detected__name"><span data-title>${escapeHtml(item.title)}</span><small class="muted" data-about>${escapeHtml(about(item))}</small></span>
         <span class="detected__cover" data-cover></span></label>
-        ${dup}<select data-status="${i}" aria-label="Statut de ${escapeHtml(item.title)}">${options()}</select>
+        <div data-dupbox>${duplicateBlock(item, i)}</div><select data-status="${i}" aria-label="Statut de ${escapeHtml(item.title)}">${options()}</select>
         <select class="hidden" data-note="${i}" aria-label="Note de ${escapeHtml(item.title)}">${notes}</select>
         <button type="button" class="linkish detected__toggle" data-toggle aria-expanded="false">Recherche de la couverture…</button>
-        <div class="props hidden"></div></li>`;
+        <div class="choices hidden"></div></li>`;
     })
     .join("");
   el("detected-all").innerHTML = options("Choisir pour toutes…");
   el("detected-all").classList.toggle("hidden", found.length === 1);
-  showList(`${found.length} œuvre${found.length > 1 ? "s trouvées" : " trouvée"}`, "Vérifie les couvertures, choisis le statut, puis ajoute.");
+  showList(`${found.length} œuvre${found.length > 1 ? "s trouvées" : " trouvée"}`, "Vérifie, puis ajoute.");
   search(found);
 }
 
@@ -178,28 +189,46 @@ const coverImg = (p) => (p?.posterUrl ? `<img src="${escapeHtml(p.posterUrl)}" a
 function showProposals(i) {
   const row = detectedListEl.querySelector(`li[data-row="${i}"]`);
   if (!row) return;
-  const { result, choice } = detected[i];
+  const item = detected[i];
+  const { result, choice } = item;
   const { list, warning } = result;
+  const film = item.universe === "film";
+  const shown = effective(item);
+  row.querySelector("[data-title]").textContent = shown.title;
+  row.querySelector("[data-about]").textContent = about(shown);
   row.querySelector("[data-cover]").innerHTML = coverImg(choice);
+  // Un autre livre choisi peut être, ou ne plus être, un doublon.
+  const owned = duplicateOf(state.allWorks, shown)?.id || "";
+  if (owned !== row.dataset.owned) {
+    row.dataset.owned = owned;
+    row.querySelector("[data-dupbox]").innerHTML = duplicateBlock(shown, i);
+    row.querySelector("input[type=checkbox]").checked = !owned;
+  }
   const toggle = row.querySelector("[data-toggle]");
-  const state_ = !list.length ? "Aucune proposition trouvée" : choice?.posterUrl ? `Voir les propositions (${list.length})` : `Couverture à choisir (${list.length})`;
-  toggle.textContent = warning ? `${state_} · ${warning}` : state_;
+  const what = choice ? (film ? "Changer de film" : "Choisir l'édition") : film ? "Film à choisir" : "Livre à choisir";
+  const label = list.length ? `${what} (${list.length})` : "Aucune proposition trouvée";
+  toggle.textContent = warning ? `${label} · ${warning}` : label;
   toggle.disabled = !list.length;
-  toggle.classList.toggle("detected__toggle--todo", Boolean(list.length) && !choice?.posterUrl);
-  row.querySelector(".props").innerHTML =
-    list
-      .map((p, n) => {
-        const about = [p.publisher, p.year].filter(Boolean).join(" · ");
-        return `<button type="button" class="prop" data-pick="${n}" aria-pressed="${p === choice}">
-          ${coverImg(p) || '<span class="prop__none">Sans image</span>'}<span>${escapeHtml(p.title)}</span><small class="muted">${escapeHtml(about)}</small></button>`;
-      })
-      .join("") + `<button type="button" class="prop" data-pick="-1" aria-pressed="${!choice}"><span class="prop__none">Aucune</span></button>`;
+  toggle.classList.toggle("detected__toggle--todo", Boolean(list.length) && !choice);
+
+  const button = (p) => {
+    const under = film ? [p.title, p.year] : [p.publisher || "Éditeur inconnu", p.year];
+    return `<button type="button" class="prop" data-pick="${list.indexOf(p)}" aria-pressed="${p === choice}">
+      ${coverImg(p) || '<span class="prop__none">Sans image</span>'}<span>${escapeHtml(under[0])}</span><small class="muted">${escapeHtml(under[1] || "")}</small></button>`;
+  };
+  // Un livre par ligne (titre et auteur), ses éditions côte à côte.
+  const lines = film
+    ? [`<div class="props">${list.map(button).join("")}</div>`]
+    : groupEditions(list).map(
+        (g) => `<p class="choices__name">${escapeHtml([g.title, g.author].filter(Boolean).join(" · "))}</p><div class="props">${g.editions.map(button).join("")}</div>`
+      );
+  row.querySelector(".choices").innerHTML = `${lines.join("")}<button type="button" class="linkish choices__none" data-pick="-1">Aucune de ces propositions</button>`;
 }
 
 detectedListEl.addEventListener("click", (e) => {
   const row = e.target.closest("li[data-row]");
   if (!row) return;
-  const panel = row.querySelector(".props");
+  const panel = row.querySelector(".choices");
   const toggle = e.target.closest("[data-toggle]");
   if (toggle) {
     toggle.setAttribute("aria-expanded", String(!panel.classList.toggle("hidden")));
@@ -209,6 +238,7 @@ detectedListEl.addEventListener("click", (e) => {
   if (!pick) return;
   const item = detected[Number(row.dataset.row)];
   item.choice = item.result.list[Number(pick.dataset.pick)] || null;
+  item.picked = true;
   showProposals(Number(row.dataset.row));
   panel.classList.add("hidden");
   row.querySelector("[data-toggle]").setAttribute("aria-expanded", "false");
@@ -221,7 +251,7 @@ detectedListEl.addEventListener("change", (e) => {
   if (!dup) return;
   const box = row.querySelector("input[type=checkbox]");
   if (e.target === dup) box.checked = dup.value !== "skip";
-  else if (e.target === box) dup.value = box.checked ? "both" : "skip";
+  else if (e.target === box) dup.value = box.checked ? "add" : "skip";
 });
 
 const notes = ["Pas encore noté", "★", "★★", "★★★", "★★★★", "★★★★★"].map((label, n) => `<option value="${n}">${label}</option>`).join("");
@@ -268,13 +298,18 @@ el("import-body").addEventListener("submit", async (e) => {
     });
     try {
       await item.lookup;
-      const { lookup, result, choice, volume, ...read } = item;
+      const { lookup, result, choice, volume, picked, ...read } = effective(item);
+      // Une édition choisie à la main l'emporte sur ce qui a été lu sur la photo.
+      if (picked && choice && read.universe === "livre") Object.assign(read, { publisher: "", year: "", isbn: "" });
       const work = await enrich(read, choice);
-      const owned = detectedListEl.querySelector(`select[data-dup="${box.value}"]`)?.value === "update" && duplicateOf(state.allWorks, item);
+      if (choice?.isbn && !work.isbn) work.isbn = choice.isbn;
+      const action = detectedListEl.querySelector(`select[data-dup="${box.value}"]`)?.value;
+      const owned = (action === "update" || action === "add") && duplicateOf(state.allWorks, read);
       let shownStatus = status;
       if (owned) {
         // Statut, note, dates et impressions restent ceux d'avant.
-        await saveWork(withEdition(toPayload(owned), work));
+        const next = action === "add" ? addEdition(toPayload(owned), work) : withEdition(toPayload(owned), work);
+        if (next) await saveWork(next);
         shownStatus = owned.status;
       } else {
         // Import en lot : on ne devine pas quand ces œuvres ont été terminées.

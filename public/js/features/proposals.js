@@ -2,7 +2,7 @@
 import { fetchJson } from "../api.js";
 import { isSure } from "./match-rules.js";
 
-const MAX = 6;
+const MAX = 10;
 
 async function films(item) {
   const data = await fetchJson(`/api/tmdb/search/movie?query=${encodeURIComponent(item.title)}`);

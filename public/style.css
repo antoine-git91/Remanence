@@ -919,7 +919,7 @@ html[data-splash] #splash { display: flex; position: fixed; inset: 0; z-index: 1
 .detected select[data-dup] { margin-bottom: 0.35rem; }
 .detected__toggle { display: block; margin: 0.35rem 0 0 2rem; text-align: left; }
 .detected__toggle--todo { color: var(--accent); }
-.detected:has(.props:not(.hidden)) { max-height: 42vh; }
+.detected { max-height: 27vh; }
 .props { display: flex; gap: 0.5rem; overflow-x: auto; padding: 0.5rem 0 0.2rem 2rem; }
 .props.hidden { display: none; }
 .prop { flex: none; width: 5.6rem; display: flex; flex-direction: column; gap: 0.2rem; align-items: center; background: none; border: 2px solid transparent; border-radius: 8px; padding: 0.25rem; color: inherit; font: inherit; font-size: 0.75rem; cursor: pointer; }
@@ -927,3 +927,17 @@ html[data-splash] #splash { display: flex; position: fixed; inset: 0; z-index: 1
 .prop img, .prop__none { width: 4.4rem; height: 6.4rem; object-fit: cover; border-radius: 4px; }
 .prop__none { display: flex; align-items: center; justify-content: center; text-align: center; background: var(--surface-2); }
 .prop > span:not(.prop__none) { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+
+/* Éditions : une ligne par livre, qui défile */
+.choices { padding-left: 2rem; }
+.choices.hidden { display: none; }
+.choices .props { padding-left: 0; }
+.choices__name { margin: 0.5rem 0 0; font-size: 0.85rem; font-weight: 700; }
+.choices__none { margin-top: 0.3rem; }
+.detected:has(.choices:not(.hidden)) { max-height: 40vh; }
+.search-results li.book-group { display: flex; flex-direction: column; cursor: default; }
+.book-group .props, .editions .props { padding-left: 0; }
+.prop-box { display: flex; flex-direction: column; align-items: center; flex: none; gap: 0.15rem; font-size: 0.75rem; }
+.prop-box a { color: var(--accent); }
+.editions { grid-column: 1 / -1; }
+.card__editions { margin: 0.25rem 0 0; display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.75rem; border: 1px solid var(--border); border-radius: 999px; padding: 0.1rem 0.55rem; }

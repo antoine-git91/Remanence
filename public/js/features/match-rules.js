@@ -41,11 +41,54 @@ export function isSure(item, found) {
   return Boolean(author && found.author) && short(found.title) === short(item.title);
 }
 
-// Une nouvelle édition remplace ce qui décrit l'objet, jamais ce qui vient de la personne.
+// Résultats d'un même livre (titre et auteur) réunis, dans l'ordre d'arrivée. Dans le doute, on sépare.
+const bookTitle = (title) => normalize(String(title || "").replace(/\([^)]*\)/g, "").replace(/\s*[:–—-]\s*(roman|thriller|récit|policier)\s*$/i, ""));
+export function groupEditions(books) {
+  const groups = [];
+  for (const book of books) {
+    const group = groups.find(
+      (g) => g.key === bookTitle(book.title) && (g.author || book.author ? sameAuthor(g.author, book.author) : true)
+    );
+    if (group) group.editions.push(book);
+    else groups.push({ key: bookTitle(book.title), title: book.title, author: book.author || "", editions: [book] });
+  }
+  return groups;
+}
+
+// Une œuvre, plusieurs éditions : ses champs décrivent celle affichée, « editions » garde les autres.
 const EDITION = ["posterUrl", "publisher", "isbn", "year", "format", "total", "tmdbUrl"];
+export const MAX_EDITIONS = 8;
+export const editionOf = (work) => Object.fromEntries(EDITION.map((key) => [key, work[key] || ""]));
+const sameEdition = (a, b) => ["posterUrl", "publisher", "isbn", "format"].every((key) => String(a[key] || "") === String(b[key] || ""));
+
+function capped(work) {
+  if (work.total && work.progress > work.total) work.progress = Number(work.total);
+  return work;
+}
+
+// Une nouvelle édition remplace ce qui décrit l'objet, jamais ce qui vient de la personne.
 export function withEdition(kept, fresh) {
   const merged = { ...kept };
   for (const key of EDITION) if (fresh[key]) merged[key] = fresh[key];
-  if (merged.total && merged.progress > merged.total) merged.progress = merged.total;
-  return merged;
+  return capped(merged);
+}
+
+// Rend null si cette édition est déjà là.
+export function addEdition(kept, fresh) {
+  const added = editionOf(fresh);
+  const others = kept.editions || [];
+  const known = [editionOf(kept), ...others].some((e) => sameEdition(e, added));
+  if (known || !Object.values(added).some(Boolean)) return null;
+  return { ...kept, editions: [...others, added].slice(-MAX_EDITIONS) };
+}
+
+// L'édition choisie passe devant, celle qui était affichée prend sa place.
+export function showEdition(kept, index) {
+  const others = [...(kept.editions || [])];
+  const chosen = others[index];
+  if (!chosen) return kept;
+  others[index] = editionOf(kept);
+  const next = { ...kept, editions: others };
+  for (const key of EDITION) next[key] = key === "total" ? Number(chosen[key]) || kept.total : chosen[key] || "";
+  return capped(next);
 }

@@ -103,6 +103,7 @@ function renderWorks() {
         <p class="card__meta">${year ? `${escapeHtml(year)} · ` : ""}${escapeHtml(work.status === "a_voir" && parseMeta(work).history.length ? (work.universe === "film" ? "À revoir" : "À relire") : statusLabel(work.status))}${progressText}</p>
         ${creatorLine ? `<p class="card__meta">${escapeHtml(creatorLine)}</p>` : ""}
         ${genre ? `<p class="card__meta">${escapeHtml(genre)}</p>` : ""}
+        ${parseMeta(work).editions.length ? `<p class="card__editions">${icon("editions")} ${parseMeta(work).editions.length + 1} éditions</p>` : ""}
         ${info ? `<button type="button" class="linkish card__series">${icon("books")} ${escapeHtml(info.name)}${series.number ? ` · ${series.number}/${info.total}` : ""}</button>` : ""}
         ${elsewhere.length ? `<p class="card__elsewhere">Autres tomes : ${escapeHtml(statusBreakdown(elsewhere))}</p>` : ""}
         ${rating && work.status === "termine" ? `<p class="card__stars" aria-label="Note : ${rating} sur 5">${stars(rating)}</p>` : ""}

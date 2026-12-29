@@ -35,25 +35,44 @@ with sync_playwright() as pw:
     pg.click('[data-universe=livre]')
     pg.set_input_files('#photo-upload-input',SORTIE+'photo.jpg'); pg.wait_for_selector('#import-body:not(.hidden)'); pg.wait_for_timeout(1200)
     row=lambda i:pg.locator(f'#detected-list li[data-row="{i}"]')
-    assert row(0).locator('[data-cover] img').count()==1 and 'Voir les propositions (2)' in row(0).inner_text()
-    assert row(1).locator('[data-cover] img').count()==0 and 'Couverture à choisir (2)' in row(1).inner_text()
+    assert row(0).locator('[data-cover] img').count()==1 and 'Choisir l\'édition (2)' in row(0).inner_text()
+    assert row(1).locator('[data-cover] img').count()==0 and 'Livre à choisir (2)' in row(1).inner_text()
     assert 'Déjà dans ta liste' in row(2).inner_text() and not row(2).locator('input').is_checked()
     row(1).locator('[data-toggle]').click(); pg.wait_for_timeout(300); pg.screenshot(path=SORTIE+'propositions.png')
-    row(1).locator('[data-pick="0"]').click(); assert row(1).locator('[data-cover] img').count()==1
+    assert row(1).locator('.choices__name').count()==2
+    row(1).locator('[data-pick="0"]').click(); assert row(1).locator('[data-cover] img').count()==1 and 'Marc Delorme' in row(1).inner_text()
+    row(0).locator('[data-toggle]').click(); assert row(0).locator('.choices__name').count()==1 and row(0).locator('.prop').count()==2
+    pg.screenshot(path=SORTIE+'editions.png'); row(0).locator('[data-toggle]').click()
     row(2).locator('[data-dup]').select_option('update'); assert row(2).locator('input').is_checked()
     pg.click('#btn-add-detected'); pg.wait_for_selector('#import-action:not(.hidden)')
     s={w['title']:w for w in saved}
     assert s['Les Heures grises']['publisher']=='Poche Lune' or s['Les Heures grises']['publisher']=='Éditions du Quai'
-    assert s['Le Phare']['posterUrl'].endswith('.png') and 'choice' not in s['Le Phare'] and 'result' not in s['Le Phare']
+    p2=s['Le Phare des absents']; assert p2['posterUrl'].endswith('.png') and p2['creators']['author']=='Marc Delorme' and 'choice' not in p2 and 'picked' not in p2
     q=s['La Maison du quai']; assert q['id']=='q' and q['status']=='termine' and q['rating']==5 and q['finishedAt']=='2025-03' and q['posterUrl'].endswith('d.png')
     # Saisie à la main d'une œuvre déjà là.
     saved.clear(); pg.wait_for_timeout(3500)
-    def manual():
-        pg.click('#btn-open-add'); pg.fill('#search-q','La Maison du quai'); pg.click('#btn-add-manual'); pg.fill('#creator-author','Jean Sorel'); pg.click('#form-add-work [type=submit]'); pg.wait_for_selector('#modal-duplicate[open]')
+    def manual(publisher=''):
+        pg.click('#btn-open-add'); pg.fill('#search-q','La Maison du quai'); pg.click('#btn-add-manual'); pg.fill('#creator-author','Jean Sorel')
+        if publisher: pg.click('#work-more summary') if not pg.is_visible('#work-publisher') else None; pg.fill('#work-publisher',publisher)
+        pg.click('#form-add-work [type=submit]'); pg.wait_for_selector('#modal-duplicate[open]')
     manual(); pg.screenshot(path=SORTIE+'doublon.png'); pg.click('#modal-duplicate .btn--ghost[value=""]:has-text("Annuler")'); pg.wait_for_timeout(300)
     assert not saved and pg.is_visible('#modal-add')
     pg.click('#form-add-work [type=submit]'); pg.click('#modal-duplicate [value=update]'); pg.wait_for_timeout(600)
     assert saved[-1]['id']=='q' and saved[-1]['rating']==5 and saved[-1]['status']=='termine'
-    manual(); pg.click('#modal-duplicate [value=both]'); pg.wait_for_timeout(600); assert not saved[-1].get('id')
+    manual('Grand format'); pg.click('#modal-duplicate [value=add]'); pg.wait_for_timeout(600)
+    assert saved[-1]['id']=='q' and saved[-1]['editions'][0]['publisher']=='Grand format'
+    # Carte, fiche, puis changement d'édition affichée.
+    db[0]['poster_url']='https://x.test/cov/a.png'
+    db[0]['data_json']=json.dumps({'creators':{'author':'Jean Sorel'},'publisher':'Poche Lune','year':'2025','editions':[{'posterUrl':'https://x.test/cov/b.png','publisher':'Éditions du Quai','year':'2024'}]})
+    pg.reload(); pg.wait_for_timeout(800); pg.click('[data-universe=livre]'); pg.click('[data-view=termine]'); pg.wait_for_timeout(500)
+    assert '2 éditions' in pg.inner_text('#works-grid'); pg.screenshot(path=SORTIE+'pastille.png')
+    pg.click('#works-grid .card'); pg.wait_for_selector('.editions'); pg.locator('.editions').scroll_into_view_if_needed(); pg.screenshot(path=SORTIE+'fiche-editions.png')
+    saved.clear(); pg.click('.editions [data-show="0"]'); pg.wait_for_timeout(600)
+    assert saved[-1]['publisher']=='Éditions du Quai' and saved[-1]['editions'][0]['publisher']=='Poche Lune'
+    # Recherche classique : un même livre tient sur une ligne, ses éditions côte à côte.
+    pg.wait_for_timeout(3500); pg.evaluate("document.querySelector('#modal-detail').close()"); pg.wait_for_timeout(300); pg.click('#btn-open-add'); pg.fill('#search-q','Les Heures grises'); pg.press('#search-q','Enter'); pg.wait_for_selector('.book-group')
+    assert pg.locator('#search-results li').count()==1 and pg.locator('.book-group .prop').count()==2
+    pg.screenshot(path=SORTIE+'recherche.png'); pg.locator('.book-group .prop').nth(1).click(); pg.wait_for_timeout(500)
+    assert pg.input_value('#work-publisher')=='Poche Lune'
     assert not errs, errs
     print('propositions et doublons : vérifiés'); b.close()

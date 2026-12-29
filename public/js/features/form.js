@@ -12,7 +12,7 @@ import { seriesKey, shareTotal, resumeSeries } from "./series.js";
 import { state } from "../state.js";
 import { notify } from "../ui.js";
 import { STATUS_LABELS, escapeHtml, isComic, parseMeta, shrinkImage, statusLabel, toPayload } from "../utils.js";
-import { duplicateOf, withEdition } from "./match-rules.js";
+import { addEdition, duplicateOf, withEdition } from "./match-rules.js";
 
 // La raison d'une proposition reste attachée à l'œuvre quand on la modifie.
 function whyOf(id) {
@@ -219,7 +219,7 @@ const addThought = (workId, content) =>
     body: JSON.stringify({ workId, content }),
   }).catch(() => notify("Œuvre enregistrée, mais pas l'impression", true));
 
-// Répond « update », « both », ou rien si on annule.
+// Répond « update », « add », ou rien si on annule.
 function askDuplicate(owned) {
   const modal = document.getElementById("modal-duplicate");
   const by = parseMeta(owned).creators;
@@ -272,16 +272,15 @@ document.getElementById("form-add-work").addEventListener("submit", async (e) =>
     if (owned) {
       const answer = await askDuplicate(owned);
       if (!answer) return;
-      if (answer === "update") {
-        // Seule l'édition change ; une impression écrite dans la fiche est ajoutée à l'œuvre gardée.
-        const thought = payload.status === "termine" ? document.getElementById("work-reflection").value.trim() : "";
-        await saveWork(withEdition(toPayload(owned), payload));
-        if (thought) await addThought(owned.id, thought);
-        modalAdd.close();
-        notify("Édition mise à jour");
-        await loadWorks();
-        return;
-      }
+      // Seule l'édition change ; une impression écrite dans la fiche rejoint l'œuvre gardée.
+      const thought = payload.status === "termine" ? document.getElementById("work-reflection").value.trim() : "";
+      const next = answer === "add" ? addEdition(toPayload(owned), payload) : withEdition(toPayload(owned), payload);
+      if (next) await saveWork(next);
+      if (thought) await addThought(owned.id, thought);
+      modalAdd.close();
+      notify(!next ? "Cette édition est déjà là" : answer === "add" ? "Édition ajoutée" : "Édition mise à jour");
+      await loadWorks();
+      return;
     }
     const before = state.allWorks.find((w) => w.id === payload.id);
     const previous = before?.status;

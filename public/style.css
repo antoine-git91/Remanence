@@ -754,7 +754,6 @@ dialog.modal a:not(.btn) { color: var(--accent); }
 .ai-notice p { margin: 0 0 0.4rem; }
 
 /* Aide : rubriques repliables ; l'icône reste discrète dans l'en-tête */
-#btn-help { background: none; border-color: transparent; }
 .help__part { border-bottom: 1px solid var(--border); }
 .help__part summary { min-height: 2.75rem; display: flex; align-items: center; font-weight: 700; cursor: pointer; }
 .help__part ul { margin: 0 0 0.8rem; padding-left: 1.1rem; }
@@ -954,3 +953,4 @@ html[data-splash] #splash { display: flex; position: fixed; inset: 0; z-index: 1
 .merge__item img, .merge__item .prop__none { width: 2.8rem; height: 4rem; object-fit: cover; border-radius: 4px; flex: none; font-size: 0.6rem; }
 .merge__item small { display: block; }
 .selection__row { flex-wrap: wrap; }
+.selection__row select#selection-status { flex: 1 0 100%; }

@@ -40,5 +40,5 @@ with sync_playwright() as pw:
     assert envois and all(secret not in e for e in envois), 'impression verrouillée envoyée'
     assert 'Belle écriture' in envois[-1]
     pg.click('[data-tab=reflexions]'); ligne.locator('.note__lock--on').click(); pg.wait_for_timeout(500); assert notes[-1]['private']==0
-    pg.click('#modal-detail [value=cancel]'); pg.click('#btn-profile'); pg.click('[data-profile=reglages]'); pg.click('#btn-ai-notice'); assert pg.is_visible('#modal-ai')
+    pg.click('#modal-detail [value=cancel]'); pg.click('#btn-profile'); pg.click('#btn-settings'); pg.click('#btn-ai-notice'); assert pg.is_visible('#modal-ai')
     assert not errs, errs; print('cadenas et notice : vérifiés'); b.close()

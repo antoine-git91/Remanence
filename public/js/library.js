@@ -12,7 +12,7 @@ import { renderReminders } from "./features/reminders.js";
 import { attachCard, renderSelection } from "./features/selection.js";
 import { groupWorks, openSeries, seriesInfo, seriesKey, statusBreakdown } from "./features/series.js";
 import { renderSeriesFinder } from "./features/series-finder.js";
-import { renderProfile } from "./features/stats.js";
+import { renderProfile, renderSettings } from "./features/stats.js";
 import { state } from "./state.js";
 import { notify } from "./ui.js";
 import { escapeHtml, parseMeta, stars, statusLabel } from "./utils.js";
@@ -35,7 +35,8 @@ export async function loadWorks() {
 function render() {
   const inView = state.allWorks.filter((w) => w.universe === state.universe && w.status === state.view);
   state.works = filterWorks(inView);
-  const statsMode = state.page === "profile" || state.view === "journal";
+  const onProfile = state.page === "profile" || state.page === "settings";
+  const statsMode = onProfile || state.view === "journal";
   document.body.dataset.universe = state.universe;
   const inPage = Boolean(state.page);
   document.getElementById("toolbar").classList.toggle("hidden", inPage);
@@ -47,16 +48,18 @@ function render() {
   fab.setAttribute("aria-label", `Ajouter un ${state.universe === "film" ? "film" : "livre"}`);
   document.querySelector(".tabs").classList.toggle("hidden", inPage);
   document.getElementById("btn-page-back").classList.toggle("hidden", !inPage);
+  document.getElementById("page-back-label").textContent = history.state?.from === "profile" ? "Retour au profil" : "Retour à la liste";
   remindersPanel.classList.toggle("hidden", state.page !== "notifications");
   gridEl.classList.toggle("hidden", statsMode || inPage);
   statsEl.classList.toggle("hidden", !statsMode || state.page === "notifications");
-  document.getElementById("btn-profile").setAttribute("aria-pressed", String(state.page === "profile"));
+  document.getElementById("btn-profile").setAttribute("aria-pressed", String(onProfile));
   document.getElementById("btn-notifications").setAttribute("aria-pressed", String(state.page === "notifications"));
   syncTabs();
   renderReco();
   renderSeriesFinder();
   renderFilters();
   if (state.page === "profile") renderProfile();
+  else if (state.page === "settings") renderSettings();
   else if (state.page) gridEl.innerHTML = "";
   else if (state.view === "journal") renderJournal();
   else renderWorks();

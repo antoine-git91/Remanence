@@ -1,5 +1,6 @@
 // Comptes : le propriétaire en crée pour faire tester ; chacun a sa propre bibliothèque.
 import { fetchJson } from "../api.js";
+import { openPage } from "../pages.js";
 import { logout } from "../session.js";
 import { notify } from "../ui.js";
 import { escapeHtml } from "../utils.js";
@@ -90,17 +91,24 @@ export function renderAccounts(container) {
   fill(section).catch(() => section.remove());
 }
 
-// En tête du profil : le compte ouvert, puis la déconnexion.
+// En tête du profil : le compte ouvert et l'accès aux réglages.
 export function accountBar() {
   const bar = document.createElement("div");
   bar.className = "account-bar";
-  bar.innerHTML = `<p><span class="muted">Connecté en tant que</span> <strong></strong></p><button type="button" id="btn-logout" class="btn">Se déconnecter</button>`;
+  bar.innerHTML = `<p><span class="muted">Connecté en tant que</span> <strong></strong></p>
+    <button type="button" id="btn-settings" class="btn"><svg class="ico ico--lead" aria-hidden="true"><use href="#i-settings"></use></svg> Réglages</button>`;
   fetchJson("/api/me")
     .then((me) => (bar.querySelector("strong").textContent = me?.name || ""))
     .catch(() => {});
+  bar.querySelector("button").addEventListener("click", () => openPage("settings"));
+  return bar;
+}
+
+export function logoutButton() {
+  const button = Object.assign(document.createElement("button"), { type: "button", id: "btn-logout", className: "btn", textContent: "Se déconnecter" });
   // Confirmation : un toucher par erreur obligerait à retaper le mot de passe.
-  bar.querySelector("button").addEventListener("click", () => {
+  button.addEventListener("click", () => {
     if (confirm("Se déconnecter de cet appareil ?")) logout().catch((err) => notify(err.message, true));
   });
-  return bar;
+  return button;
 }

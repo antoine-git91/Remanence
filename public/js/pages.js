@@ -1,4 +1,5 @@
-// Profil et rappels sont des pages : sans onglets, avec retour (bouton ou touche « retour » du téléphone).
+// Profil, réglages et rappels sont des pages : sans onglets, avec retour (bouton ou touche « retour » du téléphone).
+// Les réglages s'ouvrent par-dessus le profil : le retour y ramène.
 import { state } from "./state.js";
 
 let onChange = () => {};
@@ -12,7 +13,10 @@ function show(page) {
 
 export function openPage(page) {
   if (state.page === page) return closePage();
-  if (state.page) history.replaceState({ page }, "");
+  const from = history.state?.from;
+  if (page === "settings") history.pushState({ page, from: state.page }, "");
+  else if (page === "profile" && from === "profile") return history.back();
+  else if (state.page) history.replaceState({ page, from }, "");
   else history.pushState({ page }, "");
   show(page);
 }

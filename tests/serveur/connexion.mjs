@@ -43,7 +43,7 @@ for (const path of pages) {
 }
 assert.equal((await req("/?coach=abc&next=https://pirate.test")).headers.get("Location"), "/login?coach=abc", "redirection libre");
 // Seuls ces fichiers sont publics.
-for (const path of ["/login", "/js/login.js", "/logo-complet.png", "/icon-192.png", "/icon-512.png", "/manifest.webmanifest"]) {
+for (const path of ["/login", "/js/login.js", "/js/theme.js", "/logo-complet.png", "/logo-complet-clair.png", "/icon-192.png", "/icon-512.png", "/manifest.webmanifest"]) {
   assert.equal((await req(path)).status, 200, path);
 }
 const page = await req("/login");

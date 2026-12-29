@@ -8,7 +8,7 @@ const SESSION_SECONDS = 30 * 86400;
 const MAX_FAILURES = 8; // par adresse, sur la fenêtre ci-dessous
 const WINDOW_SECONDS = 15 * 60;
 // Seuls fichiers servis sans session : de quoi afficher la page de connexion et l'icône de l'app.
-const PUBLIC = new Set(["/login", "/js/login.js", "/logo-complet.png", "/icon-192.png", "/icon-512.png", "/manifest.webmanifest"]);
+const PUBLIC = new Set(["/login", "/js/login.js", "/js/theme.js", "/logo-complet.png", "/logo-complet-clair.png", "/icon-192.png", "/icon-512.png", "/manifest.webmanifest"]);
 
 const now = () => Math.floor(Date.now() / 1000);
 

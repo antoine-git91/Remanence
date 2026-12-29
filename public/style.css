@@ -821,3 +821,24 @@ dialog.modal a:not(.btn) { color: var(--accent); }
 #btn-recap { margin-top: 2rem; }
 .when { display: flex; flex-direction: column; gap: 0.6rem; }
 .finished-when select { flex: 1; min-width: 0; }
+
+/* Thème clair : mêmes variables, teintes assez foncées pour se lire sur fond blanc */
+:root[data-theme="clair"] { color-scheme: light; --bg: #f7f7f9; --surface: #ffffff; --surface-2: #eef0f4; --border: #d5d9e2; --text: #1a1d24; --muted: #565e6f; --accent: #3d55c9; --danger: #b3261e; }
+:root[data-theme="clair"] body[data-universe="film"] { --bg: #fbf7f3; --surface: #ffffff; --surface-2: #f4ebe2; --border: #e2d3c4; --accent: #9a5200; }
+:root[data-theme="clair"] body[data-universe="livre"] { --bg: #f5f8fc; --surface: #ffffff; --surface-2: #e8eef7; --border: #d0dbea; --accent: #1f5c9e; }
+:root[data-theme="clair"] [data-tone="film"] { --accent: #9a5200; }
+:root[data-theme="clair"] [data-tone="livre"] { --accent: #1f5c9e; }
+:root[data-theme="clair"] dialog.modal, :root[data-theme="clair"] .toasts, :root[data-theme="clair"] .recap { --bg: #f5f6f9; --surface: #ffffff; --surface-2: #eceef3; --border: #d3d7e0; --muted: #565e6f; --accent: #2f3a56; }
+:root[data-theme="clair"] dialog.modal { background: var(--surface); box-shadow: 0 1.5rem 4rem rgba(20, 24, 40, 0.25); }
+:root[data-theme="clair"] :is(.btn--primary, .msg--user, .fab) { color: #ffffff; }
+:root[data-theme="clair"] .tabs__btn[data-universe="film"] .ico { color: #9a5200; }
+:root[data-theme="clair"] .tabs__btn[data-universe="livre"] .ico { color: #1f5c9e; }
+:root[data-theme="clair"] .header .btn--icon { --accent: #2f3a56; color: var(--text); }
+:root[data-theme="clair"] .header .btn--icon .ico, :root[data-theme="clair"] .header #btn-notifications .ico { color: var(--text); }
+:root[data-theme="clair"] .header .btn--icon:active, :root[data-theme="clair"] .header .btn--icon[aria-pressed="true"] { background: #e6e9f0; }
+:root[data-theme="clair"] .header #btn-profile, :root[data-theme="clair"] .header #btn-notifications { border-color: #c9ced9; }
+:root[data-theme="clair"] .header #btn-profile[aria-pressed="true"] { border-color: #2f3a56; }
+:root[data-theme="clair"] .logo img { filter: saturate(1.7) brightness(0.68); }
+:root[data-theme="clair"] .tech-sheet__progress { box-shadow: 0 -0.3rem 0.8rem rgba(20, 24, 40, 0.1); }
+:root[data-theme="clair"] .cheer { background: #ffffff; border-color: #2f3a56; box-shadow: 0 1rem 2.5rem rgba(20, 24, 40, 0.25); }
+:root[data-theme="clair"] .cheer__art { stroke: #2f3a56; }

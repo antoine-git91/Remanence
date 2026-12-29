@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#0f1115" />
   <title>Connexion · Rémanence</title>
+  <script src="/js/theme.js"></script>
   <link rel="icon" href="/icon-192.png" type="image/png" />
   <link rel="apple-touch-icon" href="/icon-192.png" />
   <link rel="manifest" href="/manifest.webmanifest" />
@@ -20,11 +21,18 @@
     button { width: 100%; min-height: 3rem; border: 0; border-radius: 10px; background: #cdd4e6; color: #12141a; font: inherit; font-weight: 700; cursor: pointer; }
     button:disabled { opacity: 0.5; }
     p { min-height: 1.4rem; color: #ff8f8f; text-align: center; font-size: 0.9rem; }
+    h1 .light, [data-theme="clair"] h1 .dark { display: none; }
+    [data-theme="clair"] h1 .light { display: inline; }
+    [data-theme="clair"] body { background: #f7f7f9; color: #1a1d24; color-scheme: light; }
+    [data-theme="clair"] input[type="text"], [data-theme="clair"] input[type="password"] { background: #fff; border-color: #c9ced9; }
+    [data-theme="clair"] .show input { accent-color: #2f3a56; }
+    [data-theme="clair"] button { background: #2f3a56; color: #fff; }
+    [data-theme="clair"] p { color: #b3261e; }
   </style>
 </head>
 <body>
   <main>
-    <h1><img src="/logo-complet.png" alt="Rémanence : cinéma, littérature, impressions" width="200" /></h1>
+    <h1><img class="dark" src="/logo-complet.png" alt="Rémanence : cinéma, littérature, impressions" width="200" /><img class="light" src="/logo-complet-clair.png" alt="Rémanence : cinéma, littérature, impressions" width="200" /></h1>
     <!-- method="post" : même si le script ne se chargeait pas, le mot de passe n'irait jamais dans l'adresse. -->
     <form id="form-login" method="post">
       <label for="login-name">Identifiant</label>

@@ -45,13 +45,13 @@ async function fill(box) {
   const stale = exists && ready && finished(state.allWorks).length - stored.done >= PERSONA_EVERY;
   // Sous la ligne calculée sans IA : seulement de quoi agir, le reste est à déplier.
   const feature = `<div class="persona__feature">
+    <button type="button" class="btn btn--ai" data-write${ready ? "" : " disabled"}>Connaître mon profil personnalisé</button>
     ${
       ready
         ? ""
         : `<progress max="${PERSONA_MIN}" value="${count}"></progress>
            <p class="muted">${count} sur ${PERSONA_MIN} œuvres commentées.</p>`
     }
-    <button type="button" class="btn btn--ai" data-write${ready ? "" : " disabled"}>Connaître mon profil personnalisé</button>
     ${ready ? `<p class="muted">Tes impressions sans cadenas sont alors envoyées à l'IA de Google.</p>` : ""}
     <details class="persona__why"><summary>En savoir plus</summary>
       <p>L'IA dessine ton portrait de lecteur et de spectateur à partir de tes impressions : un titre et quelques phrases sur tes goûts.</p>

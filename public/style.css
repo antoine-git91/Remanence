@@ -792,7 +792,7 @@ dialog.modal a:not(.btn) { color: var(--accent); }
 .persona__why li span { display: block; font-size: 0.85rem; }
 .persona .type { margin-bottom: 0.6rem; }
 .persona__line { margin: 0; color: var(--muted); }
-.persona__feature { margin-top: 0.8rem; }
+.persona__feature { margin-top: 0.9rem; padding-top: 0.9rem; border-top: 1px solid var(--border); }
 .persona__feature p { margin: 0.3rem 0 0.5rem; line-height: 1.45; }
 .persona__feature [data-write]:disabled { opacity: 0.45; cursor: default; }
 #btn-logout { width: 100%; justify-content: center; }

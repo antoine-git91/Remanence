@@ -9,6 +9,16 @@ async function finishDate(env, work) {
   return new Intl.DateTimeFormat("fr-CA", { timeZone: "Europe/Paris" }).format(new Date());
 }
 
+// Les fois précédentes (revoir, relire) ne se perdent pas quand l'appli enregistre sans les citer.
+async function keptHistory(env, work) {
+  let history = work.history;
+  if (!Array.isArray(history)) {
+    const prior = work.id ? await env.DB.prepare("SELECT data_json FROM works WHERE id = ?").bind(work.id).first() : null;
+    history = JSON.parse(prior?.data_json || "{}").history;
+  }
+  return Array.isArray(history) && history.length ? history.slice(-20) : undefined;
+}
+
 // Ajoute synopsis et image manquants, sans rien écraser et sans toucher à updated_at
 // (sinon une simple consultation retarderait les relances du coach).
 export async function completeWork(request, env, url, user) {
@@ -45,6 +55,7 @@ export async function works(request, env, url, user) {
       await env.DB.prepare("INSERT OR REPLACE INTO owners (work_id, user_id) VALUES (?, ?)").bind(id, user.id).run();
     }
     const finishedAt = await finishDate(env, work);
+    const history = await keptHistory(env, work);
     await env.DB.prepare(
       `INSERT INTO works (id, universe, title, status, tmdb_id, tmdb_url, poster_url, progress, total, data_json, updated_at)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
@@ -64,7 +75,7 @@ export async function works(request, env, url, user) {
         work.posterUrl || null,
         Number(work.progress) || 0,
         Number(work.total) || 0,
-        JSON.stringify({ ...work, id, posterUrl: undefined, finishedAt })
+        JSON.stringify({ ...work, id, posterUrl: undefined, finishedAt, history })
       )
       .run();
     return Response.json({ ok: true, id });

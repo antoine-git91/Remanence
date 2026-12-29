@@ -5,6 +5,8 @@ const CHOICES = {
   recap: ["6", "3", "12", "jamais"],
   ai_notice: ["non", "oui"],
   tour: ["non", "oui"],
+  // Propositions à revoir ou à relire.
+  revisit: ["oui", "non"],
   // Signal « portrait prêt » : pas encore montré, montré, ou coupé par la désactivation.
   portrait_signal: ["non", "oui", "off"],
 };

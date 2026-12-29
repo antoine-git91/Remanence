@@ -100,7 +100,7 @@ function renderWorks() {
       ${work.poster_url ? `<img class="card__poster" src="${escapeHtml(work.poster_url)}" alt="${escapeHtml(work.title)}" loading="lazy" />` : `<div class="card__poster"></div>`}
       <div class="card__body">
         <h3 class="card__title">${escapeHtml(work.title)}</h3>
-        <p class="card__meta">${year ? `${escapeHtml(year)} · ` : ""}${escapeHtml(statusLabel(work.status))}${progressText}</p>
+        <p class="card__meta">${year ? `${escapeHtml(year)} · ` : ""}${escapeHtml(work.status === "a_voir" && parseMeta(work).history.length ? (work.universe === "film" ? "À revoir" : "À relire") : statusLabel(work.status))}${progressText}</p>
         ${creatorLine ? `<p class="card__meta">${escapeHtml(creatorLine)}</p>` : ""}
         ${genre ? `<p class="card__meta">${escapeHtml(genre)}</p>` : ""}
         ${info ? `<button type="button" class="linkish card__series">${icon("books")} ${escapeHtml(info.name)}${series.number ? ` · ${series.number}/${info.total}` : ""}</button>` : ""}

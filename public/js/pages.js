@@ -1,5 +1,5 @@
 // Profil, réglages et rappels sont des pages : sans onglets, avec retour (bouton ou touche « retour » du téléphone).
-// Les réglages s'ouvrent par-dessus le profil : le retour y ramène.
+// Les réglages s'ouvrent par-dessus le profil : la touche « retour » du téléphone y ramène.
 import { state } from "./state.js";
 
 let onChange = () => {};
@@ -14,23 +14,21 @@ function show(page) {
 export function openPage(page) {
   if (state.page === page) return closePage();
   const from = history.state?.from;
-  if (page === "settings") history.pushState({ page, from: state.page }, "");
+  // La profondeur dit de combien remonter pour retrouver la liste, même après un rechargement.
+  const depth = history.state?.depth || 0;
+  if (page === "settings") history.pushState({ page, from: state.page, depth: depth + 1 }, "");
   else if (page === "profile" && from === "profile") return history.back();
-  else if (state.page) history.replaceState({ page, from }, "");
-  else history.pushState({ page }, "");
+  else if (state.page) history.replaceState({ page, from, depth }, "");
+  else history.pushState({ page, depth: depth + 1 }, "");
   show(page);
 }
 
+// Le bouton de l'appli ramène d'un coup à la liste ; la touche « retour » du téléphone reste pas à pas.
 export function closePage() {
   if (!state.page) return;
-  if (history.state?.page) history.back();
+  const depth = history.state?.depth;
+  if (depth) history.go(-depth);
   else show("");
-}
-
-// Depuis la barre du bas : revenir à la liste, même à deux pages de profondeur.
-export function goHome() {
-  if (state.page === "settings" && history.state?.from === "profile") history.go(-2);
-  else closePage();
 }
 
 window.addEventListener("popstate", () => show(history.state?.page || ""));

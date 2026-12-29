@@ -96,7 +96,7 @@ En bas, toujours visible : le statut en un toucher, puis la page (livre en cours
 Le texte de l'œuvre est titré « Résumé » (livre) ou « Synopsis » (film). Pour une œuvre venue d'une proposition, « Pourquoi cette proposition » suit dans un encadré à part. Toucher la couverture ou l'affiche l'affiche en grand. Les boutons qui font appel à l'IA pour proposer (« Me proposer ») ont un contour multicolore.
 
 ## Se le procurer
-Sur une œuvre à découvrir, une proposition, une œuvre d'un auteur ou un volet manquant : liens de recherche (librairies indépendantes et Amazon, Momox Shop et Rakuten), sans prix ni affiliation. Pour un film, les offres de streaming, location et achat en France (TMDb, données JustWatch).
+Sur une œuvre à découvrir, une proposition, une œuvre d'un auteur ou un volet manquant : liens de recherche (librairies indépendantes, Fnac et Amazon ; occasion chez Momox Shop), sans prix ni affiliation. Pour un film, les offres de streaming, location et achat en France (TMDb, données JustWatch).
 
 ## Connexion
 Une page de connexion demande l'identifiant et le mot de passe ; la session dure 30 jours sur l'appareil. « Se déconnecter » (en bas de la page Réglages, ouverte depuis Mon profil, avec confirmation) ferme la session et coupe les notifications de cet appareil. Après 8 essais ratés, l'adresse doit attendre 15 minutes.
@@ -114,6 +114,7 @@ Le cadeau est une seule œuvre, un pas à côté des habitudes, liée à une imp
 - Recherche de livres et import par photo : une ligne par livre (même titre et même auteur), ses éditions côte à côte. Au moindre doute (titre ou auteur différent), deux lignes. Les films ne sont pas regroupés.
 - Photo : choix automatique seulement si le titre et l'auteur concordent. Choisir un autre livre reprend son titre et son auteur. Un refus d'un catalogue est affiché.
 - Œuvre déjà dans la liste (même titre et auteur, même année pour un film) : « Mettre à jour l'édition », « Ajouter cette édition » ou annuler. Impressions, note, dates et statut restent uniques.
+- Fusion : appui long, cocher au moins deux fiches, « Même livre » (ou film), choisir celle à garder. Impressions, échanges, dates et éditions sont réunis ; irréversible.
 - Plusieurs éditions : pastille sur la carte ; dans la fiche, toucher une couverture pour l'afficher, ou la retirer.
 
 ## Revoir et relire

@@ -2,7 +2,7 @@
 import { icon } from "./icons.js";
 import { readJsonSafe } from "./api.js";
 import { gridEl, remindersPanel, statsEl } from "./dom.js";
-import { goHome, onPageChange } from "./pages.js";
+import { closePage, onPageChange } from "./pages.js";
 import { openDetail } from "./features/detail.js";
 import { filterWorks, onFiltersChange, renderFilters } from "./features/filters.js";
 import { renderHome } from "./features/home.js";
@@ -51,7 +51,6 @@ function render() {
   title.textContent = state.universe === "film" ? "Films" : "Livres";
   title.classList.toggle("hidden", inPage);
   document.getElementById("btn-page-back").classList.toggle("hidden", !inPage);
-  document.getElementById("page-back-label").textContent = history.state?.from === "profile" ? "Retour au profil" : "Retour à la liste";
   remindersPanel.classList.toggle("hidden", state.page !== "notifications");
   gridEl.classList.toggle("hidden", statsMode || inPage);
   statsEl.classList.toggle("hidden", !statsMode || state.page === "notifications");
@@ -173,7 +172,7 @@ function syncTabs() {
 document.querySelectorAll(".tabs__btn").forEach((btn) => {
   btn.addEventListener("click", () => {
     state.universe = btn.dataset.universe;
-    if (state.page) goHome();
+    if (state.page) closePage();
     else render();
   });
 });

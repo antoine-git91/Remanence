@@ -35,6 +35,25 @@ export async function completeWork(request, env, url, user) {
   return Response.json({ ok: true });
 }
 
+// Fusion de fiches : les impressions et les échanges rejoignent l'œuvre gardée, les autres fiches disparaissent.
+export async function mergeWorks(request, env, url, user) {
+  if (request.method !== "POST") return undefined;
+  const { keep, others } = await request.json();
+  if (!keep || !Array.isArray(others) || !others.length || others.length > 10 || others.includes(keep)) {
+    return Response.json({ error: "Fusion refusée" }, { status: 400 });
+  }
+  for (const id of [keep, ...others]) {
+    if (!(await ownsWork(env, user, id))) return Response.json({ error: "Œuvre introuvable" }, { status: 404 });
+  }
+  for (const id of others) {
+    await env.DB.prepare("UPDATE reflections SET work_id = ? WHERE work_id = ?").bind(keep, id).run();
+    await env.DB.prepare("UPDATE coach_messages SET work_id = ? WHERE work_id = ?").bind(keep, id).run();
+    await env.DB.prepare("DELETE FROM works WHERE id = ?").bind(id).run();
+    await env.DB.prepare("DELETE FROM owners WHERE work_id = ?").bind(id).run();
+  }
+  return Response.json({ ok: true });
+}
+
 // Œuvres. Renvoie undefined si la méthode n'est pas prise en charge.
 export async function works(request, env, url, user) {
   if (request.method === "GET") {

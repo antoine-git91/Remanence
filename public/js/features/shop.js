@@ -13,7 +13,7 @@ export const STORES = {
   amazon: (text) => `https://www.amazon.fr/s?k=${q(text)}`,
   libraires: (text) => `https://www.leslibraires.fr/recherche/?q=${q(text)}`,
   momox: (text) => `https://www.momox-shop.fr/produits-C0/?fcIsSearch=1&searchparam=${q(text)}`,
-  rakuten: (text) => `https://fr.shopping.rakuten.com/s/${q(text).replace(/%20/g, "+")}`,
+  fnac: (text) => `https://www.fnac.com/SearchResult/ResultList.aspx?Search=${q(text)}`,
 };
 
 const words = (...parts) => parts.filter(Boolean).join(" ").trim();
@@ -26,13 +26,13 @@ function links(item) {
     const precise = item.isbn || words(name, item.author, item.publisher);
     const broad = item.isbn || words(name, item.author);
     return {
-      "Neuf": [["Librairies indépendantes", STORES.libraires(broad)], ["Amazon", STORES.amazon(precise)]],
-      "Occasion": [["Momox Shop", STORES.momox(broad)], ["Rakuten", STORES.rakuten(broad)]],
+      "Neuf": [["Librairies indépendantes", STORES.libraires(broad)], ["Fnac", STORES.fnac(broad)], ["Amazon", STORES.amazon(precise)]],
+      "Occasion": [["Momox Shop", STORES.momox(broad)]],
     };
   }
   return {
-    "Neuf (DVD, Blu-ray)": [["Amazon", STORES.amazon(words(name, item.format || "DVD Blu-ray"))]],
-    "Occasion": [["Momox Shop", STORES.momox(name)], ["Rakuten", STORES.rakuten(words(name, item.format || "DVD"))]],
+    "Neuf (DVD, Blu-ray)": [["Fnac", STORES.fnac(words(name, item.format || "DVD"))], ["Amazon", STORES.amazon(words(name, item.format || "DVD Blu-ray"))]],
+    "Occasion": [["Momox Shop", STORES.momox(name)]],
   };
 }
 

@@ -9,3 +9,9 @@ assert.equal(parseAnswer('{"reply":"","ideas":[]}'), null);
 const answer = parseAnswer('```json\n{"reply":"Voici *deux* idées.","discuss":" Heat ","ideas":[{"universe":"Film","title":"Heat"},{"universe":"jeu","title":"X"},{"title":"Sans type"}]}\n```');
 assert.deepEqual([answer.reply, answer.discuss, answer.ideas.length, answer.ideas[0].universe], ["Voici deux idées.", "Heat", 1, "film"]);
 console.log("bouton IA : vérifié");
+
+// Le coach a la même consigne en cas de détresse.
+const { buildCoachInstruction } = await import("./js/features/coach-prompt.js");
+const coach = buildCoachInstruction({ work: { title: "Dune", universe: "livre", status: "en_cours", progress: 10, data_json: "{}" }, messages: [], goal: "libre", tone: "complice" });
+for (const part of ["DÉTRESSE", "3114", "112"]) assert.ok(coach.includes(part), part);
+console.log("détresse (coach) : vérifiée");

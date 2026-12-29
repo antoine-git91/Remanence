@@ -1,0 +1,33 @@
+# Filtres par onglet : À découvrir, En cours à partir de six œuvres, sans note hors Terminés.
+import json,mimetypes
+from playwright.sync_api import sync_playwright
+root=RACINE
+def w(i,status,genre,universe='livre'):
+    return dict(id=str(i),universe=universe,title=f'Titre {i}',status=status,progress=1,total=200,data_json=json.dumps({'genre':genre}),updated_at='2026-12-28 10:00:00')
+works=[w(i,'a_voir','Policier' if i<3 else 'Roman') for i in range(8)]+[w(20+i,'en_cours','Roman') for i in range(5)]+[w(40,'termine','Essai')]
+def handle(route):
+    p=route.request.url.split('https://x.test')[1].split('?')[0]
+    j=lambda d:route.fulfill(body=json.dumps(d),content_type='application/json')
+    if p=='/api/works': return j(works)
+    if p=='/api/me': return j({'name':'marie','owner':False})
+    if p=='/api/settings': return j({'ai_notice':'oui','tour':'oui','recap':'jamais','cheer':'sobre','coach':'complice'})
+    if p.startswith('/api/'): return j([])
+    f='/index.html' if p=='/' else p
+    route.fulfill(path=root+f,content_type=mimetypes.guess_type(f)[0])
+with sync_playwright() as pw:
+    b=pw.chromium.launch(); pg=b.new_page(viewport={'width':390,'height':800}); pg.route('https://x.test/**',handle); pg.goto('https://x.test/')
+    pg.wait_for_timeout(1300); pg.click('[data-universe=livre]')
+    assert not pg.is_visible('#filter-bar'), 'cinq en cours : pas de filtre'
+    pg.click('[data-view=a_voir]'); pg.click('#btn-filter')
+    assert not pg.is_visible('#filter-rating') and pg.locator('#filter-genre option').all_inner_texts()==['Tous les genres','Policier','Roman']
+    pg.select_option('#filter-genre','Policier'); pg.click('#filter-panel button[type=submit]'); assert pg.locator('.card:visible').count()==3
+    pg.screenshot(path=SORTIE+'filtre_a_decouvrir.png')
+    pg.click('[data-view=termine]'); assert pg.locator('.card:visible').count()==1 and pg.locator('.tag').count()==0, 'le filtre reste dans son onglet'
+    pg.click('#btn-filter'); assert pg.is_visible('#filter-rating')
+    pg.click('[data-view=a_voir]'); assert pg.locator('.card:visible').count()==3
+    pg.click('.tag'); assert pg.locator('.card:visible').count()==8
+    works.append(w(25,'en_cours','Roman')); pg.reload(); pg.wait_for_timeout(700); pg.click('[data-universe=livre]')
+    assert pg.is_visible('#btn-filter')
+    pg.click('#btn-filter'); pg.fill('#filter-text','zzz'); pg.click('#filter-panel button[type=submit]')
+    assert 'Aucune œuvre ne correspond' in pg.inner_text('#works-grid')
+    print('filtres par onglet : vérifiés'); b.close()

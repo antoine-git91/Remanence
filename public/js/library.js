@@ -73,10 +73,10 @@ onFiltersChange(render);
 
 function renderWorks() {
   gridEl.innerHTML = "";
-  if (!state.works.length && state.view === "en_cours") return renderHome();
+  const some = state.allWorks.some((w) => w.universe === state.universe && w.status === state.view);
+  if (!some && state.view === "en_cours") return renderHome();
   if (!state.works.length) {
-    const filtered = state.allWorks.some((w) => w.universe === state.universe && w.status === state.view);
-    gridEl.innerHTML = filtered
+    gridEl.innerHTML = some
       ? `<p class="muted">Aucune œuvre ne correspond à ces filtres.</p>`
       : `<p class="muted">Aucune œuvre dans « ${state.universe === "film" ? "Films" : "Livres"} · ${statusLabel(state.view)} ».</p>`;
     return;

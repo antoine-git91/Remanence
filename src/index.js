@@ -12,6 +12,7 @@ import { gemini } from "./routes/gemini.js";
 import { persona } from "./routes/persona.js";
 import { push } from "./routes/push.js";
 import { recap } from "./routes/recap.js";
+import { revisit } from "./routes/revisit.js";
 import { reflections } from "./routes/reflections.js";
 import { settings } from "./routes/settings.js";
 import { tmdb } from "./routes/tmdb.js";
@@ -26,6 +27,7 @@ const DATA_ROUTES = {
   "/api/settings": settings,
   "/api/recap": recap,
   "/api/persona": persona,
+  "/api/revisit": revisit,
 };
 
 export default {

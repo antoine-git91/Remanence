@@ -25,11 +25,12 @@ export function parseMeta(work) {
       rating: Number(parsed.rating) || 0,
       series: parsed.series || {},
       finishedAt: parsed.finishedAt,
+      history: Array.isArray(parsed.history) ? parsed.history : [],
       why: parsed.why,
       whyFrom: parsed.whyFrom,
     };
   } catch {
-    return { creators: {}, year: "", format: "", synopsis: "", genre: "", publisher: "", isbn: "", rating: 0, series: {} };
+    return { creators: {}, year: "", format: "", synopsis: "", genre: "", publisher: "", isbn: "", rating: 0, series: {}, history: [] };
   }
 }
 
@@ -112,3 +113,11 @@ export function finishedText(value) {
   if (text.length < 7) return text;
   return new Date(`${text.slice(0, 7)}-15T12:00:00Z`).toLocaleDateString("fr-FR", { month: "long", year: "numeric" });
 }
+
+// Une œuvre revue ou relue garde ses fois précédentes : { finishedAt, rating }.
+export function finishes(work) {
+  const meta = parseMeta(work);
+  return work.status === "termine" ? [...meta.history, { finishedAt: meta.finishedAt, rating: meta.rating }] : meta.history;
+}
+export const seen = (work) => work.status === "termine" || parseMeta(work).history.length > 0;
+export const lastRating = (work) => parseMeta(work).rating || parseMeta(work).history.at(-1)?.rating || 0;

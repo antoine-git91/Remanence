@@ -1,6 +1,6 @@
 // Profil de lecteur ou de spectateur, tiré des œuvres terminées par des règles simples (sans IA).
 // Chaque qualificatif du titre est justifié par une pastille chiffrée.
-import { parseMeta } from "../utils.js";
+import { parseMeta, seen } from "../utils.js";
 
 export const PROFILE_MIN = 5;
 
@@ -13,7 +13,7 @@ export function genresOf(list) {
 }
 
 export function readerProfile(works, universe) {
-  const done = works.filter((w) => w.universe === universe && w.status === "termine");
+  const done = works.filter((w) => w.universe === universe && seen(w));
   if (done.length < PROFILE_MIN) return { count: done.length, title: "", chips: [] };
 
   const film = universe === "film";

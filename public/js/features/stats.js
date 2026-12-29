@@ -11,7 +11,7 @@ import { openDetail } from "./detail.js";
 import { openPage } from "../pages.js";
 import { statsEl } from "../dom.js";
 import { state } from "../state.js";
-import { escapeHtml, parseMeta } from "../utils.js";
+import { escapeHtml, parseMeta, finishes, lastRating, seen } from "../utils.js";
 
 // --- Stats & profil ---
 function summarize(universe) {
@@ -19,9 +19,11 @@ function summarize(universe) {
   const count = (status) => list.filter((w) => w.status === status).length;
   const volume = list.reduce((sum, w) => {
     const progress = Number(w.progress) || 0;
-    return sum + (w.status === "termine" ? Math.max(progress, Number(w.total) || 0) : progress);
+    // Chaque fois précédente compte pour l'œuvre entière.
+    const past = parseMeta(w).history.length * (Number(w.total) || 0);
+    return sum + past + (w.status === "termine" ? Math.max(progress, Number(w.total) || 0) : progress);
   }, 0);
-  return { total: list.length, enCours: count("en_cours"), aVoir: count("a_voir"), termine: count("termine"), volume };
+  return { total: list.length, enCours: count("en_cours"), aVoir: count("a_voir"), termine: list.filter(seen).length, volume };
 }
 
 const statCards = (items) =>
@@ -32,7 +34,7 @@ let shownUniverse = "";
 const unfolded = new Set();
 
 function averageRating(list) {
-  const ratings = list.filter((w) => w.status !== "a_voir").map((w) => parseMeta(w).rating).filter((r) => r > 0);
+  const ratings = list.filter((w) => w.status !== "a_voir" || seen(w)).map(lastRating).filter((r) => r > 0);
   return ratings.length ? `${(ratings.reduce((x, y) => x + y, 0) / ratings.length).toFixed(1).replace(".", ",")} / 5` : "—";
 }
 
@@ -59,7 +61,7 @@ function fold(key, label, hint, content) {
 
 const fragment = (html) => Object.assign(document.createElement("div"), { innerHTML: html });
 
-const doneOf = (universe) => state.allWorks.filter((w) => w.universe === universe && w.status === "termine");
+const doneOf = (universe) => state.allWorks.filter((w) => w.universe === universe && seen(w));
 const ENOUGH = 5;
 
 const note = (text) => Object.assign(document.createElement("p"), { className: "muted", textContent: text });
@@ -80,7 +82,7 @@ function workEntry(work) {
 // Portrait : ce qu'on aime, par genre puis par auteur ou réalisateur.
 function genreRow(universe, [genre, count], max, list) {
   const works = list.filter((w) => parseMeta(w).genre.split(",").map((g) => g.trim()).includes(genre));
-  const ratings = works.map((w) => parseMeta(w).rating).filter((r) => r > 0);
+  const ratings = works.map(lastRating).filter((r) => r > 0);
   const average = ratings.length ? ` · ★ ${(ratings.reduce((a, b) => a + b, 0) / ratings.length).toFixed(1).replace(".", ",")}` : "";
   const row = fold(`genre-${universe}-${genre}`, genre, `${count}${average}`, fragment(""));
   row.classList.add("genre");
@@ -122,7 +124,7 @@ function timeline(universe, list) {
   const months = Array.from({ length: 12 }, (_, i) => {
     const date = new Date(now.getFullYear(), now.getMonth() - 11 + i, 15);
     const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
-    return { key, date, works: list.filter((w) => String(parseMeta(w).finishedAt || "").startsWith(key)) };
+    return { key, date, works: list.filter((w) => finishes(w).some((f) => String(f.finishedAt || "").startsWith(key))) };
   });
   const max = Math.max(1, ...months.map((m) => m.works.length));
   const chart = Object.assign(document.createElement("div"), { className: "months" });
@@ -137,7 +139,7 @@ function timeline(universe, list) {
     column.addEventListener("click", () => detail.replaceChildren(note(name), ...month.works.map(workEntry)));
     chart.append(column);
   }
-  const undated = list.filter((w) => String(parseMeta(w).finishedAt || "").length < 7);
+  const undated = list.filter((w) => finishes(w).every((f) => String(f.finishedAt || "").length < 7));
   const extra = undated.length ? [fold(`sans-date-${universe}`, "Sans mois de fin", String(undated.length), fragment(""))] : [];
   extra[0]?.lastChild.append(...undated.map(workEntry));
   return block("Au fil du temps", chart, detail, ...extra);
@@ -147,7 +149,7 @@ function renderActivity(container, universe) {
   const film = universe === "film";
   const list = doneOf(universe);
   const s = summarize(universe);
-  const started = s.enCours + s.termine;
+  const started = state.allWorks.filter((w) => w.universe === universe && (w.status === "en_cours" || seen(w))).length;
   const all = state.allWorks.filter((w) => w.universe === universe);
   container.innerHTML = statCards([
     ["terminés", s.termine],

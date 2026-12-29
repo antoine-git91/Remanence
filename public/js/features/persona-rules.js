@@ -1,6 +1,6 @@
 // Profil personnalisé : à partir de quand, et ce qui est envoyé à l'IA. Sans DOM, testé côté serveur.
 import { shareable } from "../ai-notes.js";
-import { normalize, parseMeta } from "../utils.js";
+import { normalize, parseMeta, lastRating, seen } from "../utils.js";
 
 export const PERSONA_MIN = 10; // œuvres terminées et commentées
 export const PERSONA_EVERY = 5; // nouvelles œuvres terminées avant de proposer une mise à jour
@@ -12,7 +12,7 @@ const isSynthesis = (note) => note.content.startsWith("Synthèse d'un échange")
 // Seules comptent les impressions écrites par la personne, développées et non verrouillées.
 const counts = (note) => !isSynthesis(note) && note.content.trim().length >= PERSONA_LENGTH;
 
-export const finished = (works) => works.filter((w) => w.status === "termine");
+export const finished = (works) => works.filter(seen);
 
 export function commented(works, notes) {
   const ids = new Set(shareable(notes).filter(counts).map((n) => n.work_id));
@@ -44,9 +44,9 @@ function tally(values) {
 }
 
 export function material(works, notes) {
-  const known = works.filter((w) => w.status !== "a_voir");
+  const known = works.filter((w) => w.status !== "a_voir" || seen(w));
   const meta = new Map(known.map((w) => [w.id, parseMeta(w)]));
-  const rating = (w) => meta.get(w.id).rating || 0;
+  const rating = (w) => lastRating(w);
   const recent = [...known].sort((a, b) => String(b.updated_at).localeCompare(String(a.updated_at)));
   const rated = recent.filter((w) => rating(w) > 0).sort((a, b) => rating(b) - rating(a));
   const byGenre = new Map(recent.map((w) => [meta.get(w.id).genre.split(",")[0].trim(), w]));

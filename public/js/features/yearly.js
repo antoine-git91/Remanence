@@ -2,7 +2,7 @@
 import { fetchJson } from "../api.js";
 import { openDetail } from "./detail.js";
 import { state } from "../state.js";
-import { escapeHtml, formatDate, parseMeta, stars } from "../utils.js";
+import { escapeHtml, formatDate, parseMeta, stars, finishes, seen } from "../utils.js";
 
 const modal = document.getElementById("modal-year");
 const body = document.getElementById("year-body");
@@ -10,7 +10,7 @@ let wanted = "";
 // Les années se lisent par univers : celui choisi dans le Bilan.
 let shown = "livre";
 
-const finishedYear = (work) => String(parseMeta(work).finishedAt || "").slice(0, 4);
+const yearsOf = (work) => [...new Set(finishes(work).map((f) => String(f.finishedAt || "").slice(0, 4)))];
 const summary = (list) => `${list.length} ${shown === "film" ? "film" : "livre"}${list.length > 1 ? "s" : ""}`;
 
 function workButton(work) {
@@ -68,7 +68,7 @@ async function openYear(year, list) {
   body.append(facts(list));
   const best = sorted.filter((w) => parseMeta(w).rating >= 4).slice(0, 5);
   if (best.length) body.append(block("Tes coups de cœur", best.map(workButton)));
-  const months = [...list].sort((a, b) => parseMeta(a).finishedAt.localeCompare(parseMeta(b).finishedAt));
+  const months = [...list].sort((a, b) => String(parseMeta(a).finishedAt || "").localeCompare(String(parseMeta(b).finishedAt || "")));
   body.append(block("Dans l'ordre de l'année", months.map(workButton)));
   modal.showModal();
 
@@ -90,8 +90,8 @@ async function openYear(year, list) {
   );
 }
 
-const done = () => state.allWorks.filter((w) => w.status === "termine" && w.universe === shown);
-const finishedIn = (year) => done().filter((w) => finishedYear(w) === year);
+const done = () => state.allWorks.filter((w) => seen(w) && w.universe === shown);
+const finishedIn = (year) => done().filter((w) => yearsOf(w).includes(year));
 
 // Après une modification faite depuis un bilan, on le rouvre (s'il reste des œuvres dedans).
 export function resumeYear() {
@@ -111,9 +111,10 @@ export function renderYears(container, universe) {
   shown = universe;
   const byYear = new Map();
   for (const work of done()) {
-    const year = finishedYear(work);
-    if (!byYear.has(year)) byYear.set(year, []);
-    byYear.get(year).push(work);
+    for (const year of yearsOf(work)) {
+      if (!byYear.has(year)) byYear.set(year, []);
+      byYear.get(year).push(work);
+    }
   }
   const section = document.createElement("section");
   if (!byYear.size) section.innerHTML = `<p class="muted">Termine un ${shown === "film" ? "film" : "livre"} pour commencer ton premier bilan.</p>`;

@@ -894,3 +894,19 @@ html[data-splash] #splash { display: flex; position: fixed; inset: 0; z-index: 1
 /* Chargement de la liste */
 .loading { grid-column: 1 / -1; display: flex; justify-content: center; padding: 4rem 0; }
 .loading .import__spinner { width: 6rem; height: 6rem; }
+
+/* Revoir et relire */
+.revisit { display: flex; flex-direction: column; gap: 0.7rem; }
+.revisit p, .revisit figure { margin: 0; }
+.revisit__work { display: flex; gap: 0.8rem; }
+.revisit__work img, .revisit__cover { width: 4.8rem; height: 7rem; flex: none; border-radius: 8px; object-fit: cover; }
+.revisit__cover { display: flex; align-items: center; justify-content: center; text-align: center; padding: 0.3rem; background: var(--surface-2); font-size: 0.8rem; }
+.revisit__type { color: var(--accent); font-size: 0.85rem; }
+.revisit__quote { border-left: 3px solid #eadfc9; padding-left: 0.7rem; }
+.revisit__quote figcaption { font-size: 0.8rem; }
+.revisit__quote blockquote { margin: 0; font-style: italic; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.revisit__quote blockquote.is-open { -webkit-line-clamp: none; display: block; }
+.revisit > .linkish { align-self: center; }
+.revisit__work .ico, .revisit .muted .ico { vertical-align: -0.15em; }
+.revisit__stars { color: var(--accent); }
+.revisit__stars .ico { fill: currentColor; }

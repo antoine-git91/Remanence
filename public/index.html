@@ -398,6 +398,15 @@
     </form>
   </dialog>
 
+  <!-- Revoir ou relire : une proposition liée à ce qu'on a écrit -->
+  <dialog id="modal-revisit" class="modal" aria-labelledby="revisit-title">
+    <form method="dialog" class="modal__header">
+      <h2 id="revisit-title" class="modal__title">Et si tu y revenais ?</h2>
+      <button class="btn btn--ghost" value="cancel" aria-label="Fermer"><svg class="ico" aria-hidden="true"><use href="#i-close"></use></svg></button>
+    </form>
+    <div id="revisit-body" class="modal__body revisit"></div>
+  </dialog>
+
   <!-- Comment l'appli utilise l'IA -->
   <dialog id="modal-ai" class="modal" aria-labelledby="ai-title">
     <form method="dialog" class="modal__header">
@@ -407,6 +416,7 @@
     <div class="modal__body ai-notice">
       <h3>Ce qui est envoyé à Google (Gemini)</h3>
       <p>Quand tu demandes des propositions, parles au coach, reçois un bilan, demandes ton profil personnalisé ou utilises une photo : des informations sur tes œuvres, tes messages au coach, tes photos et tes impressions sans cadenas.</p>
+      <p>Une fois dix œuvres commentées, l'appli peut aussi le faire d'elle-même, pour te proposer de revoir ou relire une œuvre. Tu peux couper cela dans les réglages.</p>
       <h3>Ce qui peut être conservé</h3>
       <p>Google peut garder ces textes et, selon l'offre utilisée, s'en servir pour améliorer ses services, avec une relecture humaine possible.</p>
       <h3>À ne pas écrire</h3>

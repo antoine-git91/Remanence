@@ -2,7 +2,7 @@
 import { fetchJson } from "../api.js";
 import { notify } from "../ui.js";
 
-export const preferences = { cheer: "sobre", coach: "complice", recap: "6" };
+export const preferences = { cheer: "sobre", coach: "complice", recap: "6", revisit: "oui" };
 
 export const loadPreferences = () =>
   fetchJson("/api/settings")
@@ -30,6 +30,14 @@ const FIELDS = [
     ],
   },
   {
+    key: "revisit",
+    label: "Revoir et relire",
+    choices: [
+      ["oui", "Me le proposer", "L'IA relie tes impressions sans cadenas et propose parfois une œuvre, au plus une fois par semaine."],
+      ["non", "Ne rien proposer", "Aucune fenêtre, rien n'est envoyé à l'IA pour cela."],
+    ],
+  },
+  {
     key: "coach",
     label: "Ton du coach",
     choices: [
@@ -42,7 +50,7 @@ const FIELDS = [
 
 // Un bloc par sujet : ce qui règle l'IA d'un côté, les messages de l'appli de l'autre.
 const GROUPS = [
-  { title: "Coach et IA", about: "Règle la façon dont le coach, une IA, te parle de tes œuvres.", keys: ["coach"] },
+  { title: "Coach et IA", about: "Règle la façon dont le coach, une IA, te parle de tes œuvres.", keys: ["coach", "revisit"] },
   {
     title: "Messages et bilans",
     about: "Les petits mots quand tu avances, sans IA, et la fenêtre de bilan, dont le résumé et le cadeau sont faits par l'IA.",

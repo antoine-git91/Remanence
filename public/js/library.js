@@ -50,12 +50,10 @@ function render() {
   const title = document.getElementById("page-title");
   title.textContent = state.universe === "film" ? "Films" : "Livres";
   title.classList.toggle("hidden", inPage);
-  document.getElementById("btn-page-back").classList.toggle("hidden", !inPage);
+  document.getElementById("btn-page-back").classList.toggle("hidden", state.page !== "settings");
   remindersPanel.classList.toggle("hidden", state.page !== "notifications");
-  document.getElementById("ai-panel").classList.toggle("hidden", state.page !== "ai");
-  document.getElementById("btn-ai").setAttribute("aria-pressed", String(state.page === "ai"));
   gridEl.classList.toggle("hidden", statsMode || inPage);
-  statsEl.classList.toggle("hidden", !statsMode || state.page === "notifications" || state.page === "ai");
+  statsEl.classList.toggle("hidden", !statsMode || state.page === "notifications");
   document.getElementById("btn-profile").setAttribute("aria-pressed", String(onProfile));
   document.getElementById("btn-notifications").setAttribute("aria-pressed", String(state.page === "notifications"));
   syncTabs();

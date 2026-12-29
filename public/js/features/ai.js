@@ -1,4 +1,4 @@
-// La page « IA » : demander librement des films et des livres. Rien n'est enregistré : tout s'efface avec l'appli.
+// La fenêtre « IA » : demander librement des films et des livres. Rien n'est enregistré : tout s'efface avec l'appli.
 import { setIcon } from "../icons.js";
 import { fetchJson, saveWork } from "../api.js";
 import { redact, shareable } from "../ai-notes.js";
@@ -13,6 +13,7 @@ import { enrich } from "./enrich.js";
 import { verifySuggestion } from "./reco.js";
 import { trailerButton } from "./trailer.js";
 
+const modal = document.getElementById("modal-chat-ai");
 const thread = document.getElementById("ai-thread");
 const form = document.getElementById("form-ai");
 const input = document.getElementById("ai-input");
@@ -28,6 +29,7 @@ const button = (text, run, className = "btn msg__action") => {
 
 // Ouvre la fiche sur le coach, le message déjà écrit : il ne reste qu'à l'envoyer.
 function discuss(work, text) {
+  modal.close();
   openDetail(work, "coach");
   const field = document.getElementById("coach-input");
   field.value = text;
@@ -73,6 +75,7 @@ function bubble(className, text) {
 
 function render() {
   thread.replaceChildren();
+  if (!turns.length) thread.append(bubble("msg msg--model", "Une envie, un auteur, une ambiance ? Dis-moi ce que tu cherches, je te propose des films et des livres."));
   for (const turn of turns) {
     thread.append(bubble("msg msg--user", turn.asked));
     if (turn.reply === undefined) continue;
@@ -100,9 +103,11 @@ function render() {
     typing.innerHTML = "Je cherche<i></i><i></i><i></i>";
     thread.append(typing);
   }
-  document.getElementById("ai-examples").classList.toggle("hidden", turns.length > 0);
-  document.getElementById("btn-ai-clear").classList.toggle("hidden", !turns.length || busy);
-  for (const element of form.querySelectorAll("button")) element.disabled = busy;
+  // Avant de commencer : des débuts de phrase. Ensuite : de quoi affiner d'un toucher.
+  for (const chip of modal.querySelectorAll("[data-example]")) chip.classList.toggle("hidden", turns.length > 0);
+  for (const chip of modal.querySelectorAll("[data-refine]")) chip.classList.toggle("hidden", !turns.length);
+  document.getElementById("btn-ai-clear").classList.toggle("hidden", !turns.length);
+  for (const element of modal.querySelectorAll("#form-ai button, .chips .btn")) element.disabled = busy;
 }
 
 async function ask(text) {
@@ -153,7 +158,7 @@ async function send(text) {
   const turn = { asked: text };
   turns.push(turn);
   render();
-  thread.lastElementChild.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  thread.scrollTop = thread.scrollHeight;
   try {
     Object.assign(turn, await ask(text));
   } catch (err) {
@@ -164,7 +169,9 @@ async function send(text) {
   }
   busy = false;
   render();
-  thread.querySelectorAll(".msg--user").item(turns.length - 1)?.scrollIntoView({ block: "start", behavior: "smooth" });
+  // La question reste en haut, la réponse se lit dessous.
+  const asked = thread.querySelectorAll(".msg--user").item(turns.length - 1);
+  if (asked) thread.scrollTop += asked.getBoundingClientRect().top - thread.getBoundingClientRect().top - 8;
 }
 
 form.addEventListener("submit", (e) => {
@@ -180,6 +187,9 @@ input.addEventListener("keydown", (e) => {
   e.preventDefault();
   form.requestSubmit();
 });
+
+document.getElementById("btn-ai").addEventListener("click", () => modal.showModal());
+for (const chip of modal.querySelectorAll("[data-refine]")) chip.addEventListener("click", () => send(chip.dataset.refine));
 
 // Un exemple se complète avant d'être envoyé.
 for (const example of document.querySelectorAll("[data-example]")) {

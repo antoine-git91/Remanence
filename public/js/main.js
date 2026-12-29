@@ -47,4 +47,10 @@ async function start() {
   if (work) openDetail(work, "coach");
 }
 
+// Un rappel touché ouvre la fiche de l'œuvre.
+document.addEventListener("reminder-open", (e) => {
+  const work = state.allWorks.find((w) => w.id === e.detail);
+  if (work) openDetail(work);
+});
+
 start();

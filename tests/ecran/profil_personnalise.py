@@ -30,12 +30,12 @@ with sync_playwright() as pw:
     assert pg.is_disabled('.persona [data-write]') and '9 sur 10' in pg.inner_text('.persona') and 'trop vague' not in pg.inner_text('.persona')
     pg.click('.persona summary'); assert 'trop vague' in pg.inner_text('.persona')
     notes.append(dict(notes[0],id='n9',work_id='9'))
-    pg.click('#btn-page-back'); pg.click('#btn-profile'); pg.wait_for_selector('.persona [data-write]:not([disabled])')
+    pg.click('.bar [data-universe=film]'); pg.click('#btn-profile'); pg.wait_for_selector('.persona [data-write]:not([disabled])')
     pg.click('.persona [data-write]'); pg.wait_for_selector('.persona [data-off]')
     assert stored['done']==10 and len(envois)==1 and pg.locator('.persona [data-write]').count()==0
     texte=pg.inner_text('.persona'); assert 'Phrase sans preuve' not in texte and 'Inventé' not in texte
     assert not pg.is_visible('.persona__why li'); pg.click('text=Pourquoi ce profil ?'); assert '« Livre 1 », « Livre 2 »' in pg.inner_text('.persona__why')
     pg.screenshot(path=SORTIE+'profil-personnalise.png',full_page=True)
-    stored['done']=5; pg.click('#btn-page-back'); pg.click('#btn-profile'); pg.wait_for_selector('text=Mettre à jour')
+    stored['done']=5; pg.click('.bar [data-universe=film]'); pg.click('#btn-profile'); pg.wait_for_selector('text=Mettre à jour')
     pg.once('dialog',lambda d:d.accept()); pg.click('.persona [data-off]'); pg.wait_for_selector('.persona [data-write]'); assert not stored
     assert not errs, errs; print('profil personnalisé : vérifié'); b.close()

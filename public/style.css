@@ -852,12 +852,12 @@ dialog.modal a:not(.btn) { color: var(--accent); }
 body:has(.fab.hidden) .bar { right: max(0.9rem, calc((100vw - 34rem) / 2)); }
 .selecting .bar { display: none; }
 .bar .tabs { flex: 2; display: flex; margin: 0; padding: 0; }
-.bar .tabs__btn, .bar__profile, .bar__ai { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.15rem; border: 0; background: none; padding: 0; color: var(--muted); font: inherit; font-size: 0.75rem; cursor: pointer; }
+.bar .tabs__btn, .bar__profile { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.15rem; border: 0; background: none; padding: 0; color: var(--muted); font: inherit; font-size: 0.75rem; cursor: pointer; }
 .bar .ico { width: 1.45rem; height: 1.45rem; margin: 0; }
 .bar .tabs__btn--active { color: var(--text); font-weight: 600; }
-.bar__profile[aria-pressed="true"], .bar__ai[aria-pressed="true"] { color: var(--text); font-weight: 600; }
-.bar .tabs__btn, .bar__profile, .bar__ai { margin: 0.3rem; border-radius: 0.95rem; }
-.bar .tabs__btn--active, .bar__profile[aria-pressed="true"], .bar__ai[aria-pressed="true"] { background: color-mix(in srgb, var(--accent) 28%, transparent); }
+.bar__profile[aria-pressed="true"] { color: var(--text); font-weight: 600; }
+.bar .tabs__btn, .bar__profile { margin: 0.3rem; border-radius: 0.95rem; }
+.bar .tabs__btn--active, .bar__profile[aria-pressed="true"] { background: color-mix(in srgb, var(--accent) 28%, transparent); }
 .fab { right: max(0.9rem, calc((100vw - 34rem) / 2)); bottom: calc(0.9rem + env(safe-area-inset-bottom)); border-radius: 1.2rem; box-shadow: 0 0.4rem 1.2rem rgba(0, 0, 0, 0.3); }
 .container, body:has(.fab:not(.hidden)) .container { padding-bottom: calc(6rem + env(safe-area-inset-bottom)); }
 .toasts, body:has(.fab:not(.hidden)) .toasts { bottom: calc(5.5rem + env(safe-area-inset-bottom)); }
@@ -986,14 +986,6 @@ dialog.modal.sheet[open] { max-height: 70vh; max-height: 70dvh; }
 .sheet .pcards { overflow-y: auto; margin: 0; padding: 0.4rem 0.75rem 1rem; }
 .sheet .pcard { flex: none; background: var(--surface-2); }
 /* La page « IA ». */
-.ai { max-width: 34rem; margin: 0 auto; display: flex; flex-direction: column; gap: 0.75rem; padding-bottom: 1rem; }
-.ai > p, .ai > h2 { margin: 0; }
-.ai .chips { margin: 0; }
-.ai__thread { display: flex; flex-direction: column; gap: 0.5rem; }
-.ai__thread:empty { display: none; }
-.ai__thread .msg--user { scroll-margin-top: 5rem; }
-.ai__thread .pcards { margin: 0; }
-.ai__composer { position: sticky; bottom: calc(5.4rem + env(safe-area-inset-bottom)); background: var(--bg); padding: 0.4rem 0; }
 /* Fiche : bande-annonce et boutique se voient, avec de l'air autour. */
 .tech-sheet { row-gap: 1.1rem; }
 #detail-sheet > .trailer__open, #detail-sheet > .shop__open { grid-column: 1 / -1; width: 100%; justify-content: center; }
@@ -1003,3 +995,24 @@ dialog.sheet[data-tone="film"] { --accent: #f0a04b; }
 dialog.sheet[data-tone="livre"] { --accent: #8db9ee; }
 :root[data-theme="clair"] dialog.sheet[data-tone="film"] { --accent: #9a5200; }
 :root[data-theme="clair"] dialog.sheet[data-tone="livre"] { --accent: #1f5c9e; }
+
+/* Rappel : toute la ligne se touche. */
+button.reminders__item { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; width: 100%; text-align: left; font: inherit; color: inherit; border: 0; cursor: pointer; }
+.reminders__item small { display: block; margin-top: 0.15rem; font-size: 0.78rem; }
+.reminders__go { font-size: 1.4rem; line-height: 1; color: var(--muted); }
+
+/* Bouton « IA » : à part du menu, à gauche du « + », aux couleurs de l'IA. Même espace des deux côtés. */
+.bar { right: calc(max(0.9rem, (100vw - 34rem) / 2) + 8.6rem); }
+body:has(.fab.hidden) .bar { right: calc(max(0.9rem, (100vw - 34rem) / 2) + 4.3rem); }
+.ai-fab { position: fixed; z-index: 20; right: calc(max(0.9rem, (100vw - 34rem) / 2) + 4.3rem); bottom: calc(0.9rem + env(safe-area-inset-bottom)); width: 3.75rem; height: 3.75rem; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.15rem; font: inherit; font-size: 0.75rem; font-weight: 600; color: var(--text); cursor: pointer; border-radius: 1.2rem; border: 2px solid transparent; background: linear-gradient(var(--surface), var(--surface)) padding-box, linear-gradient(100deg, #6fb1ff, #b98cff, #ff7eb6, #ffb457) border-box; box-shadow: 0 0.4rem 1.2rem rgba(0, 0, 0, 0.3); }
+.ai-fab .ico { width: 1.45rem; height: 1.45rem; stroke: url(#ai-grad); }
+body:has(.fab.hidden) .ai-fab { right: max(0.9rem, (100vw - 34rem) / 2); }
+.selecting .ai-fab { display: none; }
+/* La fenêtre « IA », disposée comme le coach. */
+.modal--chat[open] { width: min(34rem, 100%); max-width: 100%; height: 100%; height: 100dvh; max-height: 100%; max-height: 100dvh; }
+.modal--chat .modal__header p { margin: 0; }
+.ai__body { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 0.5rem; padding: 0.75rem; }
+.ai__body .chat { flex: 1; min-height: 0; max-height: none; margin: 0; }
+.ai__body .chips { flex: none; flex-wrap: nowrap; overflow-x: auto; margin: 0; padding-bottom: 0.25rem; scrollbar-width: thin; }
+.ai__body .chips .btn { flex: none; white-space: nowrap; }
+.ai__body .pcards { flex: none; margin: 0; }

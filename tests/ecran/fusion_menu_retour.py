@@ -33,7 +33,9 @@ with sync_playwright() as pw:
     for _ in range(2):
         pg.click('#btn-settings'); t(); assert on('#btn-profile'); pg.click('#btn-notifications'); t(); pg.click('#btn-profile'); t()
     pg.click('#btn-settings'); t(); pg.click('#btn-page-back'); t()
-    assert pg.is_visible('#works-grid') and not pg.is_visible('#btn-page-back') and on('.bar [data-universe=livre]')
+    assert pg.is_visible('#btn-settings') and not pg.is_visible('#btn-page-back'), 'des réglages au profil'
+    pg.click('.bar [data-universe=livre]'); t()
+    assert pg.is_visible('#works-grid') and on('.bar [data-universe=livre]')
     # Boutiques.
     pg.click('[data-view=a_voir]'); t(); pg.click('.card'); t(); pg.click('.shop__open'); t()
     text=pg.inner_text('#modal-shop'); assert 'Fnac' in text and 'Rakuten' not in text

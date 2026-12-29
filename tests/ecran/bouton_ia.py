@@ -24,7 +24,7 @@ def handle(route):
 with sync_playwright() as pw:
     b=pw.chromium.launch(); pg=b.new_page(viewport={'width':390,'height':844},service_workers='block'); errs=[]
     pg.on('pageerror',lambda e:errs.append(str(e))); pg.route('https://x.test/**',handle); pg.goto('https://x.test/'); t=lambda:pg.wait_for_timeout(700)
-    pg.wait_for_timeout(1500); pg.click('#btn-ai'); t(); assert pg.is_visible('#ai-panel') and not pg.is_visible('#works-grid')
+    pg.wait_for_timeout(1500); pg.click('#btn-ai'); t(); assert pg.is_visible('#modal-chat-ai') and pg.is_visible('#works-grid')
     pg.screenshot(path=SORTIE+'ia-vide.png')
     pg.fill('#ai-input','Des romans comme ceux de Colleen Hoover'); pg.click('#form-ai [type=submit]'); pg.wait_for_timeout(1200)
     assert pg.locator('#ai-thread .pcard').count()==1 and 'écarté' in pg.inner_text('#ai-thread')
@@ -33,7 +33,16 @@ with sync_playwright() as pw:
     pg.fill('#ai-input','Je pensais à la fin du Phare'); pg.click('#form-ai [type=submit]'); pg.wait_for_timeout(1200)
     assert 'secret' not in json.dumps(asked,ensure_ascii=False)
     pg.click('text=En parler sur sa fiche : Le Phare'); t()
+    assert not pg.is_visible('#modal-chat-ai')
     assert pg.is_visible('#modal-detail') and pg.input_value('#coach-input')=='Je pensais à la fin du Phare' and pg.is_visible('#coach-input')
-    pg.click('#modal-detail [value=cancel]'); t(); pg.click('#btn-page-back'); t(); assert pg.is_visible('#works-grid') and not pg.is_visible('#ai-panel')
+    pg.click('#modal-detail [value=cancel]'); t(); pg.click('#btn-ai'); t()
+    assert 'Colleen Hoover' in pg.inner_text('#ai-thread') and pg.is_visible('[data-refine]'), 'la conversation reste'
+    pg.click('#modal-chat-ai [value=cancel]'); t()
+    ia=pg.locator('#btn-ai').bounding_box(); plus=pg.locator('#btn-open-add').bounding_box(); menu=pg.locator('.bar').bounding_box()
+    assert abs((plus['x']-ia['x']-ia['width'])-(ia['x']-menu['x']-menu['width']))<1, 'espaces égaux'
+    pg.screenshot(path=SORTIE+'ia-menu.png')
+    pg.click('#btn-profile'); t(); assert not pg.is_visible('#btn-page-back') and pg.is_visible('#btn-ai'); pg.screenshot(path=SORTIE+'ia-profil.png')
+    pg.click('#btn-settings'); t(); assert pg.is_visible('#btn-page-back'); pg.click('#btn-page-back'); t(); assert pg.is_visible('#btn-settings')
+    pg.click('#btn-notifications'); t(); assert not pg.is_visible('#btn-page-back'); pg.click('.bar [data-universe=film]'); t(); assert pg.is_visible('#works-grid')
     assert not errs, errs
     print('bouton IA : vérifié'); b.close()

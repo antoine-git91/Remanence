@@ -2,7 +2,7 @@
 import { icon } from "./icons.js";
 import { readJsonSafe } from "./api.js";
 import { gridEl, remindersPanel, statsEl } from "./dom.js";
-import { onPageChange } from "./pages.js";
+import { goHome, onPageChange } from "./pages.js";
 import { openDetail } from "./features/detail.js";
 import { filterWorks, onFiltersChange, renderFilters } from "./features/filters.js";
 import { renderHome } from "./features/home.js";
@@ -25,6 +25,7 @@ export async function loadWorks() {
     state.allWorks = Array.isArray(data) ? data : [];
     render();
     renderReminders();
+    loadNoted();
   } catch (err) {
     state.allWorks = [];
     render();
@@ -46,7 +47,9 @@ function render() {
   const fab = document.getElementById("btn-open-add");
   fab.classList.toggle("hidden", inPage || viewOnly);
   fab.setAttribute("aria-label", `Ajouter un ${state.universe === "film" ? "film" : "livre"}`);
-  document.querySelector(".tabs").classList.toggle("hidden", inPage);
+  const title = document.getElementById("page-title");
+  title.textContent = state.universe === "film" ? "Films" : "Livres";
+  title.classList.toggle("hidden", inPage);
   document.getElementById("btn-page-back").classList.toggle("hidden", !inPage);
   document.getElementById("page-back-label").textContent = history.state?.from === "profile" ? "Retour au profil" : "Retour à la liste";
   remindersPanel.classList.toggle("hidden", state.page !== "notifications");
@@ -92,6 +95,7 @@ function renderWorks() {
     const elsewhere = info ? info.members.filter((w) => w.status !== work.status) : [];
     const card = document.createElement("article");
     card.className = elsewhere.length ? "card card--stack" : "card";
+    card.dataset.work = work.id;
     card.innerHTML = `
       ${work.poster_url ? `<img class="card__poster" src="${escapeHtml(work.poster_url)}" alt="${escapeHtml(work.title)}" loading="lazy" />` : `<div class="card__poster"></div>`}
       <div class="card__body">
@@ -104,6 +108,7 @@ function renderWorks() {
         ${rating && work.status === "termine" ? `<p class="card__stars" aria-label="Note : ${rating} sur 5">${stars(rating)}</p>` : ""}
       </div>
     `;
+    markNoted(card);
     attachCard(card, [work], (e) => {
       if (elsewhere.length || e.target.closest(".card__series")) openSeries(info.key, work.status);
       else openDetail(work);
@@ -111,6 +116,30 @@ function renderWorks() {
     gridEl.appendChild(card);
   }
 }
+
+// Un coin plié sur les œuvres où une impression est écrite.
+let noted = new Set();
+
+function markNoted(card) {
+  card.querySelector(".card__fold")?.remove();
+  if (!noted.has(card.dataset.work)) return;
+  const fold = Object.assign(document.createElement("i"), { className: "card__fold", title: "Tu as écrit une impression" });
+  fold.setAttribute("aria-label", "Impression écrite");
+  card.append(fold);
+}
+
+async function loadNoted() {
+  try {
+    const notes = await (await fetch("/api/reflections")).json();
+    noted = new Set((Array.isArray(notes) ? notes : []).map((note) => String(note.work_id)));
+  } catch {
+    return;
+  }
+  gridEl.querySelectorAll(".card[data-work]").forEach(markNoted);
+}
+
+// Une fiche refermée : une impression a pu être ajoutée ou retirée.
+document.addEventListener("close", loadNoted, true);
 
 // La pile montre le premier tome de l'onglet ; les autres dépassent derrière.
 function stackCard(group) {
@@ -143,7 +172,8 @@ function syncTabs() {
 document.querySelectorAll(".tabs__btn").forEach((btn) => {
   btn.addEventListener("click", () => {
     state.universe = btn.dataset.universe;
-    render();
+    if (state.page) goHome();
+    else render();
   });
 });
 

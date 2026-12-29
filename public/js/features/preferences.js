@@ -78,7 +78,21 @@ function bind(section, { key, choices }) {
   });
 }
 
+// L'affichage dépend de l'appareil, pas du compte : rien n'est envoyé au serveur.
+function renderTheme(container) {
+  const section = document.createElement("section");
+  section.className = "preferences settings-card";
+  section.innerHTML = `<h3>Affichage</h3><p class="muted">Réglé pour cet appareil seulement.</p>
+    <label for="pref-theme">Thème</label><select id="pref-theme">
+    <option value="sombre">Sombre</option><option value="clair">Clair</option><option value="auto">Automatique (comme le téléphone)</option></select>`;
+  const select = section.querySelector("select");
+  select.value = window.remanenceTheme.get();
+  select.addEventListener("change", () => window.remanenceTheme.set(select.value));
+  container.appendChild(section);
+}
+
 export function renderPreferences(container) {
+  renderTheme(container);
   for (const { title, about, keys } of GROUPS) {
     const fields = keys.map((key) => FIELDS.find((f) => f.key === key));
     const section = document.createElement("section");

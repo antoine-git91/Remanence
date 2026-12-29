@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content" />
   <title>Rémanence — Films &amp; Livres</title>
+  <script src="/js/theme.js"></script>
   <link rel="stylesheet" href="/style.css" />
   <link rel="icon" href="/icon-192.png" type="image/png" />
   <link rel="apple-touch-icon" href="/icon-192.png" />
@@ -40,22 +41,25 @@
     <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.700.300-1 .900-1 1.700M12 16.500h.01"/></symbol>
     <symbol id="i-logout" viewBox="0 0 24 24"><path d="M10 4.500H5v15h5M14.500 8l4.500 4-4.500 4M19 12H9.500"/></symbol>
   </svg>
+  <!-- Ouverture : le R s'assemble, une fois par lancement (voir theme.js). -->
+  <div id="splash" aria-hidden="true"><svg viewBox="0 0 100 100"><polygon points="26,22 40,22 26,79" fill="#f0a04b"/><polygon points="46,22 46,79 32,79" fill="#c97f30"/><polygon points="50,22 76,37 50,52" fill="#8db9ee"/><polygon points="52,56 76,79 58,79" fill="#ffc27d"/></svg></div>
+
   <header class="header">
     <div class="header__inner">
-      <h1 class="logo"><img src="/logo-marque.png" alt="Rémanence" height="34" /></h1>
-      <div class="row">
-        <button id="btn-help" class="btn btn--icon" type="button" aria-label="Aide" title="Aide"><svg class="ico" aria-hidden="true"><use href="#i-help"></use></svg></button>
-        <button id="btn-notifications" class="btn btn--icon" type="button" aria-label="Rappels">
-          <svg class="ico" aria-hidden="true"><use href="#i-bell"></use></svg> <span id="notif-badge" class="badge">0</span>
-        </button>
-        <button id="btn-profile" class="btn btn--icon profile-btn" type="button" aria-label="Profil" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-user"></use></svg><span id="profile-name" class="profile-btn__name hidden"></span></button>
-      </div>
+      <h1 id="page-title" class="page-title">Films</h1>
+      <button id="btn-notifications" class="btn btn--icon" type="button" aria-label="Rappels">
+        <svg class="ico" aria-hidden="true"><use href="#i-bell"></use></svg> <span id="notif-badge" class="badge">0</span>
+      </button>
     </div>
-    <nav class="tabs" aria-label="Univers">
-      <button class="tabs__btn tabs__btn--active" data-universe="film" type="button"><svg class="ico ico--lead" aria-hidden="true"><use href="#i-film"></use></svg> Films</button>
-      <button class="tabs__btn" data-universe="livre" type="button"><svg class="ico ico--lead" aria-hidden="true"><use href="#i-book"></use></svg> Livres</button>
-    </nav>
   </header>
+
+  <nav class="bar" aria-label="Navigation">
+    <div class="tabs">
+      <button class="tabs__btn tabs__btn--active" data-universe="film" type="button"><svg class="ico" aria-hidden="true"><use href="#i-film"></use></svg> Films</button>
+      <button class="tabs__btn" data-universe="livre" type="button"><svg class="ico" aria-hidden="true"><use href="#i-book"></use></svg> Livres</button>
+    </div>
+    <button id="btn-profile" class="bar__profile" type="button" aria-label="Profil" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-user"></use></svg><span id="profile-name" class="profile-btn__name">Profil</span></button>
+  </nav>
 
   <main class="container">
     <button id="btn-page-back" class="btn page-back hidden" type="button"><svg class="ico ico--lead" aria-hidden="true"><use href="#i-back"></use></svg> <span id="page-back-label">Retour à la liste</span></button>
@@ -314,10 +318,13 @@
     <div class="modal__body help">
       <button id="btn-tour" class="btn" type="button">Revoir la visite guidée</button>
       <details class="help__part"><summary>L'écran</summary><ul>
-        <li><b>En haut à droite :</b> l'aide, la cloche (rappels) et ton profil avec ton nom. Les réglages et la déconnexion sont dans le profil, bouton « Réglages ».</li>
+        <li><b>En haut à droite :</b> la cloche (rappels).</li>
+        <li><b>En bas :</b> Films, Livres et Profil. L'aide, les réglages et la déconnexion sont dans le profil.</li>
         <li><b>Films</b> (orange) et <b>Livres</b> (bleu) : deux bibliothèques séparées.</li>
-        <li><b>En dessous :</b> En cours, À découvrir, Terminés, puis Mes impressions.</li>
+        <li><b>En haut :</b> En cours, À découvrir, Terminés, puis Mes impressions.</li>
         <li><b>En bas à droite :</b> le bouton + pour ajouter.</li>
+        <li><b>Un coin plié</b> sur une œuvre : tu y as écrit une impression.</li>
+        <li><b>Thème :</b> sombre, clair ou automatique, dans les réglages.</li>
         <li><b>Sur une fiche :</b> les onglets Fiche, Impressions et Coach, et le crayon pour modifier.</li>
       </ul></details>
       <details class="help__part"><summary>Commencer</summary><ul>

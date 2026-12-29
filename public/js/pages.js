@@ -27,6 +27,12 @@ export function closePage() {
   else show("");
 }
 
+// Depuis la barre du bas : revenir à la liste, même à deux pages de profondeur.
+export function goHome() {
+  if (state.page === "settings" && history.state?.from === "profile") history.go(-2);
+  else closePage();
+}
+
 window.addEventListener("popstate", () => show(history.state?.page || ""));
 document.getElementById("btn-profile").addEventListener("click", () => openPage("profile"));
 document.getElementById("btn-notifications").addEventListener("click", () => openPage("notifications"));

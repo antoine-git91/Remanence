@@ -174,7 +174,10 @@
       <p id="reco-status" class="muted"></p>
       <ul id="reco-list" class="reco__list"></ul>
     </section>
-    <section id="works-grid" class="grid" aria-live="polite"></section>
+    <section id="works-grid" class="grid" aria-live="polite">
+      <!-- Tant que les œuvres arrivent ; le premier affichage de la liste l'efface. -->
+      <div class="loading" role="status" aria-label="Chargement"><span class="import__spinner" aria-hidden="true"><svg class="figures" viewBox="0 0 100 100"><polygon points="14,40 64,40 14,78" fill="#f0a04b"/><polygon points="64,40 64,78 14,78" fill="#c97f30"/><polygon points="68,59 90,44 90,74" fill="#8db9ee"/><polygon points="16,36 28,16 40,36" fill="#ffc27d"/><polygon points="42,36 52,20 62,36" fill="#6793cc"/><polygon points="40,60 40,60 40,60" fill="#eadfc9"/></svg></span></div>
+    </section>
     <section id="stats-panel" class="hidden" aria-live="polite"></section>
   </main>
 

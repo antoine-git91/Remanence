@@ -890,3 +890,7 @@ html[data-splash] #splash { display: flex; position: fixed; inset: 0; z-index: 1
 .account-bar { flex-wrap: nowrap; }
 .account-bar p { min-width: 0; margin: 0; }
 .account-bar .row { flex: none; }
+
+/* Chargement de la liste */
+.loading { grid-column: 1 / -1; display: flex; justify-content: center; padding: 4rem 0; }
+.loading .import__spinner { width: 6rem; height: 6rem; }

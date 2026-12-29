@@ -113,7 +113,7 @@ Le cadeau est une seule œuvre, un pas à côté des habitudes, liée à une imp
 ## Écran et identité
 - En bas : Films, Livres, Profil, et le bouton + à part. En haut : le titre et la cloche. L'aide est dans le profil.
 - Un coin plié marque les œuvres qui ont une impression.
-- Logo : un R en triangles. Ouverture animée au lancement ; la page de connexion (toujours sombre) enchaîne caméra, livre, crayon et R ; les attentes les font tourner. Rien ne bouge si le téléphone demande moins d'animations.
+- Logo : un R en triangles. Ouverture animée au lancement ; la page de connexion (toujours sombre) enchaîne caméra, livre, crayon et R ; les attentes les font tourner, comme le chargement de la liste. Rien ne bouge si le téléphone demande moins d'animations.
 
 ## Thème
 Réglages, « Affichage » : sombre (par défaut), clair ou automatique. Le choix reste sur l'appareil. La page de connexion reste sombre.

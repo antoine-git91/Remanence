@@ -24,10 +24,10 @@ async function write(notes) {
 }
 
 // Tant qu'il n'y a pas de profil personnalisé : une ligne tirée des chiffres, sans IA.
-function simple() {
+function simple(extra) {
   const titles = ["livre", "film"].map((universe) => readerProfile(state.allWorks, universe).title).filter(Boolean);
   const line = titles.join(" · ") || "Il se précise au fil des œuvres que tu termines.";
-  return `<div class="type"><h3>Mon profil Rémanence</h3><p class="persona__line">${escapeHtml(line)}</p></div>`;
+  return `<div class="type"><h3>Mon profil Rémanence</h3><p class="persona__line">${escapeHtml(line)}</p>${extra}</div>`;
 }
 
 const why = (sentences) =>
@@ -43,18 +43,21 @@ async function fill(box) {
   const exists = Boolean(stored?.title);
   const ready = count >= PERSONA_MIN;
   const stale = exists && ready && finished(state.allWorks).length - stored.done >= PERSONA_EVERY;
-  // La fonctionnalité a son propre bloc : ce qu'elle fait, ce qu'il lui faut, où l'on en est.
-  const feature = `<div class="type persona__feature">
-    <h3><svg class="ico ico--lead" aria-hidden="true"><use href="#i-sparkle"></use></svg> Profil personnalisé</h3>
-    <p>L'IA dessine ton <strong>portrait de lecteur et de spectateur</strong> à partir de tes impressions. Il lui faut <strong>${PERSONA_MIN} œuvres commentées</strong>, sinon le trait serait trop vague.</p>
+  // Sous la ligne calculée sans IA : seulement de quoi agir, le reste est à déplier.
+  const feature = `<div class="persona__feature">
+    <button type="button" class="btn btn--ai" data-write${ready ? "" : " disabled"}>Connaître mon profil personnalisé</button>
     ${
       ready
         ? ""
         : `<progress max="${PERSONA_MIN}" value="${count}"></progress>
-           <p class="muted">${count} sur ${PERSONA_MIN}. Commentée : terminée, avec une impression de quelques phrases.</p>`
+           <p class="muted">${count} sur ${PERSONA_MIN} œuvres commentées.</p>`
     }
-    <button type="button" class="btn btn--ai" data-write${ready ? "" : " disabled"}>Connaître mon profil personnalisé</button>
     ${ready ? `<p class="muted">Tes impressions sans cadenas sont alors envoyées à l'IA de Google.</p>` : ""}
+    <details class="persona__why"><summary>En savoir plus</summary>
+      <p>L'IA dessine ton portrait de lecteur et de spectateur à partir de tes impressions : un titre et quelques phrases sur tes goûts.</p>
+      <p>Une œuvre est « commentée » quand elle est terminée et que tu y as écrit une impression de quelques phrases. En dessous de ${PERSONA_MIN}, le trait serait trop vague.</p>
+      <p>Les impressions verrouillées ne sont jamais envoyées à l'IA.</p>
+    </details>
   </div>`;
 
   box.innerHTML = exists
@@ -64,7 +67,7 @@ async function fill(box) {
        <p class="muted">Dessiné par l'IA le ${escapeHtml(formatDate(`${stored.date} 12:00:00`))}.</p>
        <div class="persona__actions">${stale ? '<button type="button" class="btn btn--ai" data-write>Mettre à jour</button>' : ""}
        <button type="button" class="btn btn--ghost" data-off>Désactiver</button></div></div>`
-    : simple() + feature;
+    : simple(feature);
 
   const button = box.querySelector("[data-write]");
   button?.addEventListener("click", async () => {
@@ -73,6 +76,7 @@ async function fill(box) {
     button.textContent = "L'IA rédige ton profil…";
     try {
       await write(notes);
+      document.dispatchEvent(new CustomEvent("portrait-changed", { detail: "oui" }));
       await fill(box);
     } catch (err) {
       notify(err.message, true);
@@ -84,6 +88,7 @@ async function fill(box) {
     if (!confirm("Désactiver le profil personnalisé ? Le texte sera effacé.")) return;
     try {
       await fetchJson("/api/persona", { method: "DELETE" });
+      document.dispatchEvent(new CustomEvent("portrait-changed", { detail: "off" }));
       await fill(box);
     } catch (err) {
       notify(err.message, true);

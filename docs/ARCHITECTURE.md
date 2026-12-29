@@ -48,6 +48,8 @@ public/                 site (servi tel quel)
       series.js         séries, piles et regroupement
       series-finder.js  propositions de regroupement
       yearly.js         bilans annuels
+      finished-date.js  date de fin en mois et année
+      portrait-signal.js bandeau et rappel « portrait prêt »
       backup.js         sauvegarde et restauration
       quote.js          citation photographiée
       creator.js        autres œuvres d'un auteur ou réalisateur

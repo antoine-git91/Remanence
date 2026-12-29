@@ -27,7 +27,8 @@ with sync_playwright() as pw:
     hauts=pg.eval_on_selector_all('.subtabs__btn','l=>[...new Set(l.map(e=>e.offsetTop))].length'); assert hauts==1
     assert pg.evaluate("(()=>{const l=[...document.querySelectorAll('.subtabs__btn')];return l.at(-1).getBoundingClientRect().right<=360})()"), 'sous-onglet coupé'
     pg.click('#btn-profile'); pg.wait_for_selector('.persona progress')
-    assert pg.is_disabled('.persona [data-write]') and '9 sur 10' in pg.inner_text('.persona') and 'trop vague' in pg.inner_text('.persona')
+    assert pg.is_disabled('.persona [data-write]') and '9 sur 10' in pg.inner_text('.persona') and 'trop vague' not in pg.inner_text('.persona')
+    pg.click('.persona summary'); assert 'trop vague' in pg.inner_text('.persona')
     notes.append(dict(notes[0],id='n9',work_id='9'))
     pg.click('#btn-page-back'); pg.click('#btn-profile'); pg.wait_for_selector('.persona [data-write]:not([disabled])')
     pg.click('.persona [data-write]'); pg.wait_for_selector('.persona [data-off]')

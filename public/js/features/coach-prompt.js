@@ -1,5 +1,5 @@
 // Ce qu'on demande à l'IA : la consigne du coach, réduite aux règles utiles au moment, et celle de la synthèse.
-import { daysSince, finishAge, parseMeta } from "../utils.js";
+import { daysSince, finishAge, parseMeta, finishedDay } from "../utils.js";
 
 // Au-delà de ce nombre de messages sans conclusion, le coach est invité à faire le point.
 const LONG_EXCHANGE = 6;
@@ -65,7 +65,7 @@ function ending(state, goal) {
 function spoilRule(work) {
   const progress = Number(work.progress) || 0;
   if (work.status === "termine") {
-    const days = daysSince(parseMeta(work).finishedAt);
+    const days = daysSince(finishedDay(parseMeta(work).finishedAt));
     return (
       "Il a terminé l'œuvre : tu peux discuter de l'ensemble, mais ne révèle rien des suites, préquelles ou œuvres liées. " +
       "N'affirme aucun détail dont tu n'es pas certain : pars de ce qu'il dit." +

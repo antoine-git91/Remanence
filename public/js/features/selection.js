@@ -125,13 +125,24 @@ el("selection-all").addEventListener("click", () => {
   for (const work of state.works) selected.add(work.id);
   update();
 });
-el("selection-status").addEventListener("change", (e) => {
+// Renvoie "today", "unknown", ou "" si on renonce.
+function askWhen() {
+  const modal = el("modal-when");
+  modal.returnValue = "";
+  modal.showModal();
+  return new Promise((resolve) => modal.addEventListener("close", () => resolve(["today", "unknown"].includes(modal.returnValue) ? modal.returnValue : ""), { once: true }));
+}
+
+el("selection-status").addEventListener("change", async (e) => {
   const status = e.target.value;
   e.target.value = "";
   if (!status) return;
+  const newly = status === "termine" && state.allWorks.some((w) => selected.has(w.id) && w.status !== "termine");
+  const when = newly ? await askWhen() : "unknown";
+  if (!when) return;
   applyToSelection(
-    // Changement groupé : sans date connue, on n'en invente pas.
-    (work) => saveWork({ ...toPayload(work), status, finishedAt: parseMeta(work).finishedAt || "" }),
+    // Sans précision, la date connue est gardée et rien n'est inventé. « Aujourd'hui » laisse le serveur dater.
+    (work) => saveWork({ ...toPayload(work), status, finishedAt: when === "today" && work.status !== "termine" ? undefined : parseMeta(work).finishedAt || "" }),
     (what, s) => `${what} passée${s} en « ${statusLabel(status)} »`
   );
 });

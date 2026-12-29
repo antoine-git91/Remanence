@@ -8,7 +8,7 @@ import { openSeries, seriesKey } from "./series.js";
 import { loadWorks } from "../library.js";
 import { state } from "../state.js";
 import { notify } from "../ui.js";
-import { daysSince, finishAge, parseMeta, toPayload } from "../utils.js";
+import { daysSince, finishAge, parseMeta, toPayload, finishedDay } from "../utils.js";
 
 const el = (id) => document.getElementById(id);
 const banner = el("finish-banner");
@@ -19,7 +19,7 @@ function wording(work, date) {
   const film = work.universe === "film";
   const title = `« ${work.title} »`;
   const seen = film ? "vu" : "lu";
-  const days = daysSince(date);
+  const days = daysSince(finishedDay(date));
   const recent = [film ? "Un truc m'a marqué pendant le film" : "Un truc m'a marqué dans ce livre", "La fin me travaille", "Ça m'a déçu"];
   const old = ["Une image m'est restée", "J'ai presque tout oublié", "Mon avis a changé depuis"];
 
@@ -80,7 +80,7 @@ document.addEventListener("work-finished", (e) => {
   finished = e.detail;
   const work = current();
   const words = wording(finished, dateOf(work, finished));
-  const days = daysSince(dateOf(work, finished));
+  const days = daysSince(finishedDay(dateOf(work, finished)));
   if (days !== null && days <= 30) cheerFinished(work || finished);
   el("finish-title").textContent = words.title;
   el("finish-sub").textContent = words.sub;

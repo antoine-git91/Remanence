@@ -1,5 +1,5 @@
 // Règles du bilan de période : quand le montrer, ce qu'il couvre, comment il félicite.
-import { normalize, parseMeta } from "../utils.js";
+import { finishedDay, normalize, parseMeta } from "../utils.js";
 
 export const isoDay = (date = new Date()) => new Intl.DateTimeFormat("fr-CA").format(date);
 
@@ -13,7 +13,9 @@ export function addMonths(day, months) {
 
 export const finishedBetween = (works, from, to) =>
   works.filter((w) => {
-    const day = String(parseMeta(w).finishedAt || "").slice(0, 10);
+    // Une année seule ne dit pas dans quelle période tombe l'œuvre.
+    const value = String(parseMeta(w).finishedAt || "");
+    const day = value.length >= 7 ? finishedDay(value) : "";
     return w.status === "termine" && day >= from && day <= to;
   });
 

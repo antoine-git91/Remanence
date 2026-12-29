@@ -7,6 +7,8 @@ import { renderYears } from "./yearly.js";
 import { showRecap } from "./recap.js";
 import { personaCard } from "./persona.js";
 import { genresOf } from "./reader-profile.js";
+import { openDetail } from "./detail.js";
+import { openPage } from "../pages.js";
 import { statsEl } from "../dom.js";
 import { state } from "../state.js";
 import { escapeHtml, parseMeta } from "../utils.js";
@@ -57,74 +59,190 @@ function fold(key, label, hint, content) {
 
 const fragment = (html) => Object.assign(document.createElement("div"), { innerHTML: html });
 
-// L'essentiel d'un univers à la fois ; le reste se déplie.
-function renderUniverse(container, universe) {
+const doneOf = (universe) => state.allWorks.filter((w) => w.universe === universe && w.status === "termine");
+const ENOUGH = 5;
+
+const note = (text) => Object.assign(document.createElement("p"), { className: "muted", textContent: text });
+
+function block(title, ...content) {
+  const section = document.createElement("section");
+  section.className = "bloc";
+  section.append(Object.assign(document.createElement("h3"), { className: "bloc__title", textContent: title }), ...content);
+  return section;
+}
+
+function workEntry(work) {
+  const button = Object.assign(document.createElement("button"), { type: "button", className: "entry", textContent: work.title });
+  button.addEventListener("click", () => openDetail(work));
+  return button;
+}
+
+// Portrait : ce qu'on aime, par genre puis par auteur ou réalisateur.
+function genreRow(universe, [genre, count], max, list) {
+  const works = list.filter((w) => parseMeta(w).genre.split(",").map((g) => g.trim()).includes(genre));
+  const ratings = works.map((w) => parseMeta(w).rating).filter((r) => r > 0);
+  const average = ratings.length ? ` · ★ ${(ratings.reduce((a, b) => a + b, 0) / ratings.length).toFixed(1).replace(".", ",")}` : "";
+  const row = fold(`genre-${universe}-${genre}`, genre, `${count}${average}`, fragment(""));
+  row.classList.add("genre");
+  row.lastChild.append(...works.map(workEntry));
+  row.querySelector("summary").append(Object.assign(document.createElement("i"), { className: "genre__bar", style: `--part:${Math.round((count / max) * 100)}%` }));
+  return row;
+}
+
+function renderTaste(container, universe) {
   const film = universe === "film";
-  const list = state.allWorks.filter((w) => w.universe === universe);
+  const list = doneOf(universe);
+  container.innerHTML = "";
+  if (!list.length) return container.append(note("Tes goûts se dessineront au fil des œuvres terminées."));
+  const genres = genresOf(list);
+  const rows = genres.map((g) => genreRow(universe, g, genres[0][1], list));
+  const chart =
+    list.length < ENOUGH
+      ? [note(`Encore ${ENOUGH - list.length} ${film ? "films" : "livres"} à terminer pour voir tes genres.`)]
+      : !rows.length
+        ? [note("Les genres de ces œuvres ne sont pas renseignés.")]
+        : [...rows.slice(0, 5), ...(rows.length > 5 ? [fold(`genres-${universe}`, "Tous les genres", `${rows.length - 5} de plus`, fragment(""))] : [])];
+  const section = block("Par genre", ...chart);
+  if (rows.length > 5 && list.length >= ENOUGH) section.lastChild.lastChild.append(...rows.slice(5));
+  const creators = creatorsList(state.allWorks.filter((w) => w.universe === universe), universe);
+  container.append(
+    section,
+    block(
+      film ? "Mes réalisateurs" : "Mes auteurs",
+      creators.length
+        ? fragment(`<ul class="creators">${creators.map(([name, n]) => `<li>${creatorButton(name, universe)} (${n})</li>`).join("")}</ul>`)
+        : note("Pas encore de données.")
+    )
+  );
+}
+
+// Bilan : les douze derniers mois, en colonnes.
+function timeline(universe, list) {
+  const now = new Date();
+  const months = Array.from({ length: 12 }, (_, i) => {
+    const date = new Date(now.getFullYear(), now.getMonth() - 11 + i, 15);
+    const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
+    return { key, date, works: list.filter((w) => String(parseMeta(w).finishedAt || "").startsWith(key)) };
+  });
+  const max = Math.max(1, ...months.map((m) => m.works.length));
+  const chart = Object.assign(document.createElement("div"), { className: "months" });
+  const detail = Object.assign(document.createElement("div"), { className: "months__detail" });
+  for (const month of months) {
+    const name = month.date.toLocaleDateString("fr-FR", { month: "long", year: "numeric" });
+    const column = Object.assign(document.createElement("button"), { type: "button", className: "months__col" });
+    column.dataset.month = month.key;
+    column.disabled = !month.works.length;
+    column.setAttribute("aria-label", `${name} : ${month.works.length}`);
+    column.innerHTML = `<span>${month.works.length || ""}</span><i style="height:${Math.round((month.works.length / max) * 5)}rem"></i><small>${name[0].toUpperCase()}</small>`;
+    column.addEventListener("click", () => detail.replaceChildren(note(name), ...month.works.map(workEntry)));
+    chart.append(column);
+  }
+  const undated = list.filter((w) => String(parseMeta(w).finishedAt || "").length < 7);
+  const extra = undated.length ? [fold(`sans-date-${universe}`, "Sans mois de fin", String(undated.length), fragment(""))] : [];
+  extra[0]?.lastChild.append(...undated.map(workEntry));
+  return block("Au fil du temps", chart, detail, ...extra);
+}
+
+function renderActivity(container, universe) {
+  const film = universe === "film";
+  const list = doneOf(universe);
   const s = summarize(universe);
   const started = s.enCours + s.termine;
-  const creators = creatorsList(list, universe);
-  const genres = genresOf(list).slice(0, 3).map(([g]) => g).join(", ") || "—";
-
-  container.innerHTML =
-    statCards([
-      ["terminés", s.termine],
-      [film ? "minutes vues" : "pages lues", s.volume],
-      ["note moyenne", averageRating(list)],
-    ]);
-
+  const all = state.allWorks.filter((w) => w.universe === universe);
+  container.innerHTML = statCards([
+    ["terminés", s.termine],
+    [film ? "minutes vues" : "pages lues", s.volume],
+    ["note moyenne", averageRating(all)],
+  ]);
   const years = document.createElement("div");
-  renderYears(years);
-  const done = state.allWorks.filter((w) => w.status === "termine").length;
+  renderYears(years, universe);
   container.append(
-    fold("annees", "Mes années", done ? `${done} œuvre${done > 1 ? "s" : ""} terminée${done > 1 ? "s" : ""}` : "", years),
-    fold(
-      "auteurs",
-      film ? "Mes réalisateurs" : "Mes auteurs",
-      creators.slice(0, 2).map(([name]) => name).join(", "),
-      fragment(
-        creators.length
-          ? `<ul class="creators">${creators.map(([name, n]) => `<li>${creatorButton(name, universe)} (${n})</li>`).join("")}</ul>`
-          : `<p class="muted">Pas encore de données.</p>`
-      )
-    ),
-    fold(
-      "chiffres",
-      "Plus de chiffres",
-      "",
-      fragment(
-        statCards([
-          ["Genres favoris", genres],
-          [film ? "Films au total" : "Livres au total", s.total],
-          ["Achevés parmi les commencés", started ? `${Math.round((s.termine / started) * 100)} %` : "—"],
-        ])
+    list.length < ENOUGH
+      ? block("Au fil du temps", note(`Encore ${ENOUGH - list.length} ${film ? "films" : "livres"} à terminer pour voir le graphique.`))
+      : timeline(universe, list),
+    block(
+      "En détail",
+      fold(`annees-${universe}`, "Mes années", "", years),
+      fold(
+        "chiffres",
+        "Plus de chiffres",
+        "",
+        fragment(
+          statCards([
+            [film ? "Films au total" : "Livres au total", s.total],
+            ["Achevés parmi les commencés", started ? `${Math.round((s.termine / started) * 100)} %` : "—"],
+          ])
+        )
       )
     )
   );
 }
 
+const TABS = { portrait: ["Portrait", "Ce que j'aime"], bilan: ["Bilan", "Ce que j'ai lu et vu"] };
+let profileTab = "portrait";
+
+export function showPortrait() {
+  profileTab = "portrait";
+  if (state.page === "profile") renderProfile();
+  else openPage("profile");
+}
+
 export function renderProfile() {
   shownUniverse ||= state.universe;
   statsEl.innerHTML = "<h2>Mon profil</h2>";
-  const seg = document.createElement("div");
-  seg.className = "seg";
-  const body = document.createElement("div");
+  const tabs = Object.assign(document.createElement("nav"), { className: "detail-tabs profile-tabs" });
+  tabs.setAttribute("role", "tablist");
+  const subtitle = Object.assign(document.createElement("p"), { className: "muted profile-sub" });
+  const panels = {};
+  const bodies = [];
+  const segs = [];
   const pick = (universe) => {
     shownUniverse = universe;
-    for (const button of seg.children) button.setAttribute("aria-pressed", String(button.dataset.seg === universe));
-    renderUniverse(body, universe);
+    for (const seg of segs) for (const button of seg.children) button.setAttribute("aria-pressed", String(button.dataset.seg === universe));
+    for (const [body, render] of bodies) {
+      body.dataset.tone = universe;
+      render(body, universe);
+    }
+    for (const seg of segs) seg.dataset.tone = universe;
+    tabs.dataset.tone = universe;
   };
-  for (const [universe, label] of [["livre", "Livres"], ["film", "Films"]]) {
-    const button = Object.assign(document.createElement("button"), { type: "button", textContent: label });
-    button.dataset.seg = universe;
-    button.addEventListener("click", () => pick(universe));
-    seg.append(button);
-  }
+  // Même ordre que le reste de l'appli : films, puis livres.
+  const chooser = (render) => {
+    const seg = Object.assign(document.createElement("div"), { className: "seg" });
+    for (const [universe, label] of [["film", "Films"], ["livre", "Livres"]]) {
+      const button = Object.assign(document.createElement("button"), { type: "button", textContent: label });
+      button.dataset.seg = universe;
+      button.addEventListener("click", () => pick(universe));
+      seg.append(button);
+    }
+    const body = document.createElement("div");
+    body.className = "profile-body";
+    segs.push(seg);
+    bodies.push([body, render]);
+    return [seg, body];
+  };
   const again = Object.assign(document.createElement("button"), { type: "button", id: "btn-recap", className: "btn", textContent: "Revoir mon bilan de la période" });
   again.addEventListener("click", showRecap);
-  const heading = Object.assign(document.createElement("div"), { className: "bilan__head", innerHTML: '<h3>Mon bilan</h3><p class="muted">Calculé par l\'appli, sans IA.</p>' });
-  statsEl.append(accountBar(), personaCard(), heading, seg, body, again);
+  const show = (name) => {
+    profileTab = name;
+    for (const button of tabs.children) button.setAttribute("aria-selected", String(button.dataset.profile === name));
+    for (const [key, panel] of Object.entries(panels)) panel.classList.toggle("hidden", key !== name);
+    subtitle.textContent = TABS[name][1];
+  };
+  for (const [name, [label]] of Object.entries(TABS)) {
+    const button = Object.assign(document.createElement("button"), { type: "button", textContent: label });
+    button.dataset.profile = name;
+    button.setAttribute("role", "tab");
+    button.addEventListener("click", () => show(name));
+    tabs.append(button);
+    panels[name] = document.createElement("div");
+    panels[name].dataset.panel = `profil-${name}`;
+  }
+  panels.portrait.append(personaCard(), ...chooser(renderTaste));
+  panels.bilan.append(...chooser(renderActivity), again);
+  statsEl.append(accountBar(), tabs, subtitle, panels.portrait, panels.bilan);
   pick(shownUniverse);
+  show(profileTab);
 }
 
 // Les réglages ont leur page : on les change rarement.

@@ -25,7 +25,7 @@ with sync_playwright() as pw:
     assert posted[1]==('/api/works/merge',{'keep':'a','others':['b']})
     # Menu et retour : réglages, cloche, profil… un seul toucher ramène à la liste.
     pg.wait_for_timeout(3500)
-    on=lambda s:pg.eval_on_selector(s,"e=>getComputedStyle(e.querySelector('.ico')).backgroundColor")!='rgba(0, 0, 0, 0)'
+    on=lambda s:pg.eval_on_selector(s,"e=>getComputedStyle(e).backgroundColor")!='rgba(0, 0, 0, 0)'
     assert on('.bar [data-universe=livre]') and not on('#btn-profile')
     pg.click('#btn-profile'); t(); assert on('#btn-profile') and not on('.bar [data-universe=livre]')
     assert pg.inner_text('#btn-help').strip()=='Aide' and pg.inner_text('#btn-settings').strip()=='Réglages'

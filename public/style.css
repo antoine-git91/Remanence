@@ -861,8 +861,8 @@ body:has(.fab.hidden) .bar { right: max(0.9rem, calc((100vw - 34rem) / 2)); }
 .bar .ico { width: 1.45rem; height: 1.45rem; margin: 0; }
 .bar .tabs__btn--active { color: var(--text); font-weight: 600; }
 .bar__profile[aria-pressed="true"] { color: var(--text); font-weight: 600; }
-.bar .ico { box-sizing: content-box; padding: 0.15rem 0.9rem; border-radius: 999px; }
-.bar .tabs__btn--active .ico, .bar__profile[aria-pressed="true"] .ico { background: color-mix(in srgb, var(--accent) 28%, transparent); }
+.bar .tabs__btn, .bar__profile { margin: 0.3rem; border-radius: 0.95rem; }
+.bar .tabs__btn--active, .bar__profile[aria-pressed="true"] { background: color-mix(in srgb, var(--accent) 28%, transparent); }
 .fab { right: max(0.9rem, calc((100vw - 34rem) / 2)); bottom: calc(0.9rem + env(safe-area-inset-bottom)); border-radius: 1.2rem; box-shadow: 0 0.4rem 1.2rem rgba(0, 0, 0, 0.3); }
 .container, body:has(.fab:not(.hidden)) .container { padding-bottom: calc(6rem + env(safe-area-inset-bottom)); }
 .toasts, body:has(.fab:not(.hidden)) .toasts { bottom: calc(5.5rem + env(safe-area-inset-bottom)); }

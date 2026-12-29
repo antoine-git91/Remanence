@@ -11,13 +11,29 @@ import { normalize } from "../utils.js";
 // Le coach signale une œuvre par une ligne [[PROPOSITION|film ou livre|Titre|Auteur]].
 const MARKER = /\[\[PROPOSITION\|(film|livre)\|([^|\]]+)\|?([^\]]*)\]\]/gi;
 
+// Tout ce qui ressemble à ce code, même mal écrit ou coupé.
+const ANY = /\[\[\s*PROPOSITION\b([^\]\n]*)(?:\]\]?)?/gi;
+
+// Le code ne s'affiche jamais. Seul sur sa ligne ou après la phrase, il disparaît ;
+// glissé dans une phrase, il laisse le titre à sa place.
+function readable(text) {
+  return text.replace(ANY, (code, inside, at) => {
+    const before = text.slice(0, at).split("\n").at(-1).replace(ANY, "").trim();
+    const after = text.slice(at + code.length).split("\n")[0].replace(ANY, "").replace(PAUSE, "").trim();
+    if (!after && (!before || /[.!?…]["»]?$/.test(before))) return "";
+    const parts = inside.split("|").map((part) => part.trim()).filter(Boolean);
+    const title = /^(film|livre)$/i.test(parts[0] || "") ? parts[1] : parts[0];
+    return title ? `« ${title} »` : "";
+  });
+}
+
 // Et [[PAUSE]] : le but de l'échange est atteint.
 const PAUSE = /\[\[PAUSE\]\]/gi;
 
 export function splitReply(text) {
   const ideas = [...text.matchAll(MARKER)].map((m) => ({ universe: m[1].toLowerCase(), title: m[2].trim(), creator: m[3].trim() }));
   return {
-    text: text.replace(MARKER, "").replace(PAUSE, "").trim(),
+    text: readable(text).replace(PAUSE, "").trim(),
     ideas: ideas.slice(0, 2),
     pause: text.search(PAUSE) >= 0,
   };

@@ -40,41 +40,56 @@ const FIELDS = [
   },
 ];
 
-export function renderPreferences(container) {
-  const section = document.createElement("section");
-  section.className = "preferences";
-  section.innerHTML =
-    "<h3>Préférences</h3>" +
-    FIELDS.map(
-      ({ key, label, choices }) =>
-        `<label for="pref-${key}">${label}</label><select id="pref-${key}">` +
-        choices.map(([value, name]) => `<option value="${value}">${name}</option>`).join("") +
-        `</select><p class="muted"></p>`
-    ).join("");
-  for (const { key, choices } of FIELDS) {
-    const select = section.querySelector(`#pref-${key}`);
-    const explain = () => (select.nextElementSibling.textContent = choices.find(([value]) => value === select.value)[2]);
-    select.value = preferences[key];
+// Un bloc par sujet : ce qui règle l'IA d'un côté, les messages de l'appli de l'autre.
+const GROUPS = [
+  { title: "Coach et IA", about: "Règle la façon dont le coach, une IA, te parle de tes œuvres.", keys: ["coach"] },
+  {
+    title: "Messages et bilans",
+    about: "Les petits mots quand tu avances, sans IA, et la fenêtre de bilan, dont le résumé et le cadeau sont faits par l'IA.",
+    keys: ["cheer", "recap"],
+  },
+];
+
+const field = ({ key, label, choices }) =>
+  `<label for="pref-${key}">${label}</label><select id="pref-${key}">` +
+  choices.map(([value, name]) => `<option value="${value}">${name}</option>`).join("") +
+  `</select><p class="muted"></p>`;
+
+function bind(section, { key, choices }) {
+  const select = section.querySelector(`#pref-${key}`);
+  const explain = () => (select.nextElementSibling.textContent = choices.find(([value]) => value === select.value)[2]);
+  select.value = preferences[key];
+  explain();
+  select.addEventListener("change", async () => {
+    const value = select.value;
+    try {
+      await fetchJson("/api/settings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ key, value }),
+      });
+      preferences[key] = value;
+      notify("Préférence enregistrée");
+    } catch (err) {
+      select.value = preferences[key];
+      notify(err.message, true);
+    }
     explain();
-    select.addEventListener("change", async () => {
-      const value = select.value;
-      try {
-        await fetchJson("/api/settings", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ key, value }),
-        });
-        preferences[key] = value;
-        notify("Préférence enregistrée");
-      } catch (err) {
-        select.value = preferences[key];
-        notify(err.message, true);
-      }
-      explain();
-    });
+  });
+}
+
+export function renderPreferences(container) {
+  for (const { title, about, keys } of GROUPS) {
+    const fields = keys.map((key) => FIELDS.find((f) => f.key === key));
+    const section = document.createElement("section");
+    section.className = "preferences settings-card";
+    section.innerHTML = `<h3>${title}</h3><p class="muted">${about}</p>${fields.map(field).join("")}`;
+    for (const f of fields) bind(section, f);
+    if (keys.includes("coach")) {
+      const notice = Object.assign(document.createElement("button"), { type: "button", id: "btn-ai-notice", className: "btn", textContent: "Comment l'appli utilise l'IA" });
+      notice.addEventListener("click", () => document.getElementById("modal-ai").showModal());
+      section.append(notice);
+    }
+    container.appendChild(section);
   }
-  const notice = Object.assign(document.createElement("button"), { type: "button", id: "btn-ai-notice", className: "btn", textContent: "Comment l'appli utilise l'IA" });
-  notice.addEventListener("click", () => document.getElementById("modal-ai").showModal());
-  section.append(notice);
-  container.appendChild(section);
 }

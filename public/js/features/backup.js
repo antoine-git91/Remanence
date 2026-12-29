@@ -50,6 +50,7 @@ input.addEventListener("change", async () => {
 
 export function renderBackup(container) {
   const section = document.createElement("section");
+  section.className = "settings-card";
   section.innerHTML = `
     <h3>Mes données</h3>
     <p class="muted">Le fichier contient tes œuvres, impressions et discussions. La restauration ajoute ce qui manque, sans rien effacer.</p>

@@ -777,3 +777,22 @@ dialog.modal a:not(.btn) { color: var(--accent); }
 .persona__actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 /* Petits écrans : les sous-onglets restent entiers */
 @media (max-width: 374px) { .subtabs__btn { padding-left: 0.45rem; padding-right: 0.45rem; font-size: 0.76rem; } .subtabs { gap: 0.2rem; } }
+
+/* Profil : un bloc par sujet */
+.settings-card { margin-bottom: 0.9rem; padding: 0.9rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+.settings-card h3, .bilan__head h3, .persona h3 { margin: 0 0 0.2rem; font-size: 1.05rem; }
+.settings-card > p.muted, .bilan__head p { margin-top: 0; }
+.bilan__head { margin-top: 1.4rem; }
+.persona [data-write] { margin: 0.4rem 0 0.6rem; width: 100%; justify-content: center; }
+#btn-recap { width: 100%; justify-content: center; margin-top: 0.9rem; }
+.bilan__head { margin-top: 0.4rem; }
+.persona__why { margin: 0.4rem 0 0.6rem; }
+.persona__why summary { min-height: 2.5rem; display: flex; align-items: center; cursor: pointer; text-decoration: underline; }
+.persona__why ul { margin: 0; padding-left: 1.1rem; }
+.persona__why li { margin-bottom: 0.6rem; }
+.persona__why li span { display: block; font-size: 0.85rem; }
+.persona .type { margin-bottom: 0.6rem; }
+.persona__line { margin: 0; color: var(--muted); }
+.persona__feature h3 { display: flex; align-items: center; gap: 0.4rem; }
+.persona__feature p { margin: 0.3rem 0 0.5rem; line-height: 1.45; }
+.persona__feature [data-write]:disabled { opacity: 0.45; cursor: default; }

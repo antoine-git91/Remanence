@@ -1,4 +1,5 @@
 // Chargement des œuvres, navigation et grille.
+import { settle } from "./features/bar-motion.js";
 import { icon } from "./icons.js";
 import { readJsonSafe } from "./api.js";
 import { gridEl, remindersPanel, statsEl } from "./dom.js";
@@ -11,7 +12,6 @@ import { renderReco } from "./features/reco.js";
 import { renderBell, renderReminders } from "./features/reminders.js";
 import { attachCard, renderSelection } from "./features/selection.js";
 import { groupWorks, openSeries, seriesInfo, seriesKey, statusBreakdown } from "./features/series.js";
-import { renderSeriesFinder } from "./features/series-finder.js";
 import { renderProfile, renderSettings } from "./features/stats.js";
 import { state } from "./state.js";
 import { place } from "./features/slide.js";
@@ -60,7 +60,6 @@ function render() {
   document.getElementById("btn-notifications").setAttribute("aria-pressed", String(state.page === "notifications"));
   syncTabs();
   renderReco();
-  renderSeriesFinder();
   renderFilters();
   if (state.page === "profile") renderProfile();
   else if (state.page === "settings") renderSettings();
@@ -196,7 +195,7 @@ document.querySelectorAll(".tabs__btn").forEach((btn) => {
 document.querySelectorAll(".subtabs__btn").forEach((btn) => {
   btn.addEventListener("click", () => {
     state.view = btn.dataset.view;
-    render();
+    settle(render);
   });
 });
 

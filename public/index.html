@@ -120,12 +120,11 @@
       <button id="finish-series" class="btn hidden" type="button"></button>
     </section>
 
-    <div id="series-hint" class="series-hint hidden" aria-live="polite"></div>
 
     <!-- Recherche et filtres de l'onglet affiché -->
     <section id="filter-bar" class="filters hidden">
       <div class="filters__row">
-        <div id="owned-seg" class="seg hidden" role="group" aria-label="Chez moi ou à avoir"></div>
+        <div id="owned-seg" class="seg shelf hidden" role="group" aria-label="Chez moi ou à avoir"></div>
         <button id="btn-filter" class="btn filters__icon" type="button" aria-label="Filtrer" aria-haspopup="dialog" aria-controls="modal-filters">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4-2v-4z" /></svg>
         </button>
@@ -435,7 +434,7 @@
         <li><b>Un tome seul</b> affiche le nom de la série et son numéro.</li>
         <li>Si d'autres tomes sont dans un autre onglet, la pile l'indique.</li>
         <li><b>Volet manquant :</b> touche-le pour lancer la recherche et l'ajouter.</li>
-        <li><b>Même série ou saga :</b> appui long pour sélectionner, ou champ « Série » de la fiche. Quand des titres se suivent, une ligne propose de les regrouper (Terminés, À découvrir).</li>
+        <li><b>Même série ou saga :</b> appui long pour sélectionner, ou champ « Série » de la fiche. Quand des titres se suivent, la cloche propose de les regrouper.</li>
         <li>« Retour à la série » t'y ramène après un tome.</li>
       </ul></details>
       <details class="help__part"><summary>Le bouton IA</summary><ul>
@@ -684,6 +683,11 @@
         <div id="add-trailer"></div>
         <p id="cover-note" class="muted hidden" role="status"></p>
         <div id="work-identity">
+        <div class="edit-cover">
+          <img id="edit-cover-img" class="hidden" alt="" />
+          <button id="edit-search" type="button" class="linkish">Chercher</button>
+        </div>
+        <div class="edit-fields">
         <div class="field">
           <label for="work-title">Titre</label>
           <input id="work-title" type="text" required />
@@ -700,6 +704,7 @@
           </div>
         </div>
 
+        </div>
         </div>
         <div class="field">
           <span id="status-label" class="field__label">Où en es-tu ?</span>

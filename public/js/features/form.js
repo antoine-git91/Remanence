@@ -109,8 +109,9 @@ function syncPicks() {
   }
   // En ajout, la progression n'a de sens que pour une œuvre en cours.
   // Pour un film, on ne demande pas les minutes vues à l'ajout.
-  const unneeded = status !== "en_cours" || addUniverseSelect.value === "film";
-  document.getElementById("progress-field").classList.toggle("hidden", !document.getElementById("work-id").value && unneeded);
+  const unneeded = addUniverseSelect.value === "film";
+  const adding = !document.getElementById("work-id").value;
+  document.getElementById("progress-field").classList.toggle("hidden", status !== "en_cours" || (adding && unneeded));
 }
 form.addEventListener("click", (e) => {
   const button = e.target.closest("[data-status-pick], [data-star]");
@@ -134,6 +135,10 @@ export function showCover() {
   document.getElementById("cover-note").classList.add("hidden");
   if (src) preview.src = src;
   else preview.removeAttribute("src");
+  const mini = document.getElementById("edit-cover-img");
+  mini.classList.toggle("hidden", !src);
+  if (src) mini.src = src;
+  else mini.removeAttribute("src");
   refreshSheet();
 }
 
@@ -359,6 +364,7 @@ document.getElementById("btn-delete-work").addEventListener("click", async () =>
 });
 
 document.getElementById("btn-cancel-edit").addEventListener("click", () => modalAdd.close());
+document.getElementById("edit-search").addEventListener("click", () => document.getElementById("btn-open-search").click());
 
 // Annuler, ✕ ou Échap : on revient à la fiche sans rien changer.
 modalAdd.addEventListener("close", () => {
@@ -373,7 +379,9 @@ function toggleFinishedField(propose) {
   const done = document.getElementById("work-status").value === "termine";
   const input = document.getElementById("work-finished");
   input.closest(".field").classList.toggle("hidden", !done);
-  document.getElementById("work-reflection").closest(".field").classList.toggle("hidden", !done);
+  // En modification, les impressions s'écrivent depuis la fiche.
+  const editing = Boolean(document.getElementById("work-id").value);
+  document.getElementById("work-reflection").closest(".field").classList.toggle("hidden", !done || editing);
   // Aujourd'hui est proposé : le jour reste enregistré si on n'y touche pas.
   if (done && propose && !input.value) setFinished(new Intl.DateTimeFormat("fr-CA").format(new Date()));
 }
@@ -407,13 +415,16 @@ function toggleSearchBlocks() {
 
   const editing = Boolean(document.getElementById("work-id").value);
   document.getElementById("btn-delete-work").classList.toggle("hidden", !editing);
-  // Ajout : retour à la recherche et un seul bouton. Modification : tout est déplié.
-  document.getElementById("btn-open-search").classList.toggle("hidden", !editing);
+  // Ajout : retour à la recherche et un seul bouton. Modification : une fenêtre du bas, comme la fiche.
+  document.getElementById("btn-open-search").classList.add("hidden");
+  modalAdd.classList.toggle("sheet", editing);
+  modalAdd.querySelector(".modal__header").classList.toggle("sheet__head", editing);
+  modalAdd.dataset.tone = addUniverseSelect.value;
   document.getElementById("btn-add-back").classList.toggle("hidden", editing);
   document.getElementById("btn-cancel-edit").classList.toggle("hidden", !editing);
   form.querySelector('[type="submit"]').textContent = editing ? "Valider" : "Ajouter";
   form.classList.toggle("is-editing", editing);
-  more.open = editing;
+  more.open = false;
   document.getElementById("modal-add-title").textContent =
     `${editing ? "Modifier le" : "Ajouter un"} ${isFilm ? "film" : "livre"}`;
 }

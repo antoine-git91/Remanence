@@ -121,13 +121,12 @@ export async function openDetail(work, tab = "fiche") {
     ["Genre", escapeHtml(meta.genre || "—")],
     ["Illustrateur", escapeHtml(meta.creators.illustrator || "—")],
     ["Coloriste", escapeHtml(meta.creators.colorist || "—")],
-    [
-      "Source",
-      work.tmdb_url
-        ? `<a href="${escapeHtml(work.tmdb_url)}" target="_blank" rel="noopener">Fiche ${work.universe === "film" ? "TMDb" : work.tmdb_url.includes("google") ? "Google Books" : work.tmdb_url.includes("bnf.fr") ? "BnF" : "Open Library"}</a>`
-        : "Saisie / Photo",
-    ],
   ];
+  // La source ne s'affiche que s'il y a une fiche à ouvrir.
+  if (work.tmdb_url) {
+    const name = work.universe === "film" ? "TMDb" : work.tmdb_url.includes("google") ? "Google Books" : work.tmdb_url.includes("bnf.fr") ? "BnF" : "Open Library";
+    rows.push(["Source", `<a href="${escapeHtml(work.tmdb_url)}" target="_blank" rel="noopener">Fiche ${name}</a>`]);
+  }
 
   const irrelevant =
     work.universe === "film"
@@ -142,7 +141,7 @@ export async function openDetail(work, tab = "fiche") {
     ${seriesLine}
     ${meta.history.length ? `<div><strong>${work.universe === "film" ? "Déjà vu" : "Déjà lu"} :</strong> ${meta.history.map((h) => `${escapeHtml(finishedText(h.finishedAt) || "date inconnue")} ${stars(h.rating)}`).join(", ")}</div>` : ""}
     ${work.status === "termine" && meta.finishedAt ? `<div><strong>Terminé en :</strong> ${escapeHtml(finishedText(meta.finishedAt))}</div>` : ""}
-    ${rows.filter(([k]) => !irrelevant.includes(k)).map(([k, v]) => `<div class="fact"><strong>${k}</strong> ${v}</div>`).join("")}
+    <div class="facts">${rows.filter(([k]) => !irrelevant.includes(k)).map(([k, v]) => `<div class="fact"><strong>${k}</strong> ${v}</div>`).join("")}</div>
     <div class="tech-sheet__synopsis${meta.synopsis ? "" : " hidden"}">
       <strong>${work.universe === "film" ? "Synopsis" : "Résumé"}</strong>
       <p class="clamped">${escapeHtml(meta.synopsis || "")}</p>

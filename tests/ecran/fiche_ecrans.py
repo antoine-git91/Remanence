@@ -18,10 +18,12 @@ with sync_playwright() as pw:
     box=pg.locator('#modal-detail').bounding_box(); assert abs(box['y']+box['height']-740)<2, 'collée en bas'
     assert pg.inner_text('#detail-title')=='Silo 1' and pg.inner_text('#detail-creators')=='Hugh Howey'
     assert v('#btn-open-coach') and not v('#btn-open-notes') and v('#btn-owned') and v('#btn-edit-work') and not v('#btn-detail-back')
+    cover=pg.locator('#btn-zoom'); assert 'Source' not in pg.inner_text('#detail-sheet')
+    assert pg.locator('#btn-open-coach').bounding_box()['y']>pg.locator('#form-quick-progress').bounding_box()['y']+pg.locator('#form-quick-progress').bounding_box()['height'], 'boutons à part, sous la carte'
     pg.screenshot(path=SORTIE+'ecrans_fiche.png')
-    pg.click('#btn-open-coach'); t(); assert v('#coach-input') and v('#btn-detail-back') and not v('#detail-title') and pg.inner_text('#detail-sub-title')=='Silo 1'
+    pg.click('#btn-open-coach'); t(); assert v('#coach-input') and v('#btn-detail-back') and not v('#detail-title') and not v('#btn-open-coach') and pg.inner_text('#detail-sub-title')=='Silo 1'
     pg.screenshot(path=SORTIE+'ecrans_coach.png')
-    pg.keyboard.press('Escape'); t(); assert ouverte() and v('#detail-title'), 'retour : la fiche'
+    pg.keyboard.press('Escape'); t(); assert ouverte() and v('#detail-title') and v('#btn-open-coach'), 'retour : la fiche'
     pg.keyboard.press('Escape'); t(); assert not ouverte()
     pg.click('[data-view=en_cours]'); pg.click('.card'); t()
     assert not v('#btn-owned') and v('#btn-open-coach') and v('#btn-open-notes')

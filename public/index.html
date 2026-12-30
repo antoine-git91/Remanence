@@ -853,8 +853,10 @@
 
       <section class="tech-sheet" data-panel="fiche">
         <button id="btn-edit-work" class="btn detail__edit" type="button" aria-label="Modifier" title="Modifier"><svg class="ico" aria-hidden="true"><use href="#i-pencil"></use></svg></button>
-        <button id="btn-zoom" class="detail-cover-btn" type="button" aria-label="Agrandir l'image"><img id="detail-cover" class="detail-cover hidden" alt="" /><svg class="ico" aria-hidden="true"><use href="#i-zoom"></use></svg></button>
-        <div class="detail__titles"><h2 id="detail-title"></h2><p id="detail-creators" class="creators"></p></div>
+        <div class="detail__top">
+          <button id="btn-zoom" class="detail-cover-btn" type="button" aria-label="Agrandir l'image"><img id="detail-cover" class="detail-cover hidden" alt="" /><svg class="ico" aria-hidden="true"><use href="#i-zoom"></use></svg></button>
+          <div class="detail__titles"><h2 id="detail-title"></h2><p id="detail-creators" class="creators"></p></div>
+        </div>
         <div id="detail-sheet" class="tech-sheet__grid"></div>
         <form id="form-quick-progress" class="tech-sheet__progress">
           <select id="quick-status" class="hidden">
@@ -875,10 +877,6 @@
             <label id="quick-page" class="quick__page">Page <input id="quick-progress" type="number" min="0" inputmode="numeric" aria-label="Progression actuelle" /> <span class="muted">sur <span id="quick-total">0</span></span></label>
             <div id="quick-stars" class="starpick" role="group" aria-label="Ta note"><button type="button" data-quick-star="1" aria-label="1 sur 5"><svg class="ico" aria-hidden="true"><use href="#i-star"></use></svg></button><button type="button" data-quick-star="2" aria-label="2 sur 5"><svg class="ico" aria-hidden="true"><use href="#i-star"></use></svg></button><button type="button" data-quick-star="3" aria-label="3 sur 5"><svg class="ico" aria-hidden="true"><use href="#i-star"></use></svg></button><button type="button" data-quick-star="4" aria-label="4 sur 5"><svg class="ico" aria-hidden="true"><use href="#i-star"></use></svg></button><button type="button" data-quick-star="5" aria-label="5 sur 5"><svg class="ico" aria-hidden="true"><use href="#i-star"></use></svg></button></div>
             <button id="quick-submit" class="btn btn--primary" type="submit">Mettre à jour</button>
-          </div>
-          <div class="detail__actions">
-            <button id="btn-open-notes" class="btn" type="button"><svg class="ico ico--lead" aria-hidden="true"><use href="#i-chat"></use></svg> Mes impressions</button>
-            <button id="btn-open-coach" class="btn btn--ai" type="button"><svg class="ico ico--lead" aria-hidden="true"><use href="#i-sparkle"></use></svg> Coach</button>
           </div>
         </form>
       </section>
@@ -918,6 +916,10 @@
             <button class="btn btn--primary" type="submit">Envoyer</button>
           </form>
         </section>
+    </div>
+    <div class="detail__actions">
+      <button id="btn-open-notes" class="btn" type="button"><svg class="ico ico--lead" aria-hidden="true"><use href="#i-chat"></use></svg> Mes impressions</button>
+      <button id="btn-open-coach" class="btn btn--ai" type="button"><svg class="ico ico--lead" aria-hidden="true"><use href="#i-sparkle"></use></svg> Coach</button>
     </div>
   </dialog>
 

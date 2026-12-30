@@ -68,7 +68,6 @@ body {
 .filters__row .btn { display: inline-flex; align-items: center; gap: 0.4rem; }
 .filters__tags { display: contents; }
 .tag { padding: 0.3rem 0.7rem; border-radius: 999px; border: 1px solid var(--accent); background: var(--surface-2); color: var(--text); font: inherit; font-size: 0.82rem; cursor: pointer; }
-.filters__panel { max-width: 24rem; margin-top: 0.75rem; padding: 0.9rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
 .subtabs { display: flex; align-items: center; gap: 0.25rem; overflow-x: auto; scrollbar-width: none; }
 /* Sépare les statuts de ce qui n'en est pas un. */
 .subtabs__sep { flex: none; width: 1px; height: 1.4rem; margin-inline: 0.1rem; background: var(--muted); opacity: 0.45; }
@@ -1053,5 +1052,40 @@ body:has(.fab.hidden) .ai-fab { right: max(0.9rem, (100vw - 34rem) / 2); }
 @media (max-width: 380px) { .import--list .import__thumb { display: none; } }
 
 /* Thème sombre : le menu se détache de ce qui passe dessous. */
-:root:not([data-theme="clair"]) :is(.bar, .fab, .ai-fab) { box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.55), 0 0.35rem 0.9rem rgba(0, 0, 0, 0.8); }
+:root:not([data-theme="clair"]) :is(.bar, .fab, .ai-fab) { box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.65), 0 0.4rem 1.3rem 0.2rem rgba(0, 0, 0, 0.92); }
 :root:not([data-theme="clair"]) body:not(.selecting):has(> .bar)::after { content: ""; position: fixed; left: 0; right: 0; bottom: 0; height: calc(5.25rem + env(safe-area-inset-bottom)); z-index: 19; pointer-events: none; background: linear-gradient(transparent, color-mix(in srgb, var(--bg) 92%, transparent) 75%); }
+
+/* Fenêtres du bas : la poignée à tirer, posée au-dessus de la fenêtre. La zone à toucher est plus large que le trait. */
+dialog.modal.sheet { overflow: visible; }
+.sheet__head { position: relative; touch-action: none; cursor: grab; user-select: none; }
+/* Pas de croix à l'écran ; elle reste pour les lecteurs d'écran, et évite que le clavier s'ouvre tout seul. */
+.sheet__head button { position: absolute; width: 1px; height: 1px; padding: 0; border: 0; opacity: 0; overflow: hidden; clip-path: inset(50%); }
+.sheet__head { min-height: 3rem; }
+.sheet__head::before { content: ""; position: absolute; bottom: 100%; left: 50%; translate: -50% 0; width: 3rem; height: 0.32rem; padding: 0.6rem 1.5rem; border-radius: 2rem; background: rgba(255, 255, 255, 0.8) content-box; box-sizing: content-box; }
+
+/* Filtres */
+#modal-filters[open] { height: 86vh; height: 86dvh; max-height: 86vh; max-height: 86dvh; }
+.filters__panel { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.filters__body { flex: 1; min-height: 0; overflow-y: auto; padding: 0.5rem 1.1rem; }
+.filters__body input { width: 100%; }
+.filters__body .field { margin-bottom: 1.1rem; }
+.filters__body label { font-size: 0.85rem; color: var(--muted); }
+.filters__label { margin: 2rem 0 0.8rem; font-size: 0.85rem; color: var(--muted); }
+.filters__chips { display: flex; flex-wrap: wrap; gap: 0.7rem; }
+.filters__chips .tag { border-color: var(--border); padding: 0.5rem 0.9rem; }
+.filters__chips .tag[aria-pressed="true"] { border-color: var(--accent); background: var(--accent); color: #0b1020; }
+:root[data-theme="clair"] .filters__chips .tag[aria-pressed="true"] { color: #ffffff; }
+.filters__stars { display: flex; gap: 0.3rem; }
+.filters__star { border: 0; background: none; padding: 0.2rem; font-size: 2rem; line-height: 1; color: var(--muted); cursor: pointer; }
+.filters__star:is([aria-pressed="true"], :has(~ [aria-pressed="true"])) { color: var(--accent); }
+.filters__suggest { margin-top: 0.2rem; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-2); }
+.filters__option { display: flex; justify-content: space-between; align-items: center; gap: 0.6rem; width: 100%; padding: 0.85rem 0.9rem; border: 0; border-top: 1px solid var(--border); background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.filters__option:first-child { border-top: 0; }
+.filters__option small { flex: none; color: var(--muted); }
+.filters__actions { display: flex; gap: 0.6rem; padding: 0.8rem 1.1rem calc(1.1rem + env(safe-area-inset-bottom)); }
+.filters__actions .btn--primary { flex: 1; }
+.filters__actions .btn:disabled { opacity: 0.45; cursor: default; }
+
+/* « + À découvrir » : le geste principal d'une proposition, par la couleur seulement. */
+.btn.btn--go { background: var(--accent); border-color: var(--accent); color: #0b1020; }
+:root[data-theme="clair"] .btn.btn--go { color: #ffffff; }

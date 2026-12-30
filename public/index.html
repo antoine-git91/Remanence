@@ -130,37 +130,12 @@
     <!-- Recherche et filtres de l'onglet affiché -->
     <section id="filter-bar" class="filters hidden">
       <div class="filters__row">
-        <button id="btn-filter" class="btn" type="button" aria-expanded="false" aria-controls="filter-panel">
+        <button id="btn-filter" class="btn" type="button" aria-haspopup="dialog" aria-controls="modal-filters">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4-2v-4z" /></svg>
           Filtrer
         </button>
         <div id="filter-tags" class="filters__tags" aria-live="polite"></div>
       </div>
-      <form id="filter-panel" class="filters__panel hidden">
-        <div class="field">
-          <label for="filter-text">Titre, auteur, réalisateur</label>
-          <input id="filter-text" type="search" />
-        </div>
-        <div class="field">
-          <label for="filter-genre">Genre</label>
-          <select id="filter-genre"></select>
-        </div>
-        <div class="field">
-          <label for="filter-rating">Note minimale</label>
-          <select id="filter-rating">
-            <option value="0">Toutes les notes</option>
-            <option value="1">★ et plus</option>
-            <option value="2">★★ et plus</option>
-            <option value="3">★★★ et plus</option>
-            <option value="4">★★★★ et plus</option>
-            <option value="5">★★★★★</option>
-          </select>
-        </div>
-        <div class="row">
-          <button id="filter-reset" class="btn" type="button">Réinitialiser</button>
-          <button class="btn btn--primary" type="submit">Valider</button>
-        </div>
-      </form>
     </section>
 
     <section id="reminders-panel" class="reminders hidden" aria-live="polite">
@@ -286,6 +261,41 @@
         <button type="submit" class="btn btn--primary">Envoyer</button>
       </form>
     </div>
+  </dialog>
+
+  <dialog id="modal-filters" class="modal sheet" aria-labelledby="filters-title">
+    <form method="dialog" class="sheet__head">
+      <h2 id="filters-title"></h2>
+      <button class="btn btn--icon" value="cancel" aria-label="Fermer">×</button>
+    </form>
+    <form id="filter-panel" class="filters__panel">
+      <div class="filters__body">
+        <div class="field">
+          <label for="filter-title">Titre</label>
+          <input id="filter-title" type="search" autocomplete="off" />
+          <div id="filter-title-suggest" class="filters__suggest hidden"></div>
+        </div>
+        <div class="field">
+          <label id="filter-author-label" for="filter-author"></label>
+          <input id="filter-author" type="search" autocomplete="off" />
+          <div id="filter-author-suggest" class="filters__suggest hidden"></div>
+        </div>
+        <div id="filter-more">
+          <div id="filter-genre-field">
+            <p class="filters__label">Genre</p>
+            <div id="filter-genre" class="filters__chips"></div>
+          </div>
+          <div id="filter-rating-field">
+            <p class="filters__label">Note minimale</p>
+            <div id="filter-rating" class="filters__stars"></div>
+          </div>
+        </div>
+      </div>
+      <div class="filters__actions">
+        <button id="filter-reset" class="btn" type="button">Réinitialiser</button>
+        <button id="filter-apply" class="btn btn--primary" type="submit"></button>
+      </div>
+    </form>
   </dialog>
 
   <dialog id="modal-editions" class="modal sheet" aria-labelledby="editions-title">

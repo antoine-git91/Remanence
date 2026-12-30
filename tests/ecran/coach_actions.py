@@ -33,7 +33,7 @@ with sync_playwright() as pw:
     card('Les Dépossédés').locator('text=À découvrir').click(); pg.wait_for_timeout(700)
     card('Livre inventé').locator('text=À découvrir').click(); pg.wait_for_timeout(700)
     assert [a['title'] for a in added]==['Les Dépossédés'], 'un titre inventé ne passe pas'
-    pg.click('#modal-ideas [value=cancel]'); pg.wait_for_timeout(300)
+    pg.keyboard.press('Escape'); pg.wait_for_timeout(300)
     assert pg.is_visible('#modal-detail')
     print(notes, [(a['title'],a['status'],a.get('why')) for a in added]); print(pg.inner_text('#coach-messages'), errs)
     b.close()

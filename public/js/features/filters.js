@@ -1,9 +1,12 @@
-// Filtres des onglets : un panneau, puis des étiquettes qu'on peut retirer. Chaque onglet garde les siens.
+// Filtres des onglets : une fenêtre du bas, puis des étiquettes qu'on peut retirer. Chaque onglet garde les siens.
 import { icon } from "../icons.js";
 import { state } from "../state.js";
 import { escapeHtml, normalize, parseMeta } from "../utils.js";
 
-const empty = () => ({ text: "", genre: "", rating: 0 });
+const empty = () => ({ title: "", author: "", genre: "", rating: 0 });
+// Le réalisateur d'un film, l'auteur d'un livre.
+const creator = (work) => String(parseMeta(work).creators[work.universe === "film" ? "director" : "author"] || "").trim();
+const contains = (value, typed) => !typed || normalize(value).includes(normalize(typed));
 const applied = {};
 const current = () => (applied[`${state.universe}:${state.view}`] ||= empty());
 const inView = () => state.allWorks.filter((w) => w.universe === state.universe && w.status === state.view);
@@ -12,47 +15,133 @@ const MIN = { en_cours: 6, a_voir: 2, termine: 1 };
 
 const el = (id) => document.getElementById(id);
 const form = el("filter-panel");
+const modal = el("modal-filters");
 let onChange = () => {};
 export const onFiltersChange = (callback) => (onChange = callback);
 
 const genres = (work) => String(parseMeta(work).genre || "").split(/[,/]/).map((g) => g.trim()).filter(Boolean);
 
-function matches(work, { text, genre, rating }) {
-  const meta = parseMeta(work);
-  const haystack = normalize([work.title, ...Object.values(meta.creators), meta.year, meta.publisher].join(" "));
-  return (
-    (!text || haystack.includes(normalize(text))) &&
-    (!genre || genres(work).includes(genre)) &&
-    (!rating || meta.rating >= rating)
-  );
+function matches(work, { title, author, genre, rating }) {
+  return contains(work.title, title) && contains(creator(work), author) && (!genre || genres(work).includes(genre)) && (!rating || parseMeta(work).rating >= rating);
 }
 
 export function filterWorks(list) {
   return MIN[state.view] ? list.filter((w) => matches(w, current())) : list;
 }
 
-function fillForm() {
-  const chosen = current();
-  const names = [...new Set([...inView().flatMap(genres), chosen.genre].filter(Boolean))].sort((a, b) => a.localeCompare(b, "fr"));
-  el("filter-genre").innerHTML =
-    `<option value="">Tous les genres</option>` +
-    names.map((g) => `<option value="${escapeHtml(g)}">${escapeHtml(g)}</option>`).join("");
-  el("filter-text").value = chosen.text;
-  el("filter-genre").value = chosen.genre;
-  el("filter-rating").value = String(chosen.rating);
+// Ce qui est réglé dans la fenêtre ; rien ne s'applique avant « Voir ».
+let draft = empty();
+// Le champ en cours de saisie : lui seul montre des propositions.
+let typing = "";
+
+const names = () => (state.universe === "film" ? { one: "film", role: "director", who: "Réalisateur" } : { one: "livre", role: "author", who: "Auteur" });
+const plural = (n) => `${n} ${names().one}${n > 1 ? "s" : ""}`;
+
+function button(className, text, pressed, onClick) {
+  const node = document.createElement("button");
+  node.type = "button";
+  node.className = className;
+  node.textContent = text;
+  if (pressed !== null) node.setAttribute("aria-pressed", String(pressed));
+  node.addEventListener("click", onClick);
+  return node;
+}
+
+// Le bouton annonce le résultat avant de fermer.
+function count() {
+  const n = inView().filter((w) => matches(w, draft)).length;
+  el("filter-apply").textContent = !n ? `Aucun ${names().one}` : n > 1 ? `Voir les ${plural(n)}` : `Voir le ${names().one}`;
+  el("filter-apply").disabled = !n;
+}
+
+function fillChoices() {
+  const list = [...new Set([...inView().flatMap(genres), draft.genre].filter(Boolean))].sort((a, b) => a.localeCompare(b, "fr"));
+  el("filter-genre-field").classList.toggle("hidden", !list.length);
+  el("filter-genre").replaceChildren(
+    ...list.map((g) =>
+      button("tag", g, draft.genre === g, () => {
+        draft.genre = draft.genre === g ? "" : g;
+        fillChoices();
+      })
+    )
+  );
   // Une note ne se donne qu'à une œuvre terminée.
-  el("filter-rating").closest(".field").classList.toggle("hidden", state.view !== "termine");
+  el("filter-rating-field").classList.toggle("hidden", state.view !== "termine");
+  el("filter-rating").replaceChildren(
+    ...[1, 2, 3, 4, 5].map((n) => {
+      const star = button("filters__star", n <= draft.rating ? "★" : "☆", draft.rating === n, () => {
+        draft.rating = draft.rating === n ? 0 : n;
+        fillChoices();
+      });
+      star.setAttribute("aria-label", `${n} étoile${n > 1 ? "s" : ""}${n < 5 ? " et plus" : ""}`);
+      return star;
+    })
+  );
+  count();
+}
+
+// La ligne proposée, avec les lettres tapées en gras.
+function suggestion(field, label, detail, query) {
+  const line = button("filters__option", "", null, () => {
+    el(`filter-${field}`).value = draft[field] = label;
+    typing = "";
+    suggest();
+    count();
+  });
+  const name = document.createElement("span");
+  const at = normalize(label).indexOf(query);
+  if (at < 0 || normalize(label).length !== label.length) name.textContent = label;
+  else {
+    const bold = document.createElement("b");
+    bold.textContent = label.slice(at, at + query.length);
+    name.append(label.slice(0, at), bold, label.slice(at + query.length));
+  }
+  line.append(name);
+  if (detail) line.append(Object.assign(document.createElement("small"), { textContent: detail }));
+  return line;
+}
+
+// Sous le champ en cours : les titres, ou les auteurs (réalisateurs), de l'onglet qui contiennent ce qui est tapé.
+function suggest() {
+  const found = new Map();
+  for (const work of inView()) {
+    const value = typing === "title" ? work.title : typing ? creator(work) : "";
+    if (value && draft[typing] && contains(value, draft[typing])) found.set(value, (found.get(value) || 0) + 1);
+  }
+  const lines = [...found].slice(0, 4).map(([value, n]) => suggestion(typing, value, typing === "author" ? plural(n) : "", normalize(draft[typing])));
+  for (const field of ["title", "author"]) {
+    const box = el(`filter-${field}-suggest`);
+    const own = field === typing ? lines : [];
+    box.replaceChildren(...own);
+    box.classList.toggle("hidden", !own.length);
+  }
+  el("filter-more").classList.toggle("hidden", lines.length > 0);
+}
+
+function fillForm() {
+  const { one, who } = names();
+  el("filters-title").textContent = `Filtrer les ${one}s`;
+  el("filter-author-label").textContent = who;
+  el("filter-title").value = draft.title;
+  el("filter-author").value = draft.author;
+  typing = "";
+  suggest();
+  fillChoices();
 }
 
 function setOpen(open) {
-  if (open) fillForm();
-  form.classList.toggle("hidden", !open);
-  el("btn-filter").setAttribute("aria-expanded", String(open));
+  if (open && !modal.open) {
+    draft = { ...current() };
+    modal.dataset.tone = state.universe;
+    fillForm();
+    modal.showModal();
+  } else if (!open && modal.open) modal.close();
 }
 
 function tags(current) {
   return [
-    ["text", current.text && `« ${current.text} »`],
+    ["title", current.title && `« ${current.title} »`],
+    ["author", current.author],
     ["genre", current.genre],
     ["rating", current.rating && `${"★".repeat(current.rating)}${current.rating < 5 ? " et plus" : ""}`],
   ].filter(([, label]) => label);
@@ -81,28 +170,31 @@ export function renderFilters() {
     tag.setAttribute("aria-label", `Retirer le filtre ${label}`);
     tag.addEventListener("click", () => {
       chosen[name] = empty()[name];
-      if (!form.classList.contains("hidden")) fillForm();
       onChange();
     });
     el("filter-tags").appendChild(tag);
   }
 }
 
-el("btn-filter").addEventListener("click", () => setOpen(form.classList.contains("hidden")));
+el("btn-filter").addEventListener("click", () => setOpen(true));
+
+for (const field of ["title", "author"]) {
+  el(`filter-${field}`).addEventListener("input", (e) => {
+    draft[field] = e.target.value.trim();
+    typing = field;
+    suggest();
+    count();
+  });
+}
 
 form.addEventListener("submit", (e) => {
   e.preventDefault();
-  applied[`${state.universe}:${state.view}`] = {
-    text: el("filter-text").value.trim(),
-    genre: el("filter-genre").value,
-    rating: Number(el("filter-rating").value),
-  };
+  applied[`${state.universe}:${state.view}`] = { ...draft };
   setOpen(false);
   onChange();
 });
 
 el("filter-reset").addEventListener("click", () => {
-  applied[`${state.universe}:${state.view}`] = empty();
+  draft = empty();
   fillForm();
-  onChange();
 });

@@ -54,11 +54,14 @@ function toggleReflectionsTab(status) {
   document.querySelector('[data-tab="reflexions"]').classList.toggle("hidden", !hasStarted(status));
 }
 
+// Dans la fiche seulement : le profil a lui aussi des onglets et des panneaux.
+const sheet = document.getElementById("modal-detail");
+
 export function showDetailTab(name) {
-  for (const tab of document.querySelectorAll("[data-tab]")) {
+  for (const tab of sheet.querySelectorAll("[data-tab]")) {
     tab.setAttribute("aria-selected", String(tab.dataset.tab === name));
   }
-  for (const panel of document.querySelectorAll("[data-panel]")) {
+  for (const panel of sheet.querySelectorAll("[data-panel]")) {
     panel.classList.toggle("hidden", panel.dataset.panel !== name);
   }
   // La hauteur d'un panneau masqué est nulle : on redescend au dernier message à l'affichage.

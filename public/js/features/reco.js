@@ -46,7 +46,7 @@ export function renderReco() {
   for (const [index, item] of box.items.entries()) {
     const button = (text, className = "btn msg__action") =>
       Object.assign(document.createElement("button"), { type: "button", className, textContent: text });
-    const add = button("+ À découvrir");
+    const add = button("+ À découvrir", "btn msg__action btn--go");
     const dismiss = button("Pas intéressé");
     // Déjà vu ou lu : la fiche s'ouvre en « Terminé », avec la place pour une impression.
     const seen = button(universe === "film" ? "Déjà vu" : "Déjà lu");

@@ -44,6 +44,7 @@ with sync_playwright() as pw:
     # Fiche : date en mois et année
     pg.click('[data-panel=profil-bilan] .months__col[data-month="2026-05"]'); pg.click('.months__detail .entry >> nth=0'); pg.wait_for_timeout(400)
     assert 'Terminé en : mai 2026' in pg.inner_text('dialog[open]')
+    assert pg.evaluate("!document.querySelector('[data-panel=profil-bilan]').classList.contains('hidden')"), 'la fiche ne masque pas le bilan'
     pg.click('#btn-edit-work'); pg.wait_for_timeout(300); assert pg.input_value('#work-finished')=='2026-05' and pg.input_value('#finished-month')=='05'
     pg.locator('#finished-year').scroll_into_view_if_needed(); pg.screenshot(path=SORTIE+'portrait_date.png')
     pg.select_option('#finished-month',''); assert pg.input_value('#work-finished')=='2026'

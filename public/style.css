@@ -1133,8 +1133,8 @@ body:has(.bell-fab:not(.hidden)) .toasts { bottom: calc(9rem + env(safe-area-ins
 .reco-tile:disabled { opacity: 0.7; cursor: default; }
 .selecting .reco-tile { visibility: hidden; }
 .grid > p { grid-column: 1 / -1; }
-.reminders__series { display: flex; align-items: center; gap: 0.5rem; padding: 0.6rem 0.7rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
-.reminders__series > span { flex: 1; min-width: 0; }
+.reminders__series { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 0.5rem; padding: 0.6rem 0.7rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+.reminders__series > span { flex: 1 0 100%; min-width: 0; }
 .profile-journal { display: flex; width: 100%; justify-content: center; margin-bottom: 0.75rem; }
 /* Quoi de neuf : la liste défile, le bouton reste en bas. */
 #modal-news[open] { display: flex; flex-direction: column; }

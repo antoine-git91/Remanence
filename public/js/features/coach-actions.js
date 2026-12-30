@@ -5,6 +5,7 @@ import { enrich } from "./enrich.js";
 import { trailerButton } from "./trailer.js";
 import { loadReflections } from "./reflections.js";
 import { loadWorks } from "../library.js";
+import { openAddModal } from "./form.js";
 import { state } from "../state.js";
 import { notify } from "../ui.js";
 import { normalize } from "../utils.js";
@@ -72,31 +73,43 @@ function actionButton(name, label, run) {
 const owned = (idea) => state.allWorks.some((w) => w.universe === idea.universe && normalize(w.title) === normalize(idea.title));
 
 // Rien n'est ajouté sans avoir été retrouvé dans un catalogue : un titre inventé ne passe pas.
-async function addIdea(idea, from) {
+async function retrieve(idea) {
   const creators = idea.universe === "film" ? { director: idea.creator } : { author: idea.creator };
   const found = await enrich({ universe: idea.universe, title: idea.title, year: "", creators });
   if (!found.tmdbId && !found.tmdbUrl) throw new Error(`« ${idea.title} » introuvable dans les catalogues : pas ajouté`);
-  const origin = `Proposé par ton coach en parlant de « ${from} ».`;
-  await saveWork({
-    ...found,
-    status: "a_voir",
-    progress: 0,
-    total: found.total || 0,
-    why: idea.reason || origin,
-    whyFrom: idea.reason ? origin : "",
-  });
-  await loadWorks();
-  return "Dans « À découvrir »";
+  return found;
 }
 
-// Les boutons d'une proposition du coach : l'ajouter, et pour un film voir sa bande-annonce.
+async function addIdea(idea, from, status) {
+  const found = await retrieve(idea);
+  const origin = `Proposé par ton coach en parlant de « ${from} ».`;
+  await saveWork({ ...found, status, progress: 0, total: found.total || 0, why: idea.reason || origin, whyFrom: idea.reason ? origin : "" });
+  await loadWorks();
+  return status === "en_cours" ? "Dans « En cours »" : "Dans « À découvrir »";
+}
+
+// Les boutons d'une œuvre citée par le coach : la ranger selon où on en est, et pour un film sa bande-annonce.
 export function ideaActions(idea, work) {
-  let add = actionButton("plus", "À découvrir", () => addIdea(idea, work.title));
-  add.classList.add("btn--go");
-  if (owned(idea)) add = Object.assign(document.createElement("span"), { className: "owned", textContent: "✓ Déjà dans ta liste" });
   const trailer = idea.universe === "film" ? trailerButton({ universe: "film", title: idea.title, tmdbId: idea.tmdbId }) : null;
   trailer?.classList.add("msg__action");
-  return [add, trailer];
+  if (owned(idea)) return [Object.assign(document.createElement("span"), { className: "owned", textContent: "✓ Déjà dans ta liste" }), trailer];
+  const add = actionButton("plus", "À découvrir", () => addIdea(idea, work.title, "a_voir"));
+  add.classList.add("btn--go");
+  const start = actionButton("plus", "En cours", () => addIdea(idea, work.title, "en_cours"));
+  // Déjà vu ou lu : la fiche s'ouvre en « Terminé », avec la place pour une note et une impression.
+  const done = Object.assign(document.createElement("button"), { type: "button", className: "btn msg__action", textContent: idea.universe === "film" ? "Déjà vu" : "Déjà lu" });
+  done.addEventListener("click", async () => {
+    done.disabled = true;
+    try {
+      const found = await retrieve(idea);
+      done.closest("dialog")?.close();
+      openAddModal({ ...found, status: "termine", progress: found.total || 0 });
+    } catch (err) {
+      notify(err.message, true);
+    }
+    done.disabled = false;
+  });
+  return [add, start, done, trailer];
 }
 
 // Une demande toute faite (« Débattons… », raccourci, amorce courte) n'est pas une pensée à garder.

@@ -21,14 +21,16 @@ with sync_playwright() as pw:
     pg.click('[data-view=a_voir]'); pg.click('#btn-filter')
     assert not pg.is_visible('#filter-rating') and pg.locator('#filter-genre button').all_inner_texts()==['Policier','Roman']
     assert pg.inner_text('#filters-title')=='Filtrer les livres' and pg.inner_text('#filter-apply')=='Voir les 8 livres'
-    # Propositions : titres et auteurs de l'onglet
-    pg.fill('#filter-text','mar'); assert pg.locator('#filter-suggest p').all_inner_texts()==['Auteurs'] and '2 livres' in pg.inner_text('#filter-suggest')
-    pg.fill('#filter-text','titre'); assert pg.locator('.filters__option').count()==4 and not pg.is_visible('#filter-genre')
-    pg.fill('#filter-text','mar'); pg.screenshot(path=SORTIE+'filtre_saisie.png'); pg.click('.filters__option')
-    assert pg.input_value('#filter-text')=='Anne Martin' and pg.inner_text('#filter-apply')=='Voir les 2 livres' and pg.is_visible('#filter-genre')
-    pg.click('#filter-reset'); assert pg.input_value('#filter-text')=='' and pg.inner_text('#filter-apply')=='Voir les 8 livres'
-    # Fermer par la croix n'applique rien
-    pg.click('#filter-genre >> text=Policier'); pg.click('#modal-filters .sheet__head button'); assert not pg.is_visible('#modal-filters') and pg.locator('.card:visible').count()==8
+    # Deux champs, chacun ses propositions
+    assert pg.inner_text('#filter-author-label')=='Auteur' and pg.evaluate("document.activeElement.tagName")=='BUTTON', 'le clavier ne s’ouvre pas tout seul'
+    pg.fill('#filter-title','titre'); assert pg.locator('#filter-title-suggest .filters__option').count()==4 and not pg.is_visible('#filter-genre')
+    pg.fill('#filter-title',''); pg.fill('#filter-author','mar'); assert '2 livres' in pg.inner_text('#filter-author-suggest')
+    pg.screenshot(path=SORTIE+'filtre_saisie.png'); pg.click('.filters__option')
+    assert pg.input_value('#filter-author')=='Anne Martin' and pg.inner_text('#filter-apply')=='Voir les 2 livres' and pg.is_visible('#filter-genre')
+    pg.fill('#filter-title','Titre 1'); assert pg.inner_text('#filter-apply')=='Voir le livre'
+    pg.click('#filter-reset'); assert pg.input_value('#filter-author')=='' and pg.inner_text('#filter-apply')=='Voir les 8 livres'
+    # Toucher à côté ferme sans rien appliquer
+    pg.click('#filter-genre >> text=Policier'); pg.mouse.click(195,30); assert not pg.is_visible('#modal-filters') and pg.locator('.card:visible').count()==8
     # Tirer la poignée : trop peu, elle reste ; assez, elle se ferme
     pg.click('#btn-filter'); h=pg.locator('#modal-filters .sheet__head').bounding_box()
     def tirer(d):
@@ -36,6 +38,10 @@ with sync_playwright() as pw:
     tirer(40); assert pg.is_visible('#modal-filters')
     pg.screenshot(path=SORTIE+'filtre_ouvert.png')
     tirer(200); assert not pg.is_visible('#modal-filters')
+    # La poignée est au-dessus de la fenêtre et se tire aussi
+    pg.click('#btn-filter'); box=pg.locator('#modal-filters').bounding_box()
+    pg.mouse.move(box['x']+box['width']/2,box['y']-10); pg.mouse.down(); pg.mouse.move(box['x']+box['width']/2,box['y']+200,steps=5); pg.mouse.up(); pg.wait_for_timeout(300)
+    assert not pg.is_visible('#modal-filters')
     pg.click('#btn-filter')
     pg.click('#filter-genre >> text=Policier'); pg.click('#filter-panel button[type=submit]'); assert pg.locator('.card:visible').count()==3
     pg.screenshot(path=SORTIE+'filtre_a_decouvrir.png')
@@ -47,5 +53,5 @@ with sync_playwright() as pw:
     pg.click('#filter-tags .tag'); assert pg.locator('.card:visible').count()==8
     works.append(w(25,'en_cours','Roman')); pg.reload(); pg.wait_for_timeout(700); pg.click('[data-universe=livre]')
     assert pg.is_visible('#btn-filter')
-    pg.click('#btn-filter'); pg.fill('#filter-text','zzz'); assert pg.is_disabled('#filter-apply')
+    pg.click('#btn-filter'); pg.fill('#filter-title','zzz'); assert pg.is_disabled('#filter-apply')
     print('filtres par onglet : vérifiés'); b.close()

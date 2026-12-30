@@ -47,7 +47,7 @@ with sync_playwright() as pw:
     assert row(1).locator('[data-cover] img').count()==1 and 'Marc Delorme' in row(1).inner_text()
     row(0).locator('[data-toggle]').click(); assert pg.locator('#modal-editions .choices__name').count()==1 and pg.locator('#modal-editions .prop').count()==2
     assert pg.locator('#modal-editions .prop__num').all_inner_texts()==['1','2']
-    pg.wait_for_timeout(300); pg.screenshot(path=SORTIE+'editions.png'); pg.click('#modal-editions [value=cancel]')
+    pg.wait_for_timeout(300); pg.screenshot(path=SORTIE+'editions.png'); pg.keyboard.press('Escape')
     row(2).locator('[data-dup]').select_option('update'); assert row(2).locator('input').is_checked()
     pg.click('#btn-add-detected'); pg.wait_for_selector('#import-action:not(.hidden)')
     s={w['title']:w for w in saved}

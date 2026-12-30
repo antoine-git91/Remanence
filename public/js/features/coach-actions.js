@@ -92,6 +92,7 @@ async function addIdea(idea, from) {
 // Les boutons d'une proposition du coach : l'ajouter, et pour un film voir sa bande-annonce.
 export function ideaActions(idea, work) {
   let add = actionButton("plus", "À découvrir", () => addIdea(idea, work.title));
+  add.classList.add("btn--go");
   if (owned(idea)) add = Object.assign(document.createElement("span"), { className: "owned", textContent: "✓ Déjà dans ta liste" });
   const trailer = idea.universe === "film" ? trailerButton({ universe: "film", title: idea.title, tmdbId: idea.tmdbId }) : null;
   trailer?.classList.add("msg__action");

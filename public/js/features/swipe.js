@@ -1,4 +1,5 @@
-// Les fenêtres du bas se ferment en tirant leur poignée ou leur titre vers le bas, comme sur un téléphone.
+// Les fenêtres du bas se ferment comme sur un téléphone : en tirant leur poignée ou leur titre vers le bas,
+// ou en touchant à côté.
 const ENOUGH = 90;
 let drag = null;
 
@@ -27,3 +28,13 @@ function release(e) {
 }
 document.addEventListener("pointerup", release);
 document.addEventListener("pointercancel", release);
+
+const outside = (e) => {
+  if (!e.target.matches?.("dialog.sheet")) return false;
+  const box = e.target.getBoundingClientRect();
+  return e.clientY < box.top || e.clientX < box.left || e.clientX > box.right;
+};
+// Il faut avoir appuyé et relâché à côté : un geste commencé dans la fenêtre ne la ferme pas.
+let pressedOutside = false;
+document.addEventListener("pointerdown", (e) => (pressedOutside = outside(e)));
+document.addEventListener("click", (e) => pressedOutside && outside(e) && e.target.close());

@@ -61,6 +61,7 @@ function card(item, index, asked) {
         button("En parler", () => discuss(work, asked)),
       ]
     : [button("+ À découvrir", (element) => add(item, element))];
+  if (!work) actions[0].classList.add("btn--go");
   if (item.universe === "film") {
     const trailer = trailerButton({ universe: "film", title: item.title, year: item.year, tmdbId: item.tmdbId });
     trailer.classList.add("msg__action");

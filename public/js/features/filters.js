@@ -3,7 +3,10 @@ import { icon } from "../icons.js";
 import { state } from "../state.js";
 import { escapeHtml, normalize, parseMeta } from "../utils.js";
 
-const empty = () => ({ text: "", genre: "", rating: 0 });
+const empty = () => ({ title: "", author: "", genre: "", rating: 0 });
+// Le réalisateur d'un film, l'auteur d'un livre.
+const creator = (work) => String(parseMeta(work).creators[work.universe === "film" ? "director" : "author"] || "").trim();
+const contains = (value, typed) => !typed || normalize(value).includes(normalize(typed));
 const applied = {};
 const current = () => (applied[`${state.universe}:${state.view}`] ||= empty());
 const inView = () => state.allWorks.filter((w) => w.universe === state.universe && w.status === state.view);
@@ -18,14 +21,8 @@ export const onFiltersChange = (callback) => (onChange = callback);
 
 const genres = (work) => String(parseMeta(work).genre || "").split(/[,/]/).map((g) => g.trim()).filter(Boolean);
 
-function matches(work, { text, genre, rating }) {
-  const meta = parseMeta(work);
-  const haystack = normalize([work.title, ...Object.values(meta.creators), meta.year, meta.publisher].join(" "));
-  return (
-    (!text || haystack.includes(normalize(text))) &&
-    (!genre || genres(work).includes(genre)) &&
-    (!rating || meta.rating >= rating)
-  );
+function matches(work, { title, author, genre, rating }) {
+  return contains(work.title, title) && contains(creator(work), author) && (!genre || genres(work).includes(genre)) && (!rating || parseMeta(work).rating >= rating);
 }
 
 export function filterWorks(list) {
@@ -34,8 +31,8 @@ export function filterWorks(list) {
 
 // Ce qui est réglé dans la fenêtre ; rien ne s'applique avant « Voir ».
 let draft = empty();
-// Une proposition vient d'être touchée : on ne la repropose pas.
-let picked = "";
+// Le champ en cours de saisie : lui seul montre des propositions.
+let typing = "";
 
 const names = () => (state.universe === "film" ? { one: "film", role: "director", who: "Réalisateur" } : { one: "livre", role: "author", who: "Auteur" });
 const plural = (n) => `${n} ${names().one}${n > 1 ? "s" : ""}`;
@@ -84,9 +81,10 @@ function fillChoices() {
 }
 
 // La ligne proposée, avec les lettres tapées en gras.
-function suggestion(label, detail, query) {
+function suggestion(field, label, detail, query) {
   const line = button("filters__option", "", null, () => {
-    el("filter-text").value = draft.text = picked = label;
+    el(`filter-${field}`).value = draft[field] = label;
+    typing = "";
     suggest();
     count();
   });
@@ -103,33 +101,30 @@ function suggestion(label, detail, query) {
   return line;
 }
 
-// Les titres et les auteurs (ou réalisateurs) de l'onglet qui contiennent ce qui est tapé.
+// Sous le champ en cours : les titres, ou les auteurs (réalisateurs), de l'onglet qui contiennent ce qui est tapé.
 function suggest() {
-  const query = draft.text === picked ? "" : normalize(draft.text);
-  const { role, who } = names();
-  const works = inView();
-  const people = new Map();
-  for (const work of works) {
-    const name = String(parseMeta(work).creators[role] || "").trim();
-    if (name) people.set(name, (people.get(name) || 0) + 1);
+  const found = new Map();
+  for (const work of inView()) {
+    const value = typing === "title" ? work.title : typing ? creator(work) : "";
+    if (value && draft[typing] && contains(value, draft[typing])) found.set(value, (found.get(value) || 0) + 1);
   }
-  const found = (values) => (query ? values.filter((v) => normalize(v).includes(query)).slice(0, 4) : []);
-  const groups = [
-    ["Titres", found([...new Set(works.map((w) => w.title))]).map((t) => suggestion(t, "", query))],
-    [`${who}s`, found([...people.keys()]).map((name) => suggestion(name, plural(people.get(name)), query))],
-  ].filter(([, lines]) => lines.length);
-  const box = el("filter-suggest");
-  box.replaceChildren(...groups.flatMap(([title, lines]) => [Object.assign(document.createElement("p"), { textContent: title }), ...lines]));
-  box.classList.toggle("hidden", !groups.length);
-  el("filter-more").classList.toggle("hidden", groups.length > 0);
+  const lines = [...found].slice(0, 4).map(([value, n]) => suggestion(typing, value, typing === "author" ? plural(n) : "", normalize(draft[typing])));
+  for (const field of ["title", "author"]) {
+    const box = el(`filter-${field}-suggest`);
+    const own = field === typing ? lines : [];
+    box.replaceChildren(...own);
+    box.classList.toggle("hidden", !own.length);
+  }
+  el("filter-more").classList.toggle("hidden", lines.length > 0);
 }
 
 function fillForm() {
   const { one, who } = names();
   el("filters-title").textContent = `Filtrer les ${one}s`;
-  el("filter-text").value = picked = draft.text;
-  el("filter-text").placeholder = `Titre ou ${who.toLowerCase()}`;
-  el("filter-text").setAttribute("aria-label", `Titre ou ${who.toLowerCase()}`);
+  el("filter-author-label").textContent = who;
+  el("filter-title").value = draft.title;
+  el("filter-author").value = draft.author;
+  typing = "";
   suggest();
   fillChoices();
 }
@@ -145,7 +140,8 @@ function setOpen(open) {
 
 function tags(current) {
   return [
-    ["text", current.text && `« ${current.text} »`],
+    ["title", current.title && `« ${current.title} »`],
+    ["author", current.author],
     ["genre", current.genre],
     ["rating", current.rating && `${"★".repeat(current.rating)}${current.rating < 5 ? " et plus" : ""}`],
   ].filter(([, label]) => label);
@@ -182,11 +178,14 @@ export function renderFilters() {
 
 el("btn-filter").addEventListener("click", () => setOpen(true));
 
-el("filter-text").addEventListener("input", (e) => {
-  draft.text = e.target.value.trim();
-  suggest();
-  count();
-});
+for (const field of ["title", "author"]) {
+  el(`filter-${field}`).addEventListener("input", (e) => {
+    draft[field] = e.target.value.trim();
+    typing = field;
+    suggest();
+    count();
+  });
+}
 
 form.addEventListener("submit", (e) => {
   e.preventDefault();

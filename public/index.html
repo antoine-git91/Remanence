@@ -270,8 +270,16 @@
     </form>
     <form id="filter-panel" class="filters__panel">
       <div class="filters__body">
-        <input id="filter-text" type="search" autocomplete="off" />
-        <div id="filter-suggest" class="filters__suggest hidden"></div>
+        <div class="field">
+          <label for="filter-title">Titre</label>
+          <input id="filter-title" type="search" autocomplete="off" />
+          <div id="filter-title-suggest" class="filters__suggest hidden"></div>
+        </div>
+        <div class="field">
+          <label id="filter-author-label" for="filter-author"></label>
+          <input id="filter-author" type="search" autocomplete="off" />
+          <div id="filter-author-suggest" class="filters__suggest hidden"></div>
+        </div>
         <div id="filter-more">
           <div id="filter-genre-field">
             <p class="filters__label">Genre</p>

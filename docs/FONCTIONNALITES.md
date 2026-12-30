@@ -26,6 +26,8 @@ Trois titres de la liste « À découvrir » à commencer d'un toucher (ou, si e
 
 ## Filtres
 Dans Terminés, À découvrir (dès deux œuvres) et En cours (à partir de six) : titre, auteur ou réalisateur, genre, et note minimale pour les terminés. Les filtres validés s'affichent en étiquettes qu'on retire d'un toucher. Chaque onglet de chaque univers garde les siens ; ils s'effacent au rechargement.
+Filtrer ouvre une fenêtre du bas : un champ qui propose les titres et les auteurs (livres) ou réalisateurs (films) de l'onglet, les genres en pastilles, la note pour les œuvres terminées, et « Voir les n » qui annonce le résultat. La croix ou un glissement vers le bas ferment sans rien appliquer.
+Toutes les fenêtres du bas se ferment en tirant leur poignée ou leur titre.
 
 ## Trouver et compléter un livre
 La barre accepte un titre, un auteur, un ISBN ou un code-barres (lisible aussi par photo sur Android). La suppression se fait depuis la modification (✏️). La recherche interroge Open Library et le catalogue de la BnF (données sous Licence ouverte). En modification (✏️), choisir un résultat ne remplit que les champs vides ; la couverture n'est remplacée que sur demande. Si aucun catalogue n'a l'image : photo, adresse d'une image, ou recherche sur le web.

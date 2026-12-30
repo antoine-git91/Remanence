@@ -104,6 +104,7 @@ export function mergeWorks(kept, others) {
     for (const [role, name] of Object.entries(other.creators || {})) if (!merged.creators[role]) merged.creators[role] = name;
     if (!merged.series?.name && other.series?.name) merged.series = other.series;
     if (!merged.rating) merged.rating = other.rating;
+    if (other.owned) merged.owned = true;
   }
   merged.status = all.map((w) => w.status).sort((a, b) => RANK[b] - RANK[a])[0];
   merged.progress = Math.max(0, ...all.filter((w) => w.status === merged.status).map((w) => Number(w.progress) || 0));

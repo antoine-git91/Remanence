@@ -19,6 +19,7 @@ export function parseMeta(work) {
       year: parsed.year || "",
       format: parsed.format || "",
       synopsis: parsed.synopsis || "",
+      owned: Boolean(parsed.owned),
       genre: parsed.genre || "",
       publisher: parsed.publisher || "",
       isbn: parsed.isbn || "",

@@ -9,7 +9,30 @@ const creator = (work) => String(parseMeta(work).creators[work.universe === "fil
 const contains = (value, typed) => !typed || normalize(value).includes(normalize(typed));
 const applied = {};
 const current = () => (applied[`${state.universe}:${state.view}`] ||= empty());
-const inView = () => state.allWorks.filter((w) => w.universe === state.universe && w.status === state.view);
+const listed = () => state.allWorks.filter((w) => w.universe === state.universe && w.status === state.view);
+
+// « Chez moi » ou « À avoir », pour ce qu'on a à découvrir. Le choix n'existe qu'une fois une œuvre cochée.
+const chosenShelf = {};
+export const shelved = () => state.view === "a_voir" && listed().some((w) => parseMeta(w).owned);
+const shelf = () => (shelved() ? chosenShelf[state.universe] || "" : "");
+const onShelf = (work, name) => !name || parseMeta(work).owned === (name === "home");
+const inView = () => listed().filter((w) => onShelf(w, shelf()));
+
+function renderShelf(shown) {
+  const seg = el("owned-seg");
+  seg.classList.toggle("hidden", !shown);
+  seg.dataset.tone = state.universe;
+  if (!shown) return seg.replaceChildren();
+  seg.replaceChildren(
+    ...[["", "Tout"], ["home", "Chez moi"], ["wanted", "À avoir"]].map(([name, label]) => {
+      const n = listed().filter((w) => onShelf(w, name) && matches(w, current())).length;
+      return button("", `${label} (${n})`, shelf() === name, () => {
+        chosenShelf[state.universe] = name;
+        onChange();
+      });
+    })
+  );
+}
 // En cours, la liste est courte : le filtre n'apparaît qu'à partir de six œuvres.
 const MIN = { en_cours: 6, a_voir: 2, termine: 1 };
 
@@ -26,7 +49,7 @@ function matches(work, { title, author, genre, rating }) {
 }
 
 export function filterWorks(list) {
-  return MIN[state.view] ? list.filter((w) => matches(w, current())) : list;
+  return MIN[state.view] ? list.filter((w) => onShelf(w, shelf()) && matches(w, current())) : list;
 }
 
 // Ce qui est réglé dans la fenêtre ; rien ne s'applique avant « Voir ».
@@ -152,7 +175,10 @@ let shownFor = "";
 export function renderFilters() {
   const active = MIN[state.view] ? tags(current()).length : 0;
   const visible = !state.page && Boolean(MIN[state.view]) && (inView().length >= MIN[state.view] || active > 0);
-  el("filter-bar").classList.toggle("hidden", !visible);
+  const sorting = !state.page && shelved();
+  el("filter-bar").classList.toggle("hidden", !visible && !sorting);
+  el("btn-filter").classList.toggle("hidden", !visible);
+  renderShelf(sorting);
   // Le panneau se referme quand on change d'onglet, pas quand la liste se recharge.
   const key = `${visible}:${state.universe}:${state.view}`;
   if (key !== shownFor) setOpen(false);

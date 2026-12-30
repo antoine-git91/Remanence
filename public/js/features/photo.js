@@ -1,5 +1,5 @@
 // Ajout par photo, une ou plusieurs œuvres, suivi dans un bandeau qui ne bloque pas l'app.
-import { readJsonSafe, saveWork } from "../api.js";
+import { readJsonSafe, saveWork, setOwned } from "../api.js";
 import { cameraInput, uploadInput } from "../dom.js";
 import { enrich } from "./enrich.js";
 import { addEdition, duplicateOf, groupEditions, isSure, withEdition } from "./match-rules.js";
@@ -167,6 +167,7 @@ function openDetected(found) {
         <button type="button" class="btn detected__toggle" data-toggle aria-haspopup="dialog" disabled><span class="import__spinner" aria-hidden="true"></span> Je cherche la couverture…</button></li>`;
     })
     .join("");
+  el("detected-owned").checked = true;
   el("detected-all").innerHTML = options("Choisir pour toutes…");
   el("detected-all").classList.toggle("hidden", found.length === 1);
   showList(`${found.length} œuvre${found.length > 1 ? "s trouvées" : " trouvée"}`, TO_CHECK);
@@ -336,16 +337,18 @@ el("import-body").addEventListener("submit", async (e) => {
       const work = await enrich(read, choice);
       if (choice?.isbn && !work.isbn) work.isbn = choice.isbn;
       const action = detectedListEl.querySelector(`select[data-dup="${box.value}"]`)?.value;
+      const mine = el("detected-owned").checked;
       const owned = (action === "update" || action === "add") && duplicateOf(state.allWorks, read);
       let shownStatus = status;
       if (owned) {
         // Statut, note, dates et impressions restent ceux d'avant.
         const next = action === "add" ? addEdition(toPayload(owned), work) : withEdition(toPayload(owned), work);
-        if (next) await saveWork(next);
+        if (next) await saveWork({ ...next, owned: next.owned || mine });
+        else if (mine) await setOwned([owned.id], true);
         shownStatus = owned.status;
       } else {
         // Import en lot : on ne devine pas quand ces œuvres ont été terminées.
-        await saveWork({ ...work, status, rating, progress: 0, total: work.total || 0, finishedAt: "" });
+        await saveWork({ ...work, owned: mine, status, rating, progress: 0, total: work.total || 0, finishedAt: "" });
       }
       // « Voir » mènera à la première œuvre ajoutée.
       if (!view) [universe, view] = [work.universe, shownStatus];

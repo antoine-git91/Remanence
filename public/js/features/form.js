@@ -1,7 +1,7 @@
 // Formulaire d'ajout et de modification, couverture et ISBN.
 import { setFinished } from "./finished-date.js";
 import { icon, setIcon } from "../icons.js";
-import { deleteWork, fetchJson, saveWork } from "../api.js";
+import { deleteWork, fetchJson, saveWork, setOwned } from "../api.js";
 import { cheerFor } from "./cheer.js";
 import { addUniverseSelect, modalAdd } from "../dom.js";
 import { openDetail } from "./detail.js";
@@ -276,6 +276,7 @@ document.getElementById("form-add-work").addEventListener("submit", async (e) =>
         : {},
       // Nouvelle œuvre : pas de note si le champ n'est pas proposé ; une note existante est conservée.
       rating: !document.getElementById("work-id").value && !ratable() ? 0 : Number(document.getElementById("work-rating").value) || 0,
+      owned: document.getElementById("work-owned").checked,
       status: document.getElementById("work-status").value,
       finishedAt: document.getElementById("work-status").value === "termine" ? document.getElementById("work-finished").value : undefined,
       progress: Number(document.getElementById("work-progress").value) || 0,
@@ -298,7 +299,8 @@ document.getElementById("form-add-work").addEventListener("submit", async (e) =>
       // Seule l'édition change ; une impression écrite dans la fiche rejoint l'œuvre gardée.
       const thought = payload.status === "termine" ? document.getElementById("work-reflection").value.trim() : "";
       const next = answer === "add" ? addEdition(toPayload(owned), payload) : withEdition(toPayload(owned), payload);
-      if (next) await saveWork(next);
+      if (next) await saveWork({ ...next, owned: next.owned || payload.owned });
+      else if (payload.owned) await setOwned([owned.id], true);
       if (thought) await addThought(owned.id, thought);
       modalAdd.close();
       notify(!next ? "Cette édition est déjà là" : answer === "add" ? "Édition ajoutée" : "Édition mise à jour");
@@ -429,6 +431,7 @@ export function openAddModal(data = {}) {
   document.getElementById("work-publisher").value = data.publisher || "";
   document.getElementById("work-isbn").value = data.isbn || "";
   document.getElementById("work-rating").value = String(data.rating || 0);
+  document.getElementById("work-owned").checked = Boolean(data.owned);
   document.getElementById("work-status").value = data.status || "en_cours";
   toggleRatingField();
   setFinished(data.finishedAt);

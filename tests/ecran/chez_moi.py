@@ -31,6 +31,7 @@ with sync_playwright() as pw:
     seg=pg.locator('#owned-seg').bounding_box(); btn=pg.locator('#btn-filter').bounding_box()
     assert abs((seg['y']+seg['height']/2)-(btn['y']+btn['height']/2))<6 and btn['x']>seg['x']+seg['width'], 'une seule ligne'
     assert pg.evaluate("[...document.querySelectorAll('#owned-seg button')].every(b=>b.scrollWidth<=b.clientWidth)"), 'libellés entiers à 360'
+    assert pg.locator('#owned-seg .ico').count()==1 and pg.locator('#owned-seg button >> nth=2').locator('.ico').count()==1, 'panier sur À avoir seulement'
     pg.screenshot(path=SORTIE+'chez_tout.png')
     pg.click('#owned-seg >> text=Chez moi'); assert pg.locator('.card').count()==1
     pg.click('#owned-seg >> text=À avoir'); assert pg.locator('.card').count()==2

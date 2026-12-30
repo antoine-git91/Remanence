@@ -31,7 +31,7 @@ for (const status of ["en_cours", "termine", "a_voir"]) {
   }
 }
 const first = prompt();
-assert.doesNotMatch(first, /\[\[PAUSE\]\]|\[\[PROPOSITION|RAPPEL :/);
+assert.doesNotMatch(first, /\[\[PAUSE\]\]|AUTRES ŒUVRES|RAPPEL :/);
 assert.match(first, /ce soir/);
 assert.doesNotMatch(prompt({ work: work("termine", 600) }), /ce soir/);
 assert.match(prompt({ messages: [me("Que me conseilles-tu ?")] }), /\[\[PROPOSITION/);
@@ -39,3 +39,13 @@ assert.match(prompt({ messages: [...turns(1), me("b")], goal: "bloque" }), /caus
 assert.match(prompt({ messages: [...turns(5), me("b")] }), /L'échange est long/);
 assert.match(prompt({ notes: ["Synthèse d'un échange avec le coach"] }), /ne lui attribue que/);
 console.log("consigne : règles vérifiées,", first.split(/\s+/).length, "mots au premier message");
+
+// Mémoire, parole de l'utilisateur, recherche.
+assert.match(prompt({ work: work("termine", 0) }), /raconte l'histoire entière/);
+assert.match(prompt({}), /précède l'endroit où il en est/);
+assert.match(prompt({}), /Ce qu'il raconte lui-même/);
+assert.match(prompt({}), /\[\[CHERCHE\|oeuvre/);
+const withSource = prompt({ found: { source: "Wikipédia", text: "texte lu" } });
+assert.ok(withSource.includes("texte lu") && !withSource.includes("[[CHERCHE"));
+assert.ok(!prompt({ found: null }).includes("[[CHERCHE"));
+console.log("mémoire et recherche : vérifiées");

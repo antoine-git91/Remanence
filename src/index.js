@@ -9,6 +9,7 @@ import { bookByIsbn } from "./routes/books-isbn.js";
 import { coach } from "./routes/coach.js";
 import { dismissed } from "./routes/dismissed.js";
 import { gemini } from "./routes/gemini.js";
+import { wiki } from "./routes/wiki.js";
 import { persona } from "./routes/persona.js";
 import { push } from "./routes/push.js";
 import { recap } from "./routes/recap.js";
@@ -76,6 +77,7 @@ async function handle(request, env) {
     if (path === "/api/books/cover" && request.method === "GET") return await findCover(url, env);
     if (path === "/api/books/search" && request.method === "GET") return await searchBooks(url, env);
     if (path === "/api/books/author" && request.method === "GET") return await booksByAuthor(url);
+    if (path === "/api/wiki" && request.method === "GET") return await wiki(url);
     if (path === "/api/gemini" && request.method === "POST") return await gemini(request, env);
 
     if (path === "/api/export" || path === "/api/import") {

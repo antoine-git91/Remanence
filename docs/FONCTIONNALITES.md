@@ -199,3 +199,9 @@ Un bouton « Voir les n éditions » ouvre une fenêtre en grille, numérotée. 
 
 Au lancement et au rechargement, le R s'assemble et reste jusqu'à l'arrivée des œuvres (1,5 s au moins).
 Après la connexion, ce sont la caméra, le livre et le crayon, en entier (2,5 s au moins).
+
+## Coach : mémoire, recherche, œuvres citées
+- S'il te manque des souvenirs, le coach résume sans se faire prier : tout si l'œuvre est terminée, jusqu'où tu en es sinon.
+- Ce que tu racontes toi-même, il peut en discuter ; une hypothèse n'est ni confirmée ni démentie.
+- Quand il lui manque un fait, il consulte Wikipédia (français puis anglais), TMDb ou les catalogues de livres, le dit pendant l'attente et cite la source. Pour une histoire que tu n'as pas finie, seul le début de l'article est lu.
+- Les titres cités sont en couleur et soulignés : un toucher ouvre la carte (À découvrir, En cours, Déjà vu ou lu, bande-annonce).

@@ -1089,3 +1089,12 @@ dialog.modal.sheet { overflow: visible; }
 /* « + À découvrir » : le geste principal d'une proposition, par la couleur seulement. */
 .btn.btn--go { background: var(--accent); border-color: var(--accent); color: #0b1020; }
 :root[data-theme="clair"] .btn.btn--go { color: #ffffff; }
+
+/* Les œuvres citées par le coach : en couleur et soulignées, elles se touchent. */
+.ref { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px; cursor: pointer; color: #8db9ee; }
+.ref[data-tone="film"] { color: #f0a04b; }
+:root[data-theme="clair"] .ref { color: #1f5c9e; }
+:root[data-theme="clair"] .ref[data-tone="film"] { color: #9a5200; }
+.msg__source { margin: 0.6rem 0 0; font-size: 0.75rem; color: var(--muted); white-space: normal; }
+.msg__source a { color: inherit; }
+#modal-ideas[data-single] .pcard__num { display: none; }

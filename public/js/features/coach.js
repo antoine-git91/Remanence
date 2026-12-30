@@ -4,7 +4,8 @@ import { fetchJson, readJsonSafe } from "../api.js";
 import { coachMessagesEl } from "../dom.js";
 import { keepButton, pauseButtons, splitReply } from "./coach-actions.js";
 import { buildCoachInstruction, goalOf } from "./coach-prompt.js";
-import { setIdeas } from "./coach-ideas.js";
+import { linkTitles, setIdeas } from "./coach-ideas.js";
+import { lookUp, searchLabel, searchRequest, sourceLine, sourceNote, splitSource } from "./coach-search.js";
 import { showSynthesis, SYNTHESIS_RULES } from "./coach-synthesis.js";
 import { showDetailTab } from "./detail.js";
 import { preferences } from "./preferences.js";
@@ -36,11 +37,12 @@ export async function loadCoach(workId) {
     const kept = new Set(notes.map((n) => n.content));
     coachMessagesEl.innerHTML = "";
     document.getElementById("btn-synthesize").classList.toggle("hidden", !messages.some((m) => m.role === "user"));
+    const ideas = messages.filter((m) => m.role === "model").flatMap((m) => splitReply(m.content).ideas);
+    setIdeas(state.activeWork, ideas);
     for (const [index, m] of messages.entries()) {
       appendCoachBubble(m.role, m.content, kept, index === messages.length - 1);
     }
     retryButton(messages);
-    setIdeas(state.activeWork, messages.filter((m) => m.role === "model").flatMap((m) => splitReply(m.content).ideas));
     showThinking(workId);
   } catch (err) {
     notify(err.message, true);
@@ -49,10 +51,13 @@ export async function loadCoach(workId) {
 
 function appendCoachBubble(role, content, kept, last = false) {
   const mine = role === "user";
-  const { text, pause } = mine ? { text: content } : splitReply(content);
+  const { text: said, source } = mine ? { text: content } : splitSource(content);
+  const { text, pause } = mine ? { text: said } : splitReply(said);
   const div = document.createElement("div");
   div.className = `msg msg--${mine ? "user" : "model"}`;
   div.textContent = text;
+  if (!mine) linkTitles(div);
+  if (source) div.appendChild(sourceNote(source));
   coachMessagesEl.appendChild(div);
   const work = state.activeWork;
   const actions = !kept || !work
@@ -73,6 +78,8 @@ function appendCoachBubble(role, content, kept, last = false) {
 
 const COACH_HISTORY_LIMIT = 20;
 const pendingCoach = new Set();
+// Ce que le coach est en train de consulter, par œuvre.
+const searching = new Map();
 
 // Tant que la réponse se prépare : trois points dans la discussion, envoi et raccourcis grisés.
 function showThinking(workId) {
@@ -84,7 +91,8 @@ function showThinking(workId) {
   const bubble = document.createElement("div");
   bubble.className = "msg msg--model msg--typing";
   bubble.setAttribute("role", "status");
-  bubble.innerHTML = "Je réfléchis<i></i><i></i><i></i>";
+  bubble.textContent = searching.get(workId) || "Je réfléchis";
+  bubble.insertAdjacentHTML("beforeend", "<i></i><i></i><i></i>");
   coachMessagesEl.appendChild(bubble);
   coachMessagesEl.scrollTop = coachMessagesEl.scrollHeight;
 }
@@ -93,7 +101,8 @@ function showThinking(workId) {
 function buildCoachContents(history, text) {
   const messages = history
     .filter((m) => !(m.role === "model" && m.content.startsWith("Erreur : ")))
-    .slice(-COACH_HISTORY_LIMIT);
+    .slice(-COACH_HISTORY_LIMIT)
+    .map((m) => ({ ...m, content: splitSource(m.content).text }));
   messages.push({ role: "user", content: text });
   while (messages[0].role !== "user") messages.shift();
 
@@ -153,16 +162,26 @@ async function answer(work, text, replaced) {
     if (!replaced) await saveCoachMessage(work.id, "user", text);
 
     const messages = [...history, { role: "user", content: text }];
-    const instruction = buildCoachInstruction({
-      work, messages, goal: goalOf(messages, shortcuts()), tone: preferences.coach, notes, elsewhere, opening,
-    });
+    const goal = goalOf(messages, shortcuts());
+    const contents = buildCoachContents(history, redact([{ content: text }], every)[0].content);
+    const reach = (found) =>
+      generate(
+        JSON.stringify({
+          systemInstruction: { parts: [{ text: buildCoachInstruction({ work, messages, goal, tone: preferences.coach, notes, elsewhere, opening, found }) }] },
+          contents,
+        })
+      );
 
-    const reply = await generate(
-      JSON.stringify({
-        systemInstruction: { parts: [{ text: instruction }] },
-        contents: buildCoachContents(history, redact([{ content: text }], every)[0].content),
-      })
-    );
+    let reply = await reach();
+    const request = searchRequest(reply.text);
+    if (request) {
+      searching.set(work.id, searchLabel(request));
+      showThinking(work.id);
+      const found = await lookUp(request, work);
+      reply = await reach(found);
+      const said = splitSource(reply.text).text || "Je n'ai pas réussi à répondre : reformule ta question.";
+      reply = { ...reply, text: said + sourceLine(found) };
+    }
     await saveCoachMessage(work.id, "model", reply.text);
     // L'ancienne réponse ne disparaît qu'une fois la nouvelle enregistrée.
     if (replaced) await fetchJson(`/api/coach?id=${encodeURIComponent(replaced)}`, { method: "DELETE" });
@@ -174,6 +193,7 @@ async function answer(work, text, replaced) {
     return false;
   } finally {
     pendingCoach.delete(work.id);
+    searching.delete(work.id);
     showThinking(work.id);
   }
 }
@@ -238,7 +258,7 @@ async function synthesize() {
     const exchange = redact(history, await fetchJson("/api/reflections"))
       .filter((m) => !(m.role === "model" && m.content.startsWith("Erreur : ")))
       .slice(-COACH_HISTORY_LIMIT * 2)
-      .map((m) => ({ qui: m.role === "user" ? "utilisateur" : "coach", message: m.role === "user" ? m.content : splitReply(m.content).text }));
+      .map((m) => ({ qui: m.role === "user" ? "utilisateur" : "coach", message: m.role === "user" ? m.content : splitReply(splitSource(m.content).text).text }));
     if (!exchange.some((m) => m.qui === "utilisateur")) throw new Error("Écris d'abord au coach : il n'y a rien à synthétiser");
     const summary = await generate(
       JSON.stringify({

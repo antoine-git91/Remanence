@@ -35,7 +35,8 @@ function markSeen(work, count) {
 }
 
 export function setIdeas(work, ideas) {
-  current = { work, ideas: unique(ideas) };
+  // L'œuvre dont on parle n'est pas une proposition.
+  current = { work, ideas: unique(ideas).filter((idea) => !work || normalize(idea.title) !== normalize(work.title)) };
   const count = current.ideas.length;
   line.classList.toggle("hidden", !count);
   line.dataset.tone = work?.universe || "";
@@ -51,13 +52,39 @@ function card(idea, index, work) {
   );
 }
 
-function open() {
-  const { ideas, work } = current;
+// Dans la bulle, chaque titre cité devient un lien, à la couleur de son univers.
+const escaped = (title) => title.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/['’]/g, "['’]");
+export function linkTitles(bubble) {
+  const ideas = [...current.ideas].sort((a, b) => b.title.length - a.title.length);
+  if (!ideas.length) return;
+  const pattern = new RegExp(`(?<![\\p{L}\\p{N}])(${ideas.map((idea) => escaped(idea.title)).join("|")})(?![\\p{L}\\p{N}])`, "giu");
+  const parts = bubble.textContent.split(pattern);
+  bubble.replaceChildren(
+    ...parts.map((part, i) => {
+      if (!(i % 2)) return part;
+      const idea = ideas.find((one) => new RegExp(`^${escaped(one.title)}$`, "iu").test(part));
+      const link = Object.assign(document.createElement("span"), { className: "ref", textContent: part, tabIndex: 0 });
+      link.dataset.tone = idea.universe;
+      link.setAttribute("role", "button");
+      link.addEventListener("click", () => open([idea]));
+      link.addEventListener("keydown", (e) => e.key === "Enter" && open([idea]));
+      return link;
+    })
+  );
+}
+
+// Sans argument : toutes les propositions ; sinon l'œuvre touchée dans la discussion.
+function open(only) {
+  const { work } = current;
+  const ideas = only || current.ideas;
   if (!work || !ideas.length) return;
-  markSeen(work, ideas.length);
-  line.classList.remove("coach-ideas--new");
-  modal.dataset.tone = work.universe;
-  document.getElementById("ideas-count").textContent = ideas.length;
+  if (!only) {
+    markSeen(work, ideas.length);
+    line.classList.remove("coach-ideas--new");
+  }
+  modal.dataset.tone = only ? only[0].universe : work.universe;
+  modal.toggleAttribute("data-single", Boolean(only));
+  document.getElementById("ideas-title").textContent = only ? "Cité dans la discussion" : `Propositions du coach (${ideas.length})`;
   list.replaceChildren(...ideas.map((idea, index) => card(idea, index, work)));
   modal.showModal();
   // La fenêtre s'ouvre tout de suite ; les couvertures arrivent ensuite, carte par carte.
@@ -70,8 +97,5 @@ function open() {
   });
 }
 
-line.addEventListener("click", open);
-// Toucher à côté referme.
-modal.addEventListener("click", (e) => {
-  if (e.target === modal) modal.close();
-});
+line.addEventListener("click", () => open());
+

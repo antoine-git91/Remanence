@@ -161,11 +161,18 @@ export async function findMissingCover() {
   const value = (id) => document.getElementById(id).value.trim();
   const wanted = { title: value("work-title"), author: value("creator-author"), isbn: value("work-isbn") };
   if (addUniverseSelect.value !== "livre" || value("work-poster-url") || !wanted.title) return;
+  const note = document.getElementById("cover-note");
+  note.innerHTML = '<span class="import__spinner" aria-hidden="true"></span> Je cherche la couverture…';
+  note.classList.remove("hidden");
   const found = await fetchJson(`/api/books/cover?${new URLSearchParams(wanted)}`).catch(() => null);
   // La fiche a pu changer pendant la recherche.
-  if (!found?.url || value("work-poster-url") || value("work-title") !== wanted.title) return;
+  if (value("work-title") !== wanted.title) return;
+  if (value("work-poster-url")) return note.classList.add("hidden");
+  if (!found?.url) {
+    note.textContent = "Aucune couverture trouvée : ajoute la tienne sous « Plus de détails ».";
+    return;
+  }
   setCover(found.url);
-  const note = document.getElementById("cover-note");
   note.textContent = found.exact ? "Couverture trouvée pour cet ISBN." : "Couverture d'une autre édition : remplace-la si la tienne diffère.";
   if (found.googleUrl) {
     const link = Object.assign(document.createElement("a"), { href: found.googleUrl, target: "_blank", rel: "noopener noreferrer" });

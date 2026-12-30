@@ -25,11 +25,29 @@
   };
   phone.addEventListener("change", apply);
   apply();
-  // L'ouverture animée : au lancement seulement, ni au retour dans l'appli, ni depuis une notification.
-  try {
-    if (!sessionStorage.getItem("remanence-open") && !location.search && location.pathname !== "/login") {
-      sessionStorage.setItem("remanence-open", "1");
-      document.documentElement.dataset.splash = "";
-    }
-  } catch {}
+  // L'ouverture animée, pas depuis une notification. Au lancement et au rechargement : le R.
+  // Juste après la connexion : la caméra, le livre et le crayon (voir features/welcome.js).
+  // Elle reste le temps que les œuvres arrivent, et assez longtemps pour que le R finisse de s'assembler.
+  const LIMIT = 8000;
+  window.remanenceSplash = Promise.resolve();
+  if (!location.search && location.pathname !== "/login" && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const root = document.documentElement;
+    let welcome = false;
+    try {
+      welcome = sessionStorage.getItem("remanence-login") === "1";
+      sessionStorage.removeItem("remanence-login");
+    } catch {}
+    const shown = welcome ? 2500 : 1500;
+    window.remanenceSplashStart = performance.now();
+    root.dataset.splash = welcome ? "welcome" : "";
+    window.remanenceSplash = new Promise((resolve) => {
+      const end = () => {
+        root.dataset.splash = welcome ? "welcome out" : "out";
+        resolve();
+      };
+      document.addEventListener("app-ready", () => setTimeout(end, Math.max(0, shown - (performance.now() - window.remanenceSplashStart))), { once: true });
+      // Quoi qu'il arrive, on ne reste pas bloqué devant.
+      setTimeout(end, LIMIT);
+    });
+  }
 })();

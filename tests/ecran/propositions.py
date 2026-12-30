@@ -35,14 +35,19 @@ with sync_playwright() as pw:
     pg.click('[data-universe=livre]')
     pg.set_input_files('#photo-upload-input',SORTIE+'photo.jpg'); pg.wait_for_selector('#import-body:not(.hidden)'); pg.wait_for_timeout(1200)
     row=lambda i:pg.locator(f'#detected-list li[data-row="{i}"]')
-    assert row(0).locator('[data-cover] img').count()==1 and 'Choisir l\'édition (2)' in row(0).inner_text()
+    assert row(0).locator('[data-cover] img').count()==1 and 'Voir les 2 éditions' in row(0).inner_text()
     assert row(1).locator('[data-cover] img').count()==0 and 'Livre à choisir (2)' in row(1).inner_text()
     assert 'Déjà dans ta liste' in row(2).inner_text() and not row(2).locator('input').is_checked()
+    assert pg.inner_text('#import-sub')=='à vérifier'
+    haut=lambda s:pg.locator(s).bounding_box()['y']
+    assert abs(haut('#import-title')-haut('#import-sub'))<8, 'titre et consigne sur une ligne'
     row(1).locator('[data-toggle]').click(); pg.wait_for_timeout(300); pg.screenshot(path=SORTIE+'propositions.png')
-    assert row(1).locator('.choices__name').count()==2
-    row(1).locator('[data-pick="0"]').click(); assert row(1).locator('[data-cover] img').count()==1 and 'Marc Delorme' in row(1).inner_text()
-    row(0).locator('[data-toggle]').click(); assert row(0).locator('.choices__name').count()==1 and row(0).locator('.prop').count()==2
-    pg.screenshot(path=SORTIE+'editions.png'); row(0).locator('[data-toggle]').click()
+    assert pg.locator('#modal-editions .choices__name').count()==2
+    pg.locator('#modal-editions [data-pick="0"]').click(); assert not pg.is_visible('#modal-editions')
+    assert row(1).locator('[data-cover] img').count()==1 and 'Marc Delorme' in row(1).inner_text()
+    row(0).locator('[data-toggle]').click(); assert pg.locator('#modal-editions .choices__name').count()==1 and pg.locator('#modal-editions .prop').count()==2
+    assert pg.locator('#modal-editions .prop__num').all_inner_texts()==['1','2']
+    pg.wait_for_timeout(300); pg.screenshot(path=SORTIE+'editions.png'); pg.click('#modal-editions [value=cancel]')
     row(2).locator('[data-dup]').select_option('update'); assert row(2).locator('input').is_checked()
     pg.click('#btn-add-detected'); pg.wait_for_selector('#import-action:not(.hidden)')
     s={w['title']:w for w in saved}

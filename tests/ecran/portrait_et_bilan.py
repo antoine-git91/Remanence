@@ -30,7 +30,7 @@ def handle(route):
 with sync_playwright() as pw:
     b=pw.chromium.launch(); pg=b.new_page(viewport={'width':390,'height':844}); errs=[]
     pg.on('pageerror',lambda e:errs.append(str(e))); pg.on('console',lambda m:m.type=='error' and errs.append(m.text))
-    pg.route('https://x.test/**',handle); pg.goto('https://x.test/'); pg.wait_for_timeout(1200)
+    pg.route('https://x.test/**',handle); pg.goto('https://x.test/'); pg.wait_for_timeout(2200)
     assert pg.is_visible('#portrait-banner') and settings['portrait_signal']=='oui'
     pg.screenshot(path=SORTIE+'portrait_bandeau.png')
     pg.click('#portrait-see'); pg.wait_for_timeout(700)
@@ -50,7 +50,7 @@ with sync_playwright() as pw:
     pg.evaluate("document.getElementById('form-add-work').reset()"); assert pg.input_value('#work-finished')==''
     pg.keyboard.press('Escape'); pg.wait_for_timeout(300)
     # Sélection multiple
-    pg.goto('https://x.test/'); pg.wait_for_timeout(900)
+    pg.goto('https://x.test/'); pg.wait_for_timeout(2000)
     assert not pg.is_visible('#portrait-banner') and 'portrait' in pg.locator('#reminders-panel').text_content().lower()
     pg.locator('.tabs >> text=Livres').first.click(); pg.wait_for_timeout(300); pg.locator('button:has-text("En cours"):visible').first.click(); pg.wait_for_timeout(400)
     pg.screenshot(path=SORTIE+'portrait_liste.png')

@@ -875,9 +875,15 @@ body:has(.fab.hidden) .bar { right: max(0.9rem, calc((100vw - 34rem) / 2)); }
 
 /* Ouverture : le R s'assemble puis laisse la place */
 #splash { display: none; }
-html[data-splash] #splash { display: flex; position: fixed; inset: 0; z-index: 100; align-items: center; justify-content: center; background: #0f1115; animation: splash-out 0.25s 0.85s forwards; }
+html[data-splash] #splash { display: flex; position: fixed; inset: 0; z-index: 100; align-items: center; justify-content: center; background: #0f1115; }
+html[data-splash~="out"] #splash { animation: splash-out 0.25s forwards; }
+/* Une fois assemblé, le R respire : ça charge encore. */
+#splash svg { animation: splash-wait 0.7s ease-in-out 1.3s infinite alternate; }
+@keyframes splash-wait { to { opacity: 0.45; } }
 :root[data-theme="clair"][data-splash] #splash { background: #f7f7f8; }
 #splash svg { width: 9rem; height: 9rem; }
+#splash .splash__figures, html[data-splash~="welcome"] #splash svg:not(.splash__figures) { display: none; }
+html[data-splash~="welcome"] #splash .splash__figures { display: block; animation: none; }
 #splash polygon { animation: splash-in 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 #splash polygon:nth-child(1) { --x: -40px; --y: -20px; }
 #splash polygon:nth-child(2) { --x: -14px; --y: 40px; }
@@ -934,7 +940,6 @@ html[data-splash] #splash { display: flex; position: fixed; inset: 0; z-index: 1
 .choices .props { padding-left: 0; }
 .choices__name { margin: 0.5rem 0 0; font-size: 0.85rem; font-weight: 700; }
 .choices__none { margin-top: 0.3rem; }
-.detected:has(.choices:not(.hidden)) { max-height: 40vh; }
 .search-results li.book-group { display: flex; flex-direction: column; cursor: default; }
 .book-group .props, .editions .props { padding-left: 0; }
 .prop-box { display: flex; flex-direction: column; align-items: center; flex: none; gap: 0.15rem; font-size: 0.75rem; }
@@ -1016,3 +1021,33 @@ body:has(.fab.hidden) .ai-fab { right: max(0.9rem, (100vw - 34rem) / 2); }
 .ai__body .chips { flex: none; flex-wrap: nowrap; overflow-x: auto; margin: 0; padding-bottom: 0.25rem; scrollbar-width: thin; }
 .ai__body .chips .btn { flex: none; white-space: nowrap; }
 .ai__body .pcards { flex: none; margin: 0; }
+
+/* Import par photo : en-tête sur une ligne, propositions dans une fenêtre en grille. */
+.import--list .import__text { display: flex; align-items: baseline; gap: 0.35rem; white-space: nowrap; overflow: hidden; }
+.import--list .import__title { font-size: 0.95rem; }
+.import--list #import-sub { font-size: 0.85rem; overflow: hidden; text-overflow: ellipsis; }
+.import--list #import-sub::before { content: "· "; }
+.import--list .import__thumb { width: 28px; height: 40px; }
+.import--list #import-toggle { font-size: 1.3rem; line-height: 1; min-width: 2.2rem; }
+.detected button.detected__toggle { display: flex; align-items: center; gap: 0.5rem; width: calc(100% - 2rem); margin: 0.45rem 0 0 2rem; text-align: left; border-color: var(--accent); color: var(--accent); }
+.detected button.detected__toggle:disabled { border-color: var(--border); color: var(--muted); }
+.detected__toggle .import__spinner, #cover-note .import__spinner { display: inline-block; width: 1.2rem; height: 1.2rem; vertical-align: middle; }
+.detected__peek { display: flex; }
+.detected__peek img { width: 20px; height: 30px; object-fit: cover; border-radius: 2px; }
+.detected__peek img + img { margin-left: -12px; }
+.detected__go { margin-left: auto; font-size: 1.3rem; line-height: 1; }
+.sheet__scroll { overflow-y: auto; padding: 0 0.75rem 0.5rem; }
+.sheet__scroll .choices__name { margin: 0.5rem 0; }
+.sheet__none { align-self: flex-start; padding: 0.6rem 1rem; }
+.prop-grid { list-style: none; margin: 0; padding: 0.4rem 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.8rem 0.5rem; }
+.prop-grid .prop { width: 100%; }
+.prop-grid .prop img, .prop-grid .prop__none { width: 5.6rem; height: 8.4rem; }
+.prop-grid .prop__none { display: grid; place-items: center; border: 1px solid var(--border); }
+.prop__num { position: absolute; top: 0; left: 0.2rem; min-width: 1.2rem; height: 1.2rem; border-radius: 0.6rem; display: grid; place-items: center; font-size: 0.72rem; font-weight: 700; background: var(--accent); color: var(--bg); pointer-events: none; }
+.prop-grid .loupe { position: absolute; top: 6.6rem; right: 0.4rem; bottom: auto; }
+/* Le titre et « à vérifier » tiennent en entier, même au pluriel. */
+.import--list .import__head { gap: 0.4rem; }
+.import--list .import__head .btn { min-width: 2rem; padding-inline: 0.2rem; }
+.import--list .import__title { font-size: 0.9rem; }
+.import--list #import-sub { font-size: 0.8rem; flex: 1; }
+@media (max-width: 380px) { .import--list .import__thumb { display: none; } }

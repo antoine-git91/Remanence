@@ -21,11 +21,23 @@ let busy = false;
 let thumbUrl = "";
 let action = null; // ce que fait le bouton principal du bandeau
 
+const TO_CHECK = "à vérifier";
+
+// Réduite ou non, la liste se rouvre par le même petit bouton.
+function setToggle(hidden) {
+  const button = el("import-toggle");
+  button.textContent = hidden ? "+" : "−";
+  button.setAttribute("aria-label", hidden ? "Voir la liste" : "Réduire la liste");
+  button.setAttribute("aria-expanded", String(!hidden));
+}
+
 // Affiche le bandeau dans un état donné ; tout ce qui n'est pas demandé est masqué.
 function showBanner({ title, sub = "", spinner = false, progress, list = false, button, onButton, closable = false }) {
   el("import-banner").classList.remove("hidden");
   el("import-title").textContent = title;
   el("import-sub").textContent = sub;
+  // La liste à vérifier tient son titre et sa consigne sur une ligne.
+  el("import-banner").classList.toggle("import--list", list && sub === TO_CHECK);
   el("import-spinner").classList.toggle("hidden", !spinner);
   const bar = el("import-progress");
   bar.classList.toggle("hidden", progress === undefined);
@@ -34,7 +46,7 @@ function showBanner({ title, sub = "", spinner = false, progress, list = false, 
   else bar.removeAttribute("value");
   el("import-body").classList.toggle("hidden", !list);
   el("import-toggle").classList.toggle("hidden", !list);
-  el("import-toggle").textContent = "Réduire";
+  setToggle(false);
   el("import-toggle").setAttribute("aria-expanded", "true");
   el("import-action").classList.toggle("hidden", !button);
   el("import-action").textContent = button || "";
@@ -50,8 +62,7 @@ el("import-close").addEventListener("click", closeBanner);
 el("import-action").addEventListener("click", () => action?.());
 el("import-toggle").addEventListener("click", () => {
   const hidden = el("import-body").classList.toggle("hidden");
-  el("import-toggle").textContent = hidden ? "Voir la liste" : "Réduire";
-  el("import-toggle").setAttribute("aria-expanded", String(!hidden));
+  setToggle(hidden);
 });
 window.addEventListener("beforeunload", (e) => {
   if (busy) e.preventDefault();
@@ -153,13 +164,12 @@ function openDetected(found) {
         <span class="detected__cover" data-cover></span></label>
         <div data-dupbox>${duplicateBlock(item, i)}</div><select data-status="${i}" aria-label="Statut de ${escapeHtml(item.title)}">${options()}</select>
         <select class="hidden" data-note="${i}" aria-label="Note de ${escapeHtml(item.title)}">${notes}</select>
-        <button type="button" class="linkish detected__toggle" data-toggle aria-expanded="false">Recherche de la couverture…</button>
-        <div class="choices hidden"></div></li>`;
+        <button type="button" class="btn detected__toggle" data-toggle aria-haspopup="dialog" disabled><span class="import__spinner" aria-hidden="true"></span> Je cherche la couverture…</button></li>`;
     })
     .join("");
   el("detected-all").innerHTML = options("Choisir pour toutes…");
   el("detected-all").classList.toggle("hidden", found.length === 1);
-  showList(`${found.length} œuvre${found.length > 1 ? "s trouvées" : " trouvée"}`, "Vérifie, puis ajoute.");
+  showList(`${found.length} œuvre${found.length > 1 ? "s trouvées" : " trouvée"}`, TO_CHECK);
   search(found);
 }
 
@@ -206,43 +216,64 @@ function showProposals(i) {
     row.querySelector("input[type=checkbox]").checked = !owned;
   }
   const toggle = row.querySelector("[data-toggle]");
-  const what = choice ? (film ? "Changer de film" : "Choisir l'édition") : film ? "Film à choisir" : "Livre à choisir";
-  const label = list.length ? `${what} (${list.length})` : "Aucune proposition trouvée";
-  toggle.textContent = warning ? `${label} · ${warning}` : label;
-  toggle.disabled = !list.length;
-  toggle.classList.toggle("detected__toggle--todo", Boolean(list.length) && !choice);
+  const count = list.length;
+  const label = !count
+    ? "Aucune proposition trouvée"
+    : !choice
+      ? `${film ? "Film à choisir" : "Livre à choisir"} (${count})`
+      : count === 1
+        ? "Voir la proposition"
+        : `Voir les ${count} ${film ? "films" : "éditions"}`;
+  // Deux vignettes annoncent qu'il y a des images à voir.
+  const peek = list.filter((p) => p.posterUrl).slice(0, 2).map(coverImg).join("");
+  toggle.innerHTML = `${peek ? `<span class="detected__peek">${peek}</span>` : ""}<span>${escapeHtml(warning ? `${label} · ${warning}` : label)}</span>${count ? '<span class="detected__go" aria-hidden="true">›</span>' : ""}`;
+  toggle.disabled = !count;
+  toggle.classList.toggle("detected__toggle--todo", Boolean(count) && !choice);
+}
 
-  const button = (p) => {
-    const under = film ? [p.title, p.year] : [p.publisher || "Éditeur inconnu", p.year];
-    return `<div class="prop-box"><button type="button" class="prop" data-pick="${list.indexOf(p)}" aria-pressed="${p === choice}">
-      ${coverImg(p) || '<span class="prop__none">Sans image</span>'}<span>${escapeHtml(under[0])}</span><small class="muted">${escapeHtml(under[1] || "")}</small></button>${loupe(p.posterUrl)}</div>`;
+const sheet = el("modal-editions");
+let shownRow = -1;
+
+// Toutes les propositions en grille, numérotées : rien n'est caché sur le côté.
+function openChoices(i) {
+  const item = detected[i];
+  const { list } = item.result;
+  const film = item.universe === "film";
+  shownRow = i;
+  sheet.dataset.tone = item.universe;
+  el("editions-title").textContent = `${film ? "Choisir le film" : "Choisir l'édition"} (${list.length})`;
+  let number = 0;
+  const card = (p) => {
+    number += 1;
+    const under = film ? [p.title, p.year] : [p.publisher || p.year || "Sans éditeur", p.publisher ? p.year : "éditeur inconnu"];
+    return `<li class="prop-box"><button type="button" class="prop" data-pick="${list.indexOf(p)}" aria-pressed="${p === item.choice}">
+      ${coverImg(p) || '<span class="prop__none">Sans image</span>'}<span>${escapeHtml(under[0] || "")}</span><small class="muted">${escapeHtml(under[1] || "")}</small></button>
+      <span class="prop__num">${number}</span>${loupe(p.posterUrl)}</li>`;
   };
-  // Un livre par ligne (titre et auteur), ses éditions côte à côte.
-  const lines = film
-    ? [`<div class="props">${list.map(button).join("")}</div>`]
-    : groupEditions(list).map(
-        (g) => `<p class="choices__name">${escapeHtml([g.title, g.author].filter(Boolean).join(" · "))}</p><div class="props">${g.editions.map(button).join("")}</div>`
-      );
-  row.querySelector(".choices").innerHTML = `${lines.join("")}<button type="button" class="linkish choices__none" data-pick="-1">Aucune de ces propositions</button>`;
+  // Des livres différents gardent leur titre au-dessus de leurs éditions.
+  const groups = film ? [{ editions: list }] : groupEditions(list);
+  el("editions-body").innerHTML = groups
+    .map((g) => `${film ? "" : `<p class="choices__name">${escapeHtml([g.title, g.author].filter(Boolean).join(" · "))}</p>`}<ul class="prop-grid">${g.editions.map(card).join("")}</ul>`)
+    .join("");
+  sheet.showModal();
+  el("editions-body").scrollTop = 0;
 }
 
 detectedListEl.addEventListener("click", (e) => {
-  const row = e.target.closest("li[data-row]");
-  if (!row) return;
-  const panel = row.querySelector(".choices");
   const toggle = e.target.closest("[data-toggle]");
-  if (toggle) {
-    toggle.setAttribute("aria-expanded", String(!panel.classList.toggle("hidden")));
-    return;
-  }
+  if (toggle) openChoices(Number(toggle.closest("li[data-row]").dataset.row));
+});
+
+sheet.addEventListener("click", (e) => {
+  // Toucher à côté referme.
+  if (e.target === sheet) return sheet.close();
   const pick = e.target.closest("[data-pick]");
   if (!pick) return;
-  const item = detected[Number(row.dataset.row)];
+  const item = detected[shownRow];
   item.choice = item.result.list[Number(pick.dataset.pick)] || null;
   item.picked = true;
-  showProposals(Number(row.dataset.row));
-  panel.classList.add("hidden");
-  row.querySelector("[data-toggle]").setAttribute("aria-expanded", "false");
+  showProposals(shownRow);
+  sheet.close();
 });
 
 // Doublon : la case et le choix disent la même chose.

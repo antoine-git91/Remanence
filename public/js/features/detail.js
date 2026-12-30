@@ -7,7 +7,7 @@ import { seriesKey } from "./series.js";
 import { shopButton } from "./shop.js";
 import { trailerButton } from "./trailer.js";
 import { zoom } from "./zoom.js";
-import { readJsonSafe, saveWork } from "../api.js";
+import { readJsonSafe, saveWork, setOwned } from "../api.js";
 import { cheerFor } from "./cheer.js";
 import { coachMessagesEl, modalDetail } from "../dom.js";
 import { loadCoach } from "./coach.js";
@@ -133,6 +133,7 @@ export async function openDetail(work, tab = "fiche") {
   `;
   clampSynopsis();
   if (meta.editions.length) document.getElementById("detail-sheet").appendChild(editionsBlock(work, openDetail));
+  document.getElementById("detail-sheet").appendChild(ownedButton(work));
   // Une œuvre à découvrir reste à trouver.
   if (work.status === "a_voir") {
     if (work.universe === "film") {
@@ -151,6 +152,7 @@ export async function openDetail(work, tab = "fiche") {
         tmdbId: work.tmdb_id,
     });
     shop.dataset.tone = work.universe;
+    shop.classList.toggle("hidden", meta.owned);
     document.getElementById("detail-sheet").appendChild(shop);
   }
 
@@ -176,6 +178,35 @@ export async function openDetail(work, tab = "fiche") {
   showDetailTab(hasStarted(work.status) || tab !== "reflexions" ? tab : "fiche");
   completeFilm(work);
   await Promise.all([loadReflections(work.id), loadCoach(work.id)]);
+}
+
+// « Je l'ai chez moi » : se coche et se décoche ; ce qu'on a ne s'achète pas.
+function ownedButton(work) {
+  const button = Object.assign(document.createElement("button"), { type: "button", id: "btn-owned", className: "btn owned-toggle" });
+  button.dataset.tone = work.universe;
+  let owned = parseMeta(work).owned;
+  const show = () => {
+    button.textContent = owned ? "✓ Je l'ai chez moi" : "Je l'ai chez moi";
+    button.setAttribute("aria-pressed", String(owned));
+    document.querySelector("#detail-sheet > .shop__open")?.classList.toggle("hidden", owned);
+  };
+  button.addEventListener("click", async () => {
+    button.disabled = true;
+    try {
+      await setOwned([work.id], !owned);
+      owned = !owned;
+      if (state.activeWork?.id === work.id) {
+        state.activeWork = { ...state.activeWork, data_json: JSON.stringify({ ...JSON.parse(state.activeWork.data_json || "{}"), owned }) };
+      }
+      show();
+      await loadWorks();
+    } catch (err) {
+      notify(err.message, true);
+    }
+    button.disabled = false;
+  });
+  show();
+  return button;
 }
 
 // Toucher la miniature l'affiche en grand.

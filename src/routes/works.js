@@ -19,6 +19,31 @@ async function keptList(env, work, name) {
   return Array.isArray(list) && list.length ? list.slice(-20) : undefined;
 }
 
+async function keptOwned(env, work) {
+  if (typeof work.owned === "boolean") return work.owned || undefined;
+  const prior = work.id ? await env.DB.prepare("SELECT data_json FROM works WHERE id = ?").bind(work.id).first() : null;
+  return JSON.parse(prior?.data_json || "{}").owned || undefined;
+}
+
+// « Chez moi » ou non, pour une ou plusieurs œuvres. Sans toucher à updated_at : cocher ne retarde pas les relances.
+export async function markOwned(request, env, url, user) {
+  if (request.method !== "POST") return undefined;
+  const { ids, owned } = await request.json();
+  if (!Array.isArray(ids) || !ids.length || ids.length > 500 || typeof owned !== "boolean") {
+    return Response.json({ error: "Demande refusée" }, { status: 400 });
+  }
+  for (const id of ids) {
+    if (!(await ownsWork(env, user, id))) return Response.json({ error: "Œuvre introuvable" }, { status: 404 });
+  }
+  for (const id of ids) {
+    const work = await env.DB.prepare("SELECT data_json FROM works WHERE id = ?").bind(id).first();
+    if (!work) continue;
+    const data = { ...JSON.parse(work.data_json || "{}"), owned: owned || undefined };
+    await env.DB.prepare("UPDATE works SET data_json = ? WHERE id = ?").bind(JSON.stringify(data), id).run();
+  }
+  return Response.json({ ok: true });
+}
+
 // Ajoute synopsis et image manquants, sans rien écraser et sans toucher à updated_at
 // (sinon une simple consultation retarderait les relances du coach).
 export async function completeWork(request, env, url, user) {
@@ -76,6 +101,7 @@ export async function works(request, env, url, user) {
     const finishedAt = await finishDate(env, work);
     const history = await keptList(env, work, "history");
     const editions = await keptList(env, work, "editions");
+    const owned = await keptOwned(env, work);
     await env.DB.prepare(
       `INSERT INTO works (id, universe, title, status, tmdb_id, tmdb_url, poster_url, progress, total, data_json, updated_at)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
@@ -95,7 +121,7 @@ export async function works(request, env, url, user) {
         work.posterUrl || null,
         Number(work.progress) || 0,
         Number(work.total) || 0,
-        JSON.stringify({ ...work, id, posterUrl: undefined, finishedAt, history, editions })
+        JSON.stringify({ ...work, id, posterUrl: undefined, finishedAt, history, editions, owned })
       )
       .run();
     return Response.json({ ok: true, id });

@@ -4,7 +4,7 @@ import { readJsonSafe } from "./api.js";
 import { gridEl, remindersPanel, statsEl } from "./dom.js";
 import { closePage, onPageChange } from "./pages.js";
 import { openDetail } from "./features/detail.js";
-import { filterWorks, onFiltersChange, renderFilters } from "./features/filters.js";
+import { filterWorks, onFiltersChange, renderFilters, shelved } from "./features/filters.js";
 import { renderHome } from "./features/home.js";
 import { renderJournal } from "./features/journal.js";
 import { renderReco } from "./features/reco.js";
@@ -82,7 +82,9 @@ function renderWorks() {
   }
   for (const group of groupWorks(state.works)) {
     if (group.length > 1) {
-      gridEl.appendChild(stackCard(group));
+      const stack = stackCard(group);
+      markWanted(stack, group);
+      gridEl.appendChild(stack);
       continue;
     }
     const work = group[0];
@@ -109,6 +111,7 @@ function renderWorks() {
       </div>
     `;
     markNoted(card);
+    markWanted(card, [work]);
     attachCard(card, [work], (e) => {
       if (elsewhere.length || e.target.closest(".card__series")) openSeries(info.key, work.status);
       else openDetail(work);
@@ -117,15 +120,19 @@ function renderWorks() {
   }
 }
 
-// Un coin plié sur les œuvres où une impression est écrite.
-let noted = new Set();
+// Ce qu'on n'a pas chez soi porte un panier, une fois qu'on a commencé à cocher.
+function markWanted(card, works) {
+  if (!shelved() || works.some((w) => parseMeta(w).owned)) return;
+  card.insertAdjacentHTML("beforeend", `<span class="card__badge card__badge--wanted" role="img" aria-label="À avoir" title="À avoir">${icon("cart")}</span>`);
+}
+
+// Une œuvre terminée sans impression : une bulle vide, en pointillé.
+let noted = null;
 
 function markNoted(card) {
-  card.querySelector(".card__fold")?.remove();
-  if (!noted.has(card.dataset.work)) return;
-  const fold = Object.assign(document.createElement("i"), { className: "card__fold", title: "Tu as écrit une impression" });
-  fold.setAttribute("aria-label", "Impression écrite");
-  card.append(fold);
+  card.querySelector(".card__badge--quiet")?.remove();
+  if (!noted || state.view !== "termine" || noted.has(card.dataset.work)) return;
+  card.insertAdjacentHTML("beforeend", `<span class="card__badge card__badge--quiet" role="img" aria-label="Pas encore d'impression" title="Pas encore d'impression"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5h16v11H10l-5 3.5v-3.5H4z"/></svg></span>`);
 }
 
 async function loadNoted() {

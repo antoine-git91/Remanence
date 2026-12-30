@@ -83,6 +83,7 @@
       <progress id="import-progress" class="hidden"></progress>
       <form id="import-body" class="stack hidden">
         <select id="detected-all" aria-label="Choisir le statut de toutes les œuvres"></select>
+        <label class="owned-check"><input type="checkbox" id="detected-owned" checked /> Je les ai chez moi</label>
         <ul id="detected-list" class="detected"></ul>
         <button id="btn-add-detected" class="btn btn--primary" type="submit">Ajouter la sélection</button>
       </form>
@@ -130,9 +131,9 @@
     <!-- Recherche et filtres de l'onglet affiché -->
     <section id="filter-bar" class="filters hidden">
       <div class="filters__row">
-        <button id="btn-filter" class="btn" type="button" aria-haspopup="dialog" aria-controls="modal-filters">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4-2v-4z" /></svg>
-          Filtrer
+        <div id="owned-seg" class="seg hidden" role="group" aria-label="Chez moi ou à avoir"></div>
+        <button id="btn-filter" class="btn filters__icon" type="button" aria-label="Filtrer" aria-haspopup="dialog" aria-controls="modal-filters">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4-2v-4z" /></svg>
         </button>
         <div id="filter-tags" class="filters__tags" aria-live="polite"></div>
       </div>
@@ -634,6 +635,7 @@
         <option value="a_voir">À découvrir</option>
         <option value="termine">Terminé</option>
       </select>
+      <button id="selection-owned" class="btn" type="button">Chez moi</button>
       <button id="selection-group" class="btn" type="button">Même série</button>
       <button id="selection-merge" class="btn hidden" type="button">Même livre</button>
       <button id="selection-delete" class="btn btn--danger" type="button">Supprimer</button>
@@ -701,6 +703,8 @@
             <option value="termine">Terminé</option>
           </select>
         </div>
+
+        <label class="owned-check"><input type="checkbox" id="work-owned" /> Je l'ai chez moi</label>
 
         <div class="field">
           <span id="rating-label" class="field__label">Ta note</span>

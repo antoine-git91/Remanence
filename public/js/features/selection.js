@@ -1,5 +1,5 @@
 // Sélection multiple : appui long (ou clic droit) sur une carte, puis actions groupées.
-import { deleteWork, saveWork } from "../api.js";
+import { deleteWork, saveWork, setOwned } from "../api.js";
 import { loadWorks } from "../library.js";
 import { openGroup } from "./series.js";
 import { openMerge } from "./merge.js";
@@ -31,8 +31,11 @@ function update() {
   el("selection-merge").classList.toggle("hidden", selected.size < 2 || selected.size > 10);
   el("selection-group").textContent = state.universe === "film" ? "Même saga" : "Même série";
   el("selection-merge").textContent = state.universe === "film" ? "Même film" : "Même livre";
+  el("selection-owned").textContent = allOwned() ? "À avoir" : "Chez moi";
   for (const control of bar.querySelectorAll("button, select")) control.disabled = busy;
 }
+
+const allOwned = () => selected.size > 0 && state.allWorks.filter((w) => selected.has(w.id)).every((w) => parseMeta(w).owned);
 
 function clear() {
   selected.clear();
@@ -149,6 +152,13 @@ el("selection-status").addEventListener("change", async (e) => {
     // Sans précision, la date connue est gardée et rien n'est inventé. « Aujourd'hui » laisse le serveur dater.
     (work) => saveWork({ ...toPayload(work), status, finishedAt: when === "today" && work.status !== "termine" ? undefined : parseMeta(work).finishedAt || "" }),
     (what, s) => `${what} passée${s} en « ${statusLabel(status)} »`
+  );
+});
+el("selection-owned").addEventListener("click", () => {
+  const owned = !allOwned();
+  applyToSelection(
+    (work) => setOwned([work.id], owned),
+    (what, s) => (owned ? `${what} chez toi` : `${what} à avoir`)
   );
 });
 el("selection-group").addEventListener("click", () => {

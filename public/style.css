@@ -66,7 +66,8 @@ body {
 .filters { margin-bottom: 1.25rem; padding-top: 0.9rem; border-top: 1px solid var(--border); }
 .filters__row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
 .filters__row .btn { display: inline-flex; align-items: center; gap: 0.4rem; }
-.filters__tags { display: contents; }
+.filters__tags { order: 1; flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.filters__tags:empty { display: none; }
 .tag { padding: 0.3rem 0.7rem; border-radius: 999px; border: 1px solid var(--accent); background: var(--surface-2); color: var(--text); font: inherit; font-size: 0.82rem; cursor: pointer; }
 .subtabs { display: flex; align-items: center; gap: 0.25rem; overflow-x: auto; scrollbar-width: none; }
 /* Sépare les statuts de ce qui n'en est pas un. */
@@ -862,10 +863,6 @@ body:has(.fab.hidden) .bar { right: max(0.9rem, calc((100vw - 34rem) / 2)); }
 .toasts, body:has(.fab:not(.hidden)) .toasts { bottom: calc(5.5rem + env(safe-area-inset-bottom)); }
 .account-bar .row { gap: 0.4rem; }
 
-/* Coin plié : une impression est écrite */
-.card__fold { position: absolute; top: 0; right: 0; width: 1.6rem; height: 1.6rem; background: linear-gradient(225deg, var(--bg) 50%, #eadfc9 50%); box-shadow: -2px 2px 5px rgba(0, 0, 0, 0.3); border-bottom-left-radius: 4px; }
-.card--stack .card__fold { border-top-right-radius: var(--radius); }
-
 /* Attentes en triangles */
 .import__spinner { border: 0; border-radius: 0; animation: none; width: 2rem; height: 2rem; }
 .reco__loading .import__spinner { width: 2.4rem; height: 2.4rem; }
@@ -1098,3 +1095,21 @@ dialog.modal.sheet { overflow: visible; }
 .msg__source { margin: 0.6rem 0 0; font-size: 0.75rem; color: var(--muted); white-space: normal; }
 .msg__source a { color: inherit; }
 #modal-ideas[data-single] .pcard__num { display: none; }
+
+/* Chez moi / À avoir : le sélecteur et l'icône de filtre sur une ligne. */
+.filters__row #owned-seg { flex: 1; min-width: 0; margin: 0; }
+#owned-seg button { flex: 1; white-space: nowrap; padding-inline: 0.3rem; font-size: 0.85rem; }
+.filters__row .filters__icon { margin-left: auto; flex: none; padding-inline: 0.75rem; min-height: 2.75rem; }
+.card { position: relative; }
+.card__badge { position: absolute; top: 0.45rem; display: flex; align-items: center; justify-content: center; width: 1.9rem; height: 1.9rem; border-radius: 50%; background: rgba(0, 0, 0, 0.75); color: #fff; pointer-events: none; }
+.card__badge .ico { width: 1.1rem; height: 1.1rem; margin: 0; }
+.card__badge--wanted { left: 0.45rem; }
+.card__badge--quiet { right: 0.45rem; }
+.card__badge--quiet .ico { stroke-dasharray: 2.5 2.5; }
+.selecting .card__badge--wanted { display: none; }
+.owned-toggle { grid-column: 1 / -1; }
+.owned-toggle[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #0b1020; }
+:root[data-theme="clair"] .owned-toggle[aria-pressed="true"] { color: #ffffff; }
+.owned-check { display: flex; align-items: center; gap: 0.55rem; margin-bottom: 0.75rem; cursor: pointer; }
+/* Filtres actifs : leur propre couleur, pour ne pas les confondre avec les onglets. */
+#filter-tags .tag { border-color: transparent; background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--accent); }

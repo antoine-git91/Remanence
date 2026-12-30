@@ -1196,3 +1196,13 @@ dialog.modal.sheet.detail[open] { height: 94vh; height: 94dvh; max-height: 94vh;
 #modal-detail[data-sub] .detail__actions { display: none; }
 .detail__actions .btn:not(.hidden) { flex: 1; justify-content: center; min-height: 3.1rem; padding-inline: 0.4rem; font-weight: 600; white-space: nowrap; }
 .detail__actions .btn--ai { border: 2px solid transparent; background: linear-gradient(var(--surface), var(--surface)) padding-box, linear-gradient(100deg, #6fb1ff, #b98cff, #ff7eb6, #ffb457) border-box; }
+
+/* Le voile suit la fenêtre qu'on baisse, au lieu de disparaître d'un coup. */
+dialog.sheet::backdrop { opacity: var(--dim, 1); }
+dialog.sheet.sheet--leaving::backdrop { opacity: 0; transition: opacity 0.22s ease-in; }
+/* Elle monte du bas, assez lentement pour qu'on le voie. */
+dialog.sheet[open] { animation: sheet-in 0.34s cubic-bezier(0.22, 0.8, 0.3, 1); }
+dialog.sheet[open]::backdrop { animation: sheet-veil 0.34s ease-out; }
+@keyframes sheet-in { from { translate: 0 100%; } }
+@keyframes sheet-veil { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { dialog.sheet[open], dialog.sheet[open]::backdrop { animation: none; } }

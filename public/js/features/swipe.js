@@ -3,28 +3,55 @@
 const ENOUGH = 90;
 let drag = null;
 
+// La fenêtre finit sa descente et le voile s'efface avec elle, avant de se fermer.
+const LEAVE = 220;
+function dismiss(sheet) {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return sheet.close();
+  if (sheet.classList.contains("sheet--leaving")) return;
+  sheet.classList.add("sheet--leaving");
+  sheet.style.transition = `translate ${LEAVE}ms ease-in`;
+  sheet.style.translate = "0 100%";
+  setTimeout(() => {
+    sheet.close();
+    sheet.classList.remove("sheet--leaving");
+    sheet.style.transition = sheet.style.translate = "";
+    sheet.style.removeProperty("--dim");
+  }, LEAVE);
+}
+
+// Pendant qu'on tire, le voile s'éclaircit à mesure.
+function follow(sheet, by) {
+  sheet.style.transition = "none";
+  sheet.style.translate = `0 ${by}px`;
+  sheet.style.setProperty("--dim", String(Math.max(0.3, 1 - by / sheet.offsetHeight)));
+}
+
+function settle(sheet, gone) {
+  if (gone) return dismiss(sheet);
+  // Lâchée trop tôt, elle remonte.
+  sheet.style.transition = "translate 0.18s ease-out";
+  sheet.style.translate = "";
+  sheet.style.removeProperty("--dim");
+}
+
 document.addEventListener("pointerdown", (e) => {
   const head = e.target.closest("dialog.sheet .sheet__head");
   if (!head || e.target.closest("button")) return;
   head.setPointerCapture(e.pointerId);
   drag = { sheet: head.closest("dialog"), from: e.clientY, by: 0 };
-  drag.sheet.style.transition = "none";
 });
 
 document.addEventListener("pointermove", (e) => {
   if (!drag) return;
   drag.by = Math.max(0, e.clientY - drag.from);
-  drag.sheet.style.translate = `0 ${drag.by}px`;
+  follow(drag.sheet, drag.by);
 });
 
 function release(e) {
   if (!drag) return;
   const { sheet, by } = drag;
   drag = null;
-  // Lâchée trop tôt, elle remonte.
-  sheet.style.transition = "translate 0.18s ease-out";
-  if (by > ENOUGH && e.type === "pointerup") sheet.close();
-  sheet.style.translate = "";
+  settle(sheet, by > ENOUGH && e.type === "pointerup");
 }
 document.addEventListener("pointerup", release);
 document.addEventListener("pointercancel", release);
@@ -45,17 +72,14 @@ document.addEventListener("touchmove", (e) => {
   if (!pull.by && (by <= 0 || Math.abs(e.touches[0].clientX - pull.x) > by || !e.cancelable)) return (pull = null);
   e.preventDefault();
   pull.by = Math.max(1, by);
-  pull.sheet.style.transition = "none";
-  pull.sheet.style.translate = `0 ${pull.by}px`;
+  follow(pull.sheet, pull.by);
 }, { passive: false });
 
 function letGo(e) {
   if (!pull) return;
   const { sheet, by } = pull;
   pull = null;
-  sheet.style.transition = "translate 0.18s ease-out";
-  if (by > ENOUGH && e.type === "touchend") sheet.close();
-  sheet.style.translate = "";
+  settle(sheet, by > ENOUGH && e.type === "touchend");
 }
 document.addEventListener("touchend", letGo);
 document.addEventListener("touchcancel", letGo);
@@ -68,4 +92,4 @@ const outside = (e) => {
 // Il faut avoir appuyé et relâché à côté : un geste commencé dans la fenêtre ne la ferme pas.
 let pressedOutside = false;
 document.addEventListener("pointerdown", (e) => (pressedOutside = outside(e)));
-document.addEventListener("click", (e) => pressedOutside && outside(e) && e.target.close());
+document.addEventListener("click", (e) => pressedOutside && outside(e) && dismiss(e.target));

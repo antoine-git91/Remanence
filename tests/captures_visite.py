@@ -66,6 +66,6 @@ with sync_playwright() as pw:
 
     page = ouvrir(); page.click("#btn-open-add"); garder(page, "ajouter", 0, 400)
     page = ouvrir(); page.click(".card"); garder(page, "suivre", 200, 700)
-    page = ouvrir(); page.click(".card"); page.click("[data-tab=coach]"); garder(page, "coach", 130, 700)
+    page = ouvrir(); page.click(".card"); page.click("#btn-open-coach"); garder(page, "coach", 130, 700)
     page = ouvrir(); page.click("[data-view=a_voir]"); garder(page, "proposer", 70, 540)
     navigateur.close()

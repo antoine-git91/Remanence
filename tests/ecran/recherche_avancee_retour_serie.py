@@ -30,7 +30,7 @@ with sync_playwright() as pw:
     bb=pg.locator('#btn-series-back').bounding_box(); print('retour visible',v('#btn-series-back'),'x',round(bb['x']),'y',round(bb['y'])); pg.screenshot(path=SORTIE+'back.png')
     pg.click('#btn-series-back'); t(); print('→ série',v('#modal-series'),v('#modal-detail'))
     pg.click('#series-grid >> text=Tome 1'); t(); pg.keyboard.press('Escape'); t(); print('Échap → série',v('#modal-series'))
-    pg.click('#series-grid >> text=Tome 1'); t(); pg.click('#modal-detail [value=cancel]'); t(); print('✕ quitte',not v('dialog[open]'))
+    pg.click('#series-grid >> text=Tome 1'); t(); pg.evaluate("document.getElementById('modal-detail').close()"); t(); print('✕ quitte',not v('dialog[open]'))
     pg.click('.card'); t(); print('hors série: retour caché',not v('#btn-series-back')); pg.keyboard.press('Escape')
     # tome manquant
     pg.click('.card'); t(); pg.click('#detail-sheet [data-series]'); t(); calls.clear(); pg.click('#series-grid >> text=Tome 2'); t()

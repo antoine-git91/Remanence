@@ -31,9 +31,9 @@ def handle(route):
 with sync_playwright() as pw:
     b=pw.chromium.launch(); pg=b.new_page(viewport={'width':390,'height':760}); errs=[]
     pg.on('pageerror',lambda e:errs.append(str(e))); pg.route('https://x.test/**',handle); pg.goto('https://x.test/')
-    pg.click('[data-universe=livre]'); pg.click('.card'); pg.click('[data-tab=reflexions]'); pg.click('#reflections-list button[aria-label="Débattre avec le coach"]'); pg.wait_for_timeout(600)
+    pg.click('[data-universe=livre]'); pg.click('.card'); pg.click('#btn-open-notes'); pg.click('#reflections-list button[aria-label="Débattre avec le coach"]'); pg.wait_for_timeout(600)
     print('coach',pg.inner_text('#coach-messages').replace('\n',' | ')); print('note transmise','corrompt les prophètes' in calls[-1]['systemInstruction']['parts'][0]['text']); pg.screenshot(path=SORTIE+'l31.png')
-    pg.click('#modal-detail button[value=cancel]'); pg.click('[data-view=a_voir]'); pg.click('#btn-reco'); pg.wait_for_selector('.reco__item'); pg.wait_for_timeout(500)
+    pg.evaluate("document.getElementById('modal-detail').close()"); pg.click('[data-view=a_voir]'); pg.click('#btn-reco'); pg.wait_for_selector('.reco__item'); pg.wait_for_timeout(500)
     print('propositions',pg.locator('.reco__item strong').all_inner_texts()); pg.screenshot(path=SORTIE+'l32.png')
     pg.locator('.reco__item >> text=Pas intéressé').first.click(); pg.wait_for_timeout(300)
     pg.locator('.reco__item >> text=À découvrir').first.click(); pg.wait_for_timeout(400)

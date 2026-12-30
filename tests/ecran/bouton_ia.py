@@ -35,7 +35,7 @@ with sync_playwright() as pw:
     pg.click('text=En parler sur sa fiche : Le Phare'); t()
     assert not pg.is_visible('#modal-chat-ai')
     assert pg.is_visible('#modal-detail') and pg.input_value('#coach-input')=='Je pensais à la fin du Phare' and pg.is_visible('#coach-input')
-    pg.click('#modal-detail [value=cancel]'); t(); pg.click('#btn-ai'); t()
+    pg.evaluate("document.getElementById('modal-detail').close()"); t(); pg.click('#btn-ai'); t()
     assert 'Colleen Hoover' in pg.inner_text('#ai-thread') and pg.is_visible('[data-refine]'), 'la conversation reste'
     pg.click('#modal-chat-ai [value=cancel]'); t()
     for largeur in (320,360,390,800):

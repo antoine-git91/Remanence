@@ -31,15 +31,15 @@ try:
         c=cx.cookies()[0]; assert c['name']=='__Host-remanence' and c['httpOnly'] and c['secure'] and c['sameSite']=='Lax'
         assert pg.evaluate('document.cookie')=='', 'cookie lisible par un script'
         # Les nouveautés ont leur propre test : notées lues, elles ne couvrent pas la suite.
-        assert pg.evaluate("fetch('/api/settings',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key:'news_seen',value:'1.2'})}).then(r=>r.status)")==200
-        pg.click('#modal-detail [value=cancel]'); t()
+        assert pg.evaluate("fetch('/api/settings',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key:'news_seen',value:'1.3'})}).then(r=>r.status)")==200
+        pg.evaluate("document.getElementById('modal-detail').close()"); t()
         attendre("document.querySelector('#page-title').textContent.length>0")
         pg.screenshot(path=SORTIE+'connecte.png')
         pg.evaluate("fetch('/api/reflections',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({workId:'w1',content:'Le pouvoir use ceux qui le veulent le moins.'})})")
         pg.click('.tabs__btn[data-universe=livre]'); pg.click('#btn-profile'); pg.click('#btn-journal'); pg.wait_for_selector('.entry__open'); t()
         ligne=pg.eval_on_selector_all('.subtabs__btn','l=>new Set(l.map(e=>e.offsetTop)).size'); assert ligne==1, ('onglets sur une ligne',ligne)
         pg.screenshot(path=SORTIE+'reflexions.png')
-        pg.click('.entry'); pg.wait_for_selector('#modal-detail[open]'); pg.click('#modal-detail [value=cancel]'); t()
+        pg.click('.entry'); pg.wait_for_selector('#modal-detail[open]'); pg.evaluate("document.getElementById('modal-detail').close()"); t()
         pg.click('.tabs__btn[data-universe=film]'); t()
         # Une écriture depuis l'app passe (l'origine est la bonne).
         assert pg.evaluate("fetch('/api/settings',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key:'cheer',value:'sobre'})}).then(r=>r.status)")==200

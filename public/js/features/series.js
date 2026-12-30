@@ -156,7 +156,7 @@ export function resumeSeries() {
 
 el("btn-series-back").addEventListener("click", resumeSeries);
 modalDetail.addEventListener("cancel", (e) => {
-  if (!state.fromSeries) return;
+  if (!state.fromSeries || modalDetail.dataset.sub || e.defaultPrevented) return;
   e.preventDefault();
   resumeSeries();
 });

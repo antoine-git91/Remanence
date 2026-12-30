@@ -1,4 +1,4 @@
-// Fiche d'une œuvre et ses onglets.
+// Fiche d'une œuvre, et ses deux écrans : le coach et les impressions.
 import { editionsBlock } from "./editions.js";
 import { icon } from "../icons.js";
 import { creatorLinks } from "./creator.js";
@@ -7,7 +7,8 @@ import { seriesKey } from "./series.js";
 import { shopButton } from "./shop.js";
 import { trailerButton } from "./trailer.js";
 import { zoom } from "./zoom.js";
-import { readJsonSafe, saveWork, setOwned } from "../api.js";
+import { readJsonSafe, saveWork } from "../api.js";
+import { ownedLink } from "./owned.js";
 import { cheerFor } from "./cheer.js";
 import { coachMessagesEl, modalDetail } from "../dom.js";
 import { loadCoach } from "./coach.js";
@@ -49,28 +50,43 @@ quick.addEventListener("click", (e) => {
   syncQuick();
 });
 
-// Suit le statut enregistré, pas celui en cours de choix dans la liste.
-function toggleReflectionsTab(status) {
-  document.querySelector('[data-tab="reflexions"]').classList.toggle("hidden", !hasStarted(status));
+// Suit le statut enregistré, pas celui en cours de choix.
+function toggleNotesButton(status) {
+  document.getElementById("btn-open-notes").classList.toggle("hidden", !hasStarted(status));
 }
 
-// Dans la fiche seulement : le profil a lui aussi des onglets et des panneaux.
+// La fiche, puis le coach ou les impressions à sa place, dans la même fenêtre.
 const sheet = document.getElementById("modal-detail");
+const SCREENS = { coach: "Coach", reflexions: "Impressions" };
 
 export function showDetailTab(name) {
-  for (const tab of sheet.querySelectorAll("[data-tab]")) {
-    tab.setAttribute("aria-selected", String(tab.dataset.tab === name));
-  }
+  const screen = SCREENS[name];
+  if (screen) sheet.dataset.sub = name;
+  else delete sheet.dataset.sub;
+  document.getElementById("detail-sub-name").textContent = screen || "";
   for (const panel of sheet.querySelectorAll("[data-panel]")) {
     panel.classList.toggle("hidden", panel.dataset.panel !== name);
   }
-  // La hauteur d'un panneau masqué est nulle : on redescend au dernier message à l'affichage.
+  if (screen) document.getElementById("btn-series-back").classList.add("hidden");
+  else toggleSeriesBack();
+  // La hauteur d'un écran masqué est nulle : on redescend au dernier message à l'affichage.
   coachMessagesEl.scrollTop = coachMessagesEl.scrollHeight;
 }
 
-for (const tab of document.querySelectorAll("[data-tab]")) {
-  tab.addEventListener("click", () => showDetailTab(tab.dataset.tab));
+function toggleSeriesBack() {
+  const work = state.activeWork;
+  document.getElementById("btn-series-back").classList.toggle("hidden", !work || !state.fromSeries || seriesKey(work) !== state.fromSeries);
 }
+
+document.getElementById("btn-open-coach").addEventListener("click", () => showDetailTab("coach"));
+document.getElementById("btn-open-notes").addEventListener("click", () => showDetailTab("reflexions"));
+document.getElementById("btn-detail-back").addEventListener("click", () => showDetailTab("fiche"));
+// Le bouton « retour » du téléphone revient d'abord à la fiche.
+sheet.addEventListener("cancel", (e) => {
+  if (!sheet.dataset.sub || e.defaultPrevented) return;
+  e.preventDefault();
+  showDetailTab("fiche");
+});
 
 // Quatre lignes, puis « Voir plus » seulement si le texte dépasse.
 function clampSynopsis() {
@@ -89,17 +105,20 @@ function clampSynopsis() {
 
 export async function openDetail(work, tab = "fiche") {
   state.activeWork = work;
-  document.getElementById("btn-series-back").classList.toggle("hidden", !state.fromSeries || seriesKey(work) !== state.fromSeries);
   const meta = parseMeta(work);
   document.getElementById("detail-title").textContent = work.title;
-  document.getElementById("detail-meta").textContent = `${work.universe === "film" ? "Film" : "Livre"} · ${statusLabel(work.status)}`;
+  document.getElementById("detail-sub-title").textContent = work.title;
+  modalDetail.dataset.universe = work.universe;
+  // L'auteur ou le réalisateur se lit sous le titre.
+  const creator = work.universe === "film" ? meta.creators.director : meta.creators.author;
+  const creators = document.getElementById("detail-creators");
+  creators.innerHTML = creator ? creatorLinks(creator, work.universe) : "";
+  creators.classList.toggle("hidden", !creator);
 
   const rows = [
     ["Année", escapeHtml(meta.year || "—")],
     ["Édition", escapeHtml(meta.publisher || "—")],
     ["Genre", escapeHtml(meta.genre || "—")],
-    ["Réalisateur", creatorLinks(meta.creators.director, "film")],
-    ["Auteur", creatorLinks(meta.creators.author, "livre")],
     ["Illustrateur", escapeHtml(meta.creators.illustrator || "—")],
     ["Coloriste", escapeHtml(meta.creators.colorist || "—")],
     [
@@ -112,8 +131,8 @@ export async function openDetail(work, tab = "fiche") {
 
   const irrelevant =
     work.universe === "film"
-      ? ["Édition", "Auteur", "Illustrateur", "Coloriste"]
-      : ["Réalisateur", ...(isComic(meta) ? [] : ["Illustrateur", "Coloriste"])];
+      ? ["Édition", "Illustrateur", "Coloriste"]
+      : isComic(meta) ? [] : ["Illustrateur", "Coloriste"];
 
   const { series } = meta;
   const seriesLine = series.name
@@ -133,7 +152,6 @@ export async function openDetail(work, tab = "fiche") {
   `;
   clampSynopsis();
   if (meta.editions.length) document.getElementById("detail-sheet").appendChild(editionsBlock(work, openDetail));
-  document.getElementById("detail-sheet").appendChild(ownedButton(work));
   // Une œuvre à découvrir reste à trouver.
   if (work.status === "a_voir") {
     if (work.universe === "film") {
@@ -155,6 +173,8 @@ export async function openDetail(work, tab = "fiche") {
     shop.classList.toggle("hidden", meta.owned);
     document.getElementById("detail-sheet").appendChild(shop);
   }
+  // Ce qu'on a ne s'affiche pas ; sinon, un lien pour le dire.
+  if (!meta.owned) document.getElementById("detail-sheet").appendChild(ownedLink(work));
 
   document.getElementById("quick-status").value = work.status || "en_cours";
   document.getElementById("quick-rating").value = String(meta.rating);
@@ -169,44 +189,18 @@ export async function openDetail(work, tab = "fiche") {
   } else {
     cover.removeAttribute("src");
   }
+  const mini = document.getElementById("detail-sub-cover");
+  mini.classList.toggle("hidden", !work.poster_url);
+  if (work.poster_url) mini.src = work.poster_url;
 
   quick.dataset.saved = quickValues();
   syncQuick();
   modalDetail.showModal();
   document.getElementById("btn-quote").classList.toggle("hidden", work.universe !== "livre");
-  toggleReflectionsTab(work.status);
+  toggleNotesButton(work.status);
   showDetailTab(hasStarted(work.status) || tab !== "reflexions" ? tab : "fiche");
   completeFilm(work);
   await Promise.all([loadReflections(work.id), loadCoach(work.id)]);
-}
-
-// « Je l'ai chez moi » : se coche et se décoche ; ce qu'on a ne s'achète pas.
-function ownedButton(work) {
-  const button = Object.assign(document.createElement("button"), { type: "button", id: "btn-owned", className: "btn owned-toggle" });
-  button.dataset.tone = work.universe;
-  let owned = parseMeta(work).owned;
-  const show = () => {
-    button.textContent = owned ? "✓ Je l'ai chez moi" : "Je l'ai chez moi";
-    button.setAttribute("aria-pressed", String(owned));
-    document.querySelector("#detail-sheet > .shop__open")?.classList.toggle("hidden", owned);
-  };
-  button.addEventListener("click", async () => {
-    button.disabled = true;
-    try {
-      await setOwned([work.id], !owned);
-      owned = !owned;
-      if (state.activeWork?.id === work.id) {
-        state.activeWork = { ...state.activeWork, data_json: JSON.stringify({ ...JSON.parse(state.activeWork.data_json || "{}"), owned }) };
-      }
-      show();
-      await loadWorks();
-    } catch (err) {
-      notify(err.message, true);
-    }
-    button.disabled = false;
-  });
-  show();
-  return button;
 }
 
 // Toucher la miniature l'affiche en grand.
@@ -231,9 +225,7 @@ document.getElementById("form-quick-progress").addEventListener("submit", async 
   try {
     await saveWork(updated);
     state.activeWork = { ...state.activeWork, status: updated.status, progress: updated.progress, data_json: JSON.stringify(updated) };
-    document.getElementById("detail-meta").textContent =
-      `${updated.universe === "film" ? "Film" : "Livre"} · ${statusLabel(updated.status)}`;
-    toggleReflectionsTab(updated.status);
+    toggleNotesButton(updated.status);
     // La liste derrière la fiche suit l'œuvre dans son nouvel onglet ; une page reste en place.
     if (!state.page) {
       state.universe = updated.universe;

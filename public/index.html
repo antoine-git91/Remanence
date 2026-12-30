@@ -403,9 +403,9 @@
         <li><b>Mes impressions :</b> dans le profil.</li>
         <li><b>En bas, au milieu :</b> le bouton + pour ajouter.</li>
         <li><b>Une bulle vide</b> sur une œuvre terminée : pas encore d'impression.</li>
-        <li><b>Chez moi :</b> coche « Je l'ai chez moi » sur une fiche ; un panier marque ce qui est à avoir.</li>
+        <li><b>Chez moi :</b> coche « Je l'ai chez moi » à l'ajout ou avec le crayon d'une fiche ; un panier marque ce qui est à avoir, et « Je l'ai maintenant » le range chez toi.</li>
         <li><b>Thème :</b> sombre, clair ou automatique, dans les réglages.</li>
-        <li><b>Sur une fiche :</b> les onglets Fiche, Impressions et Coach, et le crayon pour modifier.</li>
+        <li><b>Sur une fiche :</b> le crayon pour modifier, « Mes impressions » et « Coach » en bas. Tire-la vers le bas pour la fermer.</li>
       </ul></details>
       <details class="help__part"><summary>Commencer</summary><ul>
         <li>Touche <b>+</b> : recherche, photo ou saisie à la main.</li>
@@ -838,28 +838,23 @@
   </dialog>
 
   <!-- Modale : Fiche technique, Impressions & Coach Gemini -->
-  <dialog id="modal-detail" class="modal modal--wide">
-    <form method="dialog" class="modal__header">
-      <div>
-        <h2 id="detail-title" class="modal__title"></h2>
-        <p id="detail-meta" class="muted"></p>
+  <dialog id="modal-detail" class="modal sheet detail">
+    <div class="sheet__head detail__head">
+      <form method="dialog"><button value="cancel" aria-label="Fermer"><svg class="ico" aria-hidden="true"><use href="#i-close"></use></svg></button></form>
+      <div class="detail__sub">
+        <button id="btn-detail-back" class="btn btn--ghost" type="button" aria-label="Retour à la fiche"><svg class="ico" aria-hidden="true"><use href="#i-back"></use></svg></button>
+        <img id="detail-sub-cover" alt="" />
+        <div><p id="detail-sub-title"></p><h2 id="detail-sub-name" class="muted"></h2></div>
       </div>
-      <div class="row">
-        <button id="btn-edit-work" class="btn" type="button" aria-label="Modifier" title="Modifier"><svg class="ico" aria-hidden="true"><use href="#i-pencil"></use></svg></button>
-        <button class="btn btn--ghost" value="cancel" aria-label="Fermer"><svg class="ico" aria-hidden="true"><use href="#i-close"></use></svg></button>
-      </div>
-    </form>
+    </div>
 
     <div class="modal__body stack">
       <button id="btn-series-back" class="btn page-back hidden" type="button"><svg class="ico ico--lead" aria-hidden="true"><use href="#i-back"></use></svg> Retour à la série</button>
-      <nav class="detail-tabs" role="tablist" aria-label="Sections de la fiche">
-        <button type="button" role="tab" data-tab="fiche"><svg class="ico ico--lead" aria-hidden="true"><use href="#i-info"></use></svg> Fiche</button>
-        <button type="button" role="tab" data-tab="reflexions"><svg class="ico ico--lead" aria-hidden="true"><use href="#i-chat"></use></svg> Impressions</button>
-        <button type="button" role="tab" data-tab="coach"><svg class="ico ico--lead" aria-hidden="true"><use href="#i-sparkle"></use></svg> Coach</button>
-      </nav>
 
       <section class="tech-sheet" data-panel="fiche">
+        <button id="btn-edit-work" class="btn detail__edit" type="button" aria-label="Modifier" title="Modifier"><svg class="ico" aria-hidden="true"><use href="#i-pencil"></use></svg></button>
         <button id="btn-zoom" class="detail-cover-btn" type="button" aria-label="Agrandir l'image"><img id="detail-cover" class="detail-cover hidden" alt="" /><svg class="ico" aria-hidden="true"><use href="#i-zoom"></use></svg></button>
+        <div class="detail__titles"><h2 id="detail-title"></h2><p id="detail-creators" class="creators"></p></div>
         <div id="detail-sheet" class="tech-sheet__grid"></div>
         <form id="form-quick-progress" class="tech-sheet__progress">
           <select id="quick-status" class="hidden">
@@ -881,11 +876,14 @@
             <div id="quick-stars" class="starpick" role="group" aria-label="Ta note"><button type="button" data-quick-star="1" aria-label="1 sur 5"><svg class="ico" aria-hidden="true"><use href="#i-star"></use></svg></button><button type="button" data-quick-star="2" aria-label="2 sur 5"><svg class="ico" aria-hidden="true"><use href="#i-star"></use></svg></button><button type="button" data-quick-star="3" aria-label="3 sur 5"><svg class="ico" aria-hidden="true"><use href="#i-star"></use></svg></button><button type="button" data-quick-star="4" aria-label="4 sur 5"><svg class="ico" aria-hidden="true"><use href="#i-star"></use></svg></button><button type="button" data-quick-star="5" aria-label="5 sur 5"><svg class="ico" aria-hidden="true"><use href="#i-star"></use></svg></button></div>
             <button id="quick-submit" class="btn btn--primary" type="submit">Mettre à jour</button>
           </div>
+          <div class="detail__actions">
+            <button id="btn-open-notes" class="btn" type="button"><svg class="ico ico--lead" aria-hidden="true"><use href="#i-chat"></use></svg> Mes impressions</button>
+            <button id="btn-open-coach" class="btn btn--ai" type="button"><svg class="ico ico--lead" aria-hidden="true"><use href="#i-sparkle"></use></svg> Coach</button>
+          </div>
         </form>
       </section>
 
       <section class="panel" data-panel="reflexions">
-          <h3 class="panel__title">Impressions</h3>
           <form id="form-reflection" class="stack">
             <button id="btn-quote" class="btn" type="button" data-only="livre"><svg class="ico ico--lead" aria-hidden="true"><use href="#i-camera"></use></svg> Photographier une citation</button>
             <input id="quote-input" type="file" accept="image/*" capture="environment" hidden />

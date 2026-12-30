@@ -21,7 +21,7 @@ def handle(route):
 with sync_playwright() as pw:
     b=pw.chromium.launch(); pg=b.new_page(viewport={'width':390,'height':844},device_scale_factor=2); errs=[]
     pg.on('pageerror',lambda e:errs.append(str(e))); pg.route('https://x.test/**',handle); pg.goto('https://x.test/')
-    pg.click('[data-universe=livre]'); pg.click('.card'); pg.click('[data-tab=coach]'); pg.wait_for_timeout(500)
+    pg.click('[data-universe=livre]'); pg.click('.card'); pg.click('#btn-open-coach'); pg.wait_for_timeout(500)
     print(pg.inner_text('#coach-messages'))
     pg.screenshot(path=SORTIE+'ca.png')
     pg.click('text=Garder dans mes impressions'); pg.wait_for_timeout(400)

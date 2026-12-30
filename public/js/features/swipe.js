@@ -29,6 +29,37 @@ function release(e) {
 document.addEventListener("pointerup", release);
 document.addEventListener("pointercancel", release);
 
+// La fiche se tire aussi par son contenu, quand il est déjà en haut.
+let pull = null;
+document.addEventListener("touchstart", (e) => {
+  const sheet = e.target.closest?.("dialog.sheet.detail");
+  if (!sheet || sheet.dataset.sub || e.touches.length > 1 || e.target.closest(".sheet__head, input, textarea")) return;
+  if (sheet.querySelector(".modal__body").scrollTop > 0) return;
+  pull = { sheet, x: e.touches[0].clientX, y: e.touches[0].clientY, by: 0 };
+}, { passive: true });
+
+document.addEventListener("touchmove", (e) => {
+  if (!pull) return;
+  const by = e.touches[0].clientY - pull.y;
+  // Vers le haut ou de côté : c'est un défilement.
+  if (!pull.by && (by <= 0 || Math.abs(e.touches[0].clientX - pull.x) > by || !e.cancelable)) return (pull = null);
+  e.preventDefault();
+  pull.by = Math.max(1, by);
+  pull.sheet.style.transition = "none";
+  pull.sheet.style.translate = `0 ${pull.by}px`;
+}, { passive: false });
+
+function letGo(e) {
+  if (!pull) return;
+  const { sheet, by } = pull;
+  pull = null;
+  sheet.style.transition = "translate 0.18s ease-out";
+  if (by > ENOUGH && e.type === "touchend") sheet.close();
+  sheet.style.translate = "";
+}
+document.addEventListener("touchend", letGo);
+document.addEventListener("touchcancel", letGo);
+
 const outside = (e) => {
   if (!e.target.matches?.("dialog.sheet")) return false;
   const box = e.target.getBoundingClientRect();

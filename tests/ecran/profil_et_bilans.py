@@ -21,7 +21,10 @@ with sync_playwright() as pw:
     pg.on('pageerror',lambda e:errs.append(str(e))); pg.route('https://x.test/**',handle); pg.goto('https://x.test/')
     vis=pg.is_visible
     pg.click('.card'); hs=[]
-    for t in ('fiche','reflexions','coach'): pg.click(f'[data-tab={t}]'); hs.append(pg.locator('#modal-detail').bounding_box()['height'])
+    for t in ('fiche','notes','coach'):
+        if t!='fiche': pg.click(f'#btn-open-{t}')
+        hs.append(pg.locator('#modal-detail').bounding_box()['height'])
+        if t!='fiche': pg.click('#btn-detail-back')
     print('hauteurs',hs); pg.keyboard.press('Escape')
     pg.click('#btn-open-add'); pg.click('#btn-add-photo'); print('modale photo',vis('#modal-photo'),pg.locator('#btn-photo-camera').bounding_box()['height']); pg.screenshot(path=SORTIE+'photo.png')
     with pg.expect_file_chooser(): pg.click('#btn-photo-upload')
@@ -31,9 +34,9 @@ with sync_playwright() as pw:
     pg.go_back(); pg.wait_for_timeout(300); print('touche retour → bibliothèque',vis('.tabs'),vis('#toolbar'))
     pg.click('#btn-profile'); pg.click('[data-profile=bilan]'); pg.click('[data-panel=profil-bilan] [data-seg=livre]'); pg.click('[data-fold=annees-livre] summary'); pg.click('.year >> text=Sans date'); pg.click('#modal-year .entry >> text=Dune'); pg.click('#btn-edit-work'); pg.select_option('#finished-year','2025'); pg.select_option('#finished-month','04'); pg.click('#form-add-work button[type=submit]'); pg.wait_for_timeout(800)
     print('après validation: profil',not vis('.tabs'),'| fenêtre',pg.inner_text('#year-title'),'| reste',pg.locator('#modal-year .entry').all_inner_texts())
-    pg.click('#modal-year .entry'); pg.click('#modal-detail [value=cancel]'); pg.wait_for_timeout(300); print('fiche fermée → liste',vis('#modal-year'))
-    pg.click('#modal-year .entry'); pg.click('#btn-edit-work'); pg.click('#btn-cancel-edit'); pg.wait_for_timeout(300); print('annuler → fiche',vis('#modal-detail')); pg.click('#modal-detail [value=cancel]'); pg.wait_for_timeout(300); print(' puis liste',vis('#modal-year'))
+    pg.click('#modal-year .entry'); pg.evaluate("document.getElementById('modal-detail').close()"); pg.wait_for_timeout(300); print('fiche fermée → liste',vis('#modal-year'))
+    pg.click('#modal-year .entry'); pg.click('#btn-edit-work'); pg.click('#btn-cancel-edit'); pg.wait_for_timeout(300); print('annuler → fiche',vis('#modal-detail')); pg.evaluate("document.getElementById('modal-detail').close()"); pg.wait_for_timeout(300); print(' puis liste',vis('#modal-year'))
     pg.keyboard.press('Escape'); pg.wait_for_timeout(200)
     pg.click('[data-profile=portrait]'); pg.click('.creators [data-creator="Frank Herbert"]'); pg.wait_for_selector('#creator-list li'); print('auteur:',pg.locator('#creator-list li').all_inner_texts()); pg.screenshot(path=SORTIE+'creator.png')
     pg.click('#creator-list .btn--primary'); pg.wait_for_timeout(600); print('ajout:',pg.inner_text('#creator-list .btn--primary'),db[-1]['title'],db[-1]['status'],'profil toujours',not vis('.tabs')); pg.keyboard.press('Escape')
-    pg.click('.bar [data-universe=film]'); pg.wait_for_timeout(300); pg.click('[data-view=en_cours]'); pg.click('.card'); pg.click('#detail-sheet [data-creator]'); pg.wait_for_selector('#creator-list li'); print('réalisateur:',pg.locator('#creator-list strong').all_inner_texts(),errs); b.close()
+    pg.click('.bar [data-universe=film]'); pg.wait_for_timeout(300); pg.click('[data-view=en_cours]'); pg.click('.card'); pg.click('#detail-creators [data-creator]'); pg.wait_for_selector('#creator-list li'); print('réalisateur:',pg.locator('#creator-list strong').all_inner_texts(),errs); b.close()

@@ -26,10 +26,13 @@ function renderShelf(shown) {
   seg.replaceChildren(
     ...[["", "Tout"], ["home", "Chez moi"], ["wanted", "À avoir"]].map(([name, label]) => {
       const n = listed().filter((w) => onShelf(w, name) && matches(w, current())).length;
-      return button("", `${label} (${n})`, shelf() === name, () => {
+      const choice = button("", `${label} (${n})`, shelf() === name, () => {
         chosenShelf[state.universe] = name;
         onChange();
       });
+      // Le même panier que sur les affiches.
+      if (name === "wanted") choice.insertAdjacentHTML("afterbegin", icon("cart"));
+      return choice;
     })
   );
 }

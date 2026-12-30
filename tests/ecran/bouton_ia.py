@@ -38,10 +38,18 @@ with sync_playwright() as pw:
     pg.click('#modal-detail [value=cancel]'); t(); pg.click('#btn-ai'); t()
     assert 'Colleen Hoover' in pg.inner_text('#ai-thread') and pg.is_visible('[data-refine]'), 'la conversation reste'
     pg.click('#modal-chat-ai [value=cancel]'); t()
-    ia=pg.locator('#btn-ai').bounding_box(); plus=pg.locator('#btn-open-add').bounding_box(); menu=pg.locator('.bar').bounding_box()
-    assert abs((plus['x']-ia['x']-ia['width'])-(ia['x']-menu['x']-menu['width']))<1, 'espaces égaux'
+    for largeur in (320,360,390,800):
+        pg.set_viewport_size({'width':largeur,'height':844}); t()
+        ia=pg.locator('#btn-ai').bounding_box(); plus=pg.locator('#btn-open-add').bounding_box(); menu=pg.locator('.bar').bounding_box()
+        films=pg.locator('.bar [data-universe=livre]').bounding_box(); profil=pg.locator('#btn-profile').bounding_box()
+        assert abs(plus['x']+plus['width']/2-largeur/2)<2, ('« + » au milieu',largeur,plus)
+        assert plus['y']<menu['y'] and ia['x']>menu['x']+menu['width'], 'dépasse, IA à part'
+        assert films['x']+films['width']<=plus['x']+1 and profil['x']>=plus['x']+plus['width']-1, ('rien ne se recouvre',largeur,films,plus,profil)
+        pg.screenshot(path=SORTIE+f'barre-{largeur}.png')
+    pg.set_viewport_size({'width':390,'height':844}); t()
     pg.screenshot(path=SORTIE+'ia-menu.png')
-    pg.click('#btn-profile'); t(); assert not pg.is_visible('#btn-page-back') and pg.is_visible('#btn-ai'); pg.screenshot(path=SORTIE+'ia-profil.png')
+    pg.click('#btn-profile'); t(); assert not pg.is_visible('#btn-page-back') and pg.is_visible('#btn-ai')
+    a=pg.locator('#btn-ai').bounding_box(); m=pg.locator('.bar').bounding_box(); assert m['x']+m['width']<=a['x'], 'la barre ne passe pas sous IA'; pg.screenshot(path=SORTIE+'ia-profil.png')
     pg.click('#btn-settings'); t(); assert pg.is_visible('#btn-page-back'); pg.click('#btn-page-back'); t(); assert pg.is_visible('#btn-settings')
     pg.click('#btn-notifications'); t(); assert not pg.is_visible('#btn-page-back'); pg.click('.bar [data-universe=film]'); t(); assert pg.is_visible('#works-grid')
     assert not errs, errs

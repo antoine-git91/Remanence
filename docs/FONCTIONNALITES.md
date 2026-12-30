@@ -3,7 +3,7 @@
 ## Navigation
 - Deux onglets, **Films** et **Livres**, chacun avec sa couleur.
 - Sous-onglets : **En cours**, **À découvrir**, **Terminés**, puis, séparé par un trait, **Mes impressions**.
-- En haut : rappels et profil (avec le nom du compte). En bas à droite, un bouton **+** pour ajouter un film ou un livre selon l'onglet ; il est absent de Mes impressions, du profil et des rappels.
+- En haut : rappels et profil (avec le nom du compte). En bas au milieu, un bouton **+** rond pour ajouter un film ou un livre selon l'onglet ; il est absent de Mes impressions, du profil et des rappels.
 
 ## Aide
 L'icône « ? » de l'en-tête ouvre le mode d'emploi en rubriques repliables (`#modal-help` dans `index.html` : à mettre à jour avec les fonctionnalités).
@@ -131,7 +131,6 @@ Le cadeau est une seule œuvre, un pas à côté des habitudes, liée à une imp
 
 ## Écran et identité
 - En bas : Films, Livres, Profil, et le bouton + à part. En haut : le titre et la cloche. L'aide est dans le profil.
-- Un coin plié marque les œuvres qui ont une impression.
 - Logo : un R en triangles. Ouverture animée au lancement ; la page de connexion (toujours sombre) enchaîne caméra, livre, crayon et R ; les attentes les font tourner, comme le chargement de la liste. Rien ne bouge si le téléphone demande moins d'animations.
 
 ## Thème
@@ -210,3 +209,6 @@ Après la connexion, ce sont la caméra, le livre et le crayon, en entier (2,5 s
 - « Je l'ai chez moi » se coche sur la fiche, dans le formulaire d'ajout ou par sélection multiple ; à l'import par photo, la case est cochée d'avance.
 - Dès qu'une œuvre à découvrir est cochée : sélecteur « Tout, Chez moi, À avoir » à côté de l'icône de filtre, et un panier sur ce qu'on n'a pas. Ce qu'on a n'affiche plus « Se le procurer ».
 - Une œuvre terminée sans impression porte une bulle en pointillé (elle remplace le coin plié).
+
+## Barre du bas
+- « Films, Livres » et « Profil » dans la barre ; le « + », rond, au milieu de l'écran ; « IA » à part, à droite.

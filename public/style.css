@@ -849,7 +849,6 @@ dialog.modal a:not(.btn) { color: var(--accent); }
 
 /* Barre du bas : Films, Livres, Profil ; le bouton + à part, à droite */
 .bar { position: fixed; z-index: 20; left: max(0.9rem, calc((100vw - 34rem) / 2)); right: max(5.4rem, calc((100vw - 34rem) / 2 + 4.5rem)); bottom: calc(0.9rem + env(safe-area-inset-bottom)); height: 3.75rem; display: flex; align-items: stretch; background: var(--surface); border: 1px solid var(--border); border-radius: 1.2rem; box-shadow: 0 0.4rem 1.2rem rgba(0, 0, 0, 0.25); }
-body:has(.fab.hidden) .bar { right: max(0.9rem, calc((100vw - 34rem) / 2)); }
 .selecting .bar { display: none; }
 .bar .tabs { flex: 2; display: flex; margin: 0; padding: 0; }
 .bar .tabs__btn, .bar__profile { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.15rem; border: 0; background: none; padding: 0; color: var(--muted); font: inherit; font-size: 0.75rem; cursor: pointer; }
@@ -1002,12 +1001,10 @@ button.reminders__item { display: flex; align-items: center; justify-content: sp
 .reminders__item small { display: block; margin-top: 0.15rem; font-size: 0.78rem; }
 .reminders__go { font-size: 1.4rem; line-height: 1; color: var(--muted); }
 
-/* Bouton « IA » : à part du menu, à gauche du « + », aux couleurs de l'IA. Même espace des deux côtés. */
-.bar { right: calc(max(0.9rem, (100vw - 34rem) / 2) + 8.6rem); }
-body:has(.fab.hidden) .bar { right: calc(max(0.9rem, (100vw - 34rem) / 2) + 4.3rem); }
-.ai-fab { position: fixed; z-index: 20; right: calc(max(0.9rem, (100vw - 34rem) / 2) + 4.3rem); bottom: calc(0.9rem + env(safe-area-inset-bottom)); width: 3.75rem; height: 3.75rem; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.15rem; font: inherit; font-size: 0.75rem; font-weight: 600; color: var(--text); cursor: pointer; border-radius: 1.2rem; border: 2px solid transparent; background: linear-gradient(var(--surface), var(--surface)) padding-box, linear-gradient(100deg, #6fb1ff, #b98cff, #ff7eb6, #ffb457) border-box; box-shadow: 0 0.4rem 1.2rem rgba(0, 0, 0, 0.3); }
+/* Bouton « IA » : à part du menu, à droite, aux couleurs de l'IA. */
+.bar { right: calc(max(0.9rem, (100vw - 34rem) / 2) + 4.3rem); }
+.ai-fab { position: fixed; z-index: 20; right: max(0.9rem, (100vw - 34rem) / 2); bottom: calc(0.9rem + env(safe-area-inset-bottom)); width: 3.75rem; height: 3.75rem; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.15rem; font: inherit; font-size: 0.75rem; font-weight: 600; color: var(--text); cursor: pointer; border-radius: 1.2rem; border: 2px solid transparent; background: linear-gradient(var(--surface), var(--surface)) padding-box, linear-gradient(100deg, #6fb1ff, #b98cff, #ff7eb6, #ffb457) border-box; box-shadow: 0 0.4rem 1.2rem rgba(0, 0, 0, 0.3); }
 .ai-fab .ico { width: 1.45rem; height: 1.45rem; stroke: url(#ai-grad); }
-body:has(.fab.hidden) .ai-fab { right: max(0.9rem, (100vw - 34rem) / 2); }
 .selecting .ai-fab { display: none; }
 /* La fenêtre « IA », disposée comme le coach. */
 .modal--chat[open] { width: min(34rem, 100%); max-width: 100%; height: 100%; height: 100dvh; max-height: 100%; max-height: 100dvh; }
@@ -1049,7 +1046,7 @@ body:has(.fab.hidden) .ai-fab { right: max(0.9rem, (100vw - 34rem) / 2); }
 @media (max-width: 380px) { .import--list .import__thumb { display: none; } }
 
 /* Thème sombre : le menu se détache de ce qui passe dessous. */
-:root:not([data-theme="clair"]) :is(.bar, .fab, .ai-fab) { box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.65), 0 0.4rem 1.3rem 0.2rem rgba(0, 0, 0, 0.92); }
+:root:not([data-theme="clair"]) .ai-fab { box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.65), 0 0.4rem 1.3rem 0.2rem rgba(0, 0, 0, 0.92); }
 :root:not([data-theme="clair"]) body:not(.selecting):has(> .bar)::after { content: ""; position: fixed; left: 0; right: 0; bottom: 0; height: calc(5.25rem + env(safe-area-inset-bottom)); z-index: 19; pointer-events: none; background: linear-gradient(transparent, color-mix(in srgb, var(--bg) 92%, transparent) 75%); }
 
 /* Fenêtres du bas : la poignée à tirer, posée au-dessus de la fenêtre. La zone à toucher est plus large que le trait. */
@@ -1113,3 +1110,14 @@ dialog.modal.sheet { overflow: visible; }
 .owned-check { display: flex; align-items: center; gap: 0.55rem; margin-bottom: 0.75rem; cursor: pointer; }
 /* Filtres actifs : leur propre couleur, pour ne pas les confondre avec les onglets. */
 #filter-tags .tag { border-color: transparent; background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--accent); }
+
+/* Le « + » rond, au milieu de l'écran : il dépasse de la barre, et l'ombre suit leur silhouette commune. */
+.bar { justify-content: space-between; box-shadow: none; filter: drop-shadow(0 0.3rem 0.7rem rgba(0, 0, 0, 0.2)); }
+:root:not([data-theme="clair"]) .bar { filter: drop-shadow(0 -2px 8px rgba(0, 0, 0, 0.75)) drop-shadow(0 8px 14px rgba(0, 0, 0, 0.9)); }
+.bar .fab { position: absolute; left: calc(50% + 2.15rem - 31px); right: auto; top: -1rem; bottom: auto; width: 62px; height: 62px; padding: 0; border-radius: 50%; box-shadow: none; }
+.bar .fab .ico { width: 1.75rem; height: 1.75rem; }
+.bar .tabs { flex: none; width: calc(50% - 0.05rem); }
+.bar .bar__profile { flex: none; width: max(2.4rem, calc(50% - 4.75rem)); }
+/* Sans « + » (profil, impressions), les trois se partagent la barre. */
+.bar:has(.fab.hidden) .tabs { flex: 2; width: auto; }
+.bar:has(.fab.hidden) .bar__profile { flex: 1; width: auto; }

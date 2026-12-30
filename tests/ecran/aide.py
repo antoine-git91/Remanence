@@ -14,7 +14,7 @@ with sync_playwright() as pw:
     for largeur in (360,390):
         pg=b.new_page(viewport={'width':largeur,'height':780}); pg.on('pageerror',lambda e:errs.append(str(e)))
         pg.route('https://x.test/**',handle); pg.goto('https://x.test/'); pg.wait_for_timeout(600)
-        hauts=pg.eval_on_selector_all('.bar button','l=>l.map(e=>Math.round(e.getBoundingClientRect().top))')
+        hauts=pg.eval_on_selector_all('.bar button:not(.fab)','l=>l.map(e=>Math.round(e.getBoundingClientRect().top))')
         assert len(set(hauts))==1 and pg.evaluate('document.documentElement.scrollWidth')<=largeur, (largeur,hauts)
         pg.screenshot(path=SORTIE+f'entete-{largeur}.png')
     pg.click('#btn-profile'); pg.click('#btn-help'); assert pg.is_visible('#modal-help')

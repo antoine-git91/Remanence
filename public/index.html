@@ -61,6 +61,8 @@
       <button class="tabs__btn tabs__btn--active" data-universe="film" type="button"><svg class="ico" aria-hidden="true"><use href="#i-film"></use></svg> Films</button>
       <button class="tabs__btn" data-universe="livre" type="button"><svg class="ico" aria-hidden="true"><use href="#i-book"></use></svg> Livres</button>
     </div>
+    <!-- Ajout : au milieu de l'écran, à portée des deux pouces -->
+    <button id="btn-open-add" class="fab" type="button" aria-label="Ajouter un film"><svg class="ico" aria-hidden="true"><use href="#i-plus"></use></svg></button>
     <button id="btn-profile" class="bar__profile" type="button" aria-label="Profil" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-user"></use></svg><span id="profile-name" class="profile-btn__name">Profil</span></button>
   </nav>
   <button id="btn-ai" class="ai-fab" type="button" aria-label="Demander à l'IA" aria-haspopup="dialog"><svg class="ico" aria-hidden="true"><use href="#i-sparkle"></use></svg> IA</button>
@@ -230,8 +232,6 @@
     </div>
   </dialog>
 
-  <!-- Ajout : bouton flottant, à portée du pouce -->
-  <button id="btn-open-add" class="fab" type="button" aria-label="Ajouter un film"><svg class="ico" aria-hidden="true"><use href="#i-plus"></use></svg></button>
   <input id="photo-camera-input" type="file" accept="image/*" capture="environment" hidden />
   <input id="photo-upload-input" type="file" accept="image/*" hidden />
 
@@ -394,11 +394,12 @@
       <button id="btn-tour" class="btn" type="button">Revoir la visite guidée</button>
       <details class="help__part"><summary>L'écran</summary><ul>
         <li><b>En haut à droite :</b> la cloche (rappels).</li>
-        <li><b>En bas :</b> Films, Livres et Profil. L'aide, les réglages et la déconnexion sont dans le profil.</li>
+        <li><b>En bas :</b> Films, Livres et Profil ; « IA » à part, à droite. L'aide, les réglages et la déconnexion sont dans le profil.</li>
         <li><b>Films</b> (orange) et <b>Livres</b> (bleu) : deux bibliothèques séparées.</li>
         <li><b>En haut :</b> En cours, À découvrir, Terminés, puis Mes impressions.</li>
-        <li><b>En bas à droite :</b> le bouton + pour ajouter.</li>
-        <li><b>Un coin plié</b> sur une œuvre : tu y as écrit une impression.</li>
+        <li><b>En bas, au milieu :</b> le bouton + pour ajouter.</li>
+        <li><b>Une bulle vide</b> sur une œuvre terminée : pas encore d'impression.</li>
+        <li><b>Chez moi :</b> coche « Je l'ai chez moi » sur une fiche ; un panier marque ce qui est à avoir.</li>
         <li><b>Thème :</b> sombre, clair ou automatique, dans les réglages.</li>
         <li><b>Sur une fiche :</b> les onglets Fiche, Impressions et Coach, et le crayon pour modifier.</li>
       </ul></details>

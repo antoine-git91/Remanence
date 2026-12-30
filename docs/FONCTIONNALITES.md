@@ -194,3 +194,6 @@ L'accès est protégé par une connexion. Les données sont dans une base Cloudf
 ## Choisir l'édition à l'import
 
 Un bouton « Voir les n éditions » ouvre une fenêtre en grille, numérotée. Les recherches de couverture affichent une animation.
+
+Au lancement et au rechargement, le R s'assemble et reste jusqu'à l'arrivée des œuvres (1,5 s au moins).
+Après la connexion, ce sont la caméra, le livre et le crayon, en entier (2,5 s au moins).

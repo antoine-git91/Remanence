@@ -4,6 +4,7 @@ import { openDetail } from "./features/detail.js";
 import { state } from "./state.js";
 import "./features/finished.js";
 import "./features/loader.js";
+import "./features/welcome.js";
 import "./features/quote.js";
 import "./features/stats.js";
 import "./features/journal.js";
@@ -34,6 +35,9 @@ document.getElementById("btn-tour").addEventListener("click", () => {
 async function start() {
   const preferences = loadPreferences();
   await loadWorks();
+  document.dispatchEvent(new Event("app-ready"));
+  // Aucune fenêtre ne passe par-dessus l'ouverture.
+  await window.remanenceSplash;
   const id = new URLSearchParams(location.search).get("coach");
   // La visite puis la notice passent avant tout ce qui peut appeler l'IA.
   await preferences;

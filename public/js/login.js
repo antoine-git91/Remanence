@@ -35,6 +35,9 @@ form.addEventListener("submit", async (e) => {
       body: JSON.stringify({ name: document.getElementById("login-name").value, password: password.value }),
     });
     if (response.ok) {
+      try {
+        sessionStorage.setItem("remanence-login", "1");
+      } catch {}
       const coach = new URLSearchParams(location.search).get("coach");
       return location.replace(coach ? `/?coach=${encodeURIComponent(coach)}` : "/");
     }

@@ -16,9 +16,19 @@ def handle(route):
 with sync_playwright() as pw:
     b=pw.chromium.launch(); pg=b.new_page(viewport={'width':390,'height':760}); pg.route('https://x.test/**',handle); pg.goto('https://x.test/')
     pg.wait_for_timeout(1500)
+    assert pg.is_visible('#splash'), 'le R reste tant que ça charge'
+    pg.screenshot(path=SORTIE+'ouverture.png')
     figure=pg.locator('#works-grid svg.figures'); assert figure.count()==1 and figure.is_visible()
     avant=figure.inner_html(); pg.wait_for_timeout(900); assert figure.inner_html()!=avant, 'la figure ne bouge pas'
     pg.screenshot(path=SORTIE+'chargement.png')
     attente[0].fulfill(body=json.dumps([work]),content_type='application/json'); pg.wait_for_timeout(500)
     assert pg.locator('#works-grid svg.figures').count()==0 and pg.locator('#works-grid .card').count()==1
+    pg.wait_for_timeout(600); assert not pg.is_visible('#splash')
+    pg.reload(); pg.wait_for_timeout(500); assert pg.is_visible('#splash'), 'aussi au rechargement'
+    pg.wait_for_timeout(1800); assert not pg.is_visible('#splash')
+    pg.evaluate("sessionStorage.setItem('remanence-login','1')"); pg.reload()
+    fig=pg.locator('#splash .splash__figures'); pg.wait_for_timeout(300); assert fig.is_visible(), 'les figures après la connexion'
+    a=fig.inner_html(); pg.screenshot(path=SORTIE+'connexion_camera.png'); pg.wait_for_timeout(900); assert fig.inner_html()!=a
+    pg.screenshot(path=SORTIE+'connexion_livre.png'); pg.wait_for_timeout(800); pg.screenshot(path=SORTIE+'connexion_crayon.png'); assert fig.is_visible()
+    pg.wait_for_timeout(900); assert not pg.is_visible('#splash')
     print('chargement : vérifié'); b.close()

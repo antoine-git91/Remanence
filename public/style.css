@@ -875,9 +875,15 @@ body:has(.fab.hidden) .bar { right: max(0.9rem, calc((100vw - 34rem) / 2)); }
 
 /* Ouverture : le R s'assemble puis laisse la place */
 #splash { display: none; }
-html[data-splash] #splash { display: flex; position: fixed; inset: 0; z-index: 100; align-items: center; justify-content: center; background: #0f1115; animation: splash-out 0.25s 0.85s forwards; }
+html[data-splash] #splash { display: flex; position: fixed; inset: 0; z-index: 100; align-items: center; justify-content: center; background: #0f1115; }
+html[data-splash~="out"] #splash { animation: splash-out 0.25s forwards; }
+/* Une fois assemblé, le R respire : ça charge encore. */
+#splash svg { animation: splash-wait 0.7s ease-in-out 1.3s infinite alternate; }
+@keyframes splash-wait { to { opacity: 0.45; } }
 :root[data-theme="clair"][data-splash] #splash { background: #f7f7f8; }
 #splash svg { width: 9rem; height: 9rem; }
+#splash .splash__figures, html[data-splash~="welcome"] #splash svg:not(.splash__figures) { display: none; }
+html[data-splash~="welcome"] #splash .splash__figures { display: block; animation: none; }
 #splash polygon { animation: splash-in 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 #splash polygon:nth-child(1) { --x: -40px; --y: -20px; }
 #splash polygon:nth-child(2) { --x: -14px; --y: 40px; }

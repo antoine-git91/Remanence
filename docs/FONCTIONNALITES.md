@@ -190,3 +190,7 @@ L'accès est protégé par une connexion. Les données sont dans une base Cloudf
 - **Même carte** pour le coach, l'IA et « Me proposer ».
 - **Retour** : seuls les Réglages ont un bouton, vers le profil. Ailleurs, on passe par le menu.
 - **Notifications** : datées, et toute la ligne se touche.
+
+## Choisir l'édition à l'import
+
+Un bouton « Voir les n éditions » ouvre une fenêtre en grille, numérotée. Les recherches de couverture affichent une animation.

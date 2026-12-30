@@ -287,6 +287,15 @@
     </div>
   </dialog>
 
+  <dialog id="modal-editions" class="modal sheet" aria-labelledby="editions-title">
+    <form method="dialog" class="sheet__head">
+      <h2 id="editions-title"></h2>
+      <button class="btn btn--icon" value="cancel" aria-label="Fermer">×</button>
+    </form>
+    <div id="editions-body" class="sheet__scroll"></div>
+    <button type="button" class="linkish sheet__none" data-pick="-1">Aucune de ces propositions</button>
+  </dialog>
+
   <dialog id="modal-ideas" class="modal sheet" aria-label="Propositions du coach">
     <form method="dialog" class="sheet__head">
       <h2>Propositions du coach (<span id="ideas-count">0</span>)</h2>

@@ -102,29 +102,8 @@ body {
 
 .container { max-width: 1120px; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
 
-.reminders {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 1rem;
-  margin-bottom: 1.25rem;
-}
-
-.reminders__list {
-  list-style: none;
-  margin: 0.75rem 0 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-
-.reminders__item {
-  background: var(--surface-2);
-  border-radius: 8px;
-  padding: 0.6rem 0.8rem;
-  font-size: 0.9rem;
-}
+.reminders { margin-bottom: 1.25rem; }
+.reminders__list { list-style: none; margin: 0.75rem 0 0; padding: 0; display: flex; flex-direction: column; gap: 0.6rem; }
 
 .grid {
   display: grid;
@@ -412,9 +391,7 @@ input, select, textarea {
 
 .chips { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.6rem; }
 .note > span { flex: 1; }
-.reco { margin-bottom: 1.25rem; }
 #reco-status:empty, #reco-list:empty { display: none; }
-.reco:has(#reco-status:empty):has(#reco-list:empty) { margin: 0; }
 .reco__list { list-style: none; padding: 0; margin: 0.75rem 0 0; display: flex; flex-direction: column; gap: 0.75rem; }
 
 /* Onglet « En cours » vide */
@@ -985,8 +962,6 @@ dialog.sheet[data-tone="livre"] { --accent: #8db9ee; }
 :root[data-theme="clair"] dialog.sheet[data-tone="livre"] { --accent: #1f5c9e; }
 
 /* Rappel : toute la ligne se touche. */
-button.reminders__item { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; width: 100%; text-align: left; font: inherit; color: inherit; border: 0; cursor: pointer; }
-.reminders__item small { display: block; margin-top: 0.15rem; font-size: 0.78rem; }
 .reminders__go { font-size: 1.4rem; line-height: 1; color: var(--muted); }
 
 /* Bouton « IA » : à part du menu, à droite, aux couleurs de l'IA. */
@@ -1133,8 +1108,6 @@ body:has(.bell-fab:not(.hidden)) .toasts { bottom: calc(9rem + env(safe-area-ins
 .reco-tile:disabled { opacity: 0.7; cursor: default; }
 .selecting .reco-tile { visibility: hidden; }
 .grid > p { grid-column: 1 / -1; }
-.reminders__series { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 0.5rem; padding: 0.6rem 0.7rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
-.reminders__series > span { flex: 1 0 100%; min-width: 0; }
 .profile-journal { display: flex; width: 100%; justify-content: center; margin-bottom: 0.75rem; }
 /* Quoi de neuf : la liste défile, le bouton reste en bas. */
 #modal-news[open] { display: flex; flex-direction: column; }
@@ -1229,4 +1202,44 @@ dialog.sheet[open]::backdrop { animation: sheet-veil 0.34s ease-out; }
 .owned-check { justify-content: space-between; min-height: 3rem; border-bottom: 1px solid var(--border); }
 .owned-check input { order: 1; flex: none; appearance: none; width: 2.9rem; height: 1.65rem; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 1rem; background: radial-gradient(circle closest-side, #fff 85%, transparent 90%) left center / 1.65rem 1.65rem no-repeat, color-mix(in srgb, var(--text) 25%, transparent); cursor: pointer; transition: background-position 0.15s; }
 .owned-check input:checked { background-color: var(--accent); background-image: radial-gradient(circle closest-side, #fff 85%, transparent 90%); background-position: right center; }
+
+/* Notifications : une ligne chacune, qu'on touche ou qu'on écarte d'un glissement. */
+.reminders__gear { width: 2.75rem; height: 2.75rem; padding: 0; justify-content: center; }
+.reminders__gear .ico { margin: 0; width: 1.4rem; height: 1.4rem; }
+.reminders__row { position: relative; border-radius: 14px; overflow: hidden; }
+.reminders__under { position: absolute; inset: 0; display: flex; align-items: center; justify-content: flex-end; padding: 0 1.1rem; background: #7d2f36; color: #fff; font-weight: 600; visibility: hidden; }
+.reminders__row--drag .reminders__under { visibility: visible; }
+.reminders__row[data-side="left"] .reminders__under { justify-content: flex-start; }
+.reminders__item { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; width: 100%; padding: 0.85rem 0.9rem; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); color: inherit; font: inherit; font-size: 0.95rem; text-align: left; touch-action: pan-y; cursor: pointer; }
+.reminders__item small { display: block; margin-top: 0.2rem; font-size: 0.78rem; }
+.reminders__item small:empty { display: none; }
+.reminders__offer { display: flex; align-items: center; gap: 0.5rem; padding: 0.3rem 0.4rem 0.3rem 0.9rem; border: 1px dashed var(--accent); border-radius: 14px; }
+.reminders__offer .linkish { flex: 1; min-height: 2.75rem; font-size: 0.92rem; font-weight: 600; text-decoration: none; }
+.reminders__undo { display: flex; justify-content: center; align-items: center; gap: 0.75rem; }
+.reminders__undo .linkish { min-height: 2.75rem; font-size: 0.95rem; }
+.reminders__undo.hidden { display: none; }
+#modal-relances .modal__body, #modal-serie .modal__body { padding: 0.25rem 1rem 1.2rem; }
+#btn-trigger-reminders { width: 100%; justify-content: center; }
+.serie-list { list-style: none; margin: 0; padding: 0; }
+.serie-list li { display: flex; align-items: center; gap: 0.8rem; padding: 0.6rem 0; border-bottom: 1px solid var(--border); }
+.serie-list img, .serie-list__none { flex: none; width: 2.6rem; height: 3.9rem; object-fit: cover; border-radius: 5px; }
+.serie-list__none { display: flex; align-items: center; justify-content: center; background: var(--surface-2); }
+.serie-list small { display: block; }
+#modal-serie .btn { min-height: 3rem; justify-content: center; }
+
+/* Les propositions montent du bas, comme la fiche. */
+dialog.modal.sheet.reco-sheet { overflow: hidden; }
+dialog.modal.sheet.reco-sheet[open] { height: 94vh; height: 94dvh; max-height: 94vh; max-height: 94dvh; }
+.reco-sheet .modal__body { flex: 1; padding: 0 0.9rem 0.9rem; }
+.reco-sheet .reco__list { margin-top: 0.5rem; }
+.reco-sheet__foot { flex: none; padding: 0.7rem 0.9rem 1.1rem; border-top: 1px solid var(--border); }
+.reco-sheet__foot .btn { width: 100%; min-height: 3rem; justify-content: center; }
+.reco-tile--ready { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, var(--surface)); }
+.reco-tile.reco-tile--ready > .ico { width: 1.7rem; height: 1.7rem; }
+.reco-tile__fan { position: relative; display: block; width: 100%; height: 6.5rem; }
+.reco-tile__fan > * { position: absolute; left: 50%; top: 50%; width: 3.6rem; height: 5.3rem; object-fit: cover; border-radius: 7px; background: var(--surface-2); box-shadow: 0 0.3rem 0.8rem rgba(0, 0, 0, 0.45); translate: -50% -50%; }
+.reco-tile__fan[data-n="3"] > :nth-child(1), .reco-tile__fan[data-n="2"] > :nth-child(1) { transform: translateX(-2rem) rotate(-12deg); }
+.reco-tile__fan[data-n="3"] > :nth-child(2) { z-index: 1; }
+.reco-tile__fan[data-n="3"] > :nth-child(3), .reco-tile__fan[data-n="2"] > :nth-child(2) { transform: translateX(2rem) rotate(12deg); }
+.reco-tile__more { color: var(--accent); font-weight: 600; }
 

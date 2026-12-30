@@ -155,7 +155,9 @@ Le propriétaire (mot de passe du secret `APP_PASSWORD`) crée des comptes dans 
 ## Relances du coach
 - **Fin d'une œuvre :** quand un film ou un livre passe en « Terminé », un bandeau propose d'en parler avec le coach.
 - **Livre à l'arrêt :** sans mise à jour depuis 7 jours, le coach pose une question vers 19 h (heure de Paris). Une seule relance par soir, une par livre et par semaine, deux au maximum sans réponse.
-- **Activation :** 🔔 puis « Activer les relances du coach », sur chaque appareil. « Tester » envoie une notification d'essai. Sur iPhone, ajouter d'abord l'app à l'écran d'accueil.
+- **Activation :** 🔔 puis la roue « Relances », sur chaque appareil (une ligne le propose aussi tant que ce n'est pas fait). « Envoyer un essai » envoie une notification. Sur iPhone, ajouter d'abord l'app à l'écran d'accueil.
+- **Notifications :** une ligne chacune. Glissée de côté, elle est écartée (avec « Annuler ») : un livre revient une semaine plus tard, une série ne revient que si elle grandit, le portrait à sa prochaine nouveauté. Une série ouvre une fenêtre avec ses titres.
+- **Me proposer :** les propositions montent du bas et restent sur l'appareil, pour le compte, jusqu'à la prochaine demande ; la case les montre en éventail.
 - Les messages de relance sont des phrases fixes (pas d'IA, donc pas de risque de spoil) ; la discussion qui suit passe par Gemini.
 
 ## Suivi de l'import par photo

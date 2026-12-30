@@ -39,7 +39,7 @@
     <symbol id="i-cart" viewBox="0 0 24 24"><path d="M3 4h2.500l2.200 11h10.500l2.300-8H6.200"/><circle cx="9.500" cy="19" r="1.400"/><circle cx="16.500" cy="19" r="1.400"/></symbol>
     <symbol id="i-external" viewBox="0 0 24 24"><path d="M13.500 4.500h6v6M19.500 4.500 11 13M18 14v5.500H4.500V6H10"/></symbol>
     <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3.500l2.600 5.300 5.800.8-4.200 4.100 1 5.800-5.200-2.700-5.200 2.700 1-5.8-4.2-4.1 5.8-.8z"/></symbol>
-    <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.200"/><path d="M12 3v2.500M12 18.500V21M3 12h2.500M18.500 12H21M5.600 5.600l1.800 1.800M16.600 16.600l1.800 1.800M18.400 5.600l-1.800 1.800M7.400 16.600l-1.800 1.800"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path stroke-linejoin="round" d="M18.73 10.07L21.19 10.55L21.19 13.45L18.73 13.93L18.12 15.39L19.52 17.47L17.47 19.52L15.39 18.12L13.93 18.73L13.45 21.19L10.55 21.19L10.07 18.73L8.61 18.12L6.53 19.52L4.48 17.47L5.88 15.39L5.27 13.93L2.81 13.45L2.81 10.55L5.27 10.07L5.88 8.61L4.48 6.53L6.53 4.48L8.61 5.88L10.07 5.27L10.55 2.81L13.45 2.81L13.93 5.27L15.39 5.88L17.47 4.48L19.52 6.53L18.12 8.61z"/></symbol>
     <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.700.300-1 .900-1 1.700M12 16.500h.01"/></symbol>
     <symbol id="i-logout" viewBox="0 0 24 24"><path d="M10 4.500H5v15h5M14.500 8l4.500 4-4.500 4M19 12H9.500"/></symbol>
   </svg>
@@ -134,19 +134,13 @@
 
     <section id="reminders-panel" class="reminders hidden" aria-live="polite">
       <div class="row row--between">
-        <h2 class="panel__title">Rappels &amp; notifications</h2>
-        <div class="row">
-          <button id="btn-enable-push" class="btn" type="button">Activer les relances du coach</button>
-          <button id="btn-trigger-reminders" class="btn" type="button">Tester</button>
-        </div>
+        <h2 class="panel__title">Notifications</h2>
+        <button id="btn-relances" class="btn btn--ghost reminders__gear" type="button" aria-label="Réglages des relances" aria-haspopup="dialog"><svg class="ico" aria-hidden="true"><use href="#i-settings"></use></svg></button>
       </div>
       <ul id="reminders-list" class="reminders__list"></ul>
+      <p id="reminders-undo" class="reminders__undo hidden" role="status"><span>Notification écartée</span> <button type="button" class="linkish">Annuler</button></p>
     </section>
 
-    <section id="reco-panel" class="reco hidden" aria-live="polite">
-      <p id="reco-status" class="muted"></p>
-      <ul id="reco-list" class="reco__list pcards"></ul>
-    </section>
     <section id="works-grid" class="grid" aria-live="polite">
       <!-- Tant que les œuvres arrivent ; le premier affichage de la liste l'efface. -->
       <button id="btn-reco" class="reco-tile hidden" type="button">Me proposer</button>
@@ -300,6 +294,34 @@
     <button type="button" class="linkish sheet__none" data-pick="-1">Aucune de ces propositions</button>
   </dialog>
 
+  <dialog id="modal-reco" class="modal sheet reco-sheet" aria-labelledby="reco-sheet-title">
+    <div class="sheet__head"><h2 id="reco-sheet-title">Pour toi</h2><form method="dialog"><button value="cancel" aria-label="Fermer"></button></form></div>
+    <div class="modal__body">
+      <p id="reco-status" class="muted" aria-live="polite"></p>
+      <ul id="reco-list" class="reco__list pcards"></ul>
+    </div>
+    <div class="reco-sheet__foot"><button id="btn-reco-new" class="btn btn--ai" type="button">Nouvelles propositions</button></div>
+  </dialog>
+
+  <dialog id="modal-relances" class="modal sheet" aria-labelledby="relances-title">
+    <div class="sheet__head"><h2 id="relances-title">Relances</h2><form method="dialog"><button value="cancel" aria-label="Fermer"></button></form></div>
+    <div class="modal__body">
+      <label class="owned-check">Relances sur ce téléphone <input type="checkbox" id="relances-on" /></label>
+      <p id="relances-note" class="muted">Le coach te relance quand un livre n'avance plus depuis une semaine.</p>
+      <button id="btn-trigger-reminders" class="btn btn--ghost" type="button">Envoyer un essai</button>
+    </div>
+  </dialog>
+
+  <dialog id="modal-serie" class="modal sheet" aria-labelledby="serie-title">
+    <div class="sheet__head"><h2 id="serie-title">Une série ?</h2><form method="dialog"><button value="cancel" aria-label="Fermer"></button></form></div>
+    <div class="modal__body stack">
+      <p class="muted">Ces titres semblent se suivre.</p>
+      <ul id="serie-list" class="serie-list"></ul>
+      <button id="serie-group" class="btn btn--primary" type="button">Regrouper</button>
+      <button id="serie-skip" class="btn btn--ghost" type="button">Ne plus proposer</button>
+    </div>
+  </dialog>
+
   <dialog id="modal-ideas" class="modal sheet" aria-label="Propositions du coach">
     <form method="dialog" class="sheet__head">
       <h2 id="ideas-title">Propositions du coach</h2>
@@ -434,7 +456,7 @@
         <li><b>Un tome seul</b> affiche le nom de la série et son numéro.</li>
         <li>Si d'autres tomes sont dans un autre onglet, la pile l'indique.</li>
         <li><b>Volet manquant :</b> touche-le pour lancer la recherche et l'ajouter.</li>
-        <li><b>Même série ou saga :</b> appui long pour sélectionner, ou champ « Série » de la fiche. Quand des titres se suivent, la cloche propose de les regrouper.</li>
+        <li><b>Même série ou saga :</b> appui long pour sélectionner, ou champ « Série » de la fiche. Quand des titres se suivent, la cloche propose de les regrouper. Glisse une notification pour l'écarter.</li>
         <li>« Retour à la série » t'y ramène après un tome.</li>
       </ul></details>
       <details class="help__part"><summary>Le bouton IA</summary><ul>
@@ -451,7 +473,7 @@
       <details class="help__part"><summary>La cloche</summary><ul>
         <li>Elle apparaît au-dessus d'IA quand un rappel attend. Les rappels sont aussi dans les réglages.</li>
         <li><b>Le chiffre</b> compte les œuvres en cours sans mise à jour depuis plus de 7 jours. Touche la cloche pour les voir.</li>
-        <li><b>Activer les relances du coach :</b> une notification quand un <b>livre</b> n'avance plus depuis 7 jours, vers 19 h. Sans réponse, une seconde suit une semaine plus tard, puis il n'insiste pas.</li>
+        <li><b>Relances du coach</b> (cloche, puis la roue) <b>:</b> une notification quand un <b>livre</b> n'avance plus depuis 7 jours, vers 19 h. Sans réponse, une seconde suit une semaine plus tard, puis il n'insiste pas.</li>
         <li><b>Tester :</b> envoie tout de suite une notification d'essai.</li>
         <li>L'activation se fait sur chaque appareil, et à refaire après une déconnexion.</li>
       </ul></details>

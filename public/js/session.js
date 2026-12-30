@@ -7,7 +7,7 @@ window.fetch = async (...args) => {
 };
 
 // Les notifications de ce compte s'arrêtent sur cet appareil avant de le quitter.
-async function forgetPush() {
+export async function forgetPush() {
   const registration = await navigator.serviceWorker?.getRegistration();
   const subscription = await registration?.pushManager?.getSubscription();
   if (!subscription) return;
@@ -21,6 +21,12 @@ async function forgetPush() {
 
 export async function logout() {
   await forgetPush().catch(() => {});
+  // Les propositions gardées sur l'appareil partent avec le compte.
+  try {
+    for (const key of Object.keys(localStorage)) if (key.startsWith("reco:")) localStorage.removeItem(key);
+  } catch {
+    // Sans stockage, rien n'a été gardé.
+  }
   const response = await fetch("/api/logout", { method: "POST" });
   // Sans réponse du serveur, la session reste ouverte : on ne fait pas croire le contraire.
   if (!response.ok) throw new Error("Déconnexion impossible : réessaie");

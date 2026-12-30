@@ -53,7 +53,7 @@ with sync_playwright() as pw:
     pg.click('#btn-profile'); pg.click('[data-profile=bilan]'); pg.click('#btn-recap'); pg.wait_for_selector('#modal-recap[open]'); pg.wait_for_timeout(500)
     assert len(envois)==n and not pg.is_visible('#recap-gift') and pg.is_visible('#recap-synthesis')
     pg.click('#recap-next'); pg.wait_for_timeout(700)
-    assert not pg.is_visible('#modal-recap') and pg.is_visible('#reco-panel'), 'propositions attendues'
+    assert not pg.is_visible('#modal-recap') and pg.is_visible('#modal-reco'), 'propositions attendues'
     # Six mois plus tard : la fenêtre suivante félicite d'avoir accepté le cadeau.
     memoire['last']='2020-01-01'; pg.goto('https://x.test/'); pg.wait_for_selector('#modal-recap[open]')
     assert 'Les Rois maudits' in pg.inner_text('#recap-cheer'), pg.inner_text('#recap-cheer')

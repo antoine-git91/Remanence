@@ -30,16 +30,16 @@ with sync_playwright() as pw:
     pg.fill('#filter-title','Titre 1'); assert pg.inner_text('#filter-apply')=='Voir le livre'
     pg.click('#filter-reset'); assert pg.input_value('#filter-author')=='' and pg.inner_text('#filter-apply')=='Voir les 8 livres'
     # Toucher à côté ferme sans rien appliquer
-    pg.click('#filter-genre >> text=Policier'); pg.mouse.click(195,30); assert not pg.is_visible('#modal-filters') and pg.locator('.card:visible').count()==8
+    pg.click('#filter-genre >> text=Policier'); pg.mouse.click(195,30); pg.wait_for_timeout(400); assert not pg.is_visible('#modal-filters') and pg.locator('.card:visible').count()==8
     # Tirer la poignée : trop peu, elle reste ; assez, elle se ferme
-    pg.click('#btn-filter'); h=pg.locator('#modal-filters .sheet__head').bounding_box()
+    pg.click('#btn-filter'); pg.wait_for_timeout(450); h=pg.locator('#modal-filters .sheet__head').bounding_box()
     def tirer(d):
         pg.mouse.move(h['x']+180,h['y']+8); pg.mouse.down(); pg.mouse.move(h['x']+180,h['y']+8+d,steps=5); pg.mouse.up(); pg.wait_for_timeout(300)
     tirer(40); assert pg.is_visible('#modal-filters')
     pg.screenshot(path=SORTIE+'filtre_ouvert.png')
     tirer(200); assert not pg.is_visible('#modal-filters')
     # La poignée est au-dessus de la fenêtre et se tire aussi
-    pg.click('#btn-filter'); box=pg.locator('#modal-filters').bounding_box()
+    pg.click('#btn-filter'); pg.wait_for_timeout(450); box=pg.locator('#modal-filters').bounding_box()
     pg.mouse.move(box['x']+box['width']/2,box['y']-10); pg.mouse.down(); pg.mouse.move(box['x']+box['width']/2,box['y']+200,steps=5); pg.mouse.up(); pg.wait_for_timeout(300)
     assert not pg.is_visible('#modal-filters')
     pg.click('#btn-filter')

@@ -41,6 +41,15 @@ with sync_playwright() as pw:
     assert 'Silo' in pg.inner_text('#series-hint') and '2 tomes' in pg.inner_text('#series-hint')
     pg.screenshot(path=SORTIE+'entete.png')
     glisse(300,260); assert actif()=='À découvrir', 'trop court : on reste'
+    # La nouvelle liste arrive du côté d'où l'on tire : de droite en glissant vers la gauche.
+    pg.evaluate("""(()=>{const f=Element.prototype.animate; window.departs=[]; Element.prototype.animate=function(k,o){if(this.id==='works-grid')departs.push(k[0].translate); return f.call(this,k,o)}})()""")
+    glisse(300,70); glisse(60,300); a,c=[float(x.split('px')[0]) for x in pg.evaluate('departs')]; assert a>0>c, (a,c)
+    assert pg.locator('main .grid').count()==1, 'la copie de l’ancienne liste est retirée'
+    ou=pg.url; pg.click('#btn-profile'); t(); choisi=lambda:pg.inner_text('.profile-tabs [aria-selected=true]')
+    assert choisi()=='Portrait'; glisse(300,70,y=600); assert choisi()=='Bilan', choisi()
+    assert pg.locator('[data-panel=profil-portrait], [data-panel=profil-bilan]').count()==2
+    glisse(60,300,y=600); assert choisi()=='Portrait'
+    pg.go_back(); t()
     glisse(300,70); assert actif()=='Terminés'; glisse(300,70); assert actif()=='Terminés', 'au bout'
     assert not pg.is_visible('#modal-detail'), 'glisser n’ouvre pas la fiche'
     glisse(60,300); assert actif()=='À découvrir'

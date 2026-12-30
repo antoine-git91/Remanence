@@ -12,9 +12,9 @@ meta=lambda i:json.loads(next(d for d in db if d['id']==i)['data_json'])
 with sync_playwright() as pw:
     b=pw.chromium.launch(); pg=b.new_page(viewport={'width':390,'height':760}); errs=[]
     pg.on('pageerror',lambda e:errs.append(str(e))); pg.route('https://x.test/**',handle); pg.goto('https://x.test/'); pg.click('[data-universe=livre]'); pg.click('[data-view=termine]')
-    pg.click('#btn-find-series'); pg.wait_for_selector('#modal-group[open]')
-    print('1:',pg.input_value('#group-name'),pg.input_value('#group-total'),pg.locator('#group-list li').count()); pg.click('#form-group button[type=submit]'); pg.wait_for_timeout(900)
-    print('2:',pg.input_value('#group-name'),pg.locator('#group-list li').count()); pg.click('#modal-group [value=cancel]'); pg.wait_for_timeout(300)
-    print('fini, fenêtres',pg.locator('dialog[open]').count(),'| Dune',meta('1').get('series'),'| Autre refusé',meta('3').get('series'),'| piles',pg.locator('.card--stack').count())
+    pg.click('#btn-group-hint'); pg.wait_for_selector('#modal-group[open]')
+    assert pg.input_value('#group-name')=='Dune' and pg.locator('#group-list li').count()==4, (pg.input_value('#group-name'),pg.locator('#group-list li').all_inner_texts())
+    pg.click('#form-group button[type=submit]'); pg.wait_for_timeout(900)
+    assert meta('1')['series']['name']=='Dune' and not pg.is_visible('#series-hint') and pg.locator('.card--stack').count()==1
     pg.click('[data-universe=film]'); pg.click('[data-view=a_voir]'); pg.click('#btn-open-add'); pg.fill('#search-q','tours'); pg.press('#search-q','Enter'); pg.click('#search-results li'); pg.wait_for_timeout(500)
     print('saga',pg.input_value('#work-series'),pg.input_value('#work-series-number'),pg.input_value('#work-series-total'),errs); b.close()

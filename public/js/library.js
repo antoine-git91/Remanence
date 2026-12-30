@@ -8,14 +8,18 @@ import { filterWorks, onFiltersChange, renderFilters, shelved } from "./features
 import { renderHome } from "./features/home.js";
 import { renderJournal } from "./features/journal.js";
 import { renderReco } from "./features/reco.js";
-import { renderReminders } from "./features/reminders.js";
+import { renderBell, renderReminders } from "./features/reminders.js";
 import { attachCard, renderSelection } from "./features/selection.js";
 import { groupWorks, openSeries, seriesInfo, seriesKey, statusBreakdown } from "./features/series.js";
 import { renderSeriesFinder } from "./features/series-finder.js";
 import { renderProfile, renderSettings } from "./features/stats.js";
 import { state } from "./state.js";
+import { place } from "./features/slide.js";
 import { notify } from "./ui.js";
 import { escapeHtml, parseMeta, stars, statusLabel } from "./utils.js";
+
+// Gardée sous la main : la liste l'efface et la replace.
+const recoTile = document.getElementById("btn-reco");
 
 export async function loadWorks() {
   try {
@@ -36,21 +40,19 @@ export async function loadWorks() {
 function render() {
   const inView = state.allWorks.filter((w) => w.universe === state.universe && w.status === state.view);
   state.works = filterWorks(inView);
-  const onProfile = state.page === "profile" || state.page === "settings";
-  const statsMode = onProfile || state.view === "journal";
+  const onProfile = ["profile", "settings", "journal"].includes(state.page);
+  const statsMode = onProfile || state.page === "journal";
+  const listed = !state.page;
   document.body.dataset.universe = state.universe;
   const inPage = Boolean(state.page);
-  document.getElementById("toolbar").classList.toggle("hidden", inPage);
-  // Mes impressions n'est qu'une vue : « Ajouter » y laisserait croire qu'on l'alimente.
-  const viewOnly = state.view === "journal";
-  document.querySelector(".toolbar__actions").classList.toggle("hidden", viewOnly);
+  document.querySelector(".header").classList.toggle("hidden", !listed);
   const fab = document.getElementById("btn-open-add");
-  fab.classList.toggle("hidden", inPage || viewOnly);
+  fab.classList.toggle("hidden", inPage);
   fab.setAttribute("aria-label", `Ajouter un ${state.universe === "film" ? "film" : "livre"}`);
   const title = document.getElementById("page-title");
   title.textContent = state.universe === "film" ? "Films" : "Livres";
-  title.classList.toggle("hidden", inPage);
-  document.getElementById("btn-page-back").classList.toggle("hidden", state.page !== "settings");
+  document.getElementById("btn-page-back").classList.toggle("hidden", !["settings", "journal", "notifications"].includes(state.page));
+  document.getElementById("page-back-label").textContent = state.page === "notifications" ? "Retour" : "Retour au profil";
   remindersPanel.classList.toggle("hidden", state.page !== "notifications");
   gridEl.classList.toggle("hidden", statsMode || inPage);
   statsEl.classList.toggle("hidden", !statsMode || state.page === "notifications");
@@ -62,10 +64,11 @@ function render() {
   renderFilters();
   if (state.page === "profile") renderProfile();
   else if (state.page === "settings") renderSettings();
+  else if (state.page === "journal") renderJournal();
   else if (state.page) gridEl.innerHTML = "";
-  else if (state.view === "journal") renderJournal();
   else renderWorks();
   renderSelection();
+  renderBell();
 }
 
 onFiltersChange(render);
@@ -74,10 +77,15 @@ function renderWorks() {
   gridEl.innerHTML = "";
   const some = state.allWorks.some((w) => w.universe === state.universe && w.status === state.view);
   if (!some && state.view === "en_cours") return renderHome();
+  // « Me proposer » est la première case de ce qu'on a à découvrir.
+  if (state.view === "a_voir") gridEl.append(recoTile);
   if (!state.works.length) {
-    gridEl.innerHTML = some
-      ? `<p class="muted">Aucune œuvre ne correspond à ces filtres.</p>`
-      : `<p class="muted">Aucune œuvre dans « ${state.universe === "film" ? "Films" : "Livres"} · ${statusLabel(state.view)} ».</p>`;
+    gridEl.insertAdjacentHTML(
+      "beforeend",
+      some
+        ? `<p class="muted">Aucune œuvre ne correspond à ces filtres.</p>`
+        : `<p class="muted">Aucune œuvre dans « ${state.universe === "film" ? "Films" : "Livres"} · ${statusLabel(state.view)} ».</p>`
+    );
     return;
   }
   for (const group of groupWorks(state.works)) {
@@ -168,6 +176,7 @@ function stackCard(group) {
 }
 
 function syncTabs() {
+  place(Math.max(0, ["en_cours", "a_voir", "termine"].indexOf(state.view)));
   document.querySelectorAll(".tabs__btn").forEach((b) => {
     b.classList.toggle("tabs__btn--active", !state.page && b.dataset.universe === state.universe);
   });

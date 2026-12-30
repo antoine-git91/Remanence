@@ -25,7 +25,7 @@ def handle(route):
 with sync_playwright() as pw:
     b=pw.chromium.launch(); pg=b.new_page(viewport={'width':390,'height':844},device_scale_factor=2); errs=[]
     pg.on('pageerror',lambda e:errs.append(str(e))); pg.route('https://x.test/**',handle); pg.goto('https://x.test/'); pg.wait_for_timeout(1800)
-    pg.click('[data-view=termine]'); pg.click('.card'); pg.click('[data-tab=coach]'); pg.wait_for_timeout(500)
+    pg.click('[data-view=termine]'); pg.click('.card'); pg.click('#btn-open-coach'); pg.wait_for_timeout(500)
     pg.fill('#coach-input','Je ne me souviens plus de la fin'); pg.click('#form-coach button[type=submit]'); pg.wait_for_timeout(1500)
     assert len(calls)==2 and 'INTRIGUE LUE' in calls[1] and 'intro=0' in asked[0], 'œuvre terminée : article entier'
     shown=pg.inner_text('#coach-messages'); assert 'CHERCHE' not in shown and 'SOURCE' not in shown and 'Consulté : Wikipédia' in shown

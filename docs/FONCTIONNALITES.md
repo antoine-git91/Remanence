@@ -56,7 +56,7 @@ Google Books complète les autres catalogues quand la clé `GOOGLE_BOOKS_API_KEY
 
 **Séries réparties** : un tome dont d'autres volumes sont dans un autre onglet apparaît en pile, avec leur répartition. La série ouverte met en avant ceux de l'onglet et estompe les autres.
 
-**Coach sur téléphone** : fiche en plein écran, discussion au centre, suggestions sur une ligne à faire défiler, saisie en bas qui grandit avec le texte.
+**Coach sur téléphone** : dans la fenêtre de la fiche, discussion au centre, suggestions sur une ligne à faire défiler, saisie en bas qui grandit avec le texte.
 
 **Conclure** : quand l'objectif de l'échange est atteint (il dépend du raccourci utilisé), à partir du deuxième message ; après six messages le coach fait le point, et après « Continuer » il attend avant de reproposer. Alors, ou via « Synthétiser », une synthèse fidèle disant qui a dit quoi est proposée, corrigeable, puis enregistrée dans les impressions ; la discussion est alors effacée. Il tient compte de l'heure et ne propose un objectif de lecture que de temps en temps.
 
@@ -93,7 +93,10 @@ Sans impression sur une œuvre, c'est son histoire qui compte (résumé enregist
 ## Fiche d'ajout
 Une œuvre enregistrée en « Terminé » peut recevoir une impression tout de suite ; « Déjà vu / Déjà lu » sur une proposition ouvre la fiche ainsi. Illustrateur et coloriste n'apparaissent que pour une BD, un manga ou des comics (case cochée d'office quand les données le disent) ; l'auteur s'appelle alors scénariste.
 
-## Onglet Fiche
+## La fiche
+
+Elle monte du bas et se ferme en la tirant vers le bas, en touchant à côté ou avec la touche retour. La couverture est à gauche, le titre et l'auteur (ou le réalisateur) à sa droite, le crayon dans le coin. La source ne s'affiche que s'il y a une fiche en ligne à ouvrir. Le statut est une seule barre au bas de la fiche ; en dessous, à part, « Coach » et, pour une œuvre commencée, « Mes impressions ». Ces deux écrans prennent la place de la fiche dans la même fenêtre ; « ← » ou la touche retour y ramène. Une œuvre à avoir affiche « Je l'ai maintenant » : un toucher la range chez soi, avec une courte animation (aucune si le téléphone réduit les animations). Sinon « Je l'ai chez moi » se règle avec le crayon.
+
 En bas, toujours visible : le statut en un toucher, puis la page (livre en cours) ou la note (œuvre terminée). « Mettre à jour » n'apparaît que s'il y a un changement ; terminer un livre place la page à la fin. Le résumé est limité à quatre lignes, avec « Voir plus ». On ne note qu'une œuvre terminée.
 Le texte de l'œuvre est titré « Résumé » (livre) ou « Synopsis » (film). Pour une œuvre venue d'une proposition, « Pourquoi cette proposition » suit dans un encadré à part. Toucher la couverture ou l'affiche l'affiche en grand. Les boutons qui font appel à l'IA pour proposer (« Me proposer ») ont un contour multicolore.
 
@@ -212,3 +215,10 @@ Après la connexion, ce sont la caméra, le livre et le crayon, en entier (2,5 s
 
 ## Barre du bas
 - « Films, Livres » et « Profil » dans la barre ; le « + », rond, au milieu de l'écran ; « IA » à part, à droite.
+
+## En-tête et nouveautés
+- En haut : « En cours, À découvrir, Terminés » sur toute la largeur, sans titre. Glisser sur la liste passe de l'un à l'autre, le repère suit le doigt.
+- La cloche n'apparaît, au-dessus d'« IA », que si un rappel attend ; les rappels s'ouvrent aussi depuis les réglages.
+- « Me proposer » est la première case de « À découvrir ». « Mes impressions » s'ouvre depuis le profil.
+- Quand des titres sans série se suivent, une ligne propose de les regrouper (sans IA ; l'ancien bouton « Repérer les séries » est retiré).
+- « Quoi de neuf ? » : une fois par version et par compte (réglage `news_seen`), jamais pour un nouveau compte ; revoir depuis l'Aide. La liste est dans `public/js/features/news-list.js` : ajouter une version en tête à chaque changement visible.

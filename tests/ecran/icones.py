@@ -13,6 +13,6 @@ with sync_playwright() as pw:
     pg.on('pageerror',lambda e:errs.append(str(e))); pg.route('https://x.test/**',handle); pg.goto('https://x.test/')
     pg.wait_for_timeout(500); pg.screenshot(path=SORTIE+'i1.png')
     pg.click('[data-universe=livre]'); pg.wait_for_timeout(400); pg.screenshot(path=SORTIE+'i2.png')
-    pg.click('.card'); pg.click('[data-tab=reflexions]'); pg.wait_for_timeout(400); pg.screenshot(path=SORTIE+'i3.png')
-    pg.click('#modal-detail [value=cancel]'); pg.click('#btn-open-add'); pg.wait_for_timeout(300); pg.screenshot(path=SORTIE+'i4.png')
+    pg.click('.card'); pg.click('#btn-open-notes'); pg.wait_for_timeout(400); pg.screenshot(path=SORTIE+'i3.png')
+    pg.evaluate("document.getElementById('modal-detail').close()"); pg.click('#btn-open-add'); pg.wait_for_timeout(300); pg.screenshot(path=SORTIE+'i4.png')
     print(errs); b.close()

@@ -6,6 +6,7 @@ import "./features/finished.js";
 import "./features/loader.js";
 import "./features/welcome.js";
 import "./features/swipe.js";
+import "./features/slide.js";
 import "./features/quote.js";
 import "./features/stats.js";
 import "./features/journal.js";
@@ -20,7 +21,8 @@ import "./features/detail.js";
 import "./features/reflections.js";
 import "./features/coach.js";
 import "./features/ai.js";
-import { loadPreferences } from "./features/preferences.js";
+import { showNews } from "./features/news.js";
+import { loadPreferences, preferences as chosen } from "./features/preferences.js";
 import { firstTour, showTour } from "./features/tour.js";
 import { checkPortrait } from "./features/portrait-signal.js";
 import { checkRevisit } from "./features/revisit.js";
@@ -42,9 +44,12 @@ async function start() {
   const id = new URLSearchParams(location.search).get("coach");
   // La visite puis la notice passent avant tout ce qui peut appeler l'IA.
   await preferences;
+  const newcomer = chosen.tour === "non";
   await firstTour();
   await firstAiNotice();
   checkPortrait();
+  // Les nouveautés d'abord ; ce jour-là, pas d'autre fenêtre derrière. Ouvert depuis un rappel, on les garde pour plus tard.
+  if (!id && (await showNews({ newcomer }))) return;
   checkRevisit();
   if (!id) return maybeShowRecap();
   history.replaceState(null, "", "/");

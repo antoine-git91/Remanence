@@ -10,4 +10,4 @@ def handle(route):
     route.fulfill(path=root+f,content_type=mimetypes.guess_type(f)[0])
 with sync_playwright() as pw:
     b=pw.chromium.launch(); pg=b.new_page(); errs=[]; pg.on('pageerror',lambda e:errs.append(str(e))); pg.route('https://x.test/**',handle); pg.goto('https://x.test/')
-    pg.click('[data-universe=livre]'); pg.click('.card'); pg.click('[data-tab=coach]'); pg.fill('#coach-input','Salut'); pg.press('#coach-input','Enter'); pg.wait_for_timeout(800); print(sent[0],errs); b.close()
+    pg.click('[data-universe=livre]'); pg.click('.card'); pg.click('#btn-open-coach'); pg.fill('#coach-input','Salut'); pg.press('#coach-input','Enter'); pg.wait_for_timeout(800); print(sent[0],errs); b.close()

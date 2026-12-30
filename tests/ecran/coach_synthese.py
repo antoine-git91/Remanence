@@ -22,7 +22,7 @@ def handle(route):
 with sync_playwright() as pw:
     b=pw.chromium.launch(); pg=b.new_page(viewport={'width':390,'height':760},device_scale_factor=2); errs=[]
     pg.on('pageerror',lambda e:errs.append(str(e))); pg.route('https://x.test/**',handle); pg.goto('https://x.test/')
-    pg.click('[data-universe=livre]'); pg.click('.card'); pg.click('[data-tab=coach]'); pg.wait_for_timeout(500)
+    pg.click('[data-universe=livre]'); pg.click('.card'); pg.click('#btn-open-coach'); pg.wait_for_timeout(500)
     pg.click('.msg__action:has-text("Continuer")'); print('continuer', pg.locator('.msg__action:has-text("Synthétiser")').count())
     pg.click('#btn-synthesize'); pg.wait_for_selector('.synthesis'); pg.screenshot(path=SORTIE+'syn.png')
     print(json.loads(gem[0]['contents'][0]['parts'][0]['text']))
@@ -30,6 +30,6 @@ with sync_playwright() as pw:
     pg.click('#btn-synthesize'); pg.wait_for_selector('.synthesis')
     pg.click('text=Enregistrer et terminer'); pg.wait_for_timeout(500); print('échec', log, pg.locator('.synthesis').count())
     pg.click('text=Enregistrer et terminer'); pg.wait_for_timeout(700); print('ok', log, repr(pg.inner_text('#coach-messages')))
-    pg.click('[data-tab=reflexions]'); pg.wait_for_timeout(300); print(pg.inner_text('.note__text'))
-    pg.click('[data-tab=coach]'); pg.wait_for_timeout(300); print('vide: bouton caché', not pg.is_visible('#btn-synthesize'), len(gem), errs)
+    pg.click('#btn-detail-back'); pg.click('#btn-open-notes'); pg.wait_for_timeout(300); print(pg.inner_text('.note__text'))
+    pg.click('#btn-detail-back'); pg.click('#btn-open-coach'); pg.wait_for_timeout(300); print('vide: bouton caché', not pg.is_visible('#btn-synthesize'), len(gem), errs)
     b.close()

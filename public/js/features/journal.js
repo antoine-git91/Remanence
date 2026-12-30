@@ -7,9 +7,25 @@ import { notify } from "../ui.js";
 import { escapeHtml, formatDate } from "../utils.js";
 
 // --- Journal des impressions ---
+function chooser() {
+  const seg = Object.assign(document.createElement("div"), { className: "seg" });
+  seg.dataset.tone = state.universe;
+  for (const [universe, label] of [["film", "Films"], ["livre", "Livres"]]) {
+    const button = Object.assign(document.createElement("button"), { type: "button", textContent: label });
+    button.setAttribute("aria-pressed", String(universe === state.universe));
+    button.addEventListener("click", () => {
+      state.universe = universe;
+      document.body.dataset.universe = universe;
+      renderJournal();
+    });
+    seg.append(button);
+  }
+  return seg;
+}
+
 export async function renderJournal() {
   const universe = state.universe;
-  const stillHere = () => !state.page && state.view === "journal" && state.universe === universe;
+  const stillHere = () => state.page === "journal" && state.universe === universe;
   statsEl.innerHTML = `<p class="muted">Chargement...</p>`;
   try {
     const res = await fetch("/api/reflections");
@@ -17,7 +33,9 @@ export async function renderJournal() {
     if (!res.ok || !Array.isArray(notes)) throw new Error(notes?.error || "Erreur chargement des impressions");
     if (!stillHere()) return;
     const list = notes.filter((n) => n.universe === universe);
-    statsEl.innerHTML = list.length ? "" : `<p class="muted">Aucune impression pour l'instant.</p>`;
+    statsEl.innerHTML = "<h2>Mes impressions</h2>";
+    statsEl.append(chooser());
+    if (!list.length) statsEl.insertAdjacentHTML("beforeend", `<p class="muted">Aucune impression pour l'instant.</p>`);
     for (const note of list) {
       const entry = document.createElement("button");
       entry.type = "button";
@@ -37,5 +55,5 @@ export async function renderJournal() {
 
 // Une note a pu être ajoutée ou supprimée dans la fiche.
 modalDetail.addEventListener("close", () => {
-  if (!state.page && state.view === "journal") renderJournal();
+  if (state.page === "journal") renderJournal();
 });

@@ -16,7 +16,7 @@ export function openPage(page) {
   const from = history.state?.from;
   // La profondeur dit de combien remonter pour retrouver la liste, même après un rechargement.
   const depth = history.state?.depth || 0;
-  if (page === "settings") history.pushState({ page, from: state.page, depth: depth + 1 }, "");
+  if (page === "settings" || page === "journal") history.pushState({ page, from: state.page, depth: depth + 1 }, "");
   else if (page === "profile" && from === "profile") return history.back();
   else if (state.page) history.replaceState({ page, from, depth }, "");
   else history.pushState({ page, depth: depth + 1 }, "");
@@ -34,5 +34,5 @@ export function closePage() {
 window.addEventListener("popstate", () => show(history.state?.page || ""));
 document.getElementById("btn-profile").addEventListener("click", () => openPage("profile"));
 document.getElementById("btn-notifications").addEventListener("click", () => openPage("notifications"));
-// Seuls les réglages ont un retour : ils sont rangés sous le profil.
+// Retour depuis ce qui est rangé sous le profil, ou depuis les rappels.
 document.getElementById("btn-page-back").addEventListener("click", () => history.back());

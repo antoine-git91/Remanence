@@ -24,7 +24,8 @@ with sync_playwright() as pw:
     assert not pg.is_visible('#owned-seg') and not pg.locator('.card__badge').count(), 'rien tant que rien n’est coché'
     pg.click('.card >> nth=0'); pg.wait_for_timeout(400)
     assert pg.is_visible('#detail-sheet .shop__open'); pg.click('#btn-owned'); pg.wait_for_timeout(500)
-    assert sent[-1]=={'ids':['0'],'owned':True} and not pg.is_visible('#detail-sheet .shop__open')
+    assert sent[-1]=={'ids':['0'],'owned':True} and pg.is_visible('.owned-done'), 'animation'
+    pg.wait_for_timeout(2300); assert not pg.locator('#btn-owned, .owned-done').count() and not pg.is_visible('#detail-sheet .shop__open')
     pg.screenshot(path=SORTIE+'chez_fiche.png'); pg.keyboard.press('Escape'); pg.wait_for_timeout(500)
     assert pg.locator('#owned-seg button').all_inner_texts()==['Tout (3)','Chez moi (1)','À avoir (2)']
     assert pg.locator('.card__badge--wanted').count()==2

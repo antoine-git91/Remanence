@@ -13,7 +13,7 @@ with sync_playwright() as pw:
     b=pw.chromium.launch(); errs=[]
     for vp,name in [((390,760),'z1'),((390,450),'z3')]:
         pg=b.new_page(viewport={'width':vp[0],'height':vp[1]},device_scale_factor=2); pg.on('pageerror',lambda e:errs.append(str(e))); pg.route('https://x.test/**',handle); pg.goto('https://x.test/')
-        pg.click('[data-universe=livre]'); pg.click('.card'); pg.click('[data-tab=coach]'); pg.wait_for_timeout(500)
+        pg.click('[data-universe=livre]'); pg.click('.card'); pg.click('#btn-open-coach'); pg.wait_for_timeout(500)
         H=lambda s:round(pg.locator(s).bounding_box()['height'])
         inb=pg.locator('#coach-input').bounding_box(); print(vp,'fenêtre',H('#modal-detail'),'chat',H('#coach-messages'),'saisie',H('#coach-input'),'bas saisie',round(inb['y']+inb['height']))
         pg.screenshot(path=f'{SORTIE}{name}.png')

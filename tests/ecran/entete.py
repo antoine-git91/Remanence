@@ -1,0 +1,59 @@
+# En-tête : trois états sur toute la largeur, glissement, cloche, impressions au profil, séries repérées, nouveautés.
+import json,mimetypes
+from playwright.sync_api import sync_playwright
+def w(i,title,status,updated='2999-01-01 00:00:00'):
+    return {'id':str(i),'universe':'livre','title':title,'status':status,'tmdb_id':None,'tmdb_url':None,'poster_url':None,'progress':0,'total':300,'data_json':'{}','updated_at':updated}
+works=[w(1,'Silo','a_voir'),w(2,'Silo - Origines','a_voir'),w(3,'Dune','a_voir'),w(4,'Germinal','termine'),w(5,'Emma','en_cours','2020-01-01 00:00:00')]
+settings={'ai_notice':'oui','tour':'oui','recap':'jamais','revisit':'non','portrait_signal':'off','news_seen':''}; posted=[]
+def handle(route):
+    r=route.request; p=r.url.split('https://x.test')[1].split('?')[0]
+    j=lambda d:route.fulfill(body=json.dumps(d),content_type='application/json')
+    if p=='/api/works': return j(works)
+    if p=='/api/settings':
+        if r.method=='POST': x=r.post_data_json; posted.append(x); settings[x['key']]=x['value']
+        return j(settings)
+    if p.startswith('/api/'): return j([])
+    f='/index.html' if p=='/' else p
+    route.fulfill(path=RACINE+f,content_type=mimetypes.guess_type(f)[0])
+with sync_playwright() as pw:
+    b=pw.chromium.launch(); errs=[]
+    ctx=b.new_context(viewport={'width':360,'height':740},has_touch=True,is_mobile=True,device_scale_factor=2,service_workers='block')
+    pg=ctx.new_page(); pg.on('pageerror',lambda e:errs.append(str(e))); pg.route('https://x.test/**',handle); pg.goto('https://x.test/'); t=lambda:pg.wait_for_timeout(600)
+    pg.wait_for_selector('#modal-news[open]', timeout=15000); pg.wait_for_timeout(500); pg.screenshot(path=SORTIE+'nouveautes.png')
+    assert 'Version 1.3' in pg.inner_text('#news-sub'); pg.click('.news__ok button'); t(); assert settings['news_seen']=='1.3'
+    pg.reload(); pg.wait_for_timeout(2500); assert not pg.is_visible('#modal-news'), 'une seule fois'
+    pg.click('[data-universe=livre]'); t()
+    tabs=pg.locator('.subtabs').bounding_box(); assert tabs['width']>=320 and pg.locator('.subtabs__btn').count()==3
+    assert pg.is_visible('#btn-notifications'), 'un rappel attend'
+    cloche=pg.locator('#btn-notifications').bounding_box(); ia=pg.locator('#btn-ai').bounding_box()
+    assert cloche['y']+cloche['height']<=ia['y'] and abs(cloche['x']+cloche['width']/2-ia['x']-ia['width']/2)<2, 'au-dessus d’IA'
+    cdp=ctx.new_cdp_session(pg)
+    def glisse(x0,x1,y=520,shot=None):
+        point=lambda x:[{'x':x,'y':y}]
+        cdp.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':point(x0)})
+        for i in range(1,11):
+            cdp.send('Input.dispatchTouchEvent',{'type':'touchMove','touchPoints':point(x0+(x1-x0)*i/10)}); pg.wait_for_timeout(20)
+            if shot and i==6: pg.screenshot(path=SORTIE+shot)
+        cdp.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]}); t()
+    actif=lambda:pg.inner_text('.subtabs__btn--active')
+    assert actif()=='En cours'; glisse(300,70,shot='glisse.png'); assert actif()=='À découvrir', actif()
+    assert pg.locator('#works-grid > *').first.get_attribute('id')=='btn-reco' and pg.is_visible('#btn-reco')
+    assert 'Silo' in pg.inner_text('#series-hint') and '2 tomes' in pg.inner_text('#series-hint')
+    pg.screenshot(path=SORTIE+'entete.png')
+    glisse(300,260); assert actif()=='À découvrir', 'trop court : on reste'
+    glisse(300,70); assert actif()=='Terminés'; glisse(300,70); assert actif()=='Terminés', 'au bout'
+    assert not pg.is_visible('#modal-detail'), 'glisser n’ouvre pas la fiche'
+    glisse(60,300); assert actif()=='À découvrir'
+    pg.click('#btn-group-hint'); assert pg.input_value('#group-name')=='Silo' and pg.locator('#group-list li').count()==2; pg.click('#modal-group [value=cancel]')
+    pg.click('#btn-group-skip'); assert not pg.is_visible('#series-hint')
+    pg.click('#btn-notifications'); t(); assert pg.is_visible('#reminders-panel') and not pg.is_visible('.subtabs') and pg.inner_text('#btn-page-back').strip()=='Retour'
+    pg.click('#btn-page-back'); t(); assert pg.is_visible('.subtabs')
+    pg.click('#btn-profile'); t(); pg.click('#btn-journal'); t(); assert 'Mes impressions' in pg.inner_text('#stats-panel')
+    pg.click('#btn-page-back'); t(); assert pg.is_visible('#btn-journal')
+    pg.click('#btn-help'); assert 'Version 1.3' in pg.inner_text('#app-version'); pg.click('#btn-news'); assert pg.is_visible('#modal-news'); pg.keyboard.press('Escape')
+    assert [x['key'] for x in posted].count('news_seen')==1
+    # Un nouveau compte : la version est notée, sans fenêtre.
+    settings.update({'tour':'non','news_seen':''}); posted.clear()
+    pg.goto('https://x.test/'); pg.wait_for_selector('#modal-tour[open]', timeout=15000); pg.click('#tour-skip'); pg.wait_for_timeout(1500)
+    assert settings['news_seen']=='1.3' and not pg.is_visible('#modal-news')
+    assert not errs, errs; print('en-tête : vérifié'); b.close()

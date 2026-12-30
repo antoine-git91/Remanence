@@ -16,11 +16,14 @@ export async function settings(request, env, url, user) {
   if (request.method === "GET") {
     const { results } = await env.DB.prepare("SELECT key, value FROM user_settings WHERE user_id = ?").bind(user.id).all();
     const saved = Object.fromEntries(results.map((r) => [r.key, r.value]));
-    return Response.json(Object.fromEntries(Object.entries(CHOICES).map(([key, values]) => [key, values.includes(saved[key]) ? saved[key] : values[0]])));
+    const chosen = Object.fromEntries(Object.entries(CHOICES).map(([key, values]) => [key, values.includes(saved[key]) ? saved[key] : values[0]]));
+    // La dernière version dont les nouveautés ont été lues ; vide tant qu'aucune ne l'a été.
+    return Response.json({ ...chosen, news_seen: saved.news_seen || "" });
   }
   if (request.method === "POST") {
     const { key, value } = await request.json();
-    if (!Object.hasOwn(CHOICES, key) || !CHOICES[key].includes(value)) {
+    const valid = key === "news_seen" ? /^\d{1,3}\.\d{1,3}$/.test(value) : Object.hasOwn(CHOICES, key) && CHOICES[key].includes(value);
+    if (!valid) {
       return Response.json({ error: "Préférence inconnue" }, { status: 400 });
     }
     await env.DB.prepare(

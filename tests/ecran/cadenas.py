@@ -30,15 +30,15 @@ with sync_playwright() as pw:
     pg.wait_for_selector('#modal-ai[open]'); pg.screenshot(path=SORTIE+'notice-ia.png'); pg.click('text=J\'ai compris'); pg.wait_for_timeout(300)
     assert reglages['ai_notice']=='oui'
     pg.reload(); pg.wait_for_timeout(600); assert not pg.is_visible('#modal-ai')
-    pg.click('.tabs__btn[data-universe=livre]'); pg.click('.card'); pg.click('[data-tab=reflexions]')
+    pg.click('.tabs__btn[data-universe=livre]'); pg.click('.card'); pg.click('#btn-open-notes')
     pg.fill('#reflection-content',secret); pg.check('#reflection-private'); pg.click('#form-reflection button[type=submit]'); pg.wait_for_timeout(500)
     assert notes[-1]['private']==1 and not pg.is_checked('#reflection-private')
     ligne=pg.locator('.note',has_text=secret)
     assert 'Gardée pour moi' in ligne.inner_text() and ligne.locator('[aria-label="Débattre avec le coach"]').count()==0
     pg.screenshot(path=SORTIE+'cadenas.png')
-    pg.click('[data-tab=coach]'); pg.click('[data-goal=debat]'); pg.wait_for_timeout(900)
+    pg.click('#btn-detail-back'); pg.click('#btn-open-coach'); pg.click('[data-goal=debat]'); pg.wait_for_timeout(900)
     assert envois and all(secret not in e for e in envois), 'impression verrouillée envoyée'
     assert 'Belle écriture' in envois[-1]
-    pg.click('[data-tab=reflexions]'); ligne.locator('.note__lock--on').click(); pg.wait_for_timeout(500); assert notes[-1]['private']==0
-    pg.click('#modal-detail [value=cancel]'); pg.click('#btn-profile'); pg.click('#btn-settings'); pg.click('#btn-ai-notice'); assert pg.is_visible('#modal-ai')
+    pg.click('#btn-detail-back'); pg.click('#btn-open-notes'); ligne.locator('.note__lock--on').click(); pg.wait_for_timeout(500); assert notes[-1]['private']==0
+    pg.evaluate("document.getElementById('modal-detail').close()"); pg.click('#btn-profile'); pg.click('#btn-settings'); pg.click('#btn-ai-notice'); assert pg.is_visible('#modal-ai')
     assert not errs, errs; print('cadenas et notice : vérifiés'); b.close()

@@ -4,7 +4,7 @@ import { icon, setIcon } from "../icons.js";
 import { deleteWork, fetchJson, saveWork, setOwned } from "../api.js";
 import { cheerFor } from "./cheer.js";
 import { addUniverseSelect, modalAdd } from "../dom.js";
-import { openDetail } from "./detail.js";
+import { openDetail, showDetailTab } from "./detail.js";
 import { loadWorks } from "../library.js";
 import { openSearch } from "./search.js";
 import { resumeYear } from "./yearly.js";
@@ -77,6 +77,57 @@ function showAddTrailer(shown) {
   trailerFor = id;
   box.replaceChildren();
   if (id) box.append(trailerButton({ universe: "film", title: document.getElementById("work-title").value, tmdbId: Number(id) }));
+}
+
+// Modifier se fait dans la fiche : le formulaire y prend la place du contenu, la fenêtre ne bouge pas.
+const detail = document.getElementById("modal-detail");
+const body = modalAdd.querySelector(".modal__body");
+const editing = () => body.parentElement === detail;
+const values = () =>
+  JSON.stringify([...form.querySelectorAll("input:not([type=file]), select, textarea")].map((f) => (f.type === "checkbox" ? f.checked : f.value)));
+let initial = "";
+
+function enterEdit(universe) {
+  detail.querySelector(".detail__actions").before(body);
+  body.classList.add("edit-body");
+  body.dataset.tone = universe;
+  detail.dataset.sub = "edit";
+  body.scrollTop = 0;
+  initial = values();
+}
+
+function leaveEdit() {
+  if (!editing()) return;
+  body.classList.remove("edit-body");
+  modalAdd.append(body);
+  showDetailTab("fiche");
+}
+
+// Quitter sans valider : on ne demande confirmation que si quelque chose a changé.
+function cancelEdit() {
+  if (values() === initial) return leaveEdit();
+  const confirm = document.getElementById("modal-abandon");
+  if (confirm.open) return;
+  confirm.returnValue = "";
+  confirm.showModal();
+  confirm.addEventListener("close", () => confirm.returnValue === "drop" && leaveEdit(), { once: true });
+}
+
+// ✕, Échap, retour du téléphone, fenêtre baissée ou touche à côté valent « Annuler ».
+for (const type of ["cancel", "submit", "sheet-dismiss"]) {
+  detail.addEventListener(type, (e) => {
+    if (!editing() || (type === "submit" && e.target === form)) return;
+    e.preventDefault();
+    cancelEdit();
+  });
+}
+// Fermée malgré tout par le navigateur : le formulaire retourne à sa place.
+detail.addEventListener("close", leaveEdit);
+
+function closeForm() {
+  if (!editing()) return modalAdd.close();
+  leaveEdit();
+  detail.close();
 }
 
 export function setFound(value) {
@@ -260,6 +311,9 @@ function askDuplicate(owned) {
 
 document.getElementById("form-add-work").addEventListener("submit", async (e) => {
   e.preventDefault();
+  const submit = form.querySelector('[type="submit"]');
+  if (submit.disabled) return;
+  submit.disabled = true;
   try {
     const payload = {
       id: document.getElementById("work-id").value || undefined,
@@ -318,15 +372,14 @@ document.getElementById("form-add-work").addEventListener("submit", async (e) =>
     const thought = payload.status === "termine" ? document.getElementById("work-reflection").value.trim() : "";
     if (thought) await addThought(saved.id, thought);
     // Ouverte depuis un bilan, on y retourne ; sinon la liste suit l'œuvre dans son onglet.
-    const fromYear = state.fromYear !== null;
-    const editedId = fromYear ? null : state.returnToId;
-    state.returnToId = null;
+    const editedId = state.fromYear === null && editing() ? payload.id : null;
     if (!state.page) {
       state.universe = payload.universe;
       state.view = payload.status;
     }
     document.dispatchEvent(new CustomEvent("work-added", { detail: payload }));
-    modalAdd.close();
+    // En modification, la fenêtre reste : la fiche à jour remplace le formulaire une fois prête.
+    if (!editing()) modalAdd.close();
     notify("Œuvre enregistrée dans D1");
     await loadWorks();
     if (payload.series.total) {
@@ -336,7 +389,10 @@ document.getElementById("form-add-work").addEventListener("submit", async (e) =>
     const cheer = cheerFor(payload, before);
     const finished = payload.status === "termine" && previous !== "termine";
     const edited = cheer || finished ? null : state.allWorks.find((w) => w.id === editedId);
-    if (edited) openDetail(edited);
+    if (edited) {
+      leaveEdit();
+      openDetail(edited);
+    } else if (editing()) closeForm();
     resumeYear();
     cheer?.();
     if (finished) {
@@ -344,6 +400,8 @@ document.getElementById("form-add-work").addEventListener("submit", async (e) =>
     }
   } catch (err) {
     notify(err.message, true);
+  } finally {
+    submit.disabled = false;
   }
 });
 
@@ -352,8 +410,7 @@ document.getElementById("btn-delete-work").addEventListener("click", async () =>
   if (!work || !confirm(`Supprimer « ${work.title} » ?`)) return;
   try {
     await deleteWork(work.id);
-    state.returnToId = null; // la fiche supprimée ne doit pas se rouvrir
-    modalAdd.close();
+    closeForm();
     notify("Œuvre supprimée");
     await loadWorks();
     resumeYear();
@@ -363,15 +420,8 @@ document.getElementById("btn-delete-work").addEventListener("click", async () =>
   }
 });
 
-document.getElementById("btn-cancel-edit").addEventListener("click", () => modalAdd.close());
+document.getElementById("btn-cancel-edit").addEventListener("click", cancelEdit);
 document.getElementById("edit-search").addEventListener("click", () => document.getElementById("btn-open-search").click());
-
-// Annuler, ✕ ou Échap : on revient à la fiche sans rien changer.
-modalAdd.addEventListener("close", () => {
-  const work = state.allWorks.find((w) => w.id === state.returnToId);
-  state.returnToId = null;
-  if (work) openDetail(work);
-});
 
 // --- Helpers ---
 // La date n'a de sens que pour une œuvre terminée ; aujourd'hui est proposé quand elle le devient.
@@ -415,21 +465,21 @@ function toggleSearchBlocks() {
 
   const editing = Boolean(document.getElementById("work-id").value);
   document.getElementById("btn-delete-work").classList.toggle("hidden", !editing);
-  // Ajout : retour à la recherche et un seul bouton. Modification : une fenêtre du bas, comme la fiche.
+  // Ajout : retour à la recherche et un seul bouton. Modification : dans la fiche.
   document.getElementById("btn-open-search").classList.add("hidden");
-  modalAdd.classList.toggle("sheet", editing);
-  modalAdd.querySelector(".modal__header").classList.toggle("sheet__head", editing);
   modalAdd.dataset.tone = addUniverseSelect.value;
-  document.getElementById("btn-add-back").classList.toggle("hidden", editing);
+  document.getElementById("btn-add-back").classList.remove("hidden");
   document.getElementById("btn-cancel-edit").classList.toggle("hidden", !editing);
   form.querySelector('[type="submit"]').textContent = editing ? "Valider" : "Ajouter";
   form.classList.toggle("is-editing", editing);
   more.open = false;
   document.getElementById("modal-add-title").textContent =
     `${editing ? "Modifier le" : "Ajouter un"} ${isFilm ? "film" : "livre"}`;
+  document.getElementById("edit-head").textContent = `Modifier le ${isFilm ? "film" : "livre"}`;
 }
 
 export function openAddModal(data = {}) {
+  leaveEdit();
   document.getElementById("form-add-work").reset();
   document.getElementById("work-id").value = data.id || "";
   addUniverseSelect.value = data.universe || state.universe;
@@ -469,6 +519,7 @@ export function openAddModal(data = {}) {
   document.getElementById("btn-use-cover").classList.add("hidden");
   setFound(!data.id && Boolean(data.title));
   syncPicks();
+  if (data.id) return enterEdit(addUniverseSelect.value);
   modalAdd.showModal();
   // Volet manquant d'une série : la recherche part tout de suite, dans la même édition.
   if (data.findNext) openSearch({ run: true, sagaOf: data.sagaOf });

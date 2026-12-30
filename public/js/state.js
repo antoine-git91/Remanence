@@ -15,5 +15,4 @@ export const state = {
   /** @type {any | null} œuvre ouverte dans la fiche */
   activeWork: null,
   /** Œuvre à rouvrir quand on quitte le formulaire de modification. */
-  returnToId: null,
 };

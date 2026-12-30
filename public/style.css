@@ -1053,5 +1053,5 @@ body:has(.fab.hidden) .ai-fab { right: max(0.9rem, (100vw - 34rem) / 2); }
 @media (max-width: 380px) { .import--list .import__thumb { display: none; } }
 
 /* Thème sombre : le menu se détache de ce qui passe dessous. */
-:root:not([data-theme="clair"]) :is(.bar, .fab, .ai-fab) { box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.55), 0 0.35rem 0.9rem rgba(0, 0, 0, 0.8); }
+:root:not([data-theme="clair"]) :is(.bar, .fab, .ai-fab) { box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.65), 0 0.4rem 1.3rem 0.2rem rgba(0, 0, 0, 0.92); }
 :root:not([data-theme="clair"]) body:not(.selecting):has(> .bar)::after { content: ""; position: fixed; left: 0; right: 0; bottom: 0; height: calc(5.25rem + env(safe-area-inset-bottom)); z-index: 19; pointer-events: none; background: linear-gradient(transparent, color-mix(in srgb, var(--bg) 92%, transparent) 75%); }

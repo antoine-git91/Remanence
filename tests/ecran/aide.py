@@ -18,6 +18,6 @@ with sync_playwright() as pw:
         assert len(set(hauts))==1 and pg.evaluate('document.documentElement.scrollWidth')<=largeur, (largeur,hauts)
         pg.screenshot(path=SORTIE+f'entete-{largeur}.png')
     pg.click('#btn-profile'); pg.click('#btn-help'); assert pg.is_visible('#modal-help')
-    pg.click('summary:has-text("La cloche")'); assert pg.is_visible('text=Activer les relances du coach :')
+    pg.click('summary:has-text("La cloche")'); assert pg.is_visible('text=Relances du coach')
     pg.screenshot(path=SORTIE+'aide.png')
     assert not errs, errs; print('aide : vérifiée'); b.close()

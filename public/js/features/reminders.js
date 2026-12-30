@@ -5,7 +5,8 @@ import { seriesSuggestions } from "./series-finder.js";
 import { notifBadgeEl, remindersListEl } from "../dom.js";
 import { state } from "../state.js";
 import { notify } from "../ui.js";
-import { escapeHtml } from "../utils.js";
+import { escapeHtml, statusLabel } from "../utils.js";
+import { forgetPush } from "../session.js";
 
 // --- Rappels & notifications ---
 const DAY = 86400 * 1000;
@@ -39,47 +40,155 @@ function portraitSince(text) {
   return Date.now();
 }
 
-// Toute la ligne se touche.
-function reminder(text, time, open, portrait = false) {
+// Ce qu'on a écarté : un livre revient au bout d'une semaine, le portrait à sa prochaine nouveauté.
+const read = (key, empty) => {
+  try {
+    return JSON.parse(localStorage.getItem(key) || "null") ?? empty;
+  } catch {
+    return empty;
+  }
+};
+const write = (key, value) => {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    // Sans stockage, le rappel reviendra.
+  }
+};
+const SNOOZED = "reminders-snoozed";
+const PORTRAIT = "portrait-dismissed";
+const snoozed = (id) => Date.now() - (read(SNOOZED, {})[id] || 0) < 7 * DAY;
+
+// Toute la ligne se touche ; la glisser de côté l'écarte.
+function reminder({ text, sub, open, dismiss, restore }) {
   const li = document.createElement("li");
-  const button = Object.assign(document.createElement("button"), { type: "button", className: "reminders__item" });
-  if (portrait) button.dataset.portrait = "";
-  button.innerHTML = `<span>${escapeHtml(text)}${Number.isNaN(time) ? "" : `<small class="muted">${escapeHtml(dated(time))}</small>`}</span><span class="reminders__go" aria-hidden="true">›</span>`;
+  li.className = "reminders__row";
+  li.innerHTML = `<span class="reminders__under" aria-hidden="true">Écarter</span>
+    <button type="button" class="reminders__item"><span>${escapeHtml(text)}<small class="muted">${escapeHtml(sub)}</small></span><span class="reminders__go" aria-hidden="true">›</span></button>`;
+  const button = li.querySelector("button");
   button.addEventListener("click", open);
-  li.append(button);
+  const away = () => {
+    dismiss();
+    renderReminders();
+    offerUndo(() => {
+      restore();
+      renderReminders();
+    });
+  };
+  // Au clavier, « Suppr » fait de même.
+  button.addEventListener("keydown", (e) => e.key === "Delete" && away());
+  swipeAway(li, button, away);
   return li;
 }
 
-// Une série possible : « Regrouper », ou l'écarter.
-function seriesReminder({ name, text, open, refuse }) {
-  const li = document.createElement("li");
-  li.className = "reminders__series";
-  li.innerHTML = `<span>${escapeHtml(text)}</span>
-    <button type="button" class="btn" data-group>Regrouper</button>
-    <button type="button" class="btn btn--ghost" data-skip aria-label="Ne pas regrouper ${escapeHtml(name)}">${icon("close")}</button>`;
-  li.querySelector("[data-group]").addEventListener("click", open);
-  li.querySelector("[data-skip]").addEventListener("click", () => {
+function swipeAway(li, button, away) {
+  let drag = null;
+  let moved = false;
+  button.addEventListener("pointerdown", (e) => {
+    moved = false;
+    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0 };
+  });
+  button.addEventListener("pointermove", (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const dx = e.clientX - drag.x;
+    if (!moved) {
+      if (Math.abs(dx) < 12 || Math.abs(dx) < Math.abs(e.clientY - drag.y)) return;
+      moved = true;
+      button.setPointerCapture(e.pointerId);
+      li.classList.add("reminders__row--drag");
+    }
+    drag.dx = dx;
+    li.dataset.side = dx < 0 ? "right" : "left";
+    button.style.translate = `${dx}px 0`;
+  });
+  const release = (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const { dx } = drag;
+    drag = null;
+    if (!moved) return;
+    if (e.type === "pointerup" && Math.abs(dx) > button.offsetWidth / 3) return away();
+    button.style.translate = "";
+    li.classList.remove("reminders__row--drag");
+  };
+  button.addEventListener("pointerup", release);
+  button.addEventListener("pointercancel", release);
+  // Le doigt relevé après un glissement n'ouvre rien.
+  button.addEventListener("click", (e) => moved && (e.stopImmediatePropagation(), (moved = false)), true);
+}
+
+// Un glissement part vite : quelques secondes pour revenir en arrière.
+let undoTimer = 0;
+function offerUndo(restore) {
+  const bar = document.getElementById("reminders-undo");
+  bar.classList.remove("hidden");
+  clearTimeout(undoTimer);
+  undoTimer = setTimeout(() => bar.classList.add("hidden"), 5000);
+  bar.querySelector("button").onclick = () => {
+    bar.classList.add("hidden");
+    restore();
+  };
+}
+
+// Le détail d'une série possible : ses titres, puis regrouper ou ne plus proposer.
+function openSeries({ works, open, refuse }) {
+  const sheet = document.getElementById("modal-serie");
+  sheet.dataset.tone = works[0].universe;
+  document.getElementById("serie-list").innerHTML = works
+    .map(
+      (w) => `<li>${w.poster_url ? `<img src="${escapeHtml(w.poster_url)}" alt="" />` : `<span class="serie-list__none">${icon(w.universe === "film" ? "film" : "book")}</span>`}
+        <span>${escapeHtml(w.title)}<small class="muted">${escapeHtml(statusLabel(w.status))}</small></span></li>`
+    )
+    .join("");
+  document.getElementById("serie-group").onclick = () => {
+    sheet.close();
+    open();
+  };
+  document.getElementById("serie-skip").onclick = () => {
+    sheet.close();
     refuse();
     renderReminders();
-  });
-  return li;
+  };
+  sheet.showModal();
 }
 
 export function renderReminders() {
-  const items = computeReminders();
-  const portrait = state.portraitReminder;
+  const items = computeReminders().filter((item) => !snoozed(item.id));
+  const portrait = state.portraitReminder && read(PORTRAIT, "") !== state.portraitReminder ? state.portraitReminder : "";
   const series = seriesSuggestions();
   notifBadgeEl.textContent = String(items.length + series.length + (portrait ? 1 : 0));
   renderBell();
   const rows = items.map(({ id, text, time }) =>
-    reminder(text, time, () => document.dispatchEvent(new CustomEvent("reminder-open", { detail: id })))
+    reminder({
+      text,
+      sub: Number.isNaN(time) ? "" : dated(time),
+      open: () => document.dispatchEvent(new CustomEvent("reminder-open", { detail: id })),
+      dismiss: () => write(SNOOZED, { ...read(SNOOZED, {}), [id]: Date.now() }),
+      restore: () => {
+        const all = read(SNOOZED, {});
+        delete all[id];
+        write(SNOOZED, all);
+      },
+    })
   );
-  rows.push(...series.map(seriesReminder));
+  rows.push(
+    ...series.map((s) =>
+      reminder({ text: `« ${s.name} » forme peut-être une série`, sub: `${s.works.length} titres`, open: () => openSeries(s), dismiss: s.refuse, restore: s.restore })
+    )
+  );
   if (portrait) {
-    rows.unshift(reminder(portrait, portraitSince(portrait), () => document.dispatchEvent(new CustomEvent("portrait-see")), true));
+    const row = reminder({
+      text: portrait,
+      sub: dated(portraitSince(portrait)),
+      open: () => document.dispatchEvent(new CustomEvent("portrait-see")),
+      dismiss: () => write(PORTRAIT, portrait),
+      restore: () => write(PORTRAIT, ""),
+    });
+    row.querySelector("button").dataset.portrait = "";
+    rows.unshift(row);
   }
   if (!rows.length) rows.push(Object.assign(document.createElement("li"), { className: "muted", textContent: "Aucun rappel en attente." }));
   remindersListEl.replaceChildren(...rows);
+  offerPush();
 }
 
 // La cloche ne se montre que s'il y a quelque chose, ou pour refermer sa page.
@@ -107,17 +216,57 @@ async function subscribe() {
 
 const supported = () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
 const UNSUPPORTED = "Notifications non disponibles ici. Sur iPhone, ajoute d'abord l'app à l'écran d'accueil.";
+const LATER = "push-later";
 
-document.getElementById("btn-enable-push").addEventListener("click", async () => {
-  if (!supported()) return notify(UNSUPPORTED, true);
+async function subscribed() {
+  if (!supported()) return false;
+  const registration = await navigator.serviceWorker.getRegistration();
+  return Boolean(await registration?.pushManager.getSubscription());
+}
+
+// Tant que les relances ne sont pas activées ici, une ligne le propose en tête ; on peut l'écarter.
+async function offerPush() {
+  if (!supported() || read(LATER, false) || (await subscribed().catch(() => true))) return;
+  if (remindersListEl.querySelector(".reminders__offer")) return;
+  const li = document.createElement("li");
+  li.className = "reminders__offer";
+  li.innerHTML = `<button type="button" class="linkish" data-enable>Activer les relances sur ce téléphone</button>
+    <button type="button" class="btn btn--ghost" data-later aria-label="Plus tard">${icon("close")}</button>`;
+  li.querySelector("[data-enable]").addEventListener("click", () => turn(true));
+  li.querySelector("[data-later]").addEventListener("click", () => {
+    write(LATER, true);
+    li.remove();
+  });
+  remindersListEl.prepend(li);
+}
+
+async function turn(on) {
+  const box = document.getElementById("relances-on");
   try {
-    if ((await Notification.requestPermission()) !== "granted") return notify("Permission refusée", true);
-    await subscribe();
-    notify("Relances du coach activées sur cet appareil");
+    if (on) {
+      if (!supported()) throw new Error(UNSUPPORTED);
+      if ((await Notification.requestPermission()) !== "granted") throw new Error("Permission refusée");
+      await subscribe();
+      notify("Relances du coach activées sur cet appareil");
+      remindersListEl.querySelector(".reminders__offer")?.remove();
+    } else {
+      await forgetPush();
+      notify("Relances arrêtées sur cet appareil");
+    }
   } catch (err) {
-    notify(`Activation impossible : ${err.message}`, true);
+    notify(on && err.message === UNSUPPORTED ? UNSUPPORTED : `Impossible : ${err.message}`, true);
   }
+  box.checked = await subscribed().catch(() => false);
+}
+
+document.getElementById("btn-relances").addEventListener("click", async () => {
+  const box = document.getElementById("relances-on");
+  box.checked = await subscribed().catch(() => false);
+  box.disabled = !supported();
+  if (!supported()) document.getElementById("relances-note").textContent = UNSUPPORTED;
+  document.getElementById("modal-relances").showModal();
 });
+document.getElementById("relances-on").addEventListener("change", (e) => turn(e.target.checked));
 
 document.getElementById("btn-trigger-reminders").addEventListener("click", async () => {
   if (!supported()) return notify(UNSUPPORTED, true);

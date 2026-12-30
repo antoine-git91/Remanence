@@ -13,6 +13,13 @@ function refused() {
     return [];
   }
 }
+function write(list) {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(list.slice(-50)));
+  } catch {
+    // Sans stockage, le rappel reviendra.
+  }
+}
 const mark = (group) => `${group.works[0].universe}:${group.stem}:${group.works.length}`;
 
 // Toutes catégories confondues : une suite à découvrir rejoint un tome déjà terminé.
@@ -26,15 +33,11 @@ export function seriesSuggestions() {
         const what = universe === "film" ? "film" : "tome";
         return {
           name: group.name,
+          works: group.works,
           text: `« ${group.name} » : ${n} ${what}${n > 1 ? "s" : ""} qui semble${n > 1 ? "nt" : ""} former une série`,
           open: () => openGroup(group.works, () => {}, { name: group.name }),
-          refuse: () => {
-            try {
-              localStorage.setItem(KEY, JSON.stringify([...said, mark(group)].slice(-50)));
-            } catch {
-              // Sans stockage, le rappel reviendra.
-            }
-          },
+          refuse: () => write([...refused(), mark(group)]),
+          restore: () => write(refused().filter((m) => m !== mark(group))),
         };
       })
   );

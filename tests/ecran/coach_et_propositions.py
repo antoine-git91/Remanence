@@ -35,6 +35,15 @@ with sync_playwright() as pw:
     print('coach',pg.inner_text('#coach-messages').replace('\n',' | ')); print('note transmise','corrompt les prophètes' in calls[-1]['systemInstruction']['parts'][0]['text']); pg.screenshot(path=SORTIE+'l31.png')
     pg.evaluate("document.getElementById('modal-detail').close()"); pg.click('[data-view=a_voir]'); pg.click('#btn-reco'); pg.wait_for_selector('.reco__item'); pg.wait_for_timeout(500)
     print('propositions',pg.locator('.reco__item strong').all_inner_texts()); pg.screenshot(path=SORTIE+'l32.png')
+    # La fenêtre fermée, la case montre ce qui attend ; la rouvrir, même après un rechargement, ne redemande rien.
+    n=len(calls); pg.keyboard.press('Escape'); pg.wait_for_timeout(500)
+    def attend():
+        case=pg.locator('#btn-reco'); assert 'idée' in case.inner_text() and 'reco-tile--ready' in case.get_attribute('class'), case.inner_text()
+    attend(); pg.screenshot(path=SORTIE+'case_revoir.png')
+    pg.reload(); pg.wait_for_timeout(600); pg.click('[data-universe=livre]'); pg.click('[data-view=a_voir]'); pg.wait_for_timeout(300); attend()
+    pg.click('[data-universe=film]'); pg.wait_for_timeout(300); assert 'Me proposer' in pg.inner_text('#btn-reco')
+    pg.click('[data-universe=livre]'); pg.click('#btn-reco'); pg.wait_for_timeout(600); assert pg.locator('.reco__item').count()>0 and len(calls)==n
     pg.locator('.reco__item >> text=Pas intéressé').first.click(); pg.wait_for_timeout(300)
     pg.locator('.reco__item >> text=À découvrir').first.click(); pg.wait_for_timeout(400)
+    pg.wait_for_timeout(500); assert not pg.is_visible('#modal-reco') and 'Me proposer' in pg.inner_text('#btn-reco')
     print('refusé',dismissed,'liste',pg.inner_text('#works-grid').replace('\n',' '),'erreurs',errs); b.close()

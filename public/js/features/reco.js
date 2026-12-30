@@ -10,7 +10,7 @@ import { openAddModal } from "./form.js";
 import { state } from "../state.js";
 import { shareable } from "../ai-notes.js";
 import { notify } from "../ui.js";
-import { normalize, parseMeta, statusLabel, replyText } from "../utils.js";
+import { escapeHtml, normalize, parseMeta, statusLabel, replyText } from "../utils.js";
 
 // Une proposition enregistrée depuis la fiche quitte la liste.
 document.addEventListener("work-added", (e) => {
@@ -22,16 +22,56 @@ document.addEventListener("work-added", (e) => {
 const reco = { film: { items: [], message: "" }, livre: { items: [], message: "" } };
 let recoRunning = false;
 const recoButton = document.getElementById("btn-reco");
+const sheet = document.getElementById("modal-reco");
+
+// Gardées sur cet appareil, pour ce compte, jusqu'à la prochaine demande.
+let store = "";
+fetchJson("/api/me")
+  .then((me) => {
+    store = `reco:${me.name || ""}`;
+    const saved = JSON.parse(localStorage.getItem(store) || "null");
+    for (const universe of ["film", "livre"]) {
+      if (!reco[universe].items.length && saved?.[universe]?.items?.length) reco[universe] = { items: saved[universe].items, message: saved[universe].message || "" };
+    }
+    renderReco();
+  })
+  .catch(() => {});
+function keep() {
+  if (!store) return;
+  try {
+    const only = ({ items, message }) => ({ items, message });
+    localStorage.setItem(store, JSON.stringify({ film: only(reco.film), livre: only(reco.livre) }));
+  } catch {
+    // Sans stockage, elles durent le temps de la page.
+  }
+}
+
+// La case dit ce qu'elle fera : demander (contour multicolore) ou revoir ce qui attend.
+function renderTile(items) {
+  recoButton.classList.toggle("reco-tile--ready", !recoRunning && items.length > 0);
+  if (recoRunning || !items.length) {
+    recoButton.innerHTML = `${icon("sparkle")}<strong>${recoRunning ? "Recherche en cours…" : "Me proposer"}</strong><span class="muted">Une idée pour toi</span>`;
+    return;
+  }
+  const n = items.length;
+  const fan = items
+    .slice(0, 3)
+    .map((item) => (item.posterUrl ? `<img src="${escapeHtml(item.posterUrl)}" alt="" />` : "<i></i>"))
+    .join("");
+  recoButton.innerHTML = `${icon("sparkle")}<span class="reco-tile__fan" data-n="${Math.min(n, 3)}">${fan}</span><strong>${n} idée${n > 1 ? "s" : ""} pour toi</strong><span class="reco-tile__more">${n > 1 ? "Les" : "La"} revoir ›</span>`;
+}
 
 export function renderReco() {
-  const panel = document.getElementById("reco-panel");
-  const visible = !state.page && state.view === "a_voir";
-  panel.classList.toggle("hidden", !visible);
-  recoButton.classList.toggle("hidden", !visible);
+  recoButton.classList.toggle("hidden", Boolean(state.page) || state.view !== "a_voir");
   const universe = state.universe;
   const box = reco[universe];
-  recoButton.disabled = recoRunning;
-  recoButton.innerHTML = `${icon("sparkle")}<strong>${recoRunning ? "Recherche en cours…" : "Me proposer"}</strong><span class="muted">Une idée pour toi</span>`;
+  // Ce qui a rejoint la liste depuis n'est plus une proposition.
+  const known = new Set(state.allWorks.filter((w) => w.universe === universe).map((w) => normalize(w.title)));
+  box.items = box.items.filter((item) => !known.has(normalize(item.title)));
+  keep();
+  renderTile(box.items);
+  sheet.dataset.tone = universe;
+  document.getElementById("btn-reco-new").disabled = recoRunning;
   const status = document.getElementById("reco-status");
   status.classList.toggle("reco__loading", box.searching === true);
   if (box.searching) {
@@ -82,6 +122,8 @@ export function renderReco() {
         await action();
         box.items = box.items.filter((x) => x !== item);
         await loadWorks();
+        renderReco();
+        if (!box.items.length) sheet.close();
       } catch (err) {
         add.disabled = dismiss.disabled = false;
         notify(err.message, true);
@@ -226,7 +268,16 @@ async function suggest(universe) {
   };
 }
 
-recoButton.addEventListener("click", async () => {
+// La case rouvre ce qui attend ; sinon elle demande.
+recoButton.addEventListener("click", () => {
+  const box = reco[state.universe];
+  sheet.showModal();
+  renderReco();
+  if (!box.items.length && !recoRunning) ask();
+});
+document.getElementById("btn-reco-new").addEventListener("click", () => ask());
+
+async function ask() {
   const universe = state.universe;
   const box = reco[universe];
   recoRunning = true;
@@ -234,8 +285,6 @@ recoButton.addEventListener("click", async () => {
   box.message = "";
   box.searching = true;
   renderReco();
-  // La recherche est mise sous les yeux, même si le bouton est plus haut.
-  document.getElementById("reco-status").scrollIntoView({ block: "nearest", behavior: "smooth" });
   try {
     const { items, thin, base } = await suggest(universe);
     box.items = items;
@@ -243,10 +292,10 @@ recoButton.addEventListener("click", async () => {
     else if (thin) box.message = `Sans impressions ni notes de ta part, je me suis appuyé sur l'histoire des œuvres de ta liste. ${base}`;
     else box.message = base;
   } catch (err) {
-    box.message = "";
-    notify(err.message, true);
+    // Dans la fenêtre : un message au-dessus d'elle ne se verrait pas.
+    box.message = err.message;
   }
   recoRunning = false;
   box.searching = false;
   renderReco();
-});
+}

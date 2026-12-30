@@ -1,5 +1,7 @@
 // Rappels et notifications.
 import { fetchJson } from "../api.js";
+import { icon } from "../icons.js";
+import { seriesSuggestions } from "./series-finder.js";
 import { notifBadgeEl, remindersListEl } from "../dom.js";
 import { state } from "../state.js";
 import { notify } from "../ui.js";
@@ -48,14 +50,31 @@ function reminder(text, time, open, portrait = false) {
   return li;
 }
 
+// Une série possible : « Regrouper », ou l'écarter.
+function seriesReminder({ name, text, open, refuse }) {
+  const li = document.createElement("li");
+  li.className = "reminders__series";
+  li.innerHTML = `<span>${escapeHtml(text)}</span>
+    <button type="button" class="btn" data-group>Regrouper</button>
+    <button type="button" class="btn btn--ghost" data-skip aria-label="Ne pas regrouper ${escapeHtml(name)}">${icon("close")}</button>`;
+  li.querySelector("[data-group]").addEventListener("click", open);
+  li.querySelector("[data-skip]").addEventListener("click", () => {
+    refuse();
+    renderReminders();
+  });
+  return li;
+}
+
 export function renderReminders() {
   const items = computeReminders();
   const portrait = state.portraitReminder;
-  notifBadgeEl.textContent = String(items.length + (portrait ? 1 : 0));
+  const series = seriesSuggestions();
+  notifBadgeEl.textContent = String(items.length + series.length + (portrait ? 1 : 0));
   renderBell();
   const rows = items.map(({ id, text, time }) =>
     reminder(text, time, () => document.dispatchEvent(new CustomEvent("reminder-open", { detail: id })))
   );
+  rows.push(...series.map(seriesReminder));
   if (portrait) {
     rows.unshift(reminder(portrait, portraitSince(portrait), () => document.dispatchEvent(new CustomEvent("portrait-see")), true));
   }

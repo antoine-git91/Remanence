@@ -634,7 +634,6 @@ body:has(.fab:not(.hidden)) .toasts { bottom: 6rem; }
 .more[open] > summary .ico { transform: rotate(45deg); }
 .more > summary .muted { font-weight: 400; font-size: 0.85rem; }
 .more > summary .muted { margin: 0; }
-.is-editing .more > summary { display: none; }
 
 /* Fiche courte */
 #form-add-work { gap: 0.5rem; }
@@ -1083,8 +1082,8 @@ dialog.modal.sheet { overflow: visible; }
 #modal-ideas[data-single] .pcard__num { display: none; }
 
 /* Chez moi / À avoir : le sélecteur et l'icône de filtre sur une ligne. */
-.filters__row #owned-seg { flex: 1; min-width: 0; margin: 0; }
-#owned-seg button { flex: 1; white-space: nowrap; padding-inline: 0.3rem; font-size: 0.85rem; }
+.filters__row .shelf { flex: 1; min-width: 0; margin: 0; }
+.shelf button { flex: 1; white-space: nowrap; padding-inline: 0.3rem; font-size: 0.85rem; }
 .filters__row .filters__icon { margin-left: auto; flex: none; padding-inline: 0.75rem; min-height: 2.75rem; }
 .card { position: relative; }
 .card__badge { position: absolute; top: 0.45rem; display: flex; align-items: center; justify-content: center; width: 1.9rem; height: 1.9rem; border-radius: 50%; background: rgba(0, 0, 0, 0.75); color: #fff; pointer-events: none; }
@@ -1107,7 +1106,7 @@ dialog.modal.sheet { overflow: visible; }
 /* Sans « + » (profil, impressions), les trois se partagent la barre. */
 .bar:has(.fab.hidden) .tabs { flex: 2; width: auto; }
 .bar:has(.fab.hidden) .bar__profile { flex: 1; width: auto; }
-#owned-seg .ico { width: 0.95rem; height: 0.95rem; margin: 0 0.25rem 0 0; vertical-align: -0.15em; }
+.shelf .ico { width: 0.95rem; height: 0.95rem; margin: 0 0.25rem 0 0; vertical-align: -0.15em; }
 
 /* En-tête : les trois états sur toute la largeur, et un repère qui glisse de l'un à l'autre. */
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; margin: 0; }
@@ -1134,8 +1133,8 @@ body:has(.bell-fab:not(.hidden)) .toasts { bottom: calc(9rem + env(safe-area-ins
 .reco-tile:disabled { opacity: 0.7; cursor: default; }
 .selecting .reco-tile { visibility: hidden; }
 .grid > p { grid-column: 1 / -1; }
-.series-hint { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.9rem; padding: 0.6rem 0.7rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); font-size: 0.88rem; }
-.series-hint > span { flex: 1; min-width: 0; }
+.reminders__series { display: flex; align-items: center; gap: 0.5rem; padding: 0.6rem 0.7rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+.reminders__series > span { flex: 1; min-width: 0; }
 .profile-journal { display: flex; width: 100%; justify-content: center; margin-bottom: 0.75rem; }
 /* Quoi de neuf : la liste défile, le bouton reste en bas. */
 #modal-news[open] { display: flex; flex-direction: column; }
@@ -1206,3 +1205,28 @@ dialog.sheet[open]::backdrop { animation: sheet-veil 0.34s ease-out; }
 @keyframes sheet-in { from { translate: 0 100%; } }
 @keyframes sheet-veil { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { dialog.sheet[open], dialog.sheet[open]::backdrop { animation: none; } }
+
+/* Modifier une fiche : une fenêtre du bas, la couverture à côté du titre. */
+.edit-cover { display: none; }
+.is-editing #work-identity { display: flex; gap: 0.9rem; align-items: flex-start; }
+.is-editing #work-identity .edit-fields { flex: 1; min-width: 0; }
+.is-editing .edit-cover { flex: none; display: flex; flex-direction: column; align-items: center; gap: 0.2rem; width: 5rem; }
+.edit-cover img { width: 5rem; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 8px; }
+.edit-cover .linkish { min-height: 2.5rem; }
+.edit-fields .row { margin: 0; }
+#modal-add.sheet[open] { width: min(40rem, 100%); height: 94vh; height: 94dvh; max-height: 94vh; max-height: 94dvh; margin: auto auto 0; overflow: hidden; border: 0; border-top: 2px solid var(--accent); border-radius: 18px 18px 0 0; }
+#modal-add .modal__body { flex: 1; }
+#modal-add .sheet__head { flex: none; flex-direction: column; align-items: center; justify-content: flex-start; min-height: 0; padding: 0 1rem 0.5rem; border: 0; }
+#modal-add .sheet__head::before { display: none; }
+#modal-add .sheet__head::after { content: ""; order: -1; width: 3rem; height: 0.32rem; margin: 0.65rem 0 0.6rem; border-radius: 2rem; background: color-mix(in srgb, var(--text) 75%, transparent); }
+#modal-add .sheet__head h2 { color: var(--accent); }
+#modal-add .sheet__head .hidden { display: none; }
+#form-add-work .segmented { gap: 0; padding: 3px; border: 1px solid var(--border); border-radius: 999px; }
+#form-add-work .segmented .btn { min-height: 2.5rem; border: 0; border-radius: 999px; background: none; color: var(--muted); font-weight: 400; }
+#form-add-work .segmented .btn[aria-pressed="true"] { background: var(--surface-2); color: var(--text); font-weight: 600; }
+.is-editing #status-label { display: none; }
+/* « Je l'ai chez moi » : un interrupteur */
+.owned-check { justify-content: space-between; min-height: 3rem; border-bottom: 1px solid var(--border); }
+.owned-check input { order: 1; flex: none; appearance: none; width: 2.9rem; height: 1.65rem; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 1rem; background: radial-gradient(circle closest-side, #fff 85%, transparent 90%) left center / 1.65rem 1.65rem no-repeat, color-mix(in srgb, var(--text) 25%, transparent); cursor: pointer; transition: background-position 0.15s; }
+.owned-check input:checked { background-color: var(--accent); background-image: radial-gradient(circle closest-side, #fff 85%, transparent 90%); background-position: right center; }
+

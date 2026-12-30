@@ -23,7 +23,7 @@ with sync_playwright() as pw:
     print('enregistré',meta('1')['series'],meta('1')['rating'],meta('2')['series'],'| piles',pg.locator('.card--stack').count(),'cartes',pg.locator('.card').count(),'barre',pg.is_visible('#selection-bar'))
     print(pg.inner_text('.card--stack').replace('\n',' | ')); pg.screenshot(path=SORTIE+'stack.png')
     for i,n in (('3','3'),('5','4')):
-        pg.click('[data-view=%s]'%('en_cours' if i=='3' else 'a_voir')); pg.locator('.card').first.click(); pg.click('#btn-edit-work'); pg.fill('#work-series','Dune'); pg.fill('#work-series-number',n); pg.click('#form-add-work button[type=submit]'); pg.wait_for_timeout(700); pg.keyboard.press('Escape')
+        pg.click('[data-view=%s]'%('en_cours' if i=='3' else 'a_voir')); pg.locator('.card').first.click(); pg.click('#btn-edit-work'); pg.click('#work-more summary'); pg.fill('#work-series','Dune'); pg.fill('#work-series-number',n); pg.click('#form-add-work button[type=submit]'); pg.wait_for_timeout(700); pg.keyboard.press('Escape')
     pg.click('[data-view=en_cours]'); print('seul:',pg.inner_text('.card').replace('\n',' | '),'| piles',pg.locator('.card--stack').count())
     pg.click('.card__series'); pg.wait_for_selector('#modal-series[open]'); print('vue:',pg.inner_text('#series-progress'),[t.replace('\n',' ') for t in pg.locator('.tile').all_inner_texts()]); pg.screenshot(path=SORTIE+'series.png')
     pg.fill('#series-total','5'); pg.press('#series-total','Tab'); pg.wait_for_timeout(900); print('total 5 →',[meta(i)['series']['total'] for i in '1235'],pg.locator('.tile').count())

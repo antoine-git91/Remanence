@@ -6,6 +6,8 @@ let drag = null;
 // La fenêtre finit sa descente et le voile s'efface avec elle, avant de se fermer.
 const LEAVE = 220;
 function dismiss(sheet) {
+  // La fenêtre peut vouloir rester (modification en cours) : elle remonte.
+  if (!sheet.dispatchEvent(new CustomEvent("sheet-dismiss", { cancelable: true }))) return settle(sheet, false);
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return sheet.close();
   if (sheet.classList.contains("sheet--leaving")) return;
   sheet.classList.add("sheet--leaving");
@@ -60,8 +62,9 @@ document.addEventListener("pointercancel", release);
 let pull = null;
 document.addEventListener("touchstart", (e) => {
   const sheet = e.target.closest?.("dialog.sheet.detail");
-  if (!sheet || sheet.dataset.sub || e.touches.length > 1 || e.target.closest(".sheet__head, input, textarea")) return;
-  if (sheet.querySelector(".modal__body").scrollTop > 0) return;
+  const edit = sheet?.dataset.sub === "edit";
+  if (!sheet || (sheet.dataset.sub && !edit) || e.touches.length > 1 || e.target.closest(".sheet__head, input, textarea, select")) return;
+  if (sheet.querySelector(edit ? ".edit-body" : ".modal__body").scrollTop > 0) return;
   pull = { sheet, x: e.touches[0].clientX, y: e.touches[0].clientY, by: 0 };
 }, { passive: true });
 

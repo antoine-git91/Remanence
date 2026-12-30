@@ -18,7 +18,26 @@ with sync_playwright() as pw:
     box=pg.locator('#modal-detail').bounding_box(); assert abs(box['y']+box['height']-740)<2, 'collée en bas'
     assert pg.inner_text('#detail-title')=='Silo 1' and pg.inner_text('#detail-creators')=='Hugh Howey'
     assert v('#btn-open-coach') and not v('#btn-open-notes') and v('#btn-owned') and v('#btn-edit-work') and not v('#btn-detail-back')
-    cover=pg.locator('#btn-zoom'); assert 'Source' not in pg.inner_text('#detail-sheet')
+    assert 'Source\n—' in pg.inner_text('#detail-sheet'), 'un tiret quand la source manque'
+    # Modifier : la même fenêtre, au même endroit ; sans changement, « Annuler » revient sans rien demander.
+    haut=lambda:round(pg.locator('#modal-detail').bounding_box()['y'])
+    y=haut(); edit=lambda:pg.is_visible('#form-add-work')
+    pg.click('#btn-edit-work'); t(); assert ouverte() and edit() and haut()==y and not v('#modal-add') and not v('#detail-title')
+    assert pg.inner_text('#edit-head')=='Modifier le livre' and not v('#btn-open-coach'); pg.screenshot(path=SORTIE+'ecrans_modifier.png')
+    pg.click('#btn-cancel-edit'); t(); assert ouverte() and not edit() and v('#detail-title') and not v('#modal-abandon') and haut()==y
+    # Avec un changement : Annuler, Échap, poignée tirée et touche à côté demandent confirmation.
+    pg.click('#btn-edit-work'); t(); pg.fill('#work-title','Silo corrigé')
+    def baisser():
+        h=pg.locator('#modal-detail .sheet__head').bounding_box(); x0=h['x']+40; y0=h['y']+6
+        pg.mouse.move(x0,y0); pg.mouse.down(); pg.mouse.move(x0,y0+250,steps=8); pg.mouse.up()
+    for geste in (lambda:pg.click('#btn-cancel-edit'), lambda:pg.keyboard.press('Escape'), baisser, lambda:pg.mouse.click(180,15)):
+        geste(); t(); assert v('#modal-abandon') and ouverte(), 'confirmation'
+        if geste is baisser: pg.screenshot(path=SORTIE+'ecrans_abandon.png')
+        pg.click('#modal-abandon [value=""]'); t(); assert edit() and pg.input_value('#work-title')=='Silo corrigé' and haut()==y
+    pg.click('#btn-cancel-edit'); t(); pg.click('#modal-abandon [value=drop]'); t(); assert ouverte() and not edit() and pg.inner_text('#detail-title')=='Silo 1'
+    # L'ajout garde sa propre fenêtre, et le formulaire y retourne.
+    pg.keyboard.press('Escape'); t(); pg.click('#btn-open-add'); t(); assert v('#modal-add #form-add-work') or pg.locator('#modal-add #form-add-work').count()==1
+    pg.keyboard.press('Escape'); t(); pg.keyboard.press('Escape'); t(); pg.click('.card'); t()
     assert pg.locator('#btn-open-coach').bounding_box()['y']>pg.locator('#form-quick-progress').bounding_box()['y']+pg.locator('#form-quick-progress').bounding_box()['height'], 'boutons à part, sous la carte'
     pg.screenshot(path=SORTIE+'ecrans_fiche.png')
     pg.click('#btn-open-coach'); t(); assert v('#coach-input') and v('#btn-detail-back') and not v('#detail-title') and not v('#btn-open-coach') and pg.inner_text('#detail-sub-title')=='Silo 1'

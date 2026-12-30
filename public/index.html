@@ -506,6 +506,14 @@
   </dialog>
 
   <!-- Ajout d'une œuvre déjà dans la liste -->
+  <dialog id="modal-abandon" class="modal" aria-labelledby="abandon-title">
+    <form method="dialog" class="modal__body stack">
+      <h2 id="abandon-title" class="modal__title">Abandonner les modifications ?</h2>
+      <button class="btn btn--primary" value="">Continuer à modifier</button>
+      <button class="btn btn--ghost" value="drop">Abandonner</button>
+    </form>
+  </dialog>
+
   <dialog id="modal-duplicate" class="modal" aria-labelledby="duplicate-title">
     <form method="dialog" class="modal__header">
       <h2 id="duplicate-title" class="modal__title">Déjà dans ta liste</h2>
@@ -868,6 +876,7 @@
   <dialog id="modal-detail" class="modal sheet detail">
     <div class="sheet__head detail__head">
       <form method="dialog"><button value="cancel" aria-label="Fermer"><svg class="ico" aria-hidden="true"><use href="#i-close"></use></svg></button></form>
+      <h2 id="edit-head" class="detail__edit-head">Modifier</h2>
       <div class="detail__sub">
         <button id="btn-detail-back" class="btn btn--ghost" type="button" aria-label="Retour à la fiche"><svg class="ico" aria-hidden="true"><use href="#i-back"></use></svg></button>
         <img id="detail-sub-cover" alt="" />

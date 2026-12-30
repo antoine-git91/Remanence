@@ -152,6 +152,11 @@ En tête de l'onglet Portrait. Sans profil personnalisé : une ligne calculée s
 ## Comptes
 Le propriétaire (mot de passe du secret `APP_PASSWORD`) crée des comptes dans Mon profil → Comptes ; le mot de passe généré n'est affiché qu'une fois. Chaque compte a sa bibliothèque, ses impressions, ses discussions, ses refus, sa sauvegarde et ses notifications. Supprimer un compte efface ses données. Les clés TMDb et Gemini sont partagées.
 
+## Fiche et modification
+
+- **Modifier** (crayon) : dans la même fenêtre que la fiche. « Annuler », fenêtre baissée ou retour du téléphone ramènent à la fiche ; une confirmation n'est demandée que si quelque chose a changé.
+- **Données :** sur deux colonnes, avec un tiret quand l'une manque.
+
 ## Relances du coach
 - **Fin d'une œuvre :** quand un film ou un livre passe en « Terminé », un bandeau propose d'en parler avec le coach.
 - **Livre à l'arrêt :** sans mise à jour depuis 7 jours, le coach pose une question vers 19 h (heure de Paris). Une seule relance par soir, une par livre et par semaine, deux au maximum sans réponse.

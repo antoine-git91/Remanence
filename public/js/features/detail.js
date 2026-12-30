@@ -83,7 +83,7 @@ document.getElementById("btn-open-notes").addEventListener("click", () => showDe
 document.getElementById("btn-detail-back").addEventListener("click", () => showDetailTab("fiche"));
 // Le bouton « retour » du téléphone revient d'abord à la fiche.
 sheet.addEventListener("cancel", (e) => {
-  if (!sheet.dataset.sub || e.defaultPrevented) return;
+  if (!sheet.dataset.sub || sheet.dataset.sub === "edit" || e.defaultPrevented) return;
   e.preventDefault();
   showDetailTab("fiche");
 });
@@ -122,8 +122,9 @@ export async function openDetail(work, tab = "fiche") {
     ["Illustrateur", escapeHtml(meta.creators.illustrator || "—")],
     ["Coloriste", escapeHtml(meta.creators.colorist || "—")],
   ];
-  // La source ne s'affiche que s'il y a une fiche à ouvrir.
-  if (work.tmdb_url) {
+  // Chaque donnée garde sa place : un tiret quand elle manque.
+  if (!work.tmdb_url) rows.push(["Source", "—"]);
+  else {
     const name = work.universe === "film" ? "TMDb" : work.tmdb_url.includes("google") ? "Google Books" : work.tmdb_url.includes("bnf.fr") ? "BnF" : "Open Library";
     rows.push(["Source", `<a href="${escapeHtml(work.tmdb_url)}" target="_blank" rel="noopener">Fiche ${name}</a>`]);
   }
@@ -253,8 +254,6 @@ document.getElementById("form-quick-progress").addEventListener("submit", async 
 document.getElementById("btn-edit-work").addEventListener("click", () => {
   if (!state.activeWork) return;
   const meta = parseMeta(state.activeWork);
-  modalDetail.close();
-  state.returnToId = state.activeWork.id;
   openAddModal({
     id: state.activeWork.id,
     universe: state.activeWork.universe,

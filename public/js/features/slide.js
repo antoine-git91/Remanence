@@ -60,7 +60,7 @@ function release(e) {
     return;
   }
   tabs.querySelector(`[data-view="${VIEWS[next]}"]`).click();
-  for (const node of zone()) node.animate([{ translate: `${-Math.sign(dx) * -40}% 0`, opacity: 0.2 }, { translate: "0 0", opacity: 1 }], { duration: 200, easing: "ease-out" });
+  for (const node of zone()) node.animate([{ translate: `${-Math.sign(dx) * 40}% 0`, opacity: 0.2 }, { translate: "0 0", opacity: 1 }], { duration: 200, easing: "ease-out" });
 }
 main.addEventListener("pointerup", release);
 main.addEventListener("pointercancel", release);

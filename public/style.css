@@ -1039,3 +1039,9 @@ body:has(.fab.hidden) .ai-fab { right: max(0.9rem, (100vw - 34rem) / 2); }
 .prop-grid .prop__none { display: grid; place-items: center; border: 1px solid var(--border); }
 .prop__num { position: absolute; top: 0; left: 0.2rem; min-width: 1.2rem; height: 1.2rem; border-radius: 0.6rem; display: grid; place-items: center; font-size: 0.72rem; font-weight: 700; background: var(--accent); color: var(--bg); pointer-events: none; }
 .prop-grid .loupe { position: absolute; top: 6.6rem; right: 0.4rem; bottom: auto; }
+/* Le titre et « à vérifier » tiennent en entier, même au pluriel. */
+.import--list .import__head { gap: 0.4rem; }
+.import--list .import__head .btn { min-width: 2rem; padding-inline: 0.2rem; }
+.import--list .import__title { font-size: 0.9rem; }
+.import--list #import-sub { font-size: 0.8rem; flex: 1; }
+@media (max-width: 380px) { .import--list .import__thumb { display: none; } }

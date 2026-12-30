@@ -31,7 +31,7 @@ with sync_playwright() as pw:
     assert pg.inner_text('#btn-help').strip()=='Aide' and pg.inner_text('#btn-settings').strip()=='Réglages'
     pg.screenshot(path=SORTIE+'profil.png')
     for _ in range(2):
-        pg.click('#btn-settings'); t(); assert on('#btn-profile'); pg.click('#btn-notifications'); t(); pg.click('#btn-profile'); t()
+        pg.click('#btn-settings'); t(); assert on('#btn-profile'); pg.click('#btn-reminders'); t(); pg.click('#btn-profile'); t()
     pg.click('#btn-settings'); t(); pg.click('#btn-page-back'); t()
     assert pg.is_visible('#btn-settings') and not pg.is_visible('#btn-page-back'), 'des réglages au profil'
     pg.click('.bar [data-universe=livre]'); t()

@@ -52,6 +52,7 @@ export function renderReminders() {
   const items = computeReminders();
   const portrait = state.portraitReminder;
   notifBadgeEl.textContent = String(items.length + (portrait ? 1 : 0));
+  renderBell();
   const rows = items.map(({ id, text, time }) =>
     reminder(text, time, () => document.dispatchEvent(new CustomEvent("reminder-open", { detail: id })))
   );
@@ -60,6 +61,13 @@ export function renderReminders() {
   }
   if (!rows.length) rows.push(Object.assign(document.createElement("li"), { className: "muted", textContent: "Aucun rappel en attente." }));
   remindersListEl.replaceChildren(...rows);
+}
+
+// La cloche ne se montre que s'il y a quelque chose, ou pour refermer sa page.
+export function renderBell() {
+  const bell = document.getElementById("btn-notifications");
+  const waiting = Number(notifBadgeEl.textContent) > 0;
+  bell.classList.toggle("hidden", state.page ? state.page !== "notifications" : !waiting);
 }
 
 // Abonne cet appareil aux relances envoyées par le worker.

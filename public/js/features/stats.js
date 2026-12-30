@@ -242,7 +242,9 @@ export function renderProfile() {
   }
   panels.portrait.append(personaCard(), ...chooser(renderTaste));
   panels.bilan.append(...chooser(renderActivity), again);
-  statsEl.append(accountBar(), tabs, subtitle, panels.portrait, panels.bilan);
+  const notes = Object.assign(document.createElement("button"), { type: "button", id: "btn-journal", className: "btn profile-journal", textContent: "Mes impressions ›" });
+  notes.addEventListener("click", () => openPage("journal"));
+  statsEl.append(accountBar(), notes, tabs, subtitle, panels.portrait, panels.bilan);
   pick(shownUniverse);
   show(profileTab);
 }
@@ -250,6 +252,9 @@ export function renderProfile() {
 // Les réglages ont leur page : on les change rarement.
 export function renderSettings() {
   statsEl.innerHTML = "<h2>Réglages</h2>";
+  const calls = Object.assign(document.createElement("button"), { type: "button", id: "btn-reminders", className: "btn profile-journal", textContent: "Rappels et notifications ›" });
+  calls.addEventListener("click", () => openPage("notifications"));
+  statsEl.append(calls);
   renderPreferences(statsEl);
   renderAccounts(statsEl);
   renderBackup(statsEl);

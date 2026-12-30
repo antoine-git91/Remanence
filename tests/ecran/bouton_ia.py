@@ -51,6 +51,6 @@ with sync_playwright() as pw:
     pg.click('#btn-profile'); t(); assert not pg.is_visible('#btn-page-back') and pg.is_visible('#btn-ai')
     a=pg.locator('#btn-ai').bounding_box(); m=pg.locator('.bar').bounding_box(); assert m['x']+m['width']<=a['x'], 'la barre ne passe pas sous IA'; pg.screenshot(path=SORTIE+'ia-profil.png')
     pg.click('#btn-settings'); t(); assert pg.is_visible('#btn-page-back'); pg.click('#btn-page-back'); t(); assert pg.is_visible('#btn-settings')
-    pg.click('#btn-notifications'); t(); assert not pg.is_visible('#btn-page-back'); pg.click('.bar [data-universe=film]'); t(); assert pg.is_visible('#works-grid')
+    assert not pg.is_visible('#btn-notifications'), 'pas de rappel, pas de cloche'; pg.click('#btn-settings'); pg.click('#btn-reminders'); t(); assert pg.is_visible('#reminders-panel') and pg.is_visible('#btn-page-back'); pg.click('.bar [data-universe=film]'); t(); assert pg.is_visible('#works-grid')
     assert not errs, errs
     print('bouton IA : vérifié'); b.close()

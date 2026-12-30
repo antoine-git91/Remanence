@@ -212,3 +212,10 @@ Après la connexion, ce sont la caméra, le livre et le crayon, en entier (2,5 s
 
 ## Barre du bas
 - « Films, Livres » et « Profil » dans la barre ; le « + », rond, au milieu de l'écran ; « IA » à part, à droite.
+
+## En-tête et nouveautés
+- En haut : « En cours, À découvrir, Terminés » sur toute la largeur, sans titre. Glisser sur la liste passe de l'un à l'autre, le repère suit le doigt.
+- La cloche n'apparaît, au-dessus d'« IA », que si un rappel attend ; les rappels s'ouvrent aussi depuis les réglages.
+- « Me proposer » est la première case de « À découvrir ». « Mes impressions » s'ouvre depuis le profil.
+- Quand des titres sans série se suivent, une ligne propose de les regrouper (sans IA ; l'ancien bouton « Repérer les séries » est retiré).
+- « Quoi de neuf ? » : une fois par version et par compte (réglage `news_seen`), jamais pour un nouveau compte ; revoir depuis l'Aide. La liste est dans `public/js/features/news-list.js` : ajouter une version en tête à chaque changement visible.

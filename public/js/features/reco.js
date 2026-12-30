@@ -1,5 +1,5 @@
 // Propositions de films et de livres.
-import { setIcon } from "../icons.js";
+import { icon } from "../icons.js";
 import { fetchJson, saveWork } from "../api.js";
 import { enrich } from "./enrich.js";
 import { loadWorks } from "../library.js";
@@ -31,7 +31,7 @@ export function renderReco() {
   const universe = state.universe;
   const box = reco[universe];
   recoButton.disabled = recoRunning;
-  setIcon(recoButton, "sparkle", recoRunning ? "Recherche en cours…" : "Me proposer");
+  recoButton.innerHTML = `${icon("sparkle")}<strong>${recoRunning ? "Recherche en cours…" : "Me proposer"}</strong><span class="muted">Une idée pour toi</span>`;
   const status = document.getElementById("reco-status");
   status.classList.toggle("reco__loading", box.searching === true);
   if (box.searching) {

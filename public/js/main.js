@@ -5,7 +5,7 @@ import { state } from "./state.js";
 import "./features/finished.js";
 import "./features/loader.js";
 import "./features/welcome.js";
-import "./features/swipe.js";
+import "./ui/sheet.js";
 import "./features/slide.js";
 import "./features/quote.js";
 import "./features/stats.js";

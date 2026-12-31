@@ -17,7 +17,7 @@ with sync_playwright() as pw:
     pg.click('.tabs__btn[data-universe=livre]'); pg.click('[data-view=a_voir]'); t(); pg.screenshot(path=SORTIE+'fiche-liste.png')
     pg.click('.card'); t()
     assert pg.inner_text('.tech-sheet__synopsis strong')=='Résumé'
-    assert pg.locator('.tech-sheet__synopsis').bounding_box()['y'] < pg.locator('.why').bounding_box()['y'], 'proposition avant le résumé'
+    assert pg.locator('.tech-sheet__synopsis').bounding_box()['y'] < pg.locator('#modal-detail .why').bounding_box()['y'], 'proposition avant le résumé'
     assert pg.evaluate("getComputedStyle(document.querySelector('#detail-sheet a[target]')).color")=='rgb(205, 212, 230)'
     pg.screenshot(path=SORTIE+'fiche.png')
     pg.click('#btn-zoom'); t(); assert pg.is_visible('#zoom-img') and pg.locator('#zoom-img').bounding_box()['width']>300
@@ -25,7 +25,7 @@ with sync_playwright() as pw:
     pg.click('#zoom-img'); t(); assert not pg.is_visible('#zoom-img') and pg.is_visible('#modal-detail'), 'la fiche doit rester ouverte'
     pg.keyboard.press('Escape'); t()
     pg.click('.tabs__btn[data-universe=film]'); t(); pg.click('.card'); t()
-    assert pg.inner_text('.tech-sheet__synopsis strong')=='Synopsis' and not pg.query_selector('.why')
+    assert pg.inner_text('.tech-sheet__synopsis strong')=='Synopsis' and not pg.query_selector('#modal-detail .why')
     pg.keyboard.press('Escape'); pg.click('.tabs__btn[data-universe=livre]'); pg.click('[data-view=en_cours]'); t()
     assert not pg.query_selector('.card__stars'), 'note affichée sur une œuvre en cours'
     pg.click('.card'); t()

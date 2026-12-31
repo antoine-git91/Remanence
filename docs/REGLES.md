@@ -88,6 +88,7 @@ Les règles communes sont dans `ia/shared-rules.js`. Les tests vérifient ce qui
 
 | Règle | Test |
 |---|---|
+| Bouton IA : la fin n'est discutée que pour une œuvre déjà finie, à la demande | `serveur/ia` (consigne) |
 | Le bouton IA et le coach discutent de tout ce qui touche aux films et aux livres ; une relance poursuit la conversation | `serveur/ia` (consigne) |
 | En détresse : aucune carte d'œuvre, même si un titre est cité | `serveur/coach_consigne_regles` |
 | Sagas : aucun autre volet d'une série déjà dans la bibliothèque ; d'une saga inconnue, le premier volet seulement | `serveur/coach_consigne_regles`, `serveur/ia` |

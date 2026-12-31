@@ -99,7 +99,7 @@ Une IA (Gemini) qui parle comme un ami de lecture ou de cinéma. L'œuvre est le
 - « Relancer » refait la dernière réponse ; une réponse coupée est redemandée une fois.
 
 ## Bouton IA
-Une conversation libre sur les films, les livres et tout ce qui les entoure, sans spoil ; elle suit les relances (« comment ça ? », « dis-m'en plus »). Seules les œuvres retrouvées dans un catalogue (ou déjà dans la liste) sont montrées. Quand on parle d'une œuvre de la liste, un bouton propose de continuer avec son coach, message prérempli. La conversation n'est pas enregistrée.
+Une conversation libre sur les films, les livres et tout ce qui les entoure, sans spoil ; elle suit les relances (« comment ça ? », « dis-m'en plus »). Seules les œuvres retrouvées dans un catalogue (ou déjà dans la liste) sont montrées. La fin d'une histoire n'est discutée que pour une œuvre terminée, et à la demande. Quand on parle d'une œuvre de la liste, un bouton propose de continuer avec son coach, message prérempli. La conversation n'est pas enregistrée.
 
 ## Propositions
 - **Me proposer**, première case de « À découvrir » : jusqu'à trois œuvres, vérifiées dans TMDb ou les catalogues de livres, chacune avec sa raison et l'œuvre ou la note sur laquelle elle s'appuie. Sans impression, c'est l'histoire des œuvres qui compte, pas seulement le genre.
@@ -132,7 +132,7 @@ Toucher leur nom (profil, fiche) ouvre leurs autres œuvres, à ajouter à déco
 - L'œuvre repart dans « À découvrir » ; la date et la note précédentes sont gardées.
 
 ## Profil
-En haut : le compte, « Aide » et « Réglages ». Puis « Mes impressions » et deux onglets ; Films précède Livres.
+En haut à droite, en icônes : l'aide et les réglages. Puis le compte, « Mes impressions » et deux onglets ; Films précède Livres.
 - **Portrait** (ce que j'aime) : Mon profil Rémanence, genres des œuvres terminées, auteurs ou réalisateurs.
 - **Bilan** (ce que j'ai lu et vu) : trois chiffres, douze derniers mois, une carte par année, bilan de période. Graphiques à partir de 5 œuvres terminées par univers. Sans IA, sauf le bilan de période.
 
@@ -154,7 +154,7 @@ Le cadeau est une seule œuvre, un pas à côté des habitudes, liée à une imp
 - Comptes (propriétaire), Mes données, Se déconnecter.
 
 ## Aide
-« Aide », dans le profil, ouvre le mode d'emploi (`#modal-help` dans `index.html`, à tenir à jour), avec la visite guidée et les nouveautés.
+L'icône « ? », en haut à droite du profil, ouvre le mode d'emploi (`#modal-help` dans `index.html`, à tenir à jour), avec la visite guidée et les nouveautés.
 
 ## Rappels et relances
 Deux choses différentes.

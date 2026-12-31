@@ -1,5 +1,5 @@
 // Statistiques par univers et profil.
-import { accountBar, logoutButton, renderAccounts } from "../app/accounts.js";
+import { accountBar, profileHead, logoutButton, renderAccounts } from "../app/accounts.js";
 import { renderBackup } from "../app/backup.js";
 import { renderPreferences } from "../app/preferences.js";
 import { creatorButton } from "../fiche/creator.js";
@@ -191,7 +191,7 @@ export function showPortrait() {
 
 export function renderProfile() {
   shownUniverse ||= state.universe;
-  statsEl.innerHTML = "<h2>Mon profil</h2>";
+  statsEl.replaceChildren(profileHead());
   const tabs = Object.assign(document.createElement("nav"), { className: "detail-tabs profile-tabs" });
   tabs.setAttribute("role", "tablist");
   const subtitle = Object.assign(document.createElement("p"), { className: "muted profile-sub" });

@@ -28,7 +28,7 @@ with sync_playwright() as pw:
     on=lambda s:pg.eval_on_selector(s,"e=>getComputedStyle(e).backgroundColor")!='rgba(0, 0, 0, 0)'
     assert on('.bar [data-universe=livre]') and not on('#btn-profile')
     pg.click('#btn-profile'); t(); assert on('#btn-profile') and not on('.bar [data-universe=livre]')
-    assert pg.inner_text('#btn-help').strip()=='Aide' and pg.inner_text('#btn-settings').strip()=='Réglages'
+    assert pg.get_attribute('#btn-help','aria-label')=='Aide' and pg.get_attribute('#btn-settings','aria-label')=='Réglages'
     pg.screenshot(path=SORTIE+'profil.png')
     for _ in range(2):
         pg.click('#btn-settings'); t(); assert on('#btn-profile'); pg.click('#btn-reminders'); t(); pg.click('#btn-profile'); t()

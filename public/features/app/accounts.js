@@ -88,18 +88,26 @@ export function renderAccounts(container) {
   fill(section).catch(() => section.remove());
 }
 
-// En tête du profil : le compte ouvert et l'accès aux réglages.
+// Sur la ligne du titre du profil : l'aide et les réglages, en icônes.
+export function profileHead() {
+  const head = document.createElement("div");
+  head.className = "page-head";
+  head.innerHTML = `<h2>Mon profil</h2><div class="row">
+    <button type="button" id="btn-help" class="btn btn--ghost btn--icon" aria-label="Aide"><svg class="ico" aria-hidden="true"><use href="#i-help"></use></svg></button>
+    <button type="button" id="btn-settings" class="btn btn--ghost btn--icon" aria-label="Réglages"><svg class="ico" aria-hidden="true"><use href="#i-settings"></use></svg></button></div>`;
+  head.querySelector("#btn-help").addEventListener("click", () => document.getElementById("modal-help").showModal());
+  head.querySelector("#btn-settings").addEventListener("click", () => openPage("settings"));
+  return head;
+}
+
+// Sous le titre : le compte ouvert.
 export function accountBar() {
   const bar = document.createElement("div");
   bar.className = "account-bar";
-  bar.innerHTML = `<p><span class="muted">Connecté en tant que</span> <strong></strong></p>
-    <div class="row"><button type="button" id="btn-help" class="btn"><svg class="ico ico--lead" aria-hidden="true"><use href="#i-help"></use></svg> Aide</button>
-    <button type="button" id="btn-settings" class="btn"><svg class="ico ico--lead" aria-hidden="true"><use href="#i-settings"></use></svg> Réglages</button></div>`;
+  bar.innerHTML = `<p><span class="muted">Connecté en tant que</span> <strong></strong></p>`;
   fetchJson("/api/me")
     .then((me) => (bar.querySelector("strong").textContent = me?.name || ""))
     .catch(() => {});
-  bar.querySelector("#btn-help").addEventListener("click", () => document.getElementById("modal-help").showModal());
-  bar.querySelector("#btn-settings").addEventListener("click", () => openPage("settings"));
   return bar;
 }
 

@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
 import { settings } from "./src/routes/settings.js";
-import { likelySeries } from "./js/features/series-rules.js";
+import { likelySeries } from "./features/liste/series-rules.js";
 
 const db = new DatabaseSync(":memory:");
 db.exec("CREATE TABLE user_settings (user_id TEXT, key TEXT, value TEXT, PRIMARY KEY (user_id, key))");

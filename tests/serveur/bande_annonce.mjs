@@ -1,6 +1,6 @@
 // La vidéo retenue : VF d'abord, jamais une clé douteuse.
 import assert from "node:assert/strict";
-import { pickTrailer } from "./js/features/trailer-rules.js";
+import { pickTrailer } from "./features/fiche/trailer-rules.js";
 
 const v = (name, key, type = "Trailer", site = "YouTube") => ({ name, key, type, site, official: true });
 assert.equal(pickTrailer([v("Bande-annonce VOSTFR", "aaaaaaa"), v("Bande-annonce VF", "bbbbbbb")]).key, "bbbbbbb");

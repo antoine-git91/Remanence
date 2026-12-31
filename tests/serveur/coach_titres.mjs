@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 // Le module touche à la page : seule la partie qui lit la réponse est chargée ici.
-const source = readFileSync(new URL("./js/features/coach-actions.js", import.meta.url), "utf8");
+const source = readFileSync(new URL("./features/ia/coach-actions.js", import.meta.url), "utf8");
 const part = source.slice(source.indexOf("const MARKER"), source.indexOf("function actionButton"));
 const { splitReply } = await import(`data:text/javascript,${encodeURIComponent(part)}`);
 

@@ -1,6 +1,6 @@
 // Doublons et résultats sûrs.
 import assert from "node:assert/strict";
-import { addEdition, duplicateOf, groupEditions, isSure, sameAuthor, showEdition, withEdition } from "./js/features/match-rules.js";
+import { addEdition, duplicateOf, groupEditions, isSure, sameAuthor, showEdition, withEdition } from "./features/ajout/match-rules.js";
 
 const book = (title, author, volume) => ({ universe: "livre", title, volume, creators: { author } });
 assert.ok(sameAuthor("Frank Herbert", "Herbert, Frank") && sameAuthor("F. Herbert", "Frank Herbert"));

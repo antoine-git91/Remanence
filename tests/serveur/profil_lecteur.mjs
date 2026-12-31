@@ -1,6 +1,6 @@
 // Le profil de lecteur : rien sous 5 œuvres terminées, et chaque qualificatif justifié par un chiffre.
 import assert from "node:assert";
-import { readerProfile } from "./js/features/reader-profile.js";
+import { readerProfile } from "./features/ia/reader-profile.js";
 
 const work = (meta, total = 300, status = "termine", universe = "livre") => ({ universe, status, total, data_json: JSON.stringify(meta) });
 const four = Array.from({ length: 4 }, () => work({ genre: "Science-fiction" }));

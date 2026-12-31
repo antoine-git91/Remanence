@@ -6,60 +6,97 @@ Un worker Cloudflare sert le site et l'API. JavaScript sans étape de constructi
 
 ```
 public/                 site (servi tel quel)
-  index.html, login.html, style.css, sheet.css, sw.js, manifest, logos, icônes
+  index.html, login.html, style.css, sw.js, manifest, logos, icônes
   styles/tokens.css     réglages : couleurs, thèmes, arrondis, tailles de texte (le seul endroit où les définir)
+  ui/                   composants : ils ne connaissent ni les œuvres ni l'API
+    add-button.js         le « + » aspiré sur les pages sans ajout
+    ai-sign.js            signe de l'IA dans les conversations
+    bar-motion.js         En changeant d'onglet, la barre des filtres se replie ou se déplie, et la liste suit sans sauter.
+    finished-date.js      date de fin en mois et année
+    loader.js             Les attentes (coach, recherche, photo) : la caméra, le livre et le crayon se succèdent.
+    messages.js           messages à l'écran
+    sheet.js              composant « fenêtre » (poignée, gestes), avec sheet.css
+    zoom.js               Affiche ou couverture en grand. Une loupe posée sur une vignette ne choisit rien, elle montre.
   js/
-    ui/ai-sign.js       signe de l'IA dans les conversations
-    ui/add-button.js    le « + » aspiré sur les pages sans ajout
-    ui/sheet.js         composant « fenêtre » (poignée, gestes), avec sheet.css
     main.js             point d'entrée
     login.js            page de connexion
-    session.js          renvoi à la connexion, déconnexion
-    state.js            état partagé
-    ai-notes.js         ce qui peut partir vers l'IA
-    dom.js              éléments de la page partagés
-    api.js              appels au worker
-    ui.js               messages à l'écran
-    pages.js            profil et rappels en pages, retour
-    icons.js            icônes (symboles SVG de index.html)
-    utils.js            formats et petites fonctions
-    library.js          chargement, navigation, grille
-    features/
-      form.js           ajout et modification
-      search.js         recherche dans les catalogues
-      cover-scan.js     livre introuvable : photo de couverture ou de 4e
-      film-extra.js     synopsis et affiche manquants d'un film
-      shop.js           liens d'achat, de location et de streaming
-      photo.js          ajout par photo
-      enrich.js         complète une œuvre détectée
-      detail.js         fiche et onglets
-      reflections.js    impressions
-      coach.js          discussion avec le coach
-      coach-prompt.js   consigne envoyée à l'IA, objectifs et moment de conclure
-      coach-synthesis.js synthèse d'un échange
-      coach-actions.js  boutons dans la discussion
-      reco.js           propositions
-      journal.js        mes impressions
-      stats.js          profil et statistiques
-      recap.js          popup de bilan et cadeau
-      recap-rules.js    règles du bilan de période
-      reader-profile.js profil de lecteur et de spectateur (règles)
-      preferences.js    ton des encouragements et du coach
-      cheer.js          messages d'encouragement
-      accounts.js       comptes
-      reminders.js      rappels et abonnement aux relances
-      home.js           onglet « En cours » vide
-      filters.js        filtres des « Terminés »
-      selection.js      sélection multiple
-      series.js         séries, piles et regroupement
-      series-finder.js  propositions de regroupement
-      yearly.js         bilans annuels
-      finished-date.js  date de fin en mois et année
-      portrait-signal.js bandeau et rappel « portrait prêt »
-      backup.js         sauvegarde et restauration
-      quote.js          citation photographiée
-      creator.js        autres œuvres d'un auteur ou réalisateur
-      finished.js       invitation du coach après une œuvre terminée
+    figures.js          la caméra, le livre et le crayon (aussi sur la page de connexion)
+    data/api.js         appels au worker
+  js/core/
+    dom.js                éléments de la page partagés
+    icons.js              icônes (symboles SVG de index.html)
+    pages.js              profil et rappels en pages, retour
+    session.js            renvoi à la connexion, déconnexion
+    state.js              état partagé
+    theme.js              Thème sombre, clair ou automatique, mémorisé sur l'appareil. Script classique, chargé avant l'affichage.
+    utils.js              formats et petites fonctions
+  features/             un dossier par domaine de l'appli
+  features/liste/         la liste et ses filtres, les séries
+    filters.js            filtres des « Terminés »
+    home.js               onglet « En cours » vide
+    library.js            chargement, navigation, grille
+    selection.js          sélection multiple
+    series-finder.js      propositions de regroupement
+    series-rules.js       Repère sans IA les titres qui se suivent : « Silo » et « Silo - Origines », « Blacksad, tome 2 ».
+    series.js             séries, piles et regroupement
+    slide.js              Glisser passe d'un état à l'autre sur la liste, et de Portrait à Bilan dans le profil.
+  features/fiche/         la fiche d'une œuvre
+    creator.js            autres œuvres d'un auteur ou réalisateur
+    detail.js             fiche et onglets
+    film-extra.js         synopsis et affiche manquants d'un film
+    finished.js           invitation du coach après une œuvre terminée
+    merge.js              « Même livre » / « Même film » : réunir des fiches en une seule, après avoir choisi celle qui s'affiche.
+    owned.js              « Je l'ai maintenant » : un clic, et un petit dessin qui confirme.
+    quote.js              citation photographiée
+    reflections.js        impressions
+    shop.js               liens d'achat, de location et de streaming
+    trailer-rules.js      Quelle vidéo TMDb montrer, et ce qu'on peut dire de sa langue. Sans DOM.
+    trailer.js            Bande-annonce d'un film : lue dans l'appli, chargée seulement quand on la demande.
+  features/ajout/         ajouter et modifier
+    cover-scan.js         livre introuvable : photo de couverture ou de 4e
+    editions.js           Les éditions d'une œuvre, dans sa fiche : toucher une couverture l'affiche sur la carte.
+    enrich.js             complète une œuvre détectée
+    form.js               ajout et modification
+    match-rules.js        Reconnaître une œuvre : doublon dans la liste, ou résultat de catalogue sûr. Sans DOM, testé côté serveur.
+    photo.js              ajout par photo
+    search.js             recherche dans les catalogues
+  features/ia/            coach, demandes à l'IA, propositions
+    ai-notes.js           ce qui peut partir vers l'IA
+    ai-notice.js          Notice « Comment Rémanence utilise l'IA » : à la première ouverture, puis depuis les Réglages.
+    ai-rules.js           La consigne du bouton « IA » (demandes libres, films et livres seulement) et la lecture de sa réponse.
+    ai.js                 La fenêtre « IA » : demander librement des films et des livres. Rien n'est enregistré : tout s'efface avec l'appli.
+    cards.js              La carte d'une œuvre proposée, la même pour le coach, l'IA et « Me proposer ».
+    coach-actions.js      boutons dans la discussion
+    coach-ideas.js        Les propositions de la discussion, réunies : une ligne sous le fil, et une fenêtre qui les montre toutes.
+    coach-prompt.js       consigne envoyée à l'IA, objectifs et moment de conclure
+    coach-search.js       Quand le coach a besoin d'un fait, il le demande par [[CHERCHE|sorte|sujet|auteur]] : on va le lire, puis il répond.
+    coach-synthesis.js    synthèse d'un échange
+    coach.js              discussion avec le coach
+    proposals.js          Les résultats de catalogue proposés pour une œuvre lue sur une photo.
+    reader-profile.js     profil de lecteur et de spectateur (règles)
+    reco.js               propositions
+  features/profil/        statistiques, portrait, bilans
+    journal.js            mes impressions
+    persona-rules.js      Profil personnalisé : à partir de quand, et ce qui est envoyé à l'IA. Sans DOM, testé côté serveur.
+    persona.js            Mon profil Rémanence : des lignes calculées sans IA, ou à la demande un texte de l'IA, désactivable.
+    portrait-signal.js    bandeau et rappel « portrait prêt »
+    recap-rules.js        règles du bilan de période
+    recap.js              popup de bilan et cadeau
+    stats.js              profil et statistiques
+    yearly.js             bilans annuels
+  features/notifications/ rappels et « revoir »
+    reminders.js          rappels et abonnement aux relances
+    revisit-rules.js      Revoir, relire : quand proposer, quoi envoyer à l'IA, et ce qu'on accepte de sa réponse. Sans DOM.
+    revisit.js            La fenêtre « Et si tu y revenais ? » : après une impression, ou quand rien n'a été terminé depuis un moment.
+  features/app/           comptes, réglages, sauvegarde, accueil
+    accounts.js           comptes
+    backup.js             sauvegarde et restauration
+    cheer.js              messages d'encouragement
+    news-list.js          Ce qui change d'une version à l'autre, la plus récente d'abord. N'y mettre que ce qui se voit ou s'utilise.
+    news.js               « Quoi de neuf ? » : une fois par version et par compte, et toujours dans l'Aide.
+    preferences.js        ton des encouragements et du coach
+    tour.js               Visite guidée : quelques écrans à la première connexion, puis depuis l'Aide.
+    welcome.js            Juste après la connexion : la caméra, le livre puis le crayon, en entier, pendant que tout arrive.
 src/                    worker
   index.js              aiguillage
   auth.js               connexion, sessions, accès
@@ -74,7 +111,7 @@ src/                    worker
 ```
 
 ## Ajouter une fonctionnalité
-Créer un module dans `public/js/features/`, puis l'importer dans `main.js`. L'état modifiable passe par `state`.
+Créer un module dans le dossier du domaine, sous `public/features/`, puis l'importer dans `js/main.js`. L'état modifiable passe par `state`.
 
 ## Tests
 `python3 tests/lancer.py` avant chaque fusion (voir [tests/README.md](../tests/README.md)). Les comportements à préserver sont dans [REGLES.md](REGLES.md).

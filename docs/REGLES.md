@@ -51,7 +51,7 @@ Les clés et mots de passe restent dans les secrets Cloudflare, jamais dans le d
 - Le cadeau cite une note vérifiée ou un thème, jamais une œuvre déjà connue ou invérifiable (`ecran/bilan_periode`).
 
 ## Vie privée
-- Toute lecture d'impressions destinée à l'IA passe par `shareable` ou `redact` (`public/js/ai-notes.js`) (`ecran/cadenas`, `serveur/cadenas`).
+- Toute lecture d'impressions destinée à l'IA passe par `shareable` ou `redact` (`public/features/ia/ai-notes.js`) (`ecran/cadenas`, `serveur/cadenas`).
 
 ## Connexion
 - Sans session, aucune route ni aucun fichier de l'application n'est servi, hors la liste `PUBLIC`.

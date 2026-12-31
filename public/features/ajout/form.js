@@ -3,7 +3,8 @@ import { lower } from "../../ui/sheet.js";
 import { setFinished } from "../../ui/finished-date.js";
 import { icon, setIcon } from "../../js/core/icons.js";
 import { deleteWork, fetchJson, saveWork, setOwned } from "../../js/data/api.js";
-import { cheerFor } from "../app/cheer.js";
+import { followUp } from "../app/cheer.js";
+import { save } from "../../js/actions/works.js";
 import { addUniverseSelect, modalAdd } from "../../js/core/dom.js";
 import { openDetail, showDetailTab } from "../fiche/detail.js";
 import { loadWorks } from "../liste/library.js";
@@ -374,8 +375,7 @@ document.getElementById("form-add-work").addEventListener("submit", async (e) =>
       return;
     }
     const before = state.allWorks.find((w) => w.id === payload.id);
-    const previous = before?.status;
-    const saved = await saveWork(payload);
+    const { work: saved, finished } = await save(payload, before);
     const thought = payload.status === "termine" ? document.getElementById("work-reflection").value.trim() : "";
     if (thought) await addThought(saved.id, thought);
     // Ouverte depuis un bilan, on y retourne ; sinon la liste suit l'œuvre dans son onglet.
@@ -393,19 +393,15 @@ document.getElementById("form-add-work").addEventListener("submit", async (e) =>
       await shareTotal(seriesKey({ universe: payload.universe, data_json: JSON.stringify(payload) }), payload.series.total);
       await loadWorks();
     }
-    const cheer = cheerFor(payload, before);
-    const finished = payload.status === "termine" && previous !== "termine";
-    const edited = cheer || finished ? null : state.allWorks.find((w) => w.id === editedId);
+    const after = followUp(saved, before, finished);
+    const edited = after ? null : state.allWorks.find((w) => w.id === editedId);
     if (edited) {
       // La fiche se met à jour dessous avant qu'on la découvre.
       openDetail(edited);
       leaveEdit();
     } else if (editing()) closeForm();
     resumeYear();
-    cheer?.();
-    if (finished) {
-      document.dispatchEvent(new CustomEvent("work-finished", { detail: { ...payload, id: saved.id } }));
-    }
+    after?.();
   } catch (err) {
     notify(err.message, true);
   } finally {

@@ -118,6 +118,17 @@ export function cheerFor(work, before) {
   return words ? () => show(universeOf(work), words) : null;
 }
 
+// Ce qui suit un enregistrement : le mot d'encouragement et, à la fin d'une œuvre, l'invitation du coach.
+// Renvoie de quoi le lancer une fois la fenêtre fermée, ou null s'il n'y a rien.
+export function followUp(work, before, finished) {
+  const cheer = cheerFor(work, before);
+  if (!cheer && !finished) return null;
+  return () => {
+    cheer?.();
+    if (finished) document.dispatchEvent(new CustomEvent("work-finished", { detail: work }));
+  };
+}
+
 export function cheerFinished(work) {
   const words = wordsFor(work, sagaComplete(work) ? "sagaDone" : "done");
   if (words) show("done", words);

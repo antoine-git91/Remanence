@@ -20,7 +20,7 @@ le vérifier : après une modification, lire leur sortie. « — » : rien ne la
 ## Actions sur une œuvre
 
 Ce que l'application fait aujourd'hui, action par action. À relire avant de toucher au code qui enregistre.
-Les tests de ces règles seront écrits avant de regrouper le code (étape 3 de l'architecture).
+Les tests de ces règles sont écrits avant de regrouper le code (étape 3 de l'architecture) ; « Terminer » est fait.
 
 ### Ajouter à « À découvrir »
 Depuis : l'ajout, les propositions, l'IA, le coach, le cadeau du bilan, la page d'un auteur ou réalisateur.
@@ -42,15 +42,16 @@ Depuis : l'ajout, les propositions, l'IA, le coach, le cadeau du bilan, la page 
 ### Terminer
 | Depuis | Progression mise au total | Date | Invitation du coach |
 |---|---|---|---|
-| Fiche (mise à jour rapide) | **oui** | aujourd'hui | oui |
-| « Modifier » ou l'ajout | **non** | celle du champ (aujourd'hui proposé) | oui |
-| Sélection multiple | **non** | demandée : aujourd'hui ou inconnue | non |
-| Import par photo | **non** (reste à 0) | inconnue | non |
+| Fiche (mise à jour rapide) | oui | aujourd'hui | oui |
+| « Modifier » ou l'ajout | oui | celle du champ (aujourd'hui proposé) | oui |
+| Sélection multiple | oui | demandée : aujourd'hui ou inconnue | non |
+| Import par photo | oui | inconnue | non |
 
 - L'invitation du coach ferme la fiche et n'apparaît qu'au passage en « Terminé », pas si l'œuvre l'était déjà.
 - Le message de félicitation n'apparaît que si la date de fin a moins de 30 jours.
 - Les étoiles de l'invitation n'apparaissent pas si l'œuvre est déjà notée.
 - Une œuvre qui quitte « Terminé » perd sa date de fin ; sa note est gardée, seulement masquée.
+- La progression est mise au total quel que soit le chemin (`js/actions/works.js`) ; `ecran/terminer` le vérifie (vérifié).
 
 ### Revoir ou relire
 - L'œuvre repart dans « À découvrir », progression et note à 0, sans date de fin.
@@ -69,10 +70,9 @@ Depuis : l'ajout, les propositions, l'IA, le coach, le cadeau du bilan, la page 
 - Ce que l'appli n'envoie pas (historique, éditions, « Chez moi ») est conservé par le serveur.
 
 ### Décidé, pas encore en place
-Les tableaux ci-dessus décrivent l'appli actuelle. Ces trois points changeront avec l'étape 3.
-1. Terminer met la progression au total quel que soit le chemin (la sélection multiple reste sans félicitation ni invitation).
-2. La confirmation de suppression, partout, parle des impressions et de la discussion avec le coach.
-3. Commencer depuis le coach donne l'encouragement.
+Les tableaux ci-dessus décrivent l'appli actuelle. Ces deux points changeront avec l'étape 3.
+1. La confirmation de suppression, partout, parle des impressions et de la discussion avec le coach.
+2. Commencer depuis le coach donne l'encouragement.
 
 ## Consignes données à l'IA
 | Usage | Fichier | Synthèses d'échange | « Pas intéressé » | Sagas | Détresse |

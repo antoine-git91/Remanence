@@ -1,4 +1,5 @@
 // Ajout par photo, une ou plusieurs œuvres, suivi dans un bandeau qui ne bloque pas l'app.
+import { save } from "../../js/actions/works.js";
 import { readJsonSafe, saveWork, setOwned } from "../../js/data/api.js";
 import { cameraInput, uploadInput } from "../../js/core/dom.js";
 import { enrich } from "./enrich.js";
@@ -348,7 +349,7 @@ el("import-body").addEventListener("submit", async (e) => {
         shownStatus = owned.status;
       } else {
         // Import en lot : on ne devine pas quand ces œuvres ont été terminées.
-        await saveWork({ ...work, owned: mine, status, rating, progress: 0, total: work.total || 0, finishedAt: "" });
+        await save({ ...work, owned: mine, status, rating, progress: 0, total: work.total || 0, finishedAt: "" });
       }
       // « Voir » mènera à la première œuvre ajoutée.
       if (!view) [universe, view] = [work.universe, shownStatus];

@@ -35,6 +35,7 @@ with sync_playwright() as pw:
     assert notes[-1]['private']==1 and not pg.is_checked('#reflection-private')
     ligne=pg.locator('.note',has_text=secret)
     assert 'Gardée pour moi' in ligne.inner_text() and ligne.locator('[aria-label="Débattre avec le coach"]').count()==0
+    assert 'note--private' in ligne.get_attribute('class') and ligne.locator('.note__locked .ico').count()==1
     pg.screenshot(path=SORTIE+'cadenas.png')
     pg.click('#btn-detail-back'); pg.click('#btn-open-coach'); pg.click('[data-goal=debat]'); pg.wait_for_timeout(900)
     assert envois and all(secret not in e for e in envois), 'impression verrouillée envoyée'

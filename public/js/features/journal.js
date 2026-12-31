@@ -1,5 +1,6 @@
 // « Mes impressions » : toutes les notes d'un univers, de la plus récente à la plus ancienne.
 import { readJsonSafe } from "../api.js";
+import { icon } from "../icons.js";
 import { modalDetail, statsEl } from "../dom.js";
 import { openDetail } from "./detail.js";
 import { state } from "../state.js";
@@ -39,8 +40,8 @@ export async function renderJournal() {
     for (const note of list) {
       const entry = document.createElement("button");
       entry.type = "button";
-      entry.className = "entry";
-      entry.innerHTML = `<strong>${escapeHtml(note.title)}</strong><span class="muted">${escapeHtml(formatDate(note.created_at))}</span><span>${escapeHtml(note.content)}</span>${note.private ? '<span class="muted">Gardée pour moi</span>' : ""}<span class="entry__open">Ouvrir dans la fiche ›</span>`;
+      entry.className = note.private ? "entry note--private" : "entry";
+      entry.innerHTML = `${note.private ? `<span class="note__locked">${icon("lock")} Gardée pour moi</span>` : ""}<strong>${escapeHtml(note.title)}</strong><span class="muted">${escapeHtml(formatDate(note.created_at))}</span><span>${escapeHtml(note.content)}</span><span class="entry__open">Ouvrir dans la fiche ›</span>`;
       entry.addEventListener("click", () => {
         const work = state.allWorks.find((w) => w.id === note.work_id);
         if (work) openDetail(work, "reflexions");

@@ -7,6 +7,7 @@ export const NEWS = [
       ["search", "Trier et filtrer", "Un seul bouton : par date d'ajout, date de fin, titre ou note, et « À commenter »."],
       ["plus", "Un menu plus net", "Des icônes qui s'animent, le « + » au centre et le titre en haut."],
       ["home", "Chez toi ou à avoir", "Dans « À découvrir », chaque affiche le montre."],
+      ["lock", "Ce que tu gardes pour toi", "Les impressions verrouillées se voient d'un coup d'œil."],
     ],
   },
   {

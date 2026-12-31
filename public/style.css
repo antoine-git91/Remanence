@@ -1268,3 +1268,13 @@ dialog.modal.sheet.preview[open] { height: 90vh; height: 90dvh; max-height: 90vh
 @keyframes navico-nod { 30% { transform: translateY(3px); } 55% { transform: translateY(-1px); } 78% { transform: translateY(2px); } }
 @media (prefers-reduced-motion: reduce) { .navico * { animation: none !important; } }
 .filters__sort { margin-bottom: 1.2rem; }
+
+/* Impression gardée pour soi : des rayures fines, sans bordure, et le cadenas plein. */
+.note.note--private, .entry.note--private { background: repeating-linear-gradient(135deg, rgba(141, 185, 238, 0.09) 0 3px, transparent 3px 9px), var(--surface); border-color: transparent; }
+:root[data-theme="clair"] :is(.note, .entry).note--private { background: repeating-linear-gradient(135deg, rgba(47, 58, 86, 0.08) 0 3px, transparent 3px 9px), var(--surface); }
+.note__locked { display: flex; align-items: center; gap: 0.35rem; margin: 0 0 0.45rem; color: var(--accent); font-size: 0.82rem; font-weight: 600; }
+.note__locked .ico { width: 1rem; height: 1rem; margin: 0; }
+.note--private .note__lock--on { background: var(--accent); color: #0b1020; }
+:root[data-theme="clair"] .note--private .note__lock--on { color: #ffffff; }
+.persona__text--short { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
+.persona__more { min-height: 2.5rem; }

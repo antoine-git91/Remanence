@@ -37,6 +37,22 @@ const why = (sentences) =>
         .join("")}</ul></details>`
     : "";
 
+// Une longue description tient en quelques lignes ; « Voir plus » n'apparaît que si elle dépasse.
+function foldText(box) {
+  const text = box.querySelector(".persona__text");
+  const more = box.querySelector(".persona__more");
+  if (!text) return;
+  // La taille n'est connue qu'une fois le portrait à l'écran.
+  new ResizeObserver(() => {
+    if (text.classList.contains("persona__text--short")) more.classList.toggle("hidden", text.scrollHeight <= text.clientHeight + 1);
+  }).observe(text);
+  more.addEventListener("click", () => {
+    const open = !text.classList.toggle("persona__text--short");
+    more.textContent = open ? "Voir moins" : "Voir plus";
+    more.setAttribute("aria-expanded", String(open));
+  });
+}
+
 async function fill(box) {
   const [stored, notes] = await Promise.all([fetchJson("/api/persona"), fetchJson("/api/reflections")]);
   const count = commented(state.allWorks, notes).length;
@@ -62,13 +78,15 @@ async function fill(box) {
 
   box.innerHTML = exists
     ? `<div class="type"><h3>Mon profil Rémanence</h3>
-       <p class="type__title">${escapeHtml(stored.title)}</p><p>${escapeHtml(stored.text)}</p>
+       <p class="type__title">${escapeHtml(stored.title)}</p><p class="persona__text persona__text--short">${escapeHtml(stored.text)}</p>
+       <button type="button" class="linkish persona__more hidden" aria-expanded="false">Voir plus</button>
        ${why(stored.sentences)}
        <p class="muted">Dessiné par l'IA le ${escapeHtml(formatDate(`${stored.date} 12:00:00`))}.</p>
        <div class="persona__actions">${stale ? '<button type="button" class="btn btn--ai" data-write>Mettre à jour</button>' : ""}
        <button type="button" class="btn btn--ghost" data-off>Désactiver</button></div></div>`
     : simple(feature);
 
+  foldText(box);
   const button = box.querySelector("[data-write]");
   button?.addEventListener("click", async () => {
     const label = button.textContent;

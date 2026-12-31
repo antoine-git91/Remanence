@@ -148,7 +148,7 @@ export async function openDetail(work, tab = "fiche") {
       <p class="clamped">${escapeHtml(meta.synopsis || "")}</p>
       <button type="button" class="linkish more-text hidden" aria-expanded="false">Voir plus</button>
     </div>
-    ${meta.why ? `<aside class="why">${icon("sparkle")}<div><strong>Pourquoi cette proposition</strong><p>${escapeHtml(meta.why)}</p>${meta.whyFrom ? `<p class="muted">${escapeHtml(meta.whyFrom)}</p>` : ""}</div></aside>` : ""}
+    ${meta.why && work.status === "a_voir" ? `<aside class="why">${icon("sparkle")}<div><strong>Pourquoi cette proposition</strong><p>${escapeHtml(meta.why)}</p>${meta.whyFrom ? `<p class="muted">${escapeHtml(meta.whyFrom)}</p>` : ""}</div></aside>` : ""}
   `;
   clampSynopsis();
   if (meta.editions.length) document.getElementById("detail-sheet").appendChild(editionsBlock(work, openDetail));

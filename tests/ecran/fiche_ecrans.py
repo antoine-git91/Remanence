@@ -23,13 +23,20 @@ with sync_playwright() as pw:
     haut=lambda:round(pg.locator('#modal-detail').bounding_box()['y'])
     y=haut(); edit=lambda:pg.evaluate("document.getElementById('modal-add').open") and pg.is_visible('#form-add-work')
     carte=lambda:pg.locator('#modal-detail .tech-sheet__progress').bounding_box(); avant=carte()
-    pg.click('#btn-edit-work'); t(); assert ouverte() and edit() and haut()==y and v('#modal-add') and pg.locator('#modal-add').bounding_box()['y']>y, 'la fiche dépasse derrière'
+    pg.click('#btn-edit-work'); t(); assert ouverte() and edit() and haut()==y and v('#modal-add') and round(pg.locator('#modal-add').bounding_box()['y'])==y, 'la fiche est recouverte'
     assert pg.inner_text('#edit-head')=='Modifier le livre' and not v('#modal-add .modal__header'); pg.screenshot(path=SORTIE+'ecrans_modifier.png')
     pg.click('#btn-cancel-edit'); t(); assert ouverte() and not edit() and not v('#modal-add') and not v('#modal-abandon') and haut()==y and carte()==avant
     # Sans changement, tirer la fenêtre du dessus ne ferme qu'elle.
     pg.click('#btn-edit-work'); t()
     h=pg.locator('#modal-add .edit-head').bounding_box(); pg.mouse.move(h['x']+40,h['y']+6); pg.mouse.down(); pg.mouse.move(h['x']+40,h['y']+260,steps=8); pg.mouse.up(); t()
     assert ouverte() and not edit() and carte()==avant
+    # Fermée en tirant ou en touchant à côté, elle descend d'un trait : elle ne remonte jamais.
+    suivre="""()=>{window.hauts=[];const d=document.getElementById('modal-add'),t0=performance.now();const f=()=>{if(d.open)hauts.push(d.getBoundingClientRect().top);if(performance.now()-t0<400)requestAnimationFrame(f)};f()}"""
+    def tirer():
+        h=pg.locator('#modal-add .edit-head').bounding_box(); pg.mouse.move(h['x']+40,h['y']+6); pg.mouse.down(); pg.mouse.move(h['x']+40,h['y']+200,steps=8); pg.evaluate(suivre); pg.mouse.up()
+    for geste in (tirer, lambda:(pg.evaluate(suivre),pg.mouse.click(180,8))):
+        pg.click('#btn-edit-work'); t(); geste(); t()
+        hauts=pg.evaluate('hauts'); assert not edit() and len(hauts)>3 and all(b>=a-1 for a,b in zip(hauts,hauts[1:])), hauts
     # Avec un changement : Annuler, Échap, poignée tirée et touche à côté demandent confirmation.
     pg.click('#btn-edit-work'); t(); pg.fill('#work-title','Silo corrigé')
     def baisser():

@@ -27,7 +27,10 @@ export function lower(sheet, done = () => {}) {
 
 function dismiss(sheet) {
   // La fenêtre peut vouloir rester (modification en cours) : elle remonte.
-  if (!sheet.dispatchEvent(new CustomEvent("sheet-dismiss", { cancelable: true }))) return settle(sheet, false);
+  if (!sheet.dispatchEvent(new CustomEvent("sheet-dismiss", { cancelable: true }))) {
+    // Retenue elle remonte, sauf si elle a lancé elle-même sa descente.
+    return sheet.classList.contains("sheet--leaving") ? undefined : settle(sheet, false);
+  }
   lower(sheet);
 }
 

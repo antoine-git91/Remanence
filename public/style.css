@@ -1216,12 +1216,12 @@ dialog.modal.sheet.reco-sheet[open] { height: 94vh; height: 94dvh; max-height: 9
 .reco-tile__fan[data-n="3"] > :nth-child(3), .reco-tile__fan[data-n="2"] > :nth-child(2) { transform: translateX(2rem) rotate(12deg); }
 .reco-tile__more { color: var(--accent); font-weight: 600; }
 
-/* Modifier : une seconde fenêtre par-dessus la fiche, un peu moins haute pour qu'on la voie derrière. */
+/* Modifier : une seconde fenêtre par-dessus la fiche, de la même taille : elle la recouvre exactement. */
 #modal-add:not(.stacked) > .edit-head { display: none; }
 .edit-head { flex: none; justify-content: center; }
 #modal-add .edit-head h2 { font-size: 1.25rem; }
-dialog#modal-add.stacked[open] { width: min(40rem, 100%); max-width: 100%; height: 88vh; height: 88dvh; max-height: 88vh; max-height: 88dvh; margin: auto auto 0; border-top: 2px solid var(--accent); border-radius: 18px 18px 0 0; }
-dialog#modal-add.stacked::backdrop { background: rgba(0, 0, 0, 0.55); }
+dialog#modal-add.stacked[open] { width: min(40rem, 100%); max-width: 100%; height: 94vh; height: 94dvh; max-height: 94vh; max-height: 94dvh; margin: auto auto 0; border-top: 2px solid var(--accent); border-radius: 18px 18px 0 0; }
+dialog#modal-add.stacked::backdrop { background: none; }
 #modal-add.stacked > .modal__header { display: none; }
 #modal-add.stacked > .edit-body { flex: 1; padding: 0.4rem 1.25rem 1.25rem; }
 #modal-abandon .modal__body { text-align: center; }

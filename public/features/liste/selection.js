@@ -1,6 +1,5 @@
 // Sélection multiple : appui long (ou clic droit) sur une carte, puis actions groupées.
-import { changeStatus } from "../../js/actions/works.js";
-import { deleteWork, setOwned } from "../../js/data/api.js";
+import { changeStatus, own, remove, removalQuestion } from "../../js/actions/works.js";
 import { loadWorks } from "./library.js";
 import { openGroup } from "./series.js";
 import { openMerge } from "../fiche/merge.js";
@@ -157,7 +156,7 @@ el("selection-status").addEventListener("change", async (e) => {
 el("selection-owned").addEventListener("click", () => {
   const owned = !allOwned();
   applyToSelection(
-    (work) => setOwned([work.id], owned),
+    (work) => own([work.id], owned),
     (what, s) => (owned ? `${what} chez toi` : `${what} à avoir`)
   );
 });
@@ -170,9 +169,9 @@ el("selection-merge").addEventListener("click", () => {
   openMerge(state.allWorks.filter((w) => selected.has(w.id)), clear);
 });
 el("selection-delete").addEventListener("click", () => {
-  if (!confirm(`Supprimer ${plural(selected.size)}, avec leurs impressions ?`)) return;
+  if (!confirm(removalQuestion(state.allWorks.filter((w) => selected.has(w.id))))) return;
   applyToSelection(
-    (work) => deleteWork(work.id),
+    (work) => remove(work),
     (what, s) => `${what} supprimée${s}`
   );
 });

@@ -29,3 +29,8 @@ jetons = (public / 'styles/tokens.css').read_text()
 nuit = re.search(r'--night: (#\w+)', jetons)[1]
 for nom in ('js/core/theme.js', 'manifest.webmanifest', 'login.html'):
     assert nuit in (public / nom).read_text(), f'{nom} ne suit plus le fond sombre'
+
+# Les écrans n'enregistrent pas eux-mêmes : ils passent par js/actions/.
+import pathlib,re
+for f in pathlib.Path(RACINE,'features').rglob('*.js'):
+    assert not re.search(r'\b(saveWork|deleteWork|setOwned)\b',f.read_text()), f'{f.name} enregistre sans passer par les actions'

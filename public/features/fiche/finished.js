@@ -1,6 +1,7 @@
 // Une œuvre passe en Terminé : le coach propose d'en parler, avec des mots adaptés à son ancienneté.
+import { rate } from "../../js/actions/works.js";
 import { setIcon } from "../../js/core/icons.js";
-import { fetchJson, saveWork } from "../../js/data/api.js";
+import { fetchJson } from "../../js/data/api.js";
 import { cheerFinished } from "../app/cheer.js";
 import { askCoach } from "../ia/coach.js";
 import { openDetail } from "./detail.js";
@@ -8,7 +9,7 @@ import { openSeries, seriesKey } from "../liste/series.js";
 import { loadWorks } from "../liste/library.js";
 import { state } from "../../js/core/state.js";
 import { notify } from "../../ui/messages.js";
-import { daysSince, finishAge, parseMeta, toPayload, finishedDay } from "../../js/core/utils.js";
+import { daysSince, finishAge, parseMeta, finishedDay } from "../../js/core/utils.js";
 
 const el = (id) => document.getElementById(id);
 const banner = el("finish-banner");
@@ -109,7 +110,7 @@ el("finish-stars").addEventListener("click", async (e) => {
   const work = current();
   if (!rating || !work) return;
   try {
-    await saveWork({ ...toPayload(work), rating });
+    await rate(work, rating);
     showStars(rating);
     await loadWorks();
   } catch (err) {

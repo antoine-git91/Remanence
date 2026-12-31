@@ -1,5 +1,6 @@
 // Bilan de période : félicitations, synthèse des impressions, prochaine œuvre et cadeau.
-import { fetchJson, saveWork } from "../../js/data/api.js";
+import { add } from "../../js/actions/works.js";
+import { fetchJson } from "../../js/data/api.js";
 import { loadWorks } from "../liste/library.js";
 import { closePage } from "../../js/core/pages.js";
 import { state } from "../../js/core/state.js";
@@ -207,7 +208,7 @@ async function answerGift(accepted) {
   try {
     if (accepted) {
       const found = gift.universe === "film" ? await enrich(gift.item) : gift.item;
-      await saveWork({ ...found, why: "Un cadeau pour sortir un peu de tes habitudes.", whyFrom: gift.link, status: "a_voir", progress: 0, total: found.total || 0 });
+      await add(found, { why: "Un cadeau pour sortir un peu de tes habitudes.", whyFrom: gift.link });
     } else {
       await fetchJson("/api/dismissed", json("POST", { universe: gift.universe, title: gift.title }));
     }

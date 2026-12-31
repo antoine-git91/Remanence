@@ -1,6 +1,6 @@
 // Ajout par photo, une ou plusieurs œuvres, suivi dans un bandeau qui ne bloque pas l'app.
-import { save } from "../../js/actions/works.js";
-import { readJsonSafe, saveWork, setOwned } from "../../js/data/api.js";
+import { own, save } from "../../js/actions/works.js";
+import { readJsonSafe } from "../../js/data/api.js";
 import { cameraInput, uploadInput } from "../../js/core/dom.js";
 import { enrich } from "./enrich.js";
 import { addEdition, duplicateOf, groupEditions, isSure, withEdition } from "./match-rules.js";
@@ -344,8 +344,8 @@ el("import-body").addEventListener("submit", async (e) => {
       if (owned) {
         // Statut, note, dates et impressions restent ceux d'avant.
         const next = action === "add" ? addEdition(toPayload(owned), work) : withEdition(toPayload(owned), work);
-        if (next) await saveWork({ ...next, owned: next.owned || mine });
-        else if (mine) await setOwned([owned.id], true);
+        if (next) await save({ ...next, owned: next.owned || mine }, owned);
+        else if (mine) await own([owned.id], true);
         shownStatus = owned.status;
       } else {
         // Import en lot : on ne devine pas quand ces œuvres ont été terminées.

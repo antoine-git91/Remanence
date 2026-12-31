@@ -1,7 +1,8 @@
 // La fenêtre « IA » : demander librement des films et des livres. Rien n'est enregistré : tout s'efface avec l'appli.
+import { add } from "../../js/actions/works.js";
 import { hello, signature } from "../../ui/ai-sign.js";
 import { setIcon } from "../../js/core/icons.js";
-import { fetchJson, saveWork } from "../../js/data/api.js";
+import { fetchJson } from "../../js/data/api.js";
 import { redact, shareable } from "./ai-notes.js";
 import { loadWorks } from "../liste/library.js";
 import { state } from "../../js/core/state.js";
@@ -40,13 +41,13 @@ function discuss(work, text) {
 
 const listed = (item) => state.allWorks.find((w) => w.universe === item.universe && normalize(w.title) === normalize(item.title));
 
-async function add(item, element) {
+async function addSuggestion(item, element) {
   element.disabled = true;
   try {
     const creators = item.universe === "film" ? { director: item.creator } : { author: item.creator };
     const found = await enrich({ universe: item.universe, title: item.title, year: item.year, creators, tmdbId: item.tmdbId });
     const complete = found.tmdbId || found.tmdbUrl ? found : { ...found, posterUrl: item.posterUrl, total: item.total };
-    await saveWork({ ...complete, status: "a_voir", progress: 0, total: complete.total || 0, why: item.reason, whyFrom: "Proposé par l'IA à ta demande." });
+    await add(complete, { why: item.reason, whyFrom: "Proposé par l'IA à ta demande." });
     await loadWorks();
     render();
   } catch (err) {
@@ -62,7 +63,7 @@ function card(item, index, asked) {
         Object.assign(document.createElement("span"), { className: "owned", textContent: "✓ Dans ta liste" }),
         button("En parler", () => discuss(work, asked)),
       ]
-    : [button("+ À découvrir", (element) => add(item, element))];
+    : [button("+ À découvrir", (element) => addSuggestion(item, element))];
   if (!work) actions[0].classList.add("btn--go");
   if (item.universe === "film") {
     const trailer = trailerButton({ universe: "film", title: item.title, year: item.year, tmdbId: item.tmdbId });

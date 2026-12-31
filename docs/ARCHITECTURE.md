@@ -22,7 +22,7 @@ public/                 site (servi tel quel)
     login.js            page de connexion
     figures.js          la caméra, le livre et le crayon (aussi sur la page de connexion)
     data/api.js         appels au worker
-    actions/works.js    ce que l'appli fait sur une œuvre (enregistrer, changer le statut) : les règles sont ici
+    actions/works.js    ce que l'appli fait sur une œuvre (ajouter, commencer, terminer, revoir, supprimer) : les règles sont ici
   js/core/
     dom.js                éléments de la page partagés
     icons.js              icônes (symboles SVG de index.html)
@@ -114,7 +114,7 @@ src/                    worker
 
 ## Trois couches
 `features/` (les écrans) appelle `js/actions/` (ce que fait l'appli), qui appelle `js/data/` (le seul à parler au serveur). On n'appelle jamais dans l'autre sens.
-En cours de mise en place : terminer une œuvre passe par `actions/` ; ajouter, commencer, revoir et supprimer pas encore.
+Pour les œuvres, c'est en place : un écran n'appelle jamais `saveWork`, `deleteWork` ni `setOwned` (`ecran/reglages_style` le vérifie). Le reste (impressions, coach, réglages) parle encore directement au serveur.
 
 ## Ajouter une fonctionnalité
 Créer un module dans le dossier du domaine, sous `public/features/`, puis l'importer dans `js/main.js`. L'état modifiable passe par `state`.

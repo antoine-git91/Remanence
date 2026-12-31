@@ -1,0 +1,49 @@
+/* Les réglages de style : couleurs, thèmes, arrondis. Une valeur se change ici et nulle part ailleurs. */
+:root {
+  /* Les deux univers : orange pour les films, bleu pour les livres ; « ink » se lit sur fond clair. */
+  --film: #f0a04b;
+  --livre: #8db9ee;
+  --film-ink: #9a5200;
+  --livre-ink: #1f5c9e;
+  /* Écrit posé sur un aplat de couleur, et couleurs neutres des réglages et du bilan. */
+  --on-accent: #0b1020;
+  --neutral-accent: #cdd4e6;
+  --navy: #2f3a56;
+  /* L'IA : son dégradé. */
+  --ai-line: linear-gradient(100deg, #6fb1ff, #b98cff, #ff7eb6, #ffb457);
+  /* Arrondis les plus courants. */
+  --radius-pill: 999px;
+  --radius-s: 8px;
+}
+
+/* Thème sombre (par défaut) */
+:root {
+  --bg: #0f1115;
+  --surface: #171a21;
+  --surface-2: #1f242e;
+  --border: #2a303c;
+  --text: #e8ecf2;
+  --muted: #98a2b3;
+  --accent: #7c9cff;
+  --danger: #e05252;
+  --radius: 10px;
+}
+
+/* Un thème par univers */
+body[data-universe="film"] { --bg: #120f0d; --surface: #1d1815; --surface-2: #29211b; --border: #3b2f25; --accent: var(--film); }
+body[data-universe="livre"] { --bg: #0d1015; --surface: #151a22; --surface-2: #1d2531; --border: #2b3749; --accent: var(--livre); }
+[data-tone="film"] { --accent: var(--film); }
+[data-tone="livre"] { --accent: var(--livre); }
+dialog.sheet[data-tone="film"] { --accent: var(--film); }
+dialog.sheet[data-tone="livre"] { --accent: var(--livre); }
+
+/* Thème clair : mêmes variables, teintes assez foncées pour se lire sur fond blanc */
+:root[data-theme="clair"] { color-scheme: light; --bg: #f7f7f9; --surface: #ffffff; --surface-2: #eef0f4; --border: #d5d9e2; --text: #1a1d24; --muted: #565e6f; --accent: #3d55c9; --danger: #b3261e; }
+:root[data-theme="clair"] body[data-universe] { --bg: #f7f7f8; --surface: #ffffff; --surface-2: #eff0f3; --border: #dfe1e6; }
+:root[data-theme="clair"] body[data-universe="film"] { --accent: var(--film-ink); }
+:root[data-theme="clair"] body[data-universe="livre"] { --accent: var(--livre-ink); }
+:root[data-theme="clair"] [data-tone="film"] { --accent: var(--film-ink); }
+:root[data-theme="clair"] [data-tone="livre"] { --accent: var(--livre-ink); }
+:root[data-theme="clair"] dialog.modal, :root[data-theme="clair"] .toasts, :root[data-theme="clair"] .recap { --bg: #f5f6f9; --surface: #ffffff; --surface-2: #eceef3; --border: #d3d7e0; --muted: #565e6f; --accent: var(--navy); }
+:root[data-theme="clair"] dialog.sheet[data-tone="film"] { --accent: var(--film-ink); }
+:root[data-theme="clair"] dialog.sheet[data-tone="livre"] { --accent: var(--livre-ink); }

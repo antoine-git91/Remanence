@@ -159,7 +159,7 @@ async function answer(work, text, replaced) {
     let history = await fetchJson(`/api/coach?workId=${encodeURIComponent(work.id)}`);
     // Pour refaire une réponse, on repart de ce qui précède la question.
     if (replaced) history = history.slice(0, history.map((m) => m.role).lastIndexOf("user"));
-    const every = await fetchJson("/api/reflections");
+    const [every, dismissed] = await Promise.all([fetchJson("/api/reflections"), fetchJson("/api/dismissed").catch(() => [])]);
     const all = shareable(every);
     history = redact(history, every);
     const notes = all.filter((r) => r.work_id === work.id).slice(0, 15).map((r) => r.content);
@@ -176,7 +176,7 @@ async function answer(work, text, replaced) {
     const reach = (found) =>
       generate(
         JSON.stringify({
-          systemInstruction: { parts: [{ text: buildCoachInstruction({ work, messages, goal, tone: preferences.coach, notes, elsewhere, opening, found }) }] },
+          systemInstruction: { parts: [{ text: buildCoachInstruction({ work, messages, goal, tone: preferences.coach, notes, elsewhere, opening, found, library: state.allWorks, dismissed: Array.isArray(dismissed) ? dismissed : [] }) }] },
           contents,
         })
       );

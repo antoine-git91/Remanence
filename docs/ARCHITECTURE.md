@@ -75,6 +75,7 @@ public/                 site (servi tel quel)
     proposals.js          Les résultats de catalogue proposés pour une œuvre lue sur une photo.
     reader-profile.js     profil de lecteur et de spectateur (règles)
     reco.js               propositions
+    shared-rules.js       règles communes au coach, au bouton IA et à « Me proposer » : détresse, sagas, synthèses
   features/profil/        statistiques, portrait, bilans
     journal.js            mes impressions
     persona-rules.js      Profil personnalisé : à partir de quand, et ce qui est envoyé à l'IA. Sans DOM, testé côté serveur.

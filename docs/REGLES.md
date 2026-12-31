@@ -75,31 +75,25 @@ Les tableaux ci-dessus décrivent l'appli actuelle. Ces trois points changeront 
 3. Commencer depuis le coach donne l'encouragement.
 
 ## Consignes données à l'IA
-| Usage | Fichier | Synthèses d'échange | Œuvres à ne pas proposer | Détresse |
-|---|---|---|---|---|
-| Coach | `ia/coach-prompt.js` | gardées ; l'IA n'est prévenue que pour l'œuvre discutée | aucune liste | oui |
-| Bouton IA | `ia/ai-rules.js` | gardées, sans avertissement | la bibliothèque | oui |
-| Me proposer | `ia/reco.js` | seules les idées de « Tu » comptent | bibliothèque et « Pas intéressé » | — |
-| Profil personnalisé | `profil/persona-rules.js` | seules les idées de « Tu » comptent | — | — |
-| Bilan et cadeau | `profil/recap.js` | exclues | cadeau : bibliothèque et « Pas intéressé » | — |
-| Revoir, relire | `notifications/revisit-rules.js` | exclues | — | — |
+| Usage | Fichier | Synthèses d'échange | « Pas intéressé » | Sagas | Détresse |
+|---|---|---|---|---|---|
+| Coach | `ia/coach-prompt.js` | gardées, avec avertissement | respecté | oui | oui |
+| Bouton IA | `ia/ai-rules.js` | gardées, avec avertissement | respecté | oui | oui |
+| Me proposer | `ia/reco.js` | seules les idées de « Tu » comptent | respecté | oui | — |
+| Profil personnalisé | `profil/persona-rules.js` | seules les idées de « Tu » comptent | — | — | — |
+| Bilan et cadeau | `profil/recap.js` | exclues | cadeau : respecté | — | — |
+| Revoir, relire | `notifications/revisit-rules.js` | exclues | — | — | — |
 
-### Décidé, pas encore en place : contradictions à corriger
-| Sujet | Aujourd'hui | Décidé |
-|---|---|---|
-| Où j'en étais | « RAPPEL » limite aux notes et aux échanges, « MÉMOIRE » demande un résumé de ce que l'IA sait | D'abord les notes ; l'IA complète de mémoire seulement si on le demande, et le signale |
-| Revoir, relire | La consigne traite l'œuvre comme jamais commencée, la recherche du coach comme déjà vue | Déjà lue ou vue, sans supposer qu'on se souvient de tout ; rien au-delà de la page actuelle, sauf si on le demande |
-| Synthèses | Envoyées sans avertissement par le bouton IA et avec les notes d'autres œuvres du coach | Toujours signaler qu'elles contiennent les mots du coach |
-| « Pas intéressé » | Ignoré par le bouton IA et le coach | Respecté partout |
-| Détresse | Une œuvre citée ajoute quand même une carte | Aucune carte, même si un titre est cité |
+Les règles communes sont dans `ia/shared-rules.js`. Les tests vérifient ce qui est envoyé à l'IA, pas ce qu'elle répond.
 
-### Décidé pour l'IA, pas encore en place
-Sagas et suites, pour le coach, le bouton IA et « Me proposer » :
-- Un tome ou un film de la série est déjà dans la bibliothèque : ne pas proposer les autres (la vue de la série montre ceux qui manquent).
-- Rien de la saga : on peut la proposer, avec une seule carte pour le premier volet, en disant que c'est une saga.
-- Aucun spoil.
-
-Pour cela, envoyer à l'IA les titres avec leur série quand elle est connue. L'IA reconnaît les sagas d'après ses connaissances : sans garantie, surtout pour les livres peu connus.
+| Règle | Test |
+|---|---|
+| En détresse : aucune carte d'œuvre, même si un titre est cité | `serveur/coach_consigne_regles` |
+| Sagas : aucun autre volet d'une série déjà dans la bibliothèque ; d'une saga inconnue, le premier volet seulement | `serveur/coach_consigne_regles`, `serveur/ia` |
+| « Pas intéressé » : jamais proposé, sauf si la personne la nomme elle-même | `serveur/coach_consigne_regles`, `serveur/ia` |
+| Où j'en étais : d'abord les notes ; la mémoire de l'IA seulement sur demande, et signalée | `serveur/coach_consigne_regles` |
+| Relecture : œuvre déjà connue ; rien au-delà de la page actuelle, sauf sur demande | `serveur/coach_consigne_regles` |
+| Une synthèse envoyée à l'IA est signalée comme contenant les mots du coach | `serveur/coach_consigne_regles`, `serveur/ia` |
 
 ## Données
 | Règle | Test |

@@ -90,7 +90,8 @@ Un message animé, sans chiffres, au début d'une œuvre, à la reprise après d
 Une IA (Gemini) qui parle comme un ami de lecture ou de cinéma, à propos d'une œuvre.
 - Ton au choix : complice, contradicteur, à l'écoute. Il a pour consigne de ne rien dévoiler au-delà de la progression ; aucune consigne ne le garantit à 100 %.
 - Des suggestions au-dessus de la saisie : où j'en étais, je bloque, envie de reprendre, débattre, éclaircir une idée, relier à mes autres œuvres, quoi découvrir.
-- S'il manque des souvenirs, il résume : tout si l'œuvre est terminée, jusqu'où on en est sinon.
+- « Où j'en étais ? » part des notes et des échanges. S'il manque des souvenirs et qu'on le demande, il résume (tout si l'œuvre est terminée, jusqu'où on en est sinon) en signalant ce qui vient de sa mémoire.
+- Une œuvre qu'on relit ou revoit est traitée comme déjà connue : rien au-delà de la page actuelle, sauf si on le demande.
 - Quand il lui manque un fait, il consulte Wikipédia, TMDb ou les catalogues de livres, le dit et cite la source. Pour une histoire non finie, seul le début de l'article est lu.
 - Les titres cités sont soulignés : un toucher ouvre la carte. Ses propositions sont réunies sous le fil, numérotées, dans une fenêtre du bas.
 - « Garder dans mes impressions » sous tes messages ; le texte du coach n'y entre que par une synthèse.
@@ -105,6 +106,8 @@ Demandes libres, films et livres seulement, sans spoil. Seules les œuvres retro
 - Elles restent sur l'appareil, pour le compte, jusqu'à la demande suivante. « Pas intéressé » est mémorisé.
 - Toucher une proposition ouvre son aperçu : À découvrir, Déjà vu ou lu, Me le procurer, Pas intéressé, bande-annonce.
 - Le coach, l'IA et « Me proposer » utilisent la même carte.
+
+Pour le coach, le bouton IA et « Me proposer » : pas d'autre volet d'une série qu'on a déjà (une saga nouvelle est proposée par son premier volet), et rien de ce qu'on a marqué « Pas intéressé ».
 
 ## Bandes-annonces et achat
 - « Bande-annonce » (TMDb) pour un film, lue dans l'appli par youtube-nocookie, chargée seulement à l'ouverture.
@@ -172,8 +175,8 @@ L'accès est protégé par une connexion. Les données sont dans une base Cloudf
 
 | Usage | Ce qui part vers Gemini |
 |---|---|
-| Coach | l'œuvre (titre, résumé, progression), les messages, les impressions sans cadenas de cette œuvre et d'autres, le jour et l'heure pendant une lecture |
-| Bouton IA | la demande, la liste des œuvres avec notes et impressions sans cadenas |
+| Coach | l'œuvre (titre, résumé, progression), les titres et séries de la bibliothèque, les « Pas intéressé », les messages, les impressions sans cadenas de cette œuvre et d'autres, le jour et l'heure pendant une lecture |
+| Bouton IA | la demande, les « Pas intéressé », la liste des œuvres avec séries, notes et impressions sans cadenas |
 | Me proposer, cadeau | la liste des œuvres, les impressions sans cadenas |
 | Profil personnalisé, bilan, revoir | une sélection d'œuvres et d'impressions sans cadenas |
 | Photo, citation, livre introuvable | la photo |

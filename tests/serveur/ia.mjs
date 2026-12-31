@@ -8,6 +8,9 @@ assert.equal(parseAnswer("pas du json"), null);
 assert.equal(parseAnswer('{"reply":"","ideas":[]}'), null);
 const answer = parseAnswer('```json\n{"reply":"Voici *deux* idées.","discuss":" Heat ","ideas":[{"universe":"Film","title":"Heat"},{"universe":"jeu","title":"X"},{"title":"Sans type"}]}\n```');
 assert.deepEqual([answer.reply, answer.discuss, answer.ideas.length, answer.ideas[0].universe], ["Voici deux idées.", "Heat", 1, "film"]);
+const more = aiInstruction([{ titre: "Dune", impressions: ["Synthèse d'un échange avec le coach"] }], ["Dune"], ["Ubik"]);
+for (const part of ["SAGAS ET SUITES", "Ubik", "ne lui attribue que"]) assert.ok(more.includes(part), part);
+assert.ok(!rules.includes("ne lui attribue que"));
 console.log("bouton IA : vérifié");
 
 // Le coach a la même consigne en cas de détresse.

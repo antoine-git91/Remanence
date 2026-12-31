@@ -38,6 +38,8 @@ assert.match(prompt({ messages: [me("Que me conseilles-tu ?")] }), /\[\[PROPOSIT
 assert.match(prompt({ messages: [...turns(1), me("b")], goal: "bloque" }), /cause du blocage.*\[\[PAUSE\]\]/s);
 assert.match(prompt({ messages: [...turns(5), me("b")] }), /L'échange est long/);
 assert.match(prompt({ notes: ["Synthèse d'un échange avec le coach"] }), /ne lui attribue que/);
+assert.match(prompt({ elsewhere: [{ oeuvre: "Silo", note: "Synthèse d'un échange avec le coach" }] }), /ne lui attribue que/);
+assert.doesNotMatch(prompt({ notes: ["mon idée"] }), /Synthèse d'un échange/);
 console.log("consigne : règles vérifiées,", first.split(/\s+/).length, "mots au premier message");
 
 // Mémoire, parole de l'utilisateur, recherche.
@@ -49,3 +51,22 @@ const withSource = prompt({ found: { source: "Wikipédia", text: "texte lu" } })
 assert.ok(withSource.includes("texte lu") && !withSource.includes("[[CHERCHE"));
 assert.ok(!prompt({ found: null }).includes("[[CHERCHE"));
 console.log("mémoire et recherche : vérifiées");
+
+// Détresse sans carte, sagas, « Pas intéressé », rappel et relecture.
+assert.match(prompt({}), /ni ligne \[\[PROPOSITION\]\], même si un titre est cité/);
+const owned = { title: "Silo - Origines", universe: "livre", status: "a_voir", data_json: JSON.stringify({ series: { name: "Silo" } }) };
+const listed = prompt({ library: [owned], dismissed: [{ universe: "livre", title: "Ubik" }] });
+assert.match(listed, /SAGAS ET SUITES/);
+assert.ok(listed.includes("Silo - Origines (série « Silo »)"));
+assert.match(listed, /PAS INTÉRESSÉ[^\n]*Ubik/);
+assert.doesNotMatch(prompt({}), /PAS INTÉRESSÉ/);
+assert.match(prompt({ goal: "rappel" }), /que s'il le demande ensuite/);
+const again = (status, progress) => ({ ...work(status, progress), data_json: JSON.stringify({ history: [{ finishedAt: "2020-05-01", rating: 4 }] }) });
+for (const [status, progress] of [["a_voir", 0], ["en_cours", 100]]) {
+  const text = prompt({ work: again(status, progress) });
+  assert.match(text, /déjà lu ce livre et y revient/);
+  assert.match(text, /sauf s'il demande/);
+  assert.doesNotMatch(text, /Il n'a pas commencé/);
+}
+assert.match(prompt({ work: work("a_voir", 0) }), /Il n'a pas commencé/);
+console.log("détresse, sagas, refus, rappel et relecture : vérifiés");

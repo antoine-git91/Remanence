@@ -8,6 +8,7 @@ import { state } from "../../js/core/state.js";
 import { notify } from "../../ui/messages.js";
 import { normalize, parseMeta, statusLabel, replyText } from "../../js/core/utils.js";
 import { AI_HISTORY, aiInstruction, parseAnswer } from "./ai-rules.js";
+import { libraryList } from "./shared-rules.js";
 import { ideaCard } from "./cards.js";
 import { openDetail } from "../fiche/detail.js";
 import { enrich } from "../ajout/enrich.js";
@@ -113,7 +114,7 @@ function render() {
 }
 
 async function ask(text) {
-  const every = await fetchJson("/api/reflections");
+  const [every, dismissed] = await Promise.all([fetchJson("/api/reflections"), fetchJson("/api/dismissed").catch(() => [])]);
   const reflections = shareable(every);
   const profile = state.allWorks.slice(0, 150).map((w) => ({
     type: w.universe,
@@ -135,7 +136,7 @@ async function ask(text) {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
-      systemInstruction: { parts: [{ text: aiInstruction(profile, state.allWorks.map((w) => w.title)) }] },
+      systemInstruction: { parts: [{ text: aiInstruction(profile, libraryList(state.allWorks), (Array.isArray(dismissed) ? dismissed : []).map((d) => d.title)) }] },
       contents: said,
       generationConfig: { responseMimeType: "application/json" },
     }),

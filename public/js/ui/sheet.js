@@ -1,5 +1,7 @@
-// Les fenêtres du bas se ferment comme sur un téléphone : en tirant leur poignée ou leur titre vers le bas,
-// ou en touchant à côté.
+// Le composant « fenêtre » : une fenêtre du bas, sa poignée et ses gestes.
+// Toute <dialog class="modal sheet"> l'est d'office ; son style est dans sheet.css.
+// On la baisse par la poignée, par son titre, par son contenu quand il est en haut, ou en touchant à côté.
+// Pour la retenir (saisie en cours), annuler l'événement « sheet-dismiss ».
 const ENOUGH = 90;
 let drag = null;
 
@@ -36,11 +38,19 @@ function settle(sheet, gone) {
   sheet.style.removeProperty("--dim");
 }
 
+// La poignée est dessinée au-dessus de la fenêtre : un appui là vise la fenêtre elle-même.
+function onHandle(e) {
+  if (!e.target.matches?.("dialog.sheet")) return false;
+  const box = e.target.getBoundingClientRect();
+  return e.clientY < box.top && e.clientY > box.top - 28 && Math.abs(e.clientX - box.left - box.width / 2) < 48;
+}
+
 document.addEventListener("pointerdown", (e) => {
   const head = e.target.closest("dialog.sheet .sheet__head");
-  if (!head || e.target.closest("button")) return;
-  head.setPointerCapture(e.pointerId);
-  drag = { sheet: head.closest("dialog"), from: e.clientY, by: 0 };
+  if (!onHandle(e) && (!head || e.target.closest("button"))) return;
+  const holder = head || e.target;
+  holder.setPointerCapture(e.pointerId);
+  drag = { sheet: holder.closest("dialog"), from: e.clientY, by: 0 };
 });
 
 document.addEventListener("pointermove", (e) => {
@@ -58,13 +68,15 @@ function release(e) {
 document.addEventListener("pointerup", release);
 document.addEventListener("pointercancel", release);
 
-// La fiche se tire aussi par son contenu, quand il est déjà en haut.
+// La fenêtre se tire aussi par son contenu, quand tout ce qui défile sous le doigt est revenu en haut.
+const scrolled = (node, sheet) => {
+  for (; node && node !== sheet; node = node.parentElement) if (node.scrollTop > 0) return true;
+  return sheet.scrollTop > 0;
+};
 let pull = null;
 document.addEventListener("touchstart", (e) => {
-  const sheet = e.target.closest?.("dialog.sheet.detail");
-  const edit = sheet?.dataset.sub === "edit";
-  if (!sheet || (sheet.dataset.sub && !edit) || e.touches.length > 1 || e.target.closest(".sheet__head, input, textarea, select")) return;
-  if (sheet.querySelector(edit ? ".edit-body" : ".modal__body").scrollTop > 0) return;
+  const sheet = e.target.closest?.("dialog.sheet");
+  if (!sheet || e.touches.length > 1 || e.target.closest(".sheet__head, input, textarea, select") || scrolled(e.target, sheet)) return;
   pull = { sheet, x: e.touches[0].clientX, y: e.touches[0].clientY, by: 0 };
 }, { passive: true });
 
@@ -88,7 +100,7 @@ document.addEventListener("touchend", letGo);
 document.addEventListener("touchcancel", letGo);
 
 const outside = (e) => {
-  if (!e.target.matches?.("dialog.sheet")) return false;
+  if (!e.target.matches?.("dialog.sheet") || onHandle(e)) return false;
   const box = e.target.getBoundingClientRect();
   return e.clientY < box.top || e.clientX < box.left || e.clientX > box.right;
 };

@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content" />
   <title>Rémanence — Films &amp; Livres</title>
   <script src="/js/theme.js"></script>
+  <link rel="stylesheet" href="/sheet.css" />
   <link rel="stylesheet" href="/style.css" />
   <link rel="icon" href="/icon-192.png" type="image/png" />
   <link rel="apple-touch-icon" href="/icon-192.png" />
@@ -301,6 +302,17 @@
       <ul id="reco-list" class="reco__list pcards"></ul>
     </div>
     <div class="reco-sheet__foot"><button id="btn-reco-new" class="btn btn--ai" type="button">Nouvelles propositions</button></div>
+  </dialog>
+
+  <dialog id="modal-preview" class="modal sheet preview" aria-labelledby="preview-title">
+    <div class="sheet__head"><form method="dialog"><button value="cancel" aria-label="Retour aux propositions"></button></form></div>
+    <div class="modal__body stack">
+      <div class="detail__top"><img id="preview-cover" alt="" /><div class="detail__titles"><h2 id="preview-title"></h2><p id="preview-creator" class="muted"></p></div></div>
+      <div id="preview-facts" class="facts"></div>
+      <p id="preview-synopsis"></p>
+      <aside class="why"><svg class="ico" aria-hidden="true"><use href="#i-sparkle"></use></svg><div><strong>Pourquoi cette proposition</strong><p id="preview-why"></p><p id="preview-from" class="muted"></p></div></aside>
+    </div>
+    <div id="preview-actions" class="preview__actions"></div>
   </dialog>
 
   <dialog id="modal-relances" class="modal sheet" aria-labelledby="relances-title">

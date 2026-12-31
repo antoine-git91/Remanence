@@ -116,6 +116,10 @@ export function renderReco() {
       [add, seen, dismiss, shop, trailer]
     );
     li.classList.add("reco__item");
+    // Toucher la carte, hors de ses boutons, montre l'œuvre en entier.
+    li.addEventListener("click", (e) => !e.target.closest("button, a") && openPreview(universe, item, li));
+    li.querySelector("strong").tabIndex = 0;
+    li.querySelector("strong").addEventListener("keydown", (e) => e.key === "Enter" && openPreview(universe, item, li));
     const act = async (action) => {
       add.disabled = dismiss.disabled = true;
       try {
@@ -207,6 +211,43 @@ export async function verifySuggestion(s, universe, from) {
     }
   }
   return null;
+}
+
+// La fiche d'aperçu : rien n'est ajouté tant qu'on n'a pas choisi.
+function openPreview(universe, item, card) {
+  const preview = document.getElementById("modal-preview");
+  const el = (id) => document.getElementById(`preview-${id}`);
+  preview.dataset.tone = universe;
+  el("title").textContent = item.title;
+  el("creator").textContent = item.creators.author || item.creators.director || "";
+  el("cover").classList.toggle("hidden", !item.posterUrl);
+  el("cover").src = item.posterUrl || "";
+  const film = universe === "film";
+  const facts = [["Année", item.year], [film ? "Durée" : "Pages", item.total ? `${item.total}${film ? " min" : ""}` : ""], ["Genre", item.genre]];
+  el("facts").innerHTML = facts.map(([label, value]) => `<div class="fact"><strong>${label}</strong> ${escapeHtml(value || "—")}</div>`).join("");
+  el("synopsis").textContent = item.synopsis || "";
+  el("why").textContent = item.reason || "Aucune raison précise donnée.";
+  el("from").textContent = item.from || "Aucune œuvre précise de ta bibliothèque derrière ce choix.";
+  // Les boutons sont ceux de la carte : l'aperçu les actionne, sans refaire leur travail.
+  el("actions").replaceChildren(
+    ...[...card.querySelector(".pcard__actions").children].map((button) => {
+      const copy = button.cloneNode(true);
+      copy.addEventListener("click", (e) => {
+        e.preventDefault();
+        preview.close();
+        button.click();
+      });
+      return copy;
+    })
+  );
+  preview.showModal();
+  // Le synopsis d'un film ne vient qu'à la demande.
+  if (film && !item.synopsis) {
+    enrich({ ...item }).then((full) => {
+      if (el("title").textContent !== item.title) return;
+      el("synopsis").textContent = full.synopsis || "";
+    }).catch(() => {});
+  }
 }
 
 async function suggest(universe) {

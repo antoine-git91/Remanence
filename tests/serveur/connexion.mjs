@@ -34,7 +34,7 @@ for (const path of api) {
     assert.equal(res.headers.get("X-Session"), "absente");
   }
 }
-const pages = ["/", "/index.html", "/style.css", "/styles/tokens.css", "/sw.js", "/login.html", "/login/", "/LOGIN", "/js/main.js", "/js/features/coach.js", "/js/login.js/../main.js", "/js%2Flogin.js", "/js/figures.js/x", "/fonts/LICENCE.txt", "/js/theme.js", "//api/works"];
+const pages = ["/", "/index.html", "/style.css", "/styles/tokens.css", "/sw.js", "/login.html", "/login/", "/LOGIN", "/js/main.js", "/features/ia/coach.js", "/js/login.js/../main.js", "/js%2Flogin.js", "/js/figures.js/x", "/fonts/LICENCE.txt", "/js/core/theme.js", "//api/works"];
 for (const path of pages) {
   served.length = 0;
   const res = await req(path);

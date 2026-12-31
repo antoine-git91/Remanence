@@ -2,7 +2,7 @@
 import re
 from pathlib import Path
 public = Path(RACINE)
-for nom in ('style.css', 'sheet.css'):
+for nom in ('style.css', 'ui/sheet.css'):
     css = (public / nom).read_text()
     couleurs = re.findall(r'[:\s,(](#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})(?![\w-])|rgba?\([^)]*\))', css)
     assert not couleurs, f'{nom} : couleurs en dur, à prendre dans tokens.css : {couleurs}'
@@ -13,3 +13,7 @@ for nom in ('style.css', 'sheet.css'):
     for v in re.findall(r'font-size: ([^;}]+)', css):
         assert v.strip() in ('0', '1rem') or v.startswith('var(--text-'), f'{nom} : taille hors paliers : {v}'
 assert '/styles/tokens.css' in (public / 'index.html').read_text()
+# Un composant de ui/ ne dépend ni d'un domaine de l'appli ni de l'API.
+for f in (public / 'ui').glob('*.js'):
+    imports = re.findall(r'from "([^"]+)"', f.read_text())
+    assert not [i for i in imports if '/features/' in i or '/data/' in i], f'{f.name} dépend de l\'appli : {imports}'

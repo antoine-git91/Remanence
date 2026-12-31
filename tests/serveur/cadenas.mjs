@@ -1,7 +1,7 @@
 // Le cadenas : posé et retiré par son propriétaire seulement, conservé par la sauvegarde, et rien de verrouillé vers l'IA.
 import assert from "node:assert";
 import { DatabaseSync } from "node:sqlite";
-import { redact, shareable } from "./js/ai-notes.js";
+import { redact, shareable } from "./features/ia/ai-notes.js";
 import { backup } from "./src/routes/backup.js";
 import { reflections } from "./src/routes/reflections.js";
 import { ensureSchema } from "./src/users.js";

@@ -1,9 +1,9 @@
 // Revoir et relire : qui peut être proposé, ce qu'on accepte de l'IA, et les dates gardées.
 import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
-import { candidates, check, due, idle, references, revisitPrompt, sources } from "./js/features/revisit-rules.js";
-import { finishedBetween } from "./js/features/recap-rules.js";
-import { finishes, seen } from "./js/utils.js";
+import { candidates, check, due, idle, references, revisitPrompt, sources } from "./features/notifications/revisit-rules.js";
+import { finishedBetween } from "./features/profil/recap-rules.js";
+import { finishes, seen } from "./js/core/utils.js";
 import { works as route } from "./src/routes/works.js";
 import { ensureSchema } from "./src/users.js";
 

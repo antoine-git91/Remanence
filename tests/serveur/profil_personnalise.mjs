@@ -1,7 +1,7 @@
 // Ce qui compte pour le profil personnalisé, ce qui part à l'IA, et la route qui le garde.
 import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
-import { commented, grounded, material, personaPrompt } from "./js/features/persona-rules.js";
+import { commented, grounded, material, personaPrompt } from "./features/profil/persona-rules.js";
 import { persona } from "./src/routes/persona.js";
 import { ensureSchema } from "./src/users.js";
 

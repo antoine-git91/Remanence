@@ -1,6 +1,6 @@
 // Règles du bilan de période, lien du cadeau, et mémoire séparée par compte.
 import assert from "node:assert";
-import { addMonths, giftCheer, giftLink, isDue, ownNotes } from "./js/features/recap-rules.js";
+import { addMonths, giftCheer, giftLink, isDue, ownNotes } from "./features/profil/recap-rules.js";
 import { recap } from "./src/routes/recap.js";
 
 assert.strictEqual(addMonths("2026-08-31", 6), "2027-02-28");

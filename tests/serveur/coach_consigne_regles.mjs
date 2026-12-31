@@ -1,6 +1,6 @@
 // La consigne du coach : quand conclure, et quelles règles sont envoyées.
 import assert from "node:assert/strict";
-import { buildCoachInstruction, exchangeState, goalOf } from "./js/features/coach-prompt.js";
+import { buildCoachInstruction, exchangeState, goalOf } from "./features/ia/coach-prompt.js";
 
 const me = (content) => ({ role: "user", content });
 const coach = (content) => ({ role: "model", content });

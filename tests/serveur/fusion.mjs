@@ -1,7 +1,7 @@
 // Fusion de fiches : ce qui est gardé, et le serveur qui déplace impressions et échanges.
 import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
-import { mergeWorks } from "./js/features/match-rules.js";
+import { mergeWorks } from "./features/ajout/match-rules.js";
 import { mergeWorks as route } from "./src/routes/works.js";
 import { ensureSchema } from "./src/users.js";
 

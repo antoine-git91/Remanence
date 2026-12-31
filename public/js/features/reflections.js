@@ -1,5 +1,5 @@
 // Impressions d'une œuvre.
-import { setIcon } from "../icons.js";
+import { icon as glyph, setIcon } from "../icons.js";
 import { readJsonSafe } from "../api.js";
 import { reflectionsListEl } from "../dom.js";
 import { askCoach } from "./coach.js";
@@ -50,7 +50,10 @@ export async function loadReflections(workId) {
         button.setAttribute("aria-pressed", String(Boolean(note.private)));
         return button;
       };
-      if (note.private) li.querySelector(".note__foot small").append(" · Gardée pour moi");
+      if (note.private) {
+        li.classList.add("note--private");
+        li.insertAdjacentHTML("afterbegin", `<p class="note__locked">${glyph("lock")} Gardée pour moi</p>`);
+      }
       li.querySelector(".note__foot").append(
         lock(),
         ...(note.private ? [] : [icon("sparkle", "Débattre avec le coach", () => askCoach(`Débattons de cette impression : « ${note.content} »`))]),

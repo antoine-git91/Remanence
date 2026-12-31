@@ -12,6 +12,7 @@ def handle(route):
     j=lambda d:route.fulfill(body=json.dumps(d),content_type='application/json')
     if p=='/api/works': return j(works)
     if p=='/api/me': return j({'name':'demo'})
+    if p=='/api/persona': return j({'title':'La lectrice des marges','text':'Tu cherches les récits qui laissent une question ouverte. '*12,'done':3,'date':'2026-12-30'})
     if p=='/api/reflections': return j([{'id':'n','work_id':'2','content':'Fort.','created_at':'2026-05-02 00:00:00'}])
     if p=='/api/settings': return j({'ai_notice':'oui','tour':'oui','recap':'jamais','revisit':'non','portrait_signal':'off','news_seen':'99.0'})
     if p.startswith('/api/'): return j([])
@@ -35,7 +36,11 @@ with sync_playwright() as pw:
     pg.click('#owned-seg >> text=Chez moi'); t(); assert not pg.locator('.card__badge--home').count()
     pg.click('#btn-profile'); t(); assert not pg.is_visible('#page-title') and not pg.is_visible('#btn-open-add')
     pg.click('#btn-profile'); t()
-    pg.click('#btn-profile'); t(); pg.click('button:has-text("Réglages")'); t()
+    pg.click('#btn-profile'); t()
+    court=pg.locator('.persona__text').bounding_box()['height']; pg.click('.persona__more'); t()
+    assert pg.locator('.persona__text').bounding_box()['height']>court*2 and pg.inner_text('.persona__more')=='Voir moins'
+    pg.screenshot(path=SORTIE+'portrait_deplie.png'); pg.click('.persona__more'); t()
+    pg.click('button:has-text("Réglages")'); t()
     assert pg.locator('.bar__dot').count()==1 and not pg.is_visible('#btn-open-add'), 'un point à la place du +'
     pg.screenshot(path=SORTIE+'menu_point.png')
     pg.click('.bar [data-universe=livre]'); t(); assert pg.is_visible('#btn-open-add') and not pg.locator('.bar__dot').count()

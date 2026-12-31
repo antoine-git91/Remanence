@@ -90,7 +90,15 @@ Les tableaux ci-dessus décrivent l'appli actuelle. Ces trois points changeront 
 3. **Synthèses.** Elles contiennent les mots du coach ; le bouton IA et les notes d'autres œuvres du coach les envoient sans le dire.
 4. **« Pas intéressé ».** Respecté par « Me proposer » et le cadeau, pas par le bouton IA ni par le coach.
 5. **Détresse.** La règle demande de ne proposer aucune œuvre, mais celle des œuvres citées ajoute une carte dès qu'un titre est nommé.
-6. **Suites.** Le coach ne doit jamais proposer une suite, mais toute œuvre nommée, suite comprise, reçoit une carte « À découvrir ».
+
+### Décidé pour l'IA, pas encore en place
+Sagas et suites, pour le coach, le bouton IA et « Me proposer » :
+- Un tome ou un film de la série est déjà dans la bibliothèque : ne pas proposer les autres (la vue de la série montre ceux qui manquent).
+- Rien de la saga : on peut la proposer, avec une seule carte pour le premier volet, en disant que c'est une saga.
+- Aucun spoil.
+
+Pour cela, envoyer à l'IA les titres avec leur série quand elle est connue. L'IA reconnaît les sagas d'après ses connaissances : sans garantie, surtout pour les livres peu connus.
+
 
 ## Données
 | Règle | Test |

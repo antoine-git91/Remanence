@@ -19,7 +19,7 @@ def handle(route):
     route.fulfill(path=root+f,content_type=mimetypes.guess_type(f)[0])
 with sync_playwright() as pw:
     b=pw.chromium.launch(); ctx=b.new_context(viewport={'width':390,'height':760},has_touch=True,is_mobile=True); pg=ctx.new_page(); errs=[]
-    pg.on('pageerror',lambda e:errs.append(str(e))); pg.on('dialog',lambda d:d.accept()); pg.route('https://x.test/**',handle); pg.goto('https://x.test/'); pg.click('[data-universe=livre]'); pg.click('[data-view=termine]')
+    pg.on('pageerror',lambda e:errs.append(str(e))); pg.route('https://x.test/**',handle); pg.goto('https://x.test/'); pg.click('[data-universe=livre]'); pg.click('[data-view=termine]')
     st=lambda l:print(l,'| barre',pg.is_visible('#selection-bar'),pg.inner_text('#selection-count') if pg.is_visible('#selection-bar') else '','| cochées',pg.locator('.card--selected').count(),'| fiche',pg.locator('dialog[open]').count())
     def box(i): return pg.locator('.card').nth(i).bounding_box()
     cdp=ctx.new_cdp_session(pg)
@@ -33,5 +33,5 @@ with sync_playwright() as pw:
     touch('touchStart',x,y); [ (touch('touchMove',x,y-15*k), pg.wait_for_timeout(30)) for k in range(1,8)]; pg.wait_for_timeout(700); touch('touchEnd',x,y); pg.wait_for_timeout(300); st('défilement')
     pg.evaluate('scrollTo(0,0)'); pg.locator('.card').nth(0).click(button='right'); pg.locator('.card').nth(1).click(); st('clic droit')
     pg.select_option('#selection-status','a_voir'); pg.wait_for_timeout(600); st('statut'); print(' envoyés',[(w['id'],w['status'],w['rating'],w['genre'],w['progress']) for w in posts],'cartes',pg.locator('.card').count(),pg.inner_text('#toast-container').split('\n')[-1])
-    pg.locator('.card').nth(0).click(button='right'); pg.click('#selection-all'); st('tout cocher'); pg.click('#selection-delete'); pg.wait_for_timeout(700); st('suppr avec un échec'); print(' supprimés',dels)
+    pg.locator('.card').nth(0).click(button='right'); pg.click('#selection-all'); st('tout cocher'); pg.click('#selection-delete'); pg.click('#modal-confirm [value=yes]'); pg.wait_for_timeout(700); st('suppr avec un échec'); print(' supprimés',dels)
     pg.click('[data-view=a_voir]'); st('changer d\'onglet'); print(errs); b.close()

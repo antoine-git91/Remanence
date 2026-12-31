@@ -8,7 +8,8 @@ Les règles à ne pas casser sont dans [REGLES.md](REGLES.md).
 - En haut : le titre (« Films » ou « Livres »), qui part avec le défilement, puis **À découvrir, En cours, Terminés** sur toute la largeur. L'application s'ouvre sur Films, « En cours ». Glisser sur la liste passe d'un état à l'autre.
 - La cloche n'apparaît, au-dessus d'IA, que si un rappel attend.
 - Profil, Réglages, Mes impressions et Rappels sont des pages, sans les onglets. Le **+** y est aspiré dans un point qui garde sa place. Réglages, Mes impressions et Rappels ont un bouton « Retour » ; la touche retour du téléphone ferme aussi la page.
-- Les fenêtres du bas n'ont pas de croix : poignée ou titre à tirer, toucher à côté, ou touche Échap. Exception : « Propositions du coach » a une croix.
+- Les fenêtres montent du bas et n'ont pas de croix : poignée ou titre à tirer, toucher à côté, ou touche Échap. Exceptions : « Propositions du coach » a une croix ; la bande-annonce, la visite, le bilan et l'image en grand ont leur propre forme.
+- Avant une action qui efface ou qui fait perdre une saisie, une petite fenêtre pose la question ; son bouton nomme l'action (« Supprimer », « Abandonner »…).
 
 ## Ouverture et première visite
 - Au lancement et au rechargement, le R s'assemble et reste jusqu'à l'arrivée des œuvres (1,5 s au moins). Après la connexion, la caméra, le livre et le crayon passent en entier (2,5 s au moins). Rien ne bouge si le téléphone demande moins d'animations.
@@ -38,7 +39,7 @@ Trois titres de « À découvrir » à commencer d'un toucher (ou, si la liste e
 Un appui long (ou un clic droit) sur une carte active la sélection : « Tout cocher », changer le statut, « Chez moi », « Même série », « Même livre » ou « Même film » (fusion), « Supprimer ».
 
 ## Ajouter une œuvre
-Le **+** ouvre la recherche, dans l'onglet ouvert, avec « Photo ou image » et « Saisir à la main » à côté. Un résultat choisi ouvre une fiche courte : statut, puis note, date et impression si l'œuvre est terminée, ou page actuelle pour un livre en cours. Le reste est sous « Plus de détails ».
+Le **+** ouvre la recherche, dans l'onglet ouvert, avec « Photo ou image » et « Saisir à la main » à côté. Un résultat choisi ouvre une fiche courte : statut, puis note, date et impression si l'œuvre est terminée, ou page actuelle pour un livre en cours. Le reste est sous « Plus de détails ». Fermer une fiche commencée demande confirmation ; refermer la recherche rouverte depuis la fiche y ramène.
 Illustrateur et coloriste n'apparaissent que pour une BD, un manga ou des comics ; l'auteur s'appelle alors scénariste.
 
 ### Recherche

@@ -1,10 +1,11 @@
 // Formulaire d'ajout et de modification, couverture et ISBN.
+import { ask, confirmAction } from "../../ui/ask.js";
 import { lower } from "../../ui/sheet.js";
 import { setFinished } from "../../ui/finished-date.js";
 import { icon, setIcon } from "../../js/core/icons.js";
 import { fetchJson } from "../../js/data/api.js";
 import { followUp } from "../app/cheer.js";
-import { own, remove, removalQuestion, save } from "../../js/actions/works.js";
+import { own, remove, removalWords, save } from "../../js/actions/works.js";
 import { addUniverseSelect, modalAdd } from "../../js/core/dom.js";
 import { openDetail, showDetailTab } from "../fiche/detail.js";
 import { loadWorks } from "../liste/library.js";
@@ -85,12 +86,16 @@ function showAddTrailer(shown) {
 const detail = document.getElementById("modal-detail");
 const body = modalAdd.querySelector(".modal__body");
 const editing = () => modalAdd.classList.contains("stacked");
-const values = () =>
-  JSON.stringify([...form.querySelectorAll("input:not([type=file]), select, textarea")].map((f) => (f.type === "checkbox" ? f.checked : f.value)));
+// En ajout, les champs cachés ne comptent pas : une couverture trouvée toute seule n'est pas une saisie.
+const values = () => {
+  const skipped = editing() ? "[type=file]" : "[type=file], [type=hidden]";
+  const fields = [...form.querySelectorAll("input, select, textarea")].filter((f) => !f.matches(skipped));
+  return JSON.stringify(fields.map((f) => (f.type === "checkbox" ? f.checked : f.value)));
+};
 let initial = "";
 
 function enterEdit(universe) {
-  modalAdd.classList.add("sheet", "stacked");
+  modalAdd.classList.add("stacked");
   body.classList.add("edit-body");
   body.dataset.tone = universe;
   modalAdd.showModal();
@@ -99,7 +104,7 @@ function enterEdit(universe) {
 }
 
 function endEdit() {
-  modalAdd.classList.remove("sheet", "stacked");
+  modalAdd.classList.remove("stacked");
   body.classList.remove("edit-body");
 }
 
@@ -111,24 +116,27 @@ function leaveEdit(now = false) {
   endEdit();
 }
 
-// Quitter sans valider : on ne demande confirmation que si quelque chose a changé.
-function cancelEdit() {
-  if (values() === initial) return leaveEdit();
-  const confirm = document.getElementById("modal-abandon");
-  if (confirm.open) return;
-  confirm.returnValue = "";
-  confirm.showModal();
-  confirm.addEventListener("close", () => confirm.returnValue === "drop" && leaveEdit(), { once: true });
+// Quitter sans valider : on ne demande confirmation que si quelque chose a été saisi.
+async function giveUp() {
+  const edit = editing();
+  const leave = () => (edit ? leaveEdit() : lower(modalAdd));
+  if (values() === initial) return leave();
+  if (document.getElementById("modal-abandon")) return;
+  const words = { id: "modal-abandon", danger: true, cancel: edit ? "Continuer à modifier" : "Continuer l'ajout" };
+  if (await confirmAction(edit ? "Abandonner les modifications ?" : "Abandonner cet ajout ?", "Abandonner", words)) leave();
 }
 
 // ✕, Échap, retour du téléphone, fenêtre baissée ou touche à côté valent « Annuler ».
 for (const type of ["cancel", "submit", "sheet-dismiss"]) {
   modalAdd.addEventListener(type, (e) => {
-    if (!editing() || (type === "submit" && e.target === form)) return;
+    if ((type === "submit" && e.target === form) || (!editing() && values() === initial)) return;
     e.preventDefault();
-    cancelEdit();
+    giveUp();
   });
 }
+// La recherche ouverte d'entrée se referme : la fiche vide la suit.
+export const closeIfEmpty = () => values() === initial && modalAdd.close();
+
 // Fermée malgré tout par le navigateur : elle redevient la fenêtre d'ajout.
 modalAdd.addEventListener("close", () => !modalAdd.open && editing() && endEdit());
 
@@ -308,13 +316,19 @@ const addThought = (workId, content) =>
 
 // Répond « update », « add », ou rien si on annule.
 function askDuplicate(owned) {
-  const modal = document.getElementById("modal-duplicate");
   const by = parseMeta(owned).creators;
-  document.getElementById("duplicate-text").textContent =
-    `« ${owned.title} »${by.author || by.director ? ` de ${by.author || by.director}` : ""} est déjà dans ta liste (${statusLabel(owned.status).toLowerCase()}).`;
-  modal.returnValue = "";
-  modal.showModal();
-  return new Promise((resolve) => modal.addEventListener("close", () => resolve(modal.returnValue), { once: true }));
+  const maker = by.author || by.director;
+  return ask({
+    id: "modal-duplicate",
+    title: "Déjà dans ta liste",
+    text:
+      `« ${owned.title} »${maker ? ` de ${maker}` : ""} est déjà dans ta liste (${statusLabel(owned.status).toLowerCase()}). ` +
+      "Mettre à jour remplace l'édition affichée ; ajouter garde les deux. Tes impressions, ta note et tes dates restent.",
+    choices: [
+      { value: "update", label: "Mettre à jour l'édition" },
+      { value: "add", label: "Ajouter cette édition" },
+    ],
+  });
 }
 
 document.getElementById("form-add-work").addEventListener("submit", async (e) => {
@@ -411,7 +425,9 @@ document.getElementById("form-add-work").addEventListener("submit", async (e) =>
 
 document.getElementById("btn-delete-work").addEventListener("click", async () => {
   const work = state.allWorks.find((w) => w.id === document.getElementById("work-id").value);
-  if (!work || !confirm(removalQuestion([work]))) return;
+  if (!work) return;
+  const { title, text } = removalWords([work]);
+  if (!(await confirmAction(title, "Supprimer", { text, danger: true }))) return;
   try {
     await remove(work);
     closeForm();
@@ -424,7 +440,7 @@ document.getElementById("btn-delete-work").addEventListener("click", async () =>
   }
 });
 
-document.getElementById("btn-cancel-edit").addEventListener("click", cancelEdit);
+document.getElementById("btn-cancel-edit").addEventListener("click", giveUp);
 document.getElementById("edit-search").addEventListener("click", () => document.getElementById("btn-open-search").click());
 
 // --- Helpers ---
@@ -525,6 +541,7 @@ export function openAddModal(data = {}) {
   syncPicks();
   if (data.id) return enterEdit(addUniverseSelect.value);
   modalAdd.showModal();
+  initial = values();
   // Volet manquant d'une série : la recherche part tout de suite, dans la même édition.
   if (data.findNext) openSearch({ run: true, sagaOf: data.sagaOf });
   // Ajout vierge : la recherche d'abord, avec la photo et la saisie à la main à côté.

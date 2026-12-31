@@ -37,5 +37,5 @@ with sync_playwright() as pw:
     assert not pg.is_visible('.persona__why li'); pg.click('text=Pourquoi ce profil ?'); assert '« Livre 1 », « Livre 2 »' in pg.inner_text('.persona__why')
     pg.screenshot(path=SORTIE+'profil-personnalise.png',full_page=True)
     stored['done']=5; pg.click('.bar [data-universe=film]'); pg.click('#btn-profile'); pg.wait_for_selector('text=Mettre à jour')
-    pg.once('dialog',lambda d:d.accept()); pg.click('.persona [data-off]'); pg.wait_for_selector('.persona [data-write]'); assert not stored
+    pg.click('.persona [data-off]'); pg.click('#modal-confirm [value=yes]'); pg.wait_for_selector('.persona [data-off]',state='detached'); assert not stored
     assert not errs, errs; print('profil personnalisé : vérifié'); b.close()

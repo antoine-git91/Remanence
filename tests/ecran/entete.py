@@ -20,7 +20,7 @@ with sync_playwright() as pw:
     ctx=b.new_context(viewport={'width':360,'height':740},has_touch=True,is_mobile=True,device_scale_factor=2,service_workers='block')
     pg=ctx.new_page(); pg.on('pageerror',lambda e:errs.append(str(e))); pg.route('https://x.test/**',handle); pg.goto('https://x.test/'); t=lambda:pg.wait_for_timeout(600)
     pg.wait_for_selector('#modal-news[open]', timeout=15000); pg.wait_for_timeout(500); pg.screenshot(path=SORTIE+'nouveautes.png')
-    assert 'Version 1.9' in pg.inner_text('#news-sub'); pg.click('.news__ok button'); t(); assert settings['news_seen']=='1.9'
+    assert 'Version 2.0' in pg.inner_text('#news-sub'); pg.click('.news__ok button'); t(); assert settings['news_seen']=='2.0'
     pg.reload(); pg.wait_for_timeout(2500); assert not pg.is_visible('#modal-news'), 'une seule fois'
     pg.click('[data-universe=livre]'); t()
     tabs=pg.locator('.subtabs').bounding_box(); assert tabs['width']>=320 and pg.locator('.subtabs__btn').count()==3
@@ -59,7 +59,7 @@ with sync_playwright() as pw:
     pg.click('#btn-notifications'); t(); ligne=pg.locator('.reminders__item', has_text='Silo'); assert '2 titres' in ligne.inner_text()
     pg.screenshot(path=SORTIE+'entete_rappels.png')
     ligne.click(); t(); assert pg.locator('#serie-list li').count()==2; pg.screenshot(path=SORTIE+'entete_serie.png')
-    pg.click('#serie-group'); t(); assert pg.input_value('#group-name')=='Silo' and pg.locator('#group-list li').count()==2; pg.click('#modal-group [value=cancel]'); t()
+    pg.click('#serie-group'); t(); assert pg.input_value('#group-name')=='Silo' and pg.locator('#group-list li').count()==2; pg.dispatch_event('#modal-group [value=cancel]','click'); t()
     pg.click('#btn-relances'); t(); assert pg.is_visible('#relances-on') and pg.is_visible('#btn-trigger-reminders'); pg.keyboard.press('Escape'); t()
     def ecarter(essai=0):
         # La liste peut se redessiner juste à ce moment : on attend que la ligne ait sa place.
@@ -82,10 +82,10 @@ with sync_playwright() as pw:
     pg.click('#btn-page-back'); t(); assert pg.is_visible('.subtabs')
     pg.click('#btn-profile'); t(); pg.click('#btn-journal'); t(); assert 'Mes impressions' in pg.inner_text('#stats-panel')
     pg.click('#btn-page-back'); t(); assert pg.is_visible('#btn-journal')
-    pg.click('#btn-help'); assert 'Version 1.9' in pg.inner_text('#app-version'); pg.click('#btn-news'); assert pg.is_visible('#modal-news'); pg.keyboard.press('Escape')
+    pg.click('#btn-help'); assert 'Version 2.0' in pg.inner_text('#app-version'); pg.click('#btn-news'); assert pg.is_visible('#modal-news'); pg.keyboard.press('Escape')
     assert [x['key'] for x in posted].count('news_seen')==1
     # Un nouveau compte : la version est notée, sans fenêtre.
     settings.update({'tour':'non','news_seen':''}); posted.clear()
     pg.goto('https://x.test/'); pg.wait_for_selector('#modal-tour[open]', timeout=15000); pg.click('#tour-skip'); pg.wait_for_timeout(1500)
-    assert settings['news_seen']=='1.9' and not pg.is_visible('#modal-news')
+    assert settings['news_seen']=='2.0' and not pg.is_visible('#modal-news')
     assert not errs, errs; print('en-tête : vérifié'); b.close()

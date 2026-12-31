@@ -1,4 +1,5 @@
 // Coach Gemini : un ami de lecture ou de cinéma, qui débat sans spoil.
+import { confirmAction } from "../../ui/ask.js";
 import { setIcon } from "../../js/core/icons.js";
 import { hello, signature } from "../../ui/ai-sign.js";
 import { fetchJson, readJsonSafe } from "../../js/data/api.js";
@@ -307,8 +308,10 @@ for (const button of document.querySelectorAll("[data-ask]")) {
 }
 
 document.getElementById("btn-clear-coach").addEventListener("click", async () => {
-  if (!state.activeWork || !confirm("Effacer toute la discussion avec le coach pour cette œuvre ?")) return;
-  await fetch(`/api/coach?workId=${encodeURIComponent(state.activeWork.id)}`, { method: "DELETE" });
+  const work = state.activeWork;
+  const words = { text: "Toute la discussion avec le coach pour cette œuvre.", danger: true };
+  if (!work || !(await confirmAction("Effacer la discussion ?", "Effacer", words))) return;
+  await fetch(`/api/coach?workId=${encodeURIComponent(work.id)}`, { method: "DELETE" });
   greet();
   setIdeas(null, []);
   document.getElementById("btn-synthesize").classList.add("hidden");

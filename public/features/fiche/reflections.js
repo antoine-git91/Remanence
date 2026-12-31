@@ -1,4 +1,5 @@
 // Impressions d'une œuvre.
+import { confirmAction } from "../../ui/ask.js";
 import { icon as glyph, setIcon } from "../../js/core/icons.js";
 import { readJsonSafe } from "../../js/data/api.js";
 import { reflectionsListEl } from "../../js/core/dom.js";
@@ -59,7 +60,7 @@ export async function loadReflections(workId) {
         ...(note.private ? [] : [icon("sparkle", "Débattre avec le coach", () => askCoach(`Débattons de cette impression : « ${note.content} »`))]),
         icon("trash", "Supprimer l'impression", async () => {
           const start = note.content.length > 80 ? `${note.content.slice(0, 80)}…` : note.content;
-          if (!confirm(`Supprimer cette impression ?\n\n« ${start} »`)) return;
+          if (!(await confirmAction("Supprimer cette impression ?", "Supprimer", { text: `« ${start} »`, danger: true }))) return;
           try {
             const res = await fetch(`/api/reflections?id=${encodeURIComponent(note.id)}`, { method: "DELETE" });
             if (!res.ok) throw new Error("L'impression n'a pas été supprimée");

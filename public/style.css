@@ -614,9 +614,9 @@ body:has(.fab:not(.hidden)) .toasts { bottom: 6rem; }
 .form-actions--sticky { position: sticky; bottom: -1.25rem; margin: 0 -1.25rem -1.25rem; padding: 0.75rem 1.25rem calc(0.75rem + env(safe-area-inset-bottom)); background: var(--surface); border-top: 1px solid var(--border); }
 .form-actions--sticky .btn { min-height: 2.9rem; }
 
-@media (max-width: 600px) {
-  #modal-add[open], #modal-search[open] { width: 100%; max-width: 100%; height: 100vh; height: 100dvh; max-height: 100vh; max-height: 100dvh; margin: 0; border: 0; border-radius: 0; }
-}
+/* Ajouter et Rechercher : hautes, pour laisser la place au clavier et aux résultats. */
+dialog.modal.sheet#modal-add[open], dialog.modal.sheet#modal-search[open] { height: 94vh; height: 94dvh; max-height: 94vh; max-height: 94dvh; }
+#modal-add > .modal__body, #modal-search > .modal__body { flex: 1; }
 
 /* Boutons qui font appel à l'IA : contour et étincelle multicolores */
 .btn--ai { border: 2px solid transparent; background: linear-gradient(var(--surface-2), var(--surface-2)) padding-box, var(--ai-line) border-box; font-weight: 600; }
@@ -762,7 +762,6 @@ dialog.modal a:not(.btn) { color: var(--accent); }
 .months__col:disabled i { background: var(--border); }
 .months__col small { color: var(--muted); }
 #btn-recap { margin-top: 2rem; }
-.when { display: flex; flex-direction: column; gap: 0.6rem; }
 .finished-when select { flex: 1; min-width: 0; }
 
 :root[data-theme="clair"] dialog.modal { background: var(--surface); box-shadow: 0 1.5rem 4rem var(--shadow-light); }
@@ -1192,10 +1191,8 @@ dialog.modal.sheet.reco-sheet[open] { height: 94vh; height: 94dvh; max-height: 9
 #modal-add .edit-head h2 { font-size: var(--text-xl); }
 dialog#modal-add.stacked[open] { width: min(40rem, 100%); max-width: 100%; height: 94vh; height: 94dvh; max-height: 94vh; max-height: 94dvh; margin: auto auto 0; border-top: 2px solid var(--accent); border-radius: var(--radius-l) var(--radius-l) 0 0; }
 dialog#modal-add.stacked::backdrop { background: none; }
-#modal-add.stacked > .modal__header { display: none; }
+#modal-add.stacked > .add-head { display: none; }
 #modal-add.stacked > .edit-body { flex: 1; padding: 0.4rem 1.25rem 1.25rem; }
-#modal-abandon .modal__body { text-align: center; }
-#modal-abandon .btn { min-height: 2.9rem; justify-content: center; }
 
 /* Aperçu d'une proposition. */
 .pcard { cursor: default; }

@@ -1,4 +1,5 @@
 // Comptes : le propriétaire en crée pour faire tester ; chacun a sa propre bibliothèque.
+import { confirmAction } from "../../ui/ask.js";
 import { fetchJson } from "../../js/data/api.js";
 import { openPage } from "../../js/core/pages.js";
 import { logout } from "../../js/core/session.js";
@@ -52,13 +53,15 @@ async function fill(section) {
     create(name);
   });
   for (const button of section.querySelectorAll("[data-renew]")) {
-    button.addEventListener("click", () => {
-      if (confirm(`Changer le mot de passe de ${button.dataset.renew} ? L'ancien ne marchera plus.`)) create(button.dataset.renew);
+    button.addEventListener("click", async () => {
+      const name = button.dataset.renew;
+      if (await confirmAction(`Changer le mot de passe de ${name} ?`, "Changer", { text: "L'ancien ne marchera plus." })) create(name);
     });
   }
   for (const button of section.querySelectorAll("[data-remove]")) {
-    button.addEventListener("click", () => {
-      if (!confirm(`Supprimer le compte ${button.dataset.name} et toute sa bibliothèque ? C'est définitif.`)) return;
+    button.addEventListener("click", async () => {
+      const words = { text: "Toute sa bibliothèque sera effacée. C'est définitif.", danger: true };
+      if (!(await confirmAction(`Supprimer le compte ${button.dataset.name} ?`, "Supprimer", words))) return;
       created = null;
       run(() => send(`/api/users?id=${encodeURIComponent(button.dataset.remove)}`, "DELETE"));
     });
@@ -114,8 +117,8 @@ export function accountBar() {
 export function logoutButton() {
   const button = Object.assign(document.createElement("button"), { type: "button", id: "btn-logout", className: "btn", textContent: "Se déconnecter" });
   // Confirmation : un toucher par erreur obligerait à retaper le mot de passe.
-  button.addEventListener("click", () => {
-    if (confirm("Se déconnecter de cet appareil ?")) logout().catch((err) => notify(err.message, true));
+  button.addEventListener("click", async () => {
+    if (await confirmAction("Se déconnecter de cet appareil ?", "Se déconnecter")) logout().catch((err) => notify(err.message, true));
   });
   return button;
 }

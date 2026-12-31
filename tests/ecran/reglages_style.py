@@ -34,3 +34,7 @@ for nom in ('js/core/theme.js', 'manifest.webmanifest', 'login.html'):
 import pathlib,re
 for f in pathlib.Path(RACINE,'features').rglob('*.js'):
     assert not re.search(r'\b(saveWork|deleteWork|setOwned)\b',f.read_text()), f'{f.name} enregistre sans passer par les actions'
+
+# Une question avant d'agir passe par ui/ask.js, jamais par une boîte du navigateur.
+for f in [*pathlib.Path(RACINE,'features').rglob('*.js'), *pathlib.Path(RACINE,'js').rglob('*.js'), *pathlib.Path(RACINE,'ui').rglob('*.js')]:
+    assert not re.search(r'(?<![\w.])(confirm|prompt|alert)\(',f.read_text()), f'{f.name} ouvre une boîte du navigateur'

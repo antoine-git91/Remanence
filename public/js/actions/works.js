@@ -43,9 +43,9 @@ export function replay(work) {
 export const own = (ids, owned) => setOwned(ids, owned);
 
 // Supprimer efface aussi les impressions et la discussion avec le coach : la question le dit, partout.
-export const removalQuestion = (works) =>
+export const removalWords = (works) =>
   works.length === 1
-    ? `Supprimer « ${works[0].title} », avec ses impressions et la discussion avec le coach ?`
-    : `Supprimer ${works.length} œuvres, avec leurs impressions et les discussions avec le coach ?`;
+    ? { title: `Supprimer « ${works[0].title} » ?`, text: "Ses impressions et la discussion avec le coach seront effacées. C'est définitif." }
+    : { title: `Supprimer ${works.length} œuvres ?`, text: "Leurs impressions et les discussions avec le coach seront effacées. C'est définitif." };
 
 export const remove = (work) => deleteWork(work.id);

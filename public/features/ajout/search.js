@@ -1,12 +1,12 @@
 // Fenêtre de recherche à plusieurs critères : films (TMDb), livres (BnF et Open Library).
 import { icon } from "../../js/core/icons.js";
 import { fetchJson } from "../../js/data/api.js";
-import { addUniverseSelect, modalAdd } from "../../js/core/dom.js";
+import { addUniverseSelect } from "../../js/core/dom.js";
 import { filmSaga } from "./enrich.js";
 import { duplicateOf, groupEditions } from "./match-rules.js";
 import { loupe } from "../../ui/zoom.js";
 import { filmExtras } from "../fiche/film-extra.js";
-import { detectComic, findMissingCover, offerCover, refreshSheet, setFound, showCover } from "./form.js";
+import { closeIfEmpty, detectComic, findMissingCover, offerCover, refreshSheet, setFound, showCover } from "./form.js";
 import { state } from "../../js/core/state.js";
 import { notify } from "../../ui/messages.js";
 import { escapeHtml, normalize } from "../../js/core/utils.js";
@@ -52,7 +52,8 @@ export function openSearch(options = {}) {
 el("btn-open-search").addEventListener("click", () => openSearch());
 // Ouverte directement (sans passer par l'ajout) : la fermer sans rien choisir ferme tout.
 modal.addEventListener("close", () => {
-  if (preset.direct) modalAdd.close();
+  // Si quelque chose a déjà été saisi, on revient à la fiche au lieu de tout fermer.
+  if (preset.direct) closeIfEmpty();
   preset.direct = false;
 });
 

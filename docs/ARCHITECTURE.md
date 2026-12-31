@@ -6,6 +6,7 @@ Un worker Cloudflare sert le site et l'API. JavaScript sans étape de constructi
 public/                 site (servi tel quel)
   index.html, login.html, style.css, sheet.css, sw.js, manifest, logos, icônes
   js/
+    ui/add-button.js    le « + » aspiré sur les pages sans ajout
     ui/sheet.js         composant « fenêtre » (poignée, gestes), avec sheet.css
     main.js             point d'entrée
     login.js            page de connexion

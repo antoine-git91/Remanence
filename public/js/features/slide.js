@@ -1,7 +1,7 @@
 // Glisser passe d'un état à l'autre sur la liste, et de Portrait à Bilan dans le profil.
 import { state } from "../state.js";
 
-const VIEWS = ["en_cours", "a_voir", "termine"];
+const VIEWS = ["a_voir", "en_cours", "termine"];
 const tabs = document.querySelector(".subtabs");
 const main = document.querySelector("main");
 const grid = () => document.getElementById("works-grid");

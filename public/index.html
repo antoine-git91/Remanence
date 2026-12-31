@@ -37,6 +37,7 @@
     <symbol id="i-check" viewBox="0 0 24 24"><path d="M4.500 12.500l5 5L19.500 7"/></symbol>
     <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
     <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M19.500 11a7.500 7.500 0 1 0-1.800 5.800M19.800 5v6h-6"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3.500 11 12 4l8.500 7M6 9.500V20h12V9.500"/></symbol>
     <symbol id="i-cart" viewBox="0 0 24 24"><path d="M3 4h2.500l2.200 11h10.500l2.300-8H6.200"/><circle cx="9.500" cy="19" r="1.400"/><circle cx="16.500" cy="19" r="1.400"/></symbol>
     <symbol id="i-external" viewBox="0 0 24 24"><path d="M13.500 4.500h6v6M19.500 4.500 11 13M18 14v5.500H4.500V6H10"/></symbol>
     <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3.500l2.600 5.300 5.800.8-4.200 4.100 1 5.800-5.200-2.700-5.200 2.700 1-5.8-4.2-4.1 5.8-.8z"/></symbol>
@@ -48,12 +49,13 @@
   <div id="splash" aria-hidden="true"><svg viewBox="0 0 100 100"><polygon points="26,22 40,22 26,79" fill="#f0a04b"/><polygon points="46,22 46,79 32,79" fill="#c97f30"/><polygon points="50,22 76,37 50,52" fill="#8db9ee"/><polygon points="52,56 76,79 58,79" fill="#ffc27d"/></svg>
     <svg class="splash__figures" aria-hidden="true"></svg></div>
 
+  <!-- Le titre part avec le défilement ; les états, eux, restent en haut. -->
+  <h1 id="page-title" class="apptitle">Films</h1>
   <header class="header">
     <div class="header__inner">
-      <h1 id="page-title" class="sr-only">Films</h1>
       <nav class="subtabs" aria-label="Rubriques">
-        <button class="subtabs__btn subtabs__btn--active" data-view="en_cours" type="button">En cours</button>
         <button class="subtabs__btn" data-view="a_voir" type="button">À découvrir</button>
+        <button class="subtabs__btn subtabs__btn--active" data-view="en_cours" type="button">En cours</button>
         <button class="subtabs__btn" data-view="termine" type="button">Terminés</button>
       </nav>
     </div>
@@ -63,14 +65,17 @@
 
   <nav class="bar" aria-label="Navigation">
     <div class="tabs">
-      <button class="tabs__btn tabs__btn--active" data-universe="film" type="button"><svg class="ico" aria-hidden="true"><use href="#i-film"></use></svg> Films</button>
-      <button class="tabs__btn" data-universe="livre" type="button"><svg class="ico" aria-hidden="true"><use href="#i-book"></use></svg> Livres</button>
+      <button class="tabs__btn tabs__btn--active" data-universe="film" type="button"><svg class="ico navico navico--film" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.500" y="10" width="17" height="10" rx="1.500"/><g class="navico__clap"><path d="M3.500 10 2.800 6.600 19 3.200 19.700 6.600z"/><path d="M7.500 5.600l2.200 2.900M13 4.500l2.200 2.900"/></g></svg><span class="sr-only">Films</span></button>
+      <button class="tabs__btn" data-universe="livre" type="button"><svg class="ico navico navico--book" viewBox="0 0 24 24" aria-hidden="true"><path class="navico__page" d="M12 6.500C9.800 4.800 6.800 4.500 3.500 5v14c3.300-.5 6.300-.2 8.500 1.500z"/><path class="navico__page" d="M12 6.500c2.200-1.700 5.200-2 8.500-1.500v14c-3.3-.5-6.3-.2-8.5 1.500z"/></svg><span class="sr-only">Livres</span></button>
     </div>
     <!-- Ajout : au milieu de l'écran, à portée des deux pouces -->
-    <button id="btn-open-add" class="fab" type="button" aria-label="Ajouter un film"><svg class="ico" aria-hidden="true"><use href="#i-plus"></use></svg></button>
-    <button id="btn-profile" class="bar__profile" type="button" aria-label="Profil" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-user"></use></svg><span id="profile-name" class="profile-btn__name">Profil</span></button>
+    <div class="bar__slot">
+      <button id="btn-open-add" class="fab" type="button" aria-label="Ajouter un film"><svg class="ico" aria-hidden="true"><use href="#i-plus"></use></svg></button>
+      <svg class="bar__away" aria-hidden="true"></svg>
+    </div>
+    <button id="btn-profile" class="bar__profile" type="button" aria-label="Profil" aria-pressed="false"><svg class="ico navico navico--user" viewBox="0 0 24 24" aria-hidden="true"><circle class="navico__head" cx="12" cy="8" r="4"/><path d="M4.500 20c.8-3.8 3.800-5.800 7.500-5.800s6.700 2 7.500 5.800"/></svg><span id="profile-name" class="profile-btn__name sr-only">Profil</span></button>
   </nav>
-  <button id="btn-ai" class="ai-fab" type="button" aria-label="Demander à l'IA" aria-haspopup="dialog"><svg class="ico" aria-hidden="true"><use href="#i-sparkle"></use></svg> IA</button>
+  <button id="btn-ai" class="ai-fab" type="button" aria-label="Demander à l'IA" aria-haspopup="dialog"><svg class="ico" aria-hidden="true"><use href="#i-sparkle"></use></svg><span class="sr-only">IA</span></button>
 
   <main class="container">
     <button id="btn-page-back" class="btn page-back hidden" type="button"><svg class="ico ico--lead" aria-hidden="true"><use href="#i-back"></use></svg> <span id="page-back-label">Retour au profil</span></button>
@@ -126,8 +131,8 @@
     <section id="filter-bar" class="filters hidden">
       <div class="filters__row">
         <div id="owned-seg" class="seg shelf hidden" role="group" aria-label="Chez moi ou à avoir"></div>
-        <button id="btn-filter" class="btn filters__icon" type="button" aria-label="Filtrer" aria-haspopup="dialog" aria-controls="modal-filters">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4-2v-4z" /></svg>
+        <button id="btn-filter" class="btn filters__icon" type="button" aria-label="Trier et filtrer" aria-haspopup="dialog" aria-controls="modal-filters">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>
         </button>
         <div id="filter-tags" class="filters__tags" aria-live="polite"></div>
       </div>
@@ -258,6 +263,10 @@
     </form>
     <form id="filter-panel" class="filters__panel">
       <div class="filters__body">
+        <div class="filters__sort">
+          <p class="filters__label">Trier par</p>
+          <div id="filter-sort" class="filters__chips"></div>
+        </div>
         <div class="field">
           <label for="filter-title">Titre</label>
           <input id="filter-title" type="search" autocomplete="off" />
@@ -267,6 +276,10 @@
           <label id="filter-author-label" for="filter-author"></label>
           <input id="filter-author" type="search" autocomplete="off" />
           <div id="filter-author-suggest" class="filters__suggest hidden"></div>
+        </div>
+        <div id="filter-note-field">
+          <p class="filters__label">Impressions</p>
+          <div id="filter-uncommented" class="filters__chips"></div>
         </div>
         <div id="filter-more">
           <div id="filter-genre-field">

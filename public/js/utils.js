@@ -26,6 +26,7 @@ export function parseMeta(work) {
       rating: Number(parsed.rating) || 0,
       series: parsed.series || {},
       finishedAt: parsed.finishedAt,
+      addedAt: parsed.addedAt,
       history: Array.isArray(parsed.history) ? parsed.history : [],
       editions: Array.isArray(parsed.editions) ? parsed.editions : [],
       why: parsed.why,

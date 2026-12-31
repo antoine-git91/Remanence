@@ -1050,24 +1050,19 @@ html[data-splash~="welcome"] #splash .splash__figures { display: block; animatio
 .card { position: relative; }
 .card__badge { position: absolute; top: 0.45rem; display: flex; align-items: center; justify-content: center; width: 1.9rem; height: 1.9rem; border-radius: 50%; background: rgba(0, 0, 0, 0.75); color: #fff; pointer-events: none; }
 .card__badge .ico { width: 1.1rem; height: 1.1rem; margin: 0; }
-.card__badge--wanted { left: 0.45rem; }
+.card__badge--wanted, .card__badge--home { left: 0.45rem; }
 .card__badge--quiet { right: 0.45rem; }
 .card__badge--quiet .ico { stroke-dasharray: 2.5 2.5; }
-.selecting .card__badge--wanted { display: none; }
+.selecting :is(.card__badge--wanted, .card__badge--home) { display: none; }
 .owned-check { display: flex; align-items: center; gap: 0.55rem; margin-bottom: 0.75rem; cursor: pointer; }
 /* Filtres actifs : leur propre couleur, pour ne pas les confondre avec les onglets. */
 #filter-tags .tag { border-color: transparent; background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--accent); }
 
 /* Le « + » rond, au milieu de l'écran : il dépasse de la barre, et l'ombre suit leur silhouette commune. */
-.bar { justify-content: space-between; box-shadow: none; filter: drop-shadow(0 0.3rem 0.7rem rgba(0, 0, 0, 0.2)); }
+.bar { box-shadow: none; filter: drop-shadow(0 0.3rem 0.7rem rgba(0, 0, 0, 0.2)); }
 :root:not([data-theme="clair"]) .bar { filter: drop-shadow(0 -2px 8px rgba(0, 0, 0, 0.75)) drop-shadow(0 8px 14px rgba(0, 0, 0, 0.9)); }
-.bar .fab { position: absolute; left: calc(50% + 2.15rem - 31px); right: auto; top: -1rem; bottom: auto; width: 62px; height: 62px; padding: 0; border-radius: 50%; box-shadow: none; }
+.bar .fab { position: absolute; left: calc(50% - 31px); right: auto; top: -1rem; bottom: auto; width: 62px; height: 62px; padding: 0; border-radius: 50%; box-shadow: none; }
 .bar .fab .ico { width: 1.75rem; height: 1.75rem; }
-.bar .tabs { flex: none; width: calc(50% - 0.05rem); }
-.bar .bar__profile { flex: none; width: max(2.4rem, calc(50% - 4.75rem)); }
-/* Sans « + » (profil, impressions), les trois se partagent la barre. */
-.bar:has(.fab.hidden) .tabs { flex: 2; width: auto; }
-.bar:has(.fab.hidden) .bar__profile { flex: 1; width: auto; }
 .shelf .ico { width: 0.95rem; height: 0.95rem; margin: 0 0.25rem 0 0; vertical-align: -0.15em; }
 
 /* En-tête : les trois états sur toute la largeur, et un repère qui glisse de l'un à l'autre. */
@@ -1239,3 +1234,33 @@ dialog.modal.sheet.preview[open] { height: 90vh; height: 90dvh; max-height: 90vh
 .preview__actions { flex: none; display: flex; flex-wrap: wrap; gap: 0.5rem; padding: 0.7rem 0.9rem 1.1rem; border-top: 1px solid var(--border); }
 #preview-actions > * { flex: 1 1 8rem; display: inline-flex; align-items: center; justify-content: center; min-height: 3rem; margin: 0; }
 
+
+/* La ligne « Trier et filtrer » garde sa place sur chaque liste. */
+.filters__row { min-height: 2.75rem; }
+.filters__icon--idle { visibility: hidden; }
+.filters__sort .filters__label { margin-top: 0.3rem; }
+
+/* Barre : le « + » au centre de l'écran, les icônes sur des cases égales. */
+.bar { display: grid; grid-template-columns: calc(50vw - max(0.9rem, (100vw - 34rem) / 2) - 32px) 64px minmax(0, 1fr); }
+.bar .tabs { display: grid; grid-template-columns: 1fr 1fr; margin: 0; padding: 0; border: 0; }
+.bar .tabs__btn, .bar > .bar__profile { margin: 0.3rem 0.2rem; min-width: 0; }
+.bar .ico, .ai-fab .ico { width: 1.75rem; height: 1.75rem; }
+.bar__slot { position: relative; }
+.bar__slot--moving .fab { visibility: hidden; }
+.bar__away { position: absolute; left: 50%; top: 15px; width: 1px; height: 1px; overflow: visible; pointer-events: none; }
+.bar__dot { fill: var(--muted); }
+.apptitle { margin: 0; padding: calc(0.7rem + env(safe-area-inset-top)) 1rem 0; max-width: 1120px; margin-inline: auto; font-family: "Crimson", Georgia, serif; font-weight: 600; font-size: 1.7rem; line-height: 1.2; }
+.apptitle.hidden { display: none; }
+
+/* Chaque icône s'anime quand on arrive chez elle. */
+.navico__clap { transform-origin: 3.5px 10px; }
+.navico__page { transform-origin: 12px 12px; }
+.navico__head { transform-origin: 12px 8px; }
+.tabs__btn--active .navico__clap { animation: navico-clap 0.55s ease-in-out; }
+.tabs__btn--active .navico__page { animation: navico-page 0.5s ease-out; }
+.bar__profile[aria-pressed="true"] .navico__head { animation: navico-nod 0.6s ease-in-out; }
+@keyframes navico-clap { 40% { transform: rotate(-22deg); } 65% { transform: rotate(12deg); } 82% { transform: rotate(-4deg); } }
+@keyframes navico-page { from { transform: scaleX(0.08); } 70% { transform: scaleX(1.08); } }
+@keyframes navico-nod { 30% { transform: translateY(2px); } 55% { transform: translateY(-0.5px); } 78% { transform: translateY(1.4px); } }
+@media (prefers-reduced-motion: reduce) { .navico * { animation: none !important; } }
+.filters__sort { margin-bottom: 1.2rem; }

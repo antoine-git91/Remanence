@@ -2,7 +2,7 @@
 
 ## Navigation
 - Deux onglets, **Films** et **Livres**, chacun avec sa couleur.
-- Sous-onglets : **En cours**, **À découvrir**, **Terminés**, puis, séparé par un trait, **Mes impressions**.
+- Sous-onglets : **À découvrir**, **En cours**, **Terminés**. L’application s’ouvre sur « En cours ».
 - En haut : rappels et profil (avec le nom du compte). En bas au milieu, un bouton **+** rond pour ajouter un film ou un livre selon l'onglet ; il est absent de Mes impressions, du profil et des rappels.
 
 ## Aide
@@ -24,9 +24,9 @@ Le formulaire change selon qu'il s'agit d'un film ou d'un livre.
 ## Onglet « En cours » vide
 Trois titres de la liste « À découvrir » à commencer d'un toucher (ou, si elle est vide, photo, recherche et propositions), la dernière œuvre terminée et une ancienne impression avec sa couverture, à débattre d'un toucher avec le coach.
 
-## Filtres
-Dans Terminés, À découvrir (dès deux œuvres) et En cours (à partir de six) : titre, auteur (livres) ou réalisateur (films), genre, et note minimale pour les terminés. Les filtres validés s'affichent en étiquettes qu'on retire d'un toucher. Chaque onglet de chaque univers garde les siens ; ils s'effacent au rechargement.
-Filtrer ouvre une fenêtre du bas : un champ Titre et un champ Auteur (livres) ou Réalisateur (films), chacun avec les propositions de l'onglet, les genres en pastilles, la note pour les œuvres terminées, et « Voir les n » qui annonce le résultat. Un glissement vers le bas ou un toucher à côté ferment sans rien appliquer.
+## Trier et filtrer
+Un seul bouton, sur une ligne présente en haut de chaque liste, même courte. Tri : date d’ajout (défaut hors Terminés) ou titre ; dans Terminés, date de fin (défaut), date d’ajout, titre ou note. Filtres : titre, auteur (livres) ou réalisateur (films), genre, note minimale (terminés), « À commenter » (en cours et terminés : aucune impression). Tri inhabituel et filtres s’affichent en étiquettes qu’on retire d’un toucher. Chaque onglet de chaque univers garde les siens ; ils s’effacent au rechargement.
+Le bouton ouvre une fenêtre du bas : le tri, un champ Titre et un champ Auteur (livres) ou Réalisateur (films), chacun avec les propositions de l’onglet, les pastilles, et « Voir les n » qui annonce le résultat. Un glissement vers le bas ou un toucher à côté ferment sans rien appliquer. La date d’ajout est fixée à la création (`addedAt`) ; une œuvre plus ancienne garde celle de sa dernière modification.
 Les fenêtres du bas n'ont pas de croix : poignée ou titre à tirer, toucher à côté, ou touche Échap.
 
 ## Trouver et compléter un livre
@@ -217,14 +217,14 @@ Après la connexion, ce sont la caméra, le livre et le crayon, en entier (2,5 s
 
 ## Chez moi / À avoir
 - « Je l'ai chez moi » se coche sur la fiche, dans le formulaire d'ajout ou par sélection multiple ; à l'import par photo, la case est cochée d'avance.
-- Dès qu'une œuvre à découvrir est cochée : sélecteur « Tout, Chez moi, À avoir » à côté de l'icône de filtre, et un panier sur ce qu'on n'a pas. Ce qu'on a n'affiche plus « Se le procurer ».
+- Dès qu’une œuvre à découvrir est cochée : sélecteur « Tout, Chez moi, À avoir » à côté du bouton de tri. Dans « Tout », une maison sur ce qu’on a, un panier sur ce qu’on n’a pas ; sous « À avoir », le panier seul. Ce qu’on a n’affiche plus « Se le procurer ».
 - Une œuvre terminée sans impression porte une bulle en pointillé (elle remplace le coin plié).
 
 ## Barre du bas
-- « Films, Livres » et « Profil » dans la barre ; le « + », rond, au milieu de l'écran ; « IA » à part, à droite.
+- Films, Livres et Profil en icônes, sur des cases égales ; le « + », rond, au milieu de l’écran ; l’IA à part, à droite. Chaque icône (sauf l’IA) s’anime quand on arrive chez elle. Sur les pages sans ajout, le « + » est aspiré dans un point qui garde sa place.
 
 ## En-tête et nouveautés
-- En haut : « En cours, À découvrir, Terminés » sur toute la largeur, sans titre. Glisser sur la liste passe de l'un à l'autre, le repère suit le doigt.
+- En haut : le titre (« Films » ou « Livres »), qui part avec le défilement, puis « À découvrir, En cours, Terminés » sur toute la largeur. Glisser sur la liste passe de l’un à l’autre, le repère suit le doigt.
 - La cloche n'apparaît, au-dessus d'« IA », que si un rappel attend ; les rappels s'ouvrent aussi depuis les réglages.
 - « Me proposer » est la première case de « À découvrir ». « Mes impressions » s'ouvre depuis le profil.
 - Quand des titres sans série se suivent, un rappel dans la cloche propose de les regrouper (sans IA), toutes catégories confondues.

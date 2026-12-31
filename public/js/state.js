@@ -5,6 +5,8 @@ export const state = {
   universe: "film",
   /** Sous-onglet affiché. */
   view: "en_cours",
+  // Les œuvres qui ont au moins une impression ; null tant qu'on ne les connaît pas.
+  noted: null,
   fromSeries: "", // série d'où la fiche a été ouverte
   fromYear: null, // année du bilan d'où la fiche a été ouverte
   page: "", // "" (bibliothèque), "profile" ou "notifications"

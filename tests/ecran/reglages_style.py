@@ -1,9 +1,15 @@
-# Les couleurs des univers, de l'IA et les réglages communs ne s'écrivent que dans styles/tokens.css.
+# Couleurs, arrondis et tailles de texte se règlent dans styles/tokens.css, et nulle part ailleurs.
+import re
 from pathlib import Path
 public = Path(RACINE)
-reserve = ['#f0a04b', '#8db9ee', '#9a5200', '#1f5c9e', '#2f3a56', '#cdd4e6', '#0b1020', '#b98cff', '#ff7eb6', 'border-radius: 999px', 'border-radius: 8px']
 for nom in ('style.css', 'sheet.css'):
-    css = (public / nom).read_text().lower()
-    trouve = [v for v in reserve if v in css]
-    assert not trouve, f'{nom} : à remplacer par un réglage de tokens.css : {trouve}'
+    css = (public / nom).read_text()
+    couleurs = re.findall(r'[:\s,(](#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})(?![\w-])|rgba?\([^)]*\))', css)
+    assert not couleurs, f'{nom} : couleurs en dur, à prendre dans tokens.css : {couleurs}'
+    # Arrondis : les réglages, le rond, ou les 2 px des barres fines.
+    for v in re.findall(r'border-radius: ([^;}]+)', css):
+        assert all(x in ('0', '2px', '50%') or x.startswith('var(--radius') for x in v.split()), f'{nom} : arrondi hors réglages : {v}'
+    # Tailles : les paliers ; 1rem reste pour les champs de saisie.
+    for v in re.findall(r'font-size: ([^;}]+)', css):
+        assert v.strip() in ('0', '1rem') or v.startswith('var(--text-'), f'{nom} : taille hors paliers : {v}'
 assert '/styles/tokens.css' in (public / 'index.html').read_text()

@@ -26,7 +26,7 @@ Les tests de ces règles seront écrits avant de regrouper le code (étape 3 de 
 Depuis : l'ajout, les propositions, l'IA, le coach, le cadeau du bilan, la page d'un auteur ou réalisateur.
 - La progression est à 0.
 - La raison de la proposition est gardée quand elle vient des propositions, de l'IA, du coach ou du cadeau.
-- L'IA, le coach et le cadeau ne font entrer que des œuvres vérifiées ou issues de leurs propres résultats.
+- Depuis le coach, une œuvre inconnue des catalogues est refusée.
 - Un titre déjà dans la liste, ajouté par le formulaire, pose la question : mettre à jour l'édition, en ajouter une, ou annuler.
 - La date d'ajout est fixée par le serveur et ne change plus.
 

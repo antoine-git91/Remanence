@@ -12,7 +12,7 @@ L'icône « ? » de l'en-tête ouvre le mode d'emploi en rubriques repliables (`
 À la première connexion, quatre écrans (ajouter, suivre, coach, propositions) précèdent la notice sur l'IA ; « Passer » la ferme, l'Aide la rouvre. Captures dans `public/img/`, refaites par `python3 tests/captures_visite.py`.
 
 ## Ajouter une œuvre
-Le bouton **+** ouvre la recherche, avec à côté « Photo ou image » et « Saisir à la main ». Un résultat choisi ouvre une fiche courte : statut, puis note, date et impression si l'œuvre est terminée, ou page actuelle pour un livre en cours. Le reste (série, édition, image…) est sous « Plus de détails ». En modification (✏️), tous les champs sont visibles.
+Le bouton **+** ouvre la recherche, avec à côté « Photo ou image » et « Saisir à la main ». Un résultat choisi ouvre une fiche courte : statut, puis note, date et impression si l'œuvre est terminée, ou page actuelle pour un livre en cours. Le reste (série, édition, image…) est sous « Plus de détails ». En modification (✏️), le formulaire monte dans une seconde fenêtre par-dessus la fiche, tous les champs visibles ; le geste vers le bas ne ferme que celle du dessus, avec confirmation si un champ a changé.
 
 - **Recherche** : TMDb pour les films (réalisateur, durée, genres), Open Library pour les livres.
 - **Photo** : Gemini identifie les œuvres visibles. S'il y en a plusieurs, on choisit lesquelles ajouter et le statut de chacune (avec un raccourci « pour toutes »).

@@ -7,10 +7,11 @@ let drag = null;
 
 // La fenêtre finit sa descente et le voile s'efface avec elle, avant de se fermer.
 const LEAVE = 220;
-function dismiss(sheet) {
-  // La fenêtre peut vouloir rester (modification en cours) : elle remonte.
-  if (!sheet.dispatchEvent(new CustomEvent("sheet-dismiss", { cancelable: true }))) return settle(sheet, false);
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return sheet.close();
+export function lower(sheet, done = () => {}) {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    sheet.close();
+    return done();
+  }
   if (sheet.classList.contains("sheet--leaving")) return;
   sheet.classList.add("sheet--leaving");
   sheet.style.transition = `translate ${LEAVE}ms ease-in`;
@@ -20,7 +21,14 @@ function dismiss(sheet) {
     sheet.classList.remove("sheet--leaving");
     sheet.style.transition = sheet.style.translate = "";
     sheet.style.removeProperty("--dim");
+    done();
   }, LEAVE);
+}
+
+function dismiss(sheet) {
+  // La fenêtre peut vouloir rester (modification en cours) : elle remonte.
+  if (!sheet.dispatchEvent(new CustomEvent("sheet-dismiss", { cancelable: true }))) return settle(sheet, false);
+  lower(sheet);
 }
 
 // Pendant qu'on tire, le voile s'éclaircit à mesure.

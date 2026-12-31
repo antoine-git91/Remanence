@@ -6,7 +6,7 @@ import { redact, shareable } from "./ai-notes.js";
 import { loadWorks } from "../liste/library.js";
 import { state } from "../../js/core/state.js";
 import { notify } from "../../ui/messages.js";
-import { normalize, parseMeta, statusLabel, replyText } from "../../js/core/utils.js";
+import { normalize, parseMeta, seen, statusLabel, replyText } from "../../js/core/utils.js";
 import { AI_HISTORY, aiInstruction, parseAnswer } from "./ai-rules.js";
 import { libraryList } from "./shared-rules.js";
 import { ideaCard } from "./cards.js";
@@ -120,6 +120,7 @@ async function ask(text) {
     type: w.universe,
     titre: w.title,
     statut: statusLabel(w.status),
+    déjà_finie: seen(w) || undefined,
     note: parseMeta(w).rating || undefined,
     impressions: reflections.filter((r) => r.work_id === w.id).slice(0, 3).map((r) => r.content.slice(0, 200)),
   }));

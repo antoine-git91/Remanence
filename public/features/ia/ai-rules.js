@@ -12,7 +12,8 @@ export function aiInstruction(profile, excluded, dismissed = []) {
     FOLLOW_UP,
     "LONGUEUR : court par défaut ; quelques phrases de plus quand il demande des détails.",
     `DÉTRESSE, prioritaire sur tout le reste : ${DISTRESS} Aucune œuvre dans cette réponse : « ideas » et « discuss » restent vides.`,
-    "RÈGLE ABSOLUE : aucun spoil. Prémisse publique et thèmes seulement.",
+    "RÈGLE ABSOLUE : aucun spoil, prémisse publique et thèmes seulement. Une seule exception : une œuvre de sa liste marquée « déjà_finie », " +
+      "et s'il demande lui-même à parler de la suite de l'histoire ou de la fin. Tu peux alors en discuter, sans rien affirmer d'incertain ni rien dire des suites.",
     "N'invente aucune œuvre, et n'attribue à la personne aucune idée qu'elle n'a pas écrite.",
     "PROPOSITIONS : quand il cherche quoi lire ou voir, donne les œuvres dans « ideas » (trois par défaut, ou autant qu'il en demande, cinq au plus), " +
       "films et livres selon la demande ; « reply » les introduit en une ou deux phrases sans répéter la liste. " +

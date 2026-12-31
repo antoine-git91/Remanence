@@ -40,7 +40,7 @@ with sync_playwright() as pw:
     court=pg.locator('.persona__text').bounding_box()['height']; pg.click('.persona__more'); t()
     assert pg.locator('.persona__text').bounding_box()['height']>court*2 and pg.inner_text('.persona__more')=='Voir moins'
     pg.screenshot(path=SORTIE+'portrait_deplie.png'); pg.click('.persona__more'); t()
-    pg.click('button:has-text("Réglages")'); t()
+    pg.click('#btn-settings'); t()
     assert pg.locator('.bar__dot').count()==1 and not pg.is_visible('#btn-open-add'), 'un point à la place du +'
     pg.screenshot(path=SORTIE+'menu_point.png')
     pg.click('.bar [data-universe=livre]'); t(); assert pg.is_visible('#btn-open-add') and not pg.locator('.bar__dot').count()

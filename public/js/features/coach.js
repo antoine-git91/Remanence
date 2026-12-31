@@ -1,5 +1,6 @@
 // Coach Gemini : un ami de lecture ou de cinéma, qui débat sans spoil.
 import { setIcon } from "../icons.js";
+import { hello, signature } from "../ui/ai-sign.js";
 import { fetchJson, readJsonSafe } from "../api.js";
 import { coachMessagesEl } from "../dom.js";
 import { keepButton, pauseButtons, splitReply } from "./coach-actions.js";
@@ -42,11 +43,17 @@ export async function loadCoach(workId) {
     for (const [index, m] of messages.entries()) {
       appendCoachBubble(m.role, m.content, kept, index === messages.length - 1);
     }
+    if (!messages.length) greet();
     retryButton(messages);
     showThinking(workId);
   } catch (err) {
     notify(err.message, true);
   }
+}
+
+// Un fil vide : le coach demande de quelle œuvre on parle.
+function greet() {
+  if (state.activeWork) coachMessagesEl.replaceChildren(hello(`On parle de « ${state.activeWork.title} » ?`));
 }
 
 function appendCoachBubble(role, content, kept, last = false) {
@@ -58,6 +65,8 @@ function appendCoachBubble(role, content, kept, last = false) {
   div.textContent = text;
   if (!mine) linkTitles(div);
   if (source) div.appendChild(sourceNote(source));
+  coachMessagesEl.querySelector(".ai__hello")?.remove();
+  if (!mine) coachMessagesEl.appendChild(signature("Coach"));
   coachMessagesEl.appendChild(div);
   const work = state.activeWork;
   const actions = !kept || !work
@@ -300,7 +309,7 @@ for (const button of document.querySelectorAll("[data-ask]")) {
 document.getElementById("btn-clear-coach").addEventListener("click", async () => {
   if (!state.activeWork || !confirm("Effacer toute la discussion avec le coach pour cette œuvre ?")) return;
   await fetch(`/api/coach?workId=${encodeURIComponent(state.activeWork.id)}`, { method: "DELETE" });
-  coachMessagesEl.innerHTML = "";
+  greet();
   setIdeas(null, []);
   document.getElementById("btn-synthesize").classList.add("hidden");
   notify("Historique du coach effacé");

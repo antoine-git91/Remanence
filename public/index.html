@@ -229,10 +229,11 @@
   <input id="photo-upload-input" type="file" accept="image/*" hidden />
 
   <!-- Affiche ou couverture en grand : un toucher la referme -->
-  <dialog id="modal-chat-ai" class="modal modal--chat" aria-labelledby="chat-ai-title">
-    <form method="dialog" class="modal__header">
-      <div><h2 id="chat-ai-title" class="modal__title">Demander à l'IA</h2><p class="muted">Films et livres</p></div>
-      <button class="btn btn--ghost" value="cancel" aria-label="Fermer"><svg class="ico" aria-hidden="true"><use href="#i-close"></use></svg></button>
+  <dialog id="modal-chat-ai" class="modal modal--chat sheet" aria-labelledby="chat-ai-title">
+    <form method="dialog" class="sheet__head">
+      <svg class="ai-logo" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-sparkle"></use></svg>
+      <h2 id="chat-ai-title">Demander à l'IA</h2>
+      <button value="cancel" aria-label="Fermer"></button>
     </form>
     <div class="ai__body">
       <details class="privacy privacy--coach">
@@ -252,7 +253,7 @@
       </div>
       <form id="form-ai" class="composer">
         <textarea id="ai-input" rows="1" required placeholder="Écris ici…" aria-label="Ta demande à l'IA"></textarea>
-        <button type="submit" class="btn btn--primary">Envoyer</button>
+        <button type="submit" class="btn btn--primary" aria-label="Envoyer">↑</button>
       </form>
     </div>
   </dialog>

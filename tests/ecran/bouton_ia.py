@@ -24,7 +24,7 @@ def handle(route):
 with sync_playwright() as pw:
     b=pw.chromium.launch(); pg=b.new_page(viewport={'width':390,'height':844},service_workers='block'); errs=[]
     pg.on('pageerror',lambda e:errs.append(str(e))); pg.route('https://x.test/**',handle); pg.goto('https://x.test/'); t=lambda:pg.wait_for_timeout(700)
-    pg.wait_for_timeout(1500); pg.click('#btn-ai'); t(); assert pg.is_visible('#modal-chat-ai') and pg.is_visible('#works-grid')
+    pg.wait_for_timeout(1500); pg.click('#btn-ai'); t(); assert pg.is_visible('#modal-chat-ai') and pg.is_visible('#works-grid') and pg.inner_text('.ai__hello').strip()=='Que veux-tu découvrir ?'
     pg.screenshot(path=SORTIE+'ia-vide.png')
     pg.fill('#ai-input','Des romans comme ceux de Colleen Hoover'); pg.click('#form-ai [type=submit]'); pg.wait_for_timeout(1200)
     assert pg.locator('#ai-thread .pcard').count()==1 and 'écarté' in pg.inner_text('#ai-thread')
@@ -37,7 +37,7 @@ with sync_playwright() as pw:
     assert pg.is_visible('#modal-detail') and pg.input_value('#coach-input')=='Je pensais à la fin du Phare' and pg.is_visible('#coach-input')
     pg.evaluate("document.getElementById('modal-detail').close()"); t(); pg.click('#btn-ai'); t()
     assert 'Colleen Hoover' in pg.inner_text('#ai-thread') and pg.is_visible('[data-refine]'), 'la conversation reste'
-    pg.click('#modal-chat-ai [value=cancel]'); t()
+    pg.keyboard.press('Escape'); t()
     for largeur in (320,360,390,800):
         pg.set_viewport_size({'width':largeur,'height':844}); t()
         ia=pg.locator('#btn-ai').bounding_box(); plus=pg.locator('#btn-open-add').bounding_box(); menu=pg.locator('.bar').bounding_box()

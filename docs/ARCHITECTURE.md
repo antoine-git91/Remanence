@@ -25,14 +25,14 @@ public/                 site (servi tel quel)
   js/core/
     dom.js                éléments de la page partagés
     icons.js              icônes (symboles SVG de index.html)
-    pages.js              profil et rappels en pages, retour
+    pages.js              profil, réglages, impressions et rappels en pages, retour
     session.js            renvoi à la connexion, déconnexion
     state.js              état partagé
     theme.js              Thème sombre, clair ou automatique, mémorisé sur l'appareil. Script classique, chargé avant l'affichage.
     utils.js              formats et petites fonctions
   features/             un dossier par domaine de l'appli
   features/liste/         la liste et ses filtres, les séries
-    filters.js            filtres des « Terminés »
+    filters.js            tri et filtres des listes
     home.js               onglet « En cours » vide
     library.js            chargement, navigation, grille
     selection.js          sélection multiple
@@ -94,7 +94,7 @@ public/                 site (servi tel quel)
     cheer.js              messages d'encouragement
     news-list.js          Ce qui change d'une version à l'autre, la plus récente d'abord. N'y mettre que ce qui se voit ou s'utilise.
     news.js               « Quoi de neuf ? » : une fois par version et par compte, et toujours dans l'Aide.
-    preferences.js        ton des encouragements et du coach
+    preferences.js        préférences du compte et thème
     tour.js               Visite guidée : quelques écrans à la première connexion, puis depuis l'Aide.
     welcome.js            Juste après la connexion : la caméra, le livre puis le crayon, en entier, pendant que tout arrive.
 src/                    worker

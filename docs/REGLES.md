@@ -68,10 +68,29 @@ Depuis : l'ajout, les propositions, l'IA, le coach, le cadeau du bilan, la page 
 - Il met à jour la date de modification, qui sert à l'ordre de la liste et aux relances. Exceptions : « Chez moi », et compléter une image ou un synopsis.
 - Ce que l'appli n'envoie pas (historique, éditions, « Chez moi ») est conservé par le serveur.
 
-### Différences à trancher
-1. La progression n'est mise au total que depuis la fiche.
-2. La confirmation de suppression depuis « Modifier » ne parle pas des impressions.
-3. Commencer depuis le coach ne donne pas d'encouragement.
+### Décidé, pas encore en place
+Les tableaux ci-dessus décrivent l'appli actuelle. Ces trois points changeront avec l'étape 3.
+1. Terminer met la progression au total quel que soit le chemin (la sélection multiple reste sans félicitation ni invitation).
+2. La confirmation de suppression, partout, parle des impressions et de la discussion avec le coach.
+3. Commencer depuis le coach donne l'encouragement.
+
+## Consignes données à l'IA
+| Usage | Fichier | Synthèses d'échange | Œuvres à ne pas proposer | Détresse |
+|---|---|---|---|---|
+| Coach | `ia/coach-prompt.js` | gardées ; l'IA n'est prévenue que pour l'œuvre discutée | aucune liste | oui |
+| Bouton IA | `ia/ai-rules.js` | gardées, sans avertissement | la bibliothèque | oui |
+| Me proposer | `ia/reco.js` | seules les idées de « Tu » comptent | bibliothèque et « Pas intéressé » | — |
+| Profil personnalisé | `profil/persona-rules.js` | seules les idées de « Tu » comptent | — | — |
+| Bilan et cadeau | `profil/recap.js` | exclues | cadeau : bibliothèque et « Pas intéressé » | — |
+| Revoir, relire | `notifications/revisit-rules.js` | exclues | — | — |
+
+### Contradictions à trancher
+1. **Où j'en étais.** La règle « RAPPEL » n'autorise que les notes et les échanges ; la règle « MÉMOIRE » demande un résumé immédiat, tiré de ce que l'IA sait, dès que la personne ne se souvient plus. Les deux peuvent être envoyées ensemble.
+2. **Revoir ou relire.** Une œuvre reprise est traitée par la consigne comme jamais commencée (aucune intrigue), alors que la recherche du coach la considère comme déjà vue et lit l'article entier.
+3. **Synthèses.** Elles contiennent les mots du coach ; le bouton IA et les notes d'autres œuvres du coach les envoient sans le dire.
+4. **« Pas intéressé ».** Respecté par « Me proposer » et le cadeau, pas par le bouton IA ni par le coach.
+5. **Détresse.** La règle demande de ne proposer aucune œuvre, mais celle des œuvres citées ajoute une carte dès qu'un titre est nommé.
+6. **Suites.** Le coach ne doit jamais proposer une suite, mais toute œuvre nommée, suite comprise, reçoit une carte « À découvrir ».
 
 ## Données
 | Règle | Test |

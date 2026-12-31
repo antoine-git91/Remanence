@@ -87,7 +87,7 @@ Des notes datées, à débattre avec le coach. « Garder pour moi » (cadenas) :
 Un message animé, sans chiffres, au début d'une œuvre, à la reprise après deux semaines, au quart, à la moitié, vers la fin, après 100 pages d'un coup et à la fin. Réglables (sobre, motivant, aucun).
 
 ## Coach
-Une IA (Gemini) qui parle comme un ami de lecture ou de cinéma, à propos d'une œuvre.
+Une IA (Gemini) qui parle comme un ami de lecture ou de cinéma. L'œuvre est le centre, mais la conversation peut s'élargir à tout ce qui touche aux films et aux livres.
 - Ton au choix : complice, contradicteur, à l'écoute. Il a pour consigne de ne rien dévoiler au-delà de la progression ; aucune consigne ne le garantit à 100 %.
 - Des suggestions au-dessus de la saisie : où j'en étais, je bloque, envie de reprendre, débattre, éclaircir une idée, relier à mes autres œuvres, quoi découvrir.
 - « Où j'en étais ? » part des notes et des échanges. S'il manque des souvenirs et qu'on le demande, il résume (tout si l'œuvre est terminée, jusqu'où on en est sinon) en signalant ce qui vient de sa mémoire.
@@ -99,7 +99,7 @@ Une IA (Gemini) qui parle comme un ami de lecture ou de cinéma, à propos d'une
 - « Relancer » refait la dernière réponse ; une réponse coupée est redemandée une fois.
 
 ## Bouton IA
-Demandes libres, films et livres seulement, sans spoil. Seules les œuvres retrouvées dans un catalogue (ou déjà dans la liste) sont montrées. Réfléchir sur une œuvre de la liste renvoie vers son coach, message prérempli. La conversation n'est pas enregistrée.
+Une conversation libre sur les films, les livres et tout ce qui les entoure, sans spoil ; elle suit les relances (« comment ça ? », « dis-m'en plus »). Seules les œuvres retrouvées dans un catalogue (ou déjà dans la liste) sont montrées. Quand on parle d'une œuvre de la liste, un bouton propose de continuer avec son coach, message prérempli. La conversation n'est pas enregistrée.
 
 ## Propositions
 - **Me proposer**, première case de « À découvrir » : jusqu'à trois œuvres, vérifiées dans TMDb ou les catalogues de livres, chacune avec sa raison et l'œuvre ou la note sur laquelle elle s'appuie. Sans impression, c'est l'histoire des œuvres qui compte, pas seulement le genre.

@@ -17,6 +17,62 @@ le vérifier : après une modification, lire leur sortie. « — » : rien ne la
 | Une œuvre n'est ajoutée « À découvrir » que si un catalogue la connaît | `ecran/coach_actions` |
 | Une réponse coupée est redemandée une fois | `ecran/coach_reponse_coupee` |
 
+## Actions sur une œuvre
+
+Ce que l'application fait aujourd'hui, action par action. À relire avant de toucher au code qui enregistre.
+Les tests de ces règles seront écrits avant de regrouper le code (étape 3 de l'architecture).
+
+### Ajouter à « À découvrir »
+Depuis : l'ajout, les propositions, l'IA, le coach, le cadeau du bilan, la page d'un auteur ou réalisateur.
+- La progression est à 0.
+- La raison de la proposition est gardée quand elle vient des propositions, de l'IA, du coach ou du cadeau.
+- L'IA, le coach et le cadeau ne font entrer que des œuvres vérifiées ou issues de leurs propres résultats.
+- Un titre déjà dans la liste, ajouté par le formulaire, pose la question : mettre à jour l'édition, en ajouter une, ou annuler.
+- La date d'ajout est fixée par le serveur et ne change plus.
+
+### Commencer (« En cours »)
+| Depuis | Encouragement | La liste suit l'œuvre |
+|---|---|---|
+| Fiche (mise à jour rapide) | oui | oui |
+| « Modifier » ou l'ajout | oui | oui |
+| Accueil de « En cours » | oui | reste en place |
+| Coach (« En cours ») | non | non |
+| Sélection multiple | non | non |
+
+### Terminer
+| Depuis | Progression mise au total | Date | Invitation du coach |
+|---|---|---|---|
+| Fiche (mise à jour rapide) | **oui** | aujourd'hui | oui |
+| « Modifier » ou l'ajout | **non** | celle du champ (aujourd'hui proposé) | oui |
+| Sélection multiple | **non** | demandée : aujourd'hui ou inconnue | non |
+| Import par photo | **non** (reste à 0) | inconnue | non |
+
+- L'invitation du coach ferme la fiche et n'apparaît qu'au passage en « Terminé », pas si l'œuvre l'était déjà.
+- Le message de félicitation n'apparaît que si la date de fin a moins de 30 jours.
+- Les étoiles de l'invitation n'apparaissent pas si l'œuvre est déjà notée.
+- Une œuvre qui quitte « Terminé » perd sa date de fin ; sa note est gardée, seulement masquée.
+
+### Revoir ou relire
+- L'œuvre repart dans « À découvrir », progression et note à 0, sans date de fin.
+- La fois précédente (date et note) est gardée dans l'historique, 20 au maximum.
+
+### Supprimer
+| Depuis | Question posée |
+|---|---|
+| « Modifier » | « Supprimer « titre » ? » |
+| Sélection multiple | « Supprimer N œuvres, avec leurs impressions ? » |
+
+- Dans les deux cas, les impressions et la discussion avec le coach sont effacées avec l'œuvre. C'est définitif.
+
+### Tout enregistrement
+- Il met à jour la date de modification, qui sert à l'ordre de la liste et aux relances. Exceptions : « Chez moi », et compléter une image ou un synopsis.
+- Ce que l'appli n'envoie pas (historique, éditions, « Chez moi ») est conservé par le serveur.
+
+### Différences à trancher
+1. La progression n'est mise au total que depuis la fiche.
+2. La confirmation de suppression depuis « Modifier » ne parle pas des impressions.
+3. Commencer depuis le coach ne donne pas d'encouragement.
+
 ## Données
 | Règle | Test |
 |---|---|

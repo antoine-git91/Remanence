@@ -1228,11 +1228,15 @@ dialog.modal.sheet.reco-sheet[open] { height: 94vh; height: 94dvh; max-height: 9
 dialog.modal.sheet.preview[open] { height: 90vh; height: 90dvh; max-height: 90vh; max-height: 90dvh; }
 .preview .modal__body { flex: 1; padding: 0.4rem 1.1rem 1rem; }
 .preview .detail__titles { padding-right: 0; }
-#preview-cover { flex: none; width: 6.5rem; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 8px; }
-#preview-synopsis { margin: 0; color: var(--muted); }
-#preview-synopsis:empty { display: none; }
-.preview__actions { flex: none; display: flex; flex-wrap: wrap; gap: 0.5rem; padding: 0.7rem 0.9rem 1.1rem; border-top: 1px solid var(--border); }
-#preview-actions > * { flex: 1 1 8rem; display: inline-flex; align-items: center; justify-content: center; min-height: 3rem; margin: 0; }
+#preview-cover { flex: none; margin: 0; }
+.preview .tech-sheet__grid > * { grid-column: 1 / -1; }
+#preview-summary:has(#preview-synopsis:empty) { display: none; }
+/* « À découvrir » d'abord, puis les autres actions, une icône et son nom. */
+.preview__actions { flex: none; display: flex; flex-wrap: wrap; gap: 0.4rem; padding: 0.7rem 0.8rem calc(0.9rem + env(safe-area-inset-bottom)); border-top: 1px solid var(--border); }
+.preview__actions button { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.35rem; border: 0; background: none; padding: 0.4rem 0; color: var(--text); font: inherit; font-size: 0.78rem; line-height: 1.2; cursor: pointer; }
+.preview__actions .ico { width: 1.5rem; height: 1.5rem; margin: 0; }
+.preview__actions [data-do="plus"] { flex: 1 0 100%; flex-direction: row; min-height: 3rem; border-radius: 12px; background: var(--accent); color: #0b1020; font-size: 0.95rem; font-weight: 600; }
+:root[data-theme="clair"] .preview__actions [data-do="plus"] { color: #ffffff; }
 
 
 /* La ligne « Trier et filtrer » garde sa place sur chaque liste. */
@@ -1261,6 +1265,6 @@ dialog.modal.sheet.preview[open] { height: 90vh; height: 90dvh; max-height: 90vh
 .bar__profile[aria-pressed="true"] .navico__head { animation: navico-nod 0.6s ease-in-out; }
 @keyframes navico-clap { 40% { transform: rotate(-22deg); } 65% { transform: rotate(12deg); } 82% { transform: rotate(-4deg); } }
 @keyframes navico-page { from { transform: scaleX(0.08); } 70% { transform: scaleX(1.08); } }
-@keyframes navico-nod { 30% { transform: translateY(2px); } 55% { transform: translateY(-0.5px); } 78% { transform: translateY(1.4px); } }
+@keyframes navico-nod { 30% { transform: translateY(3px); } 55% { transform: translateY(-1px); } 78% { transform: translateY(2px); } }
 @media (prefers-reduced-motion: reduce) { .navico * { animation: none !important; } }
 .filters__sort { margin-bottom: 1.2rem; }

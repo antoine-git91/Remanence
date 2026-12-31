@@ -102,6 +102,9 @@ export function renderReco() {
       universe === "film" ? trailerButton({ universe, title: item.title, year: item.year, tmdbId: item.tmdbId }, "") : null;
     shop.classList.add("msg__action");
     trailer?.classList.add("msg__action");
+    add.dataset.act = "add";
+    seen.dataset.act = "seen";
+    dismiss.dataset.act = "skip";
     const li = ideaCard(
       {
         universe,
@@ -225,19 +228,32 @@ function openPreview(universe, item, card) {
   const film = universe === "film";
   const facts = [["Année", item.year], [film ? "Durée" : "Pages", item.total ? `${item.total}${film ? " min" : ""}` : ""], ["Genre", item.genre]];
   el("facts").innerHTML = facts.map(([label, value]) => `<div class="fact"><strong>${label}</strong> ${escapeHtml(value || "—")}</div>`).join("");
+  el("label").textContent = film ? "Synopsis" : "Résumé";
   el("synopsis").textContent = item.synopsis || "";
   el("why").textContent = item.reason || "Aucune raison précise donnée.";
   el("from").textContent = item.from || "Aucune œuvre précise de ta bibliothèque derrière ce choix.";
-  // Les boutons sont ceux de la carte : l'aperçu les actionne, sans refaire leur travail.
+  // Les actions sont celles de la carte : l'aperçu actionne ses boutons, sans refaire leur travail.
+  const actions = [
+    ['[data-act="add"]', "plus", "À découvrir"],
+    ['[data-act="seen"]', "check", film ? "Déjà vu" : "Déjà lu"],
+    [".shop__open", "cart", "Me le procurer"],
+    ['[data-act="skip"]', "ban", "Pas intéressé"],
+    [".trailer__open", "play", "Bande-annonce"],
+  ];
   el("actions").replaceChildren(
-    ...[...card.querySelector(".pcard__actions").children].map((button) => {
-      const copy = button.cloneNode(true);
-      copy.addEventListener("click", (e) => {
-        e.preventDefault();
-        preview.close();
-        button.click();
+    ...actions.flatMap(([selector, name, label]) => {
+      const source = card.querySelector(selector);
+      if (!source) return [];
+      const button = document.createElement("button");
+      button.type = "button";
+      button.dataset.do = name;
+      button.innerHTML = `${icon(name)}<span>${label}</span>`;
+      button.addEventListener("click", () => {
+        // La boutique et la bande-annonce s'ouvrent par-dessus : la fiche reste là au retour.
+        if (name !== "cart" && name !== "play") preview.close();
+        source.click();
       });
-      return copy;
+      return [button];
     })
   );
   preview.showModal();

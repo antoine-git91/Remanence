@@ -11,9 +11,33 @@
   --navy: #2f3a56;
   /* L'IA : son dégradé. */
   --ai-line: linear-gradient(100deg, #6fb1ff, #b98cff, #ff7eb6, #ffb457);
-  /* Arrondis les plus courants. */
+  /* Voiles et ombres. */
+  --veil: rgba(0, 0, 0, 0.7);
+  --veil-full: rgba(0, 0, 0, 0.92);
+  --shadow: rgba(0, 0, 0, 0.3);
+  --shadow-strong: rgba(0, 0, 0, 0.6);
+  --shadow-light: rgba(20, 24, 40, 0.2);
+  /* Gris neutres des réglages, du bilan et de l'en-tête. */
+  --neutral-bg: #16181f;
+  --neutral-muted: #a6aec0;
+  --neutral-surface: #1c1f28;
+  --neutral-surface-2: #232733;
+  --neutral-border: #353b49;
+  --neutral-text: #e8eaf0;
+  --neutral-press: #e6e9f0;
+  --neutral-line: #c9ced9;
+  --white: #ffffff;
+  /* Arrondis : petit, moyen, grand, pilule. */
   --radius-pill: 999px;
   --radius-s: 8px;
+  --radius-l: 18px;
+  /* Tailles de texte. */
+  --text-xs: 0.78rem;
+  --text-s: 0.86rem;
+  --text-m: 0.95rem;
+  --text-l: 1.07rem;
+  --text-xl: 1.3rem;
+  --text-xxl: 1.75rem;
 }
 
 /* Thème sombre (par défaut) */
@@ -26,7 +50,8 @@
   --muted: #98a2b3;
   --accent: #7c9cff;
   --danger: #e05252;
-  --radius: 10px;
+  --radius: 12px;
+  --splash: #0f1115;
 }
 
 /* Un thème par univers */
@@ -38,7 +63,7 @@ dialog.sheet[data-tone="film"] { --accent: var(--film); }
 dialog.sheet[data-tone="livre"] { --accent: var(--livre); }
 
 /* Thème clair : mêmes variables, teintes assez foncées pour se lire sur fond blanc */
-:root[data-theme="clair"] { color-scheme: light; --bg: #f7f7f9; --surface: #ffffff; --surface-2: #eef0f4; --border: #d5d9e2; --text: #1a1d24; --muted: #565e6f; --accent: #3d55c9; --danger: #b3261e; }
+:root[data-theme="clair"] { color-scheme: light; --splash: #f7f7f8; --bg: #f7f7f9; --surface: #ffffff; --surface-2: #eef0f4; --border: #d5d9e2; --text: #1a1d24; --muted: #565e6f; --accent: #3d55c9; --danger: #b3261e; }
 :root[data-theme="clair"] body[data-universe] { --bg: #f7f7f8; --surface: #ffffff; --surface-2: #eff0f3; --border: #dfe1e6; }
 :root[data-theme="clair"] body[data-universe="film"] { --accent: var(--film-ink); }
 :root[data-theme="clair"] body[data-universe="livre"] { --accent: var(--livre-ink); }

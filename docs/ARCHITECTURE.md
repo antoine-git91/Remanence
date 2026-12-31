@@ -2,9 +2,12 @@
 
 Un worker Cloudflare sert le site et l'API. JavaScript sans étape de construction.
 
+**Ne pas recréer l'existant** : avant d'ajouter une couleur, un style, un composant ou une fonction, chercher s'il existe déjà. S'il convient presque, lui ajouter une variante plutôt qu'en faire une copie. Pour changer un style, un comportement ou une action, il doit y avoir un seul endroit à ouvrir.
+
 ```
 public/                 site (servi tel quel)
   index.html, login.html, style.css, sheet.css, sw.js, manifest, logos, icônes
+  styles/tokens.css     réglages : couleurs, thèmes, arrondis courants (les seuls endroits où les définir)
   js/
     ui/ai-sign.js       signe de l'IA dans les conversations
     ui/add-button.js    le « + » aspiré sur les pages sans ajout

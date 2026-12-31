@@ -3,7 +3,10 @@ export const NEWS = [
   {
     version: "1.7",
     date: "31 décembre",
-    items: [["sparkle", "Demander à l'IA", "La fenêtre monte du bas, avec les couleurs de l'IA."]],
+    items: [
+      ["sparkle", "Demander à l'IA", "La fenêtre monte du bas, avec les couleurs de l'IA."],
+      ["chat", "Le coach aussi", "La conversation prend le même style."],
+    ],
   },
   {
     version: "1.6",

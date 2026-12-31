@@ -1,4 +1,5 @@
 // La fenêtre « IA » : demander librement des films et des livres. Rien n'est enregistré : tout s'efface avec l'appli.
+import { hello, signature } from "../ui/ai-sign.js";
 import { setIcon } from "../icons.js";
 import { fetchJson, saveWork } from "../api.js";
 import { redact, shareable } from "../ai-notes.js";
@@ -74,28 +75,13 @@ function bubble(className, text) {
   return Object.assign(document.createElement("div"), { className, textContent: text });
 }
 
-const logo = '<svg class="ai-logo" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-sparkle"></use></svg>';
-
-// Avant la première demande : le signe de l'IA et une question.
-function hello() {
-  const box = bubble("ai__hello", "");
-  box.innerHTML = `${logo}<p>Que veux-tu découvrir ?</p>`;
-  return box;
-}
-
-function signature() {
-  const line = bubble("ai__from", "");
-  line.innerHTML = `${logo}IA`;
-  return line;
-}
-
 function render() {
   thread.replaceChildren();
-  if (!turns.length) thread.append(hello());
+  if (!turns.length) thread.append(hello("Que veux-tu découvrir ?"));
   for (const turn of turns) {
     thread.append(bubble("msg msg--user", turn.asked));
     if (turn.reply === undefined) continue;
-    if (turn.reply) thread.append(signature(), bubble("msg msg--model", turn.reply));
+    if (turn.reply) thread.append(signature("IA"), bubble("msg msg--model", turn.reply));
     // Un livre et son adaptation peuvent porter le même titre : un bouton pour chacun.
     const works = turn.discuss ? state.allWorks.filter((w) => normalize(w.title) === normalize(turn.discuss)) : [];
     if (works.length) {

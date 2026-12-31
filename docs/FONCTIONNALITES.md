@@ -231,7 +231,7 @@ Après la connexion, ce sont la caméra, le livre et le crayon, en entier (2,5 s
 - Modifier une fiche : une fenêtre du bas, couverture à côté du titre, « Chercher » dessous. « Page actuelle » seulement pour une œuvre en cours ; les impressions s'écrivent depuis la fiche.
 - En changeant d'onglet, la barre « Tout · Chez moi · À avoir » se replie ou se déplie.
 - Une impression gardée pour soi se reconnaît à ses rayures, à « Gardée pour moi » en tête et à son cadenas plein. Un long portrait tient en quatre lignes, avec « Voir plus ».
-- « Demander à l’IA » : une fenêtre du bas, haute, avec sa poignée ; le trait du haut, le signe et les suggestions portent les couleurs de l’IA.
+- « Demander à l’IA » : une fenêtre du bas, haute, avec sa poignée ; le trait du haut, le signe et les suggestions portent les couleurs de l’IA. Le coach suit le même style dans la fiche, avec un accueil quand le fil est vide et « Coach » au-dessus de ses réponses.
 - « Quoi de neuf ? » : une fois par version et par compte (réglage `news_seen`), jamais pour un nouveau compte ; revoir depuis l'Aide. La liste est dans `public/js/features/news-list.js` : ajouter une version en tête à chaque changement visible.
 - Toucher une proposition ouvre son aperçu, sur le modèle de la fiche : « À découvrir », puis « Déjà vu ou lu », « Me le procurer », « Pas intéressé » (et la bande-annonce d’un film). Rien n’est ajouté avant d’avoir choisi.
 - Nouveauté sur les notifications : ajouter un ou deux rappels d’essai, marqués « Essai » et sans écriture en base, pour pouvoir la manipuler.

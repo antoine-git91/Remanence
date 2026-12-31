@@ -18,7 +18,8 @@ with sync_playwright() as pw:
     pg.click('.card'); t()
     assert pg.inner_text('#modal-detail .tech-sheet__synopsis strong')=='Résumé'
     assert pg.locator('#modal-detail .tech-sheet__synopsis').bounding_box()['y'] < pg.locator('#modal-detail .why').bounding_box()['y'], 'proposition avant le résumé'
-    assert pg.evaluate("getComputedStyle(document.querySelector('#detail-sheet a[target]')).color")=='rgb(205, 212, 230)'
+    # La fenêtre prend la couleur neutre des réglages.
+    assert pg.evaluate("""(()=>{const a=document.querySelector('#detail-sheet a[target]'),t=document.createElement('span');t.style.color='var(--neutral-accent)';a.parentElement.append(t);const ok=getComputedStyle(a).color===getComputedStyle(t).color;t.remove();return ok})()""")
     pg.screenshot(path=SORTIE+'fiche.png')
     pg.click('#btn-zoom'); t(); assert pg.is_visible('#zoom-img') and pg.locator('#zoom-img').bounding_box()['width']>300
     pg.screenshot(path=SORTIE+'fiche-zoom.png')

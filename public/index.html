@@ -14,7 +14,7 @@
 </head>
 <body data-universe="film">
   <svg class="sprite" aria-hidden="true">
-    <linearGradient id="ai-grad" gradientUnits="userSpaceOnUse" x1="3" y1="3" x2="21" y2="21"><stop offset="0" stop-color="#6fb1ff"/><stop offset="0.35" stop-color="#b98cff"/><stop offset="0.7" stop-color="#ff7eb6"/><stop offset="1" stop-color="#ffb457"/></linearGradient>
+    <linearGradient id="ai-grad" gradientUnits="userSpaceOnUse" x1="3" y1="3" x2="21" y2="21"><stop offset="0" style="stop-color:var(--ai-1)"/><stop offset="0.35" style="stop-color:var(--ai-2)"/><stop offset="0.7" style="stop-color:var(--ai-3)"/><stop offset="1" style="stop-color:var(--ai-4)"/></linearGradient>
     <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.500v13l10.500-6.500z"/></symbol>
     <symbol id="i-zoom" viewBox="0 0 24 24"><circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500 21 21M10.500 8v5M8 10.500h5"/></symbol>
     <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M12 11v5.500M12 7.500h.1"/></symbol>
@@ -48,7 +48,7 @@
     <symbol id="i-logout" viewBox="0 0 24 24"><path d="M10 4.500H5v15h5M14.500 8l4.500 4-4.500 4M19 12H9.500"/></symbol>
   </svg>
   <!-- Ouverture : le R s'assemble, le temps du chargement. Après la connexion : les figures (voir theme.js).. -->
-  <div id="splash" aria-hidden="true"><svg viewBox="0 0 100 100"><polygon points="26,22 40,22 26,79" fill="#f0a04b"/><polygon points="46,22 46,79 32,79" fill="#c97f30"/><polygon points="50,22 76,37 50,52" fill="#8db9ee"/><polygon points="52,56 76,79 58,79" fill="#ffc27d"/></svg>
+  <div id="splash" aria-hidden="true"><svg viewBox="0 0 100 100"><polygon points="26,22 40,22 26,79" style="fill:var(--film)"/><polygon points="46,22 46,79 32,79" style="fill:var(--logo-orange-dark)"/><polygon points="50,22 76,37 50,52" style="fill:var(--livre)"/><polygon points="52,56 76,79 58,79" style="fill:var(--logo-orange-light)"/></svg>
     <svg class="splash__figures" aria-hidden="true"></svg></div>
 
   <!-- Le titre part avec le défilement ; les états, eux, restent en haut. -->
@@ -152,7 +152,7 @@
     <section id="works-grid" class="grid" aria-live="polite">
       <!-- Tant que les œuvres arrivent ; le premier affichage de la liste l'efface. -->
       <button id="btn-reco" class="reco-tile hidden" type="button">Me proposer</button>
-      <div class="loading" role="status" aria-label="Chargement"><span class="import__spinner" aria-hidden="true"><svg class="figures" viewBox="0 0 100 100"><polygon points="14,40 64,40 14,78" fill="#f0a04b"/><polygon points="64,40 64,78 14,78" fill="#c97f30"/><polygon points="68,59 90,44 90,74" fill="#8db9ee"/><polygon points="16,36 28,16 40,36" fill="#ffc27d"/><polygon points="42,36 52,20 62,36" fill="#6793cc"/><polygon points="40,60 40,60 40,60" fill="#eadfc9"/></svg></span></div>
+      <div class="loading" role="status" aria-label="Chargement"><span class="import__spinner" aria-hidden="true"><svg class="figures" viewBox="0 0 100 100"><polygon points="14,40 64,40 14,78" style="fill:var(--film)"/><polygon points="64,40 64,78 14,78" style="fill:var(--logo-orange-dark)"/><polygon points="68,59 90,44 90,74" style="fill:var(--livre)"/><polygon points="16,36 28,16 40,36" style="fill:var(--logo-orange-light)"/><polygon points="42,36 52,20 62,36" style="fill:var(--logo-blue-dark)"/><polygon points="40,60 40,60 40,60" style="fill:var(--logo-paper)"/></svg></span></div>
     </section>
     <section id="stats-panel" class="hidden" aria-live="polite"></section>
   </main>

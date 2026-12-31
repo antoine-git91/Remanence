@@ -20,6 +20,9 @@ try:
         pg.goto(url+'/?coach=w1'); t()
         assert pg.url==url+'/login?coach=w1', pg.url
         attendre("document.querySelectorAll('#logo polygon').length>=4")
+        # Les réglages de style arrivent avant la connexion, malgré la règle de sécurité de la page.
+        attendre("getComputedStyle(document.body).backgroundColor === 'rgb(15, 17, 21)'")
+        assert pg.evaluate("getComputedStyle(document.querySelector('#logo polygon')).fill")=='rgb(240, 160, 75)'
         pg.screenshot(path=SORTIE+'connexion.png')
         pg.fill('#login-name','Antoine'); pg.fill('#login-password','faux'); pg.click('button[type=submit]'); attendre("document.querySelector('#login-error').textContent")
         assert pg.inner_text('#login-error')=='Identifiant ou mot de passe incorrect' and 'faux' not in pg.url

@@ -335,7 +335,7 @@ input, select, textarea {
   border: 2px solid var(--accent);
   border-radius: var(--radius);
   background: var(--surface-2);
-  box-shadow: 0 8px 24px var(--shadow-strong);
+  box-shadow: 0 8px 24px var(--shadow);
 }
 .privacy { display: block; line-height: 1.4; }
 .finish { position: static; }
@@ -480,7 +480,7 @@ dialog.modal, .toasts {
   --bg: var(--neutral-bg); --surface: var(--neutral-surface); --surface-2: var(--neutral-surface-2); --border: var(--neutral-border);
   --muted: var(--neutral-muted); --accent: var(--neutral-accent);
 }
-dialog.modal { border-color: var(--border); box-shadow: 0 1.5rem 4rem var(--shadow-strong); }
+dialog.modal { border-color: var(--border); box-shadow: 0 1.5rem 4rem var(--shadow); }
 .check { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.75rem; min-height: 2.75rem; cursor: pointer; }
 .check input { width: 1.25rem; height: 1.25rem; accent-color: var(--accent); }
 
@@ -549,7 +549,7 @@ dialog.modal { border-color: var(--border); box-shadow: 0 1.5rem 4rem var(--shad
 
 /* Encouragements : un dessin qui se trace, puis quelques éclats */
 .cheer { position: fixed; inset: 0.75rem 0 auto 0; margin: 0 auto; width: min(22rem, calc(100% - 2rem)); display: flex; align-items: center; gap: 0.9rem; padding: 0.9rem 1rem; z-index: 40; cursor: pointer;
-  background: var(--neutral-surface); color: var(--text); border: 1px solid var(--neutral-accent); border-radius: var(--radius); box-shadow: 0 1rem 2.5rem var(--shadow-strong); animation: cheer-in 0.35s ease-out; }
+  background: var(--neutral-surface); color: var(--text); border: 1px solid var(--neutral-accent); border-radius: var(--radius); box-shadow: 0 1rem 2.5rem var(--shadow); animation: cheer-in 0.35s ease-out; }
 .cheer p { margin: 0; }
 .cheer strong, .cheer span { display: block; }
 .cheer__art { flex: none; width: 4rem; height: 3.5rem; fill: none; stroke: var(--neutral-accent); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
@@ -571,7 +571,7 @@ dialog.modal { border-color: var(--border); box-shadow: 0 1.5rem 4rem var(--shad
 .preferences p { margin: 0.3rem 0 0.9rem; font-size: var(--text-s); }
 
 /* Bouton d'ajout flottant */
-.fab { position: fixed; right: max(1.25rem, calc((100vw - 1120px) / 2)); bottom: calc(1.25rem + env(safe-area-inset-bottom)); z-index: 20; width: 3.75rem; height: 3.75rem; border: 0; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--accent); color: var(--on-accent); box-shadow: 0 0.5rem 1.5rem var(--shadow-strong); cursor: pointer; }
+.fab { position: fixed; right: max(1.25rem, calc((100vw - 1120px) / 2)); bottom: calc(1.25rem + env(safe-area-inset-bottom)); z-index: 20; width: 3.75rem; height: 3.75rem; border: 0; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--accent); color: var(--on-accent); box-shadow: 0 0.5rem 1.5rem var(--shadow); cursor: pointer; }
 .fab.hidden, .selecting .fab { display: none; }
 .fab .ico { width: 1.75rem; height: 1.75rem; stroke-width: 2.4; }
 body:has(.fab:not(.hidden)) .container { padding-bottom: 6rem; }
@@ -636,7 +636,7 @@ dialog.modal a:not(.btn) { color: var(--accent); }
 .detail-cover-btn .ico { position: absolute; right: 4px; bottom: 4px; width: 1.6rem; height: 1.6rem; padding: 3px; border-radius: 50%; background: var(--veil); color: var(--white); }
 .detail-cover-btn:has(.detail-cover.hidden) { display: none; }
 .zoom { padding: 0; border: 0; background: transparent; max-width: 100vw; max-height: 100vh; overflow: visible; }
-.zoom::backdrop { background: var(--veil-full); }
+.zoom::backdrop { background: var(--veil); }
 .zoom__close { display: block; position: relative; padding: 0; border: 0; background: none; cursor: zoom-out; }
 .zoom img { display: block; width: min(94vw, 58vh); height: auto; max-height: 90vh; max-height: 90dvh; object-fit: contain; border-radius: var(--radius-s); }
 .zoom .ico { position: absolute; top: 0.5rem; right: 0.5rem; width: 2rem; height: 2rem; padding: 5px; border-radius: 50%; background: var(--veil); color: var(--white); }
@@ -896,7 +896,7 @@ html[data-splash~="welcome"] #splash .splash__figures { display: block; animatio
 #add-preview-img { cursor: zoom-in; }
 .owned { display: inline-flex; align-items: center; gap: 0.3rem; align-self: flex-start; font-size: var(--text-xs); color: var(--accent); }
 .trailer { display: flex; flex-direction: column; gap: 0.7rem; }
-.trailer iframe { width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: var(--radius-s); background: var(--veil-full); }
+.trailer iframe { width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: var(--radius-s); background: var(--veil); }
 #modal-trailer .modal__header p { margin: 0; }
 #add-trailer:empty { display: none; }
 
@@ -983,7 +983,7 @@ dialog.modal--chat.sheet[open] { display: flex; flex-direction: column; height: 
 @media (max-width: 380px) { .import--list .import__thumb { display: none; } }
 
 /* Thème sombre : le menu se détache de ce qui passe dessous. */
-:root:not([data-theme="clair"]) .ai-fab { box-shadow: 0 0 0 1px var(--shadow-strong), 0 0.4rem 1.3rem 0.2rem var(--veil-full); }
+:root:not([data-theme="clair"]) .ai-fab { box-shadow: 0 0 0 1px var(--shadow), 0 0.4rem 1.3rem 0.2rem var(--veil); }
 :root:not([data-theme="clair"]) body:not(.selecting):has(> .bar)::after { content: ""; position: fixed; left: 0; right: 0; bottom: 0; height: calc(5.25rem + env(safe-area-inset-bottom)); z-index: 19; pointer-events: none; background: linear-gradient(transparent, color-mix(in srgb, var(--bg) 92%, transparent) 75%); }
 
 /* Fenêtres du bas : la poignée à tirer, posée au-dessus de la fenêtre. La zone à toucher est plus large que le trait. */
@@ -1042,7 +1042,7 @@ dialog.modal--chat.sheet[open] { display: flex; flex-direction: column; height: 
 
 /* Le « + » rond, au milieu de l'écran : il dépasse de la barre, et l'ombre suit leur silhouette commune. */
 .bar { box-shadow: none; filter: drop-shadow(0 0.3rem 0.7rem var(--shadow)); }
-:root:not([data-theme="clair"]) .bar { filter: drop-shadow(0 -2px 8px var(--shadow-strong)) drop-shadow(0 8px 14px var(--veil-full)); }
+:root:not([data-theme="clair"]) .bar { filter: drop-shadow(0 -2px 8px var(--shadow)) drop-shadow(0 8px 14px var(--veil)); }
 .bar .fab { position: absolute; left: calc(50% - 31px); right: auto; top: -1rem; bottom: auto; width: 62px; height: 62px; padding: 0; border-radius: 50%; box-shadow: none; }
 .bar .fab .ico { width: 1.75rem; height: 1.75rem; }
 .shelf .ico { width: 0.95rem; height: 0.95rem; margin: 0 0.25rem 0 0; vertical-align: -0.15em; }
@@ -1182,7 +1182,7 @@ dialog.modal.sheet.reco-sheet[open] { height: 94vh; height: 94dvh; max-height: 9
 .reco-tile--ready { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, var(--surface)); }
 .reco-tile.reco-tile--ready > .ico { width: 1.7rem; height: 1.7rem; }
 .reco-tile__fan { position: relative; display: block; width: 100%; height: 6.5rem; }
-.reco-tile__fan > * { position: absolute; left: 50%; top: 50%; width: 3.6rem; height: 5.3rem; object-fit: cover; border-radius: var(--radius-s); background: var(--surface-2); box-shadow: 0 0.3rem 0.8rem var(--shadow-strong); translate: -50% -50%; }
+.reco-tile__fan > * { position: absolute; left: 50%; top: 50%; width: 3.6rem; height: 5.3rem; object-fit: cover; border-radius: var(--radius-s); background: var(--surface-2); box-shadow: 0 0.3rem 0.8rem var(--shadow); translate: -50% -50%; }
 .reco-tile__fan[data-n="3"] > :nth-child(1), .reco-tile__fan[data-n="2"] > :nth-child(1) { transform: translateX(-2rem) rotate(-12deg); }
 .reco-tile__fan[data-n="3"] > :nth-child(2) { z-index: 1; }
 .reco-tile__fan[data-n="3"] > :nth-child(3), .reco-tile__fan[data-n="2"] > :nth-child(2) { transform: translateX(2rem) rotate(12deg); }

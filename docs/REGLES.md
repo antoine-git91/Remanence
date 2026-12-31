@@ -84,12 +84,14 @@ Les tableaux ci-dessus décrivent l'appli actuelle. Ces trois points changeront 
 | Bilan et cadeau | `profil/recap.js` | exclues | cadeau : bibliothèque et « Pas intéressé » | — |
 | Revoir, relire | `notifications/revisit-rules.js` | exclues | — | — |
 
-### Contradictions à trancher
-1. **Où j'en étais.** La règle « RAPPEL » n'autorise que les notes et les échanges ; la règle « MÉMOIRE » demande un résumé immédiat, tiré de ce que l'IA sait, dès que la personne ne se souvient plus. Les deux peuvent être envoyées ensemble.
-2. **Revoir ou relire.** Une œuvre reprise est traitée par la consigne comme jamais commencée (aucune intrigue), alors que la recherche du coach la considère comme déjà vue et lit l'article entier.
-3. **Synthèses.** Elles contiennent les mots du coach ; le bouton IA et les notes d'autres œuvres du coach les envoient sans le dire.
-4. **« Pas intéressé ».** Respecté par « Me proposer » et le cadeau, pas par le bouton IA ni par le coach.
-5. **Détresse.** La règle demande de ne proposer aucune œuvre, mais celle des œuvres citées ajoute une carte dès qu'un titre est nommé.
+### Décidé, pas encore en place : contradictions à corriger
+| Sujet | Aujourd'hui | Décidé |
+|---|---|---|
+| Où j'en étais | « RAPPEL » limite aux notes et aux échanges, « MÉMOIRE » demande un résumé de ce que l'IA sait | D'abord les notes ; l'IA complète de mémoire seulement si on le demande, et le signale |
+| Revoir, relire | La consigne traite l'œuvre comme jamais commencée, la recherche du coach comme déjà vue | Déjà lue ou vue, sans supposer qu'on se souvient de tout ; rien au-delà de la page actuelle, sauf si on le demande |
+| Synthèses | Envoyées sans avertissement par le bouton IA et avec les notes d'autres œuvres du coach | Toujours signaler qu'elles contiennent les mots du coach |
+| « Pas intéressé » | Ignoré par le bouton IA et le coach | Respecté partout |
+| Détresse | Une œuvre citée ajoute quand même une carte | Aucune carte, même si un titre est cité |
 
 ### Décidé pour l'IA, pas encore en place
 Sagas et suites, pour le coach, le bouton IA et « Me proposer » :
@@ -98,7 +100,6 @@ Sagas et suites, pour le coach, le bouton IA et « Me proposer » :
 - Aucun spoil.
 
 Pour cela, envoyer à l'IA les titres avec leur série quand elle est connue. L'IA reconnaît les sagas d'après ses connaissances : sans garantie, surtout pour les livres peu connus.
-
 
 ## Données
 | Règle | Test |

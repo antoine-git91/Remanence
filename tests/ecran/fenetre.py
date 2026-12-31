@@ -23,7 +23,9 @@ with sync_playwright() as pw:
     pg.screenshot(path=SORTIE+'fenetre_reco.png')
     # Toucher la proposition montre sa fiche ; revenir ramène aux propositions, sans rien ajouter.
     pg.click('.reco__item p >> nth=0'); t(); assert ouverte('modal-preview') and pg.inner_text('#preview-title')=='Solaris' and '320' in pg.inner_text('#preview-facts')
-    assert pg.locator('#preview-actions >> text=À découvrir').count()==1 and pg.locator('#preview-actions >> text=Pas intéressé').count()==1
+    assert pg.locator('#preview-actions button').all_inner_texts()==['À découvrir','Déjà lu','Me le procurer','Pas intéressé']
+    # La boutique s'ouvre par-dessus la fiche, qui reste là.
+    pg.click('#preview-actions >> text=Me le procurer'); t(); assert ouverte('modal-shop') and ouverte('modal-preview'); pg.keyboard.press('Escape'); t(); assert ouverte('modal-preview')
     pg.screenshot(path=SORTIE+'fenetre_apercu.png')
     pg.keyboard.press('Escape'); t(); assert not ouverte('modal-preview') and ouverte('modal-reco')
     cdp=ctx.new_cdp_session(pg)

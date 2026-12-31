@@ -43,11 +43,9 @@ function settle() {
 
 export function setAddAway(away) {
   const next = away ? 1 : 0;
-  // Les couleurs se lisent quand le bouton est là : elles suivent la rubrique.
-  if (!fab.classList.contains("hidden")) {
-    const style = getComputedStyle(fab);
-    color = [style.backgroundColor, style.color];
-  }
+  // Les couleurs suivent la rubrique ; elles se lisent même quand le bouton est caché.
+  const style = getComputedStyle(fab);
+  color = [style.backgroundColor, style.color];
   fab.classList.toggle("hidden", away);
   if (next === goal) return;
   goal = next;

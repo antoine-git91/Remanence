@@ -16,8 +16,8 @@ with sync_playwright() as pw:
     t=lambda:pg.wait_for_timeout(500)
     pg.click('.tabs__btn[data-universe=livre]'); pg.click('[data-view=a_voir]'); t(); pg.screenshot(path=SORTIE+'fiche-liste.png')
     pg.click('.card'); t()
-    assert pg.inner_text('.tech-sheet__synopsis strong')=='Résumé'
-    assert pg.locator('.tech-sheet__synopsis').bounding_box()['y'] < pg.locator('#modal-detail .why').bounding_box()['y'], 'proposition avant le résumé'
+    assert pg.inner_text('#modal-detail .tech-sheet__synopsis strong')=='Résumé'
+    assert pg.locator('#modal-detail .tech-sheet__synopsis').bounding_box()['y'] < pg.locator('#modal-detail .why').bounding_box()['y'], 'proposition avant le résumé'
     assert pg.evaluate("getComputedStyle(document.querySelector('#detail-sheet a[target]')).color")=='rgb(205, 212, 230)'
     pg.screenshot(path=SORTIE+'fiche.png')
     pg.click('#btn-zoom'); t(); assert pg.is_visible('#zoom-img') and pg.locator('#zoom-img').bounding_box()['width']>300
@@ -25,7 +25,7 @@ with sync_playwright() as pw:
     pg.click('#zoom-img'); t(); assert not pg.is_visible('#zoom-img') and pg.is_visible('#modal-detail'), 'la fiche doit rester ouverte'
     pg.keyboard.press('Escape'); t()
     pg.click('.tabs__btn[data-universe=film]'); t(); pg.click('.card'); t()
-    assert pg.inner_text('.tech-sheet__synopsis strong')=='Synopsis' and not pg.query_selector('#modal-detail .why')
+    assert pg.inner_text('#modal-detail .tech-sheet__synopsis strong')=='Synopsis' and not pg.query_selector('#modal-detail .why')
     pg.keyboard.press('Escape'); pg.click('.tabs__btn[data-universe=livre]'); pg.click('[data-view=en_cours]'); t()
     assert not pg.query_selector('.card__stars'), 'note affichée sur une œuvre en cours'
     pg.click('.card'); t()
@@ -34,7 +34,7 @@ with sync_playwright() as pw:
     assert pg.is_visible('.more-text') and not pg.is_visible('#quick-stars') and pg.is_visible('#quick-progress') and not pg.is_visible('#quick-submit')
     box=pg.locator('#form-quick-progress').bounding_box(); assert box['y']+box['height']<=845, 'mise à jour rapide hors écran'
     pg.screenshot(path=SORTIE+'fiche-encours.png')
-    h=pg.locator('.tech-sheet__synopsis p').bounding_box()['height']; pg.click('.more-text'); assert pg.locator('.tech-sheet__synopsis p').bounding_box()['height']>h and pg.inner_text('.more-text')=='Voir moins'
+    h=pg.locator('#modal-detail .tech-sheet__synopsis p').bounding_box()['height']; pg.click('.more-text'); assert pg.locator('#modal-detail .tech-sheet__synopsis p').bounding_box()['height']>h and pg.inner_text('.more-text')=='Voir moins'
     pg.fill('#quick-progress','55'); assert pg.is_visible('#quick-submit')
     pg.click('[data-quick-status=termine]'); assert pg.is_visible('#quick-stars') and not pg.is_visible('#quick-progress')
     pg.screenshot(path=SORTIE+'fiche-termine.png')

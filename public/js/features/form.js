@@ -1,4 +1,5 @@
 // Formulaire d'ajout et de modification, couverture et ISBN.
+import { lower } from "../ui/sheet.js";
 import { setFinished } from "./finished-date.js";
 import { icon, setIcon } from "../icons.js";
 import { deleteWork, fetchJson, saveWork, setOwned } from "../api.js";
@@ -79,28 +80,34 @@ function showAddTrailer(shown) {
   if (id) box.append(trailerButton({ universe: "film", title: document.getElementById("work-title").value, tmdbId: Number(id) }));
 }
 
-// Modifier se fait dans la fiche : le formulaire y prend la place du contenu, la fenêtre ne bouge pas.
+// Modifier : le formulaire monte dans sa propre fenêtre, par-dessus la fiche qui ne bouge pas.
 const detail = document.getElementById("modal-detail");
 const body = modalAdd.querySelector(".modal__body");
-const editing = () => body.parentElement === detail;
+const editing = () => modalAdd.classList.contains("stacked");
 const values = () =>
   JSON.stringify([...form.querySelectorAll("input:not([type=file]), select, textarea")].map((f) => (f.type === "checkbox" ? f.checked : f.value)));
 let initial = "";
 
 function enterEdit(universe) {
-  detail.querySelector(".detail__actions").before(body);
+  modalAdd.classList.add("sheet", "stacked");
   body.classList.add("edit-body");
   body.dataset.tone = universe;
-  detail.dataset.sub = "edit";
+  modalAdd.showModal();
   body.scrollTop = 0;
   initial = values();
 }
 
-function leaveEdit() {
-  if (!editing()) return;
+function endEdit() {
+  modalAdd.classList.remove("sheet", "stacked");
   body.classList.remove("edit-body");
-  modalAdd.append(body);
-  showDetailTab("fiche");
+}
+
+// La fenêtre du dessus descend ; « now » la retire sans animation.
+function leaveEdit(now = false) {
+  if (!editing()) return;
+  if (!now) return lower(modalAdd, endEdit);
+  modalAdd.close();
+  endEdit();
 }
 
 // Quitter sans valider : on ne demande confirmation que si quelque chose a changé.
@@ -115,18 +122,18 @@ function cancelEdit() {
 
 // ✕, Échap, retour du téléphone, fenêtre baissée ou touche à côté valent « Annuler ».
 for (const type of ["cancel", "submit", "sheet-dismiss"]) {
-  detail.addEventListener(type, (e) => {
+  modalAdd.addEventListener(type, (e) => {
     if (!editing() || (type === "submit" && e.target === form)) return;
     e.preventDefault();
     cancelEdit();
   });
 }
-// Fermée malgré tout par le navigateur : le formulaire retourne à sa place.
-detail.addEventListener("close", leaveEdit);
+// Fermée malgré tout par le navigateur : elle redevient la fenêtre d'ajout.
+modalAdd.addEventListener("close", () => !modalAdd.open && editing() && endEdit());
 
 function closeForm() {
   if (!editing()) return modalAdd.close();
-  leaveEdit();
+  leaveEdit(true);
   detail.close();
 }
 
@@ -390,8 +397,9 @@ document.getElementById("form-add-work").addEventListener("submit", async (e) =>
     const finished = payload.status === "termine" && previous !== "termine";
     const edited = cheer || finished ? null : state.allWorks.find((w) => w.id === editedId);
     if (edited) {
-      leaveEdit();
+      // La fiche se met à jour dessous avant qu'on la découvre.
       openDetail(edited);
+      leaveEdit();
     } else if (editing()) closeForm();
     resumeYear();
     cheer?.();
@@ -479,7 +487,7 @@ function toggleSearchBlocks() {
 }
 
 export function openAddModal(data = {}) {
-  leaveEdit();
+  leaveEdit(true);
   document.getElementById("form-add-work").reset();
   document.getElementById("work-id").value = data.id || "";
   addUniverseSelect.value = data.universe || state.universe;

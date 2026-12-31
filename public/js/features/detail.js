@@ -83,7 +83,7 @@ document.getElementById("btn-open-notes").addEventListener("click", () => showDe
 document.getElementById("btn-detail-back").addEventListener("click", () => showDetailTab("fiche"));
 // Le bouton « retour » du téléphone revient d'abord à la fiche.
 sheet.addEventListener("cancel", (e) => {
-  if (!sheet.dataset.sub || sheet.dataset.sub === "edit" || e.defaultPrevented) return;
+  if (!sheet.dataset.sub || e.defaultPrevented) return;
   e.preventDefault();
   showDetailTab("fiche");
 });

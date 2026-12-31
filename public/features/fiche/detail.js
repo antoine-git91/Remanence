@@ -7,9 +7,10 @@ import { seriesKey } from "../liste/series.js";
 import { shopButton } from "./shop.js";
 import { trailerButton } from "./trailer.js";
 import { zoom } from "../../ui/zoom.js";
-import { readJsonSafe, saveWork } from "../../js/data/api.js";
+import { readJsonSafe } from "../../js/data/api.js";
 import { ownedLink } from "./owned.js";
-import { cheerFor } from "../app/cheer.js";
+import { followUp } from "../app/cheer.js";
+import { save } from "../../js/actions/works.js";
 import { coachMessagesEl, modalDetail } from "../../js/core/dom.js";
 import { loadCoach } from "../ia/coach.js";
 import { openAddModal } from "../ajout/form.js";
@@ -218,13 +219,10 @@ document.getElementById("form-quick-progress").addEventListener("submit", async 
     progress: Number(document.getElementById("quick-progress").value) || 0,
     rating: Number(document.getElementById("quick-rating").value) || 0,
   };
-  const previous = state.activeWork.status;
   const before = state.activeWork;
-  // Terminer, c'est être arrivé au bout.
-  if (updated.status === "termine" && previous !== "termine" && state.activeWork.total > 0) updated.progress = state.activeWork.total;
   try {
-    await saveWork(updated);
-    state.activeWork = { ...state.activeWork, status: updated.status, progress: updated.progress, data_json: JSON.stringify(updated) };
+    const { work: saved, finished } = await save(updated, before);
+    state.activeWork = { ...state.activeWork, status: updated.status, progress: saved.progress, data_json: JSON.stringify(saved) };
     toggleNotesButton(updated.status);
     // La liste derrière la fiche suit l'œuvre dans son nouvel onglet ; une page reste en place.
     if (!state.page) {
@@ -235,16 +233,11 @@ document.getElementById("form-quick-progress").addEventListener("submit", async 
     syncQuick();
     notify(`Mis à jour : ${statusLabel(updated.status)}`);
     await loadWorks();
-    // Un mot à saluer : la fiche se ferme et il s'affiche sur la page.
-    const cheer = cheerFor(updated, before);
-    if (cheer) {
+    // La fiche se ferme pour laisser voir le mot d'encouragement ou l'invitation du coach.
+    const after = followUp(saved, before, finished);
+    if (after) {
       modalDetail.close();
-      cheer();
-    }
-    // La fiche se ferme pour laisser voir l'invitation du coach.
-    if (updated.status === "termine" && previous !== "termine") {
-      modalDetail.close();
-      document.dispatchEvent(new CustomEvent("work-finished", { detail: updated }));
+      after();
     }
   } catch (err) {
     notify(err.message, true);

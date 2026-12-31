@@ -1,6 +1,8 @@
 // Ce qu'on peut faire depuis la discussion : garder sa pensée, ajouter une œuvre que le coach propose.
+import { followUp } from "../app/cheer.js";
+import { add as addWork } from "../../js/actions/works.js";
 import { setIcon } from "../../js/core/icons.js";
-import { fetchJson, saveWork } from "../../js/data/api.js";
+import { fetchJson } from "../../js/data/api.js";
 import { enrich } from "../ajout/enrich.js";
 import { trailerButton } from "../fiche/trailer.js";
 import { loadReflections } from "../fiche/reflections.js";
@@ -83,7 +85,9 @@ async function retrieve(idea) {
 async function addIdea(idea, from, status) {
   const found = await retrieve(idea);
   const origin = `Proposé par ton coach en parlant de « ${from} ».`;
-  await saveWork({ ...found, status, progress: 0, total: found.total || 0, why: idea.reason || origin, whyFrom: idea.reason ? origin : "" });
+  const { work } = await addWork(found, { why: idea.reason || origin, whyFrom: idea.reason ? origin : "" }, status);
+  // Commencer depuis le coach donne le même encouragement qu'ailleurs.
+  followUp(work)?.();
   await loadWorks();
   return status === "en_cours" ? "Dans « En cours »" : "Dans « À découvrir »";
 }

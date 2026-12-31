@@ -1,5 +1,6 @@
 // « Même livre » / « Même film » : réunir des fiches en une seule, après avoir choisi celle qui s'affiche.
-import { fetchJson, saveWork } from "../../js/data/api.js";
+import { save } from "../../js/actions/works.js";
+import { fetchJson } from "../../js/data/api.js";
 import { loadWorks } from "../liste/library.js";
 import { notify } from "../../ui/messages.js";
 import { escapeHtml, parseMeta, statusLabel, toPayload } from "../../js/core/utils.js";
@@ -24,7 +25,7 @@ export function openMerge(works, done) {
     const others = works.filter((w) => w !== kept);
     try {
       // L'œuvre gardée est complétée d'abord : en cas d'échec ensuite, rien n'est perdu.
-      await saveWork(mergeWorks(toPayload(kept), others.map(toPayload)));
+      await save(mergeWorks(toPayload(kept), others.map(toPayload)), kept);
       await fetchJson("/api/works/merge", {
         method: "POST",
         headers: { "Content-Type": "application/json" },

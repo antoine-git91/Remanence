@@ -1,6 +1,7 @@
 // Toucher un auteur ou un réalisateur : ses autres œuvres, à ajouter à découvrir.
+import { add as addWork } from "../../js/actions/works.js";
 import { setIcon } from "../../js/core/icons.js";
-import { fetchJson, saveWork } from "../../js/data/api.js";
+import { fetchJson } from "../../js/data/api.js";
 import { enrich } from "../ajout/enrich.js";
 import { shopButton } from "./shop.js";
 import { trailerButton } from "./trailer.js";
@@ -82,7 +83,7 @@ function row(item) {
     add.disabled = true;
     try {
       const work = item.universe === "film" ? await enrich(item) : item;
-      await saveWork({ ...work, status: "a_voir", progress: 0, total: work.total || 0 });
+      await addWork(work);
       setIcon(add, "check", "Ajouté");
       await loadWorks();
     } catch (err) {

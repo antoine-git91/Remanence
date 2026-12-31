@@ -1,11 +1,11 @@
 // Sélection multiple : appui long (ou clic droit) sur une carte, puis actions groupées.
-import { deleteWork, saveWork, setOwned } from "../../js/data/api.js";
+import { changeStatus, own, remove, removalQuestion } from "../../js/actions/works.js";
 import { loadWorks } from "./library.js";
 import { openGroup } from "./series.js";
 import { openMerge } from "../fiche/merge.js";
 import { state } from "../../js/core/state.js";
 import { notify } from "../../ui/messages.js";
-import { parseMeta, statusLabel, toPayload } from "../../js/core/utils.js";
+import { parseMeta, statusLabel } from "../../js/core/utils.js";
 
 const HOLD_MS = 500;
 const selected = new Set();
@@ -149,15 +149,14 @@ el("selection-status").addEventListener("change", async (e) => {
   const when = newly ? await askWhen() : "unknown";
   if (!when) return;
   applyToSelection(
-    // Sans précision, la date connue est gardée et rien n'est inventé. « Aujourd'hui » laisse le serveur dater.
-    (work) => saveWork({ ...toPayload(work), status, finishedAt: when === "today" && work.status !== "termine" ? undefined : parseMeta(work).finishedAt || "" }),
+    (work) => changeStatus(work, status, when === "today"),
     (what, s) => `${what} passée${s} en « ${statusLabel(status)} »`
   );
 });
 el("selection-owned").addEventListener("click", () => {
   const owned = !allOwned();
   applyToSelection(
-    (work) => setOwned([work.id], owned),
+    (work) => own([work.id], owned),
     (what, s) => (owned ? `${what} chez toi` : `${what} à avoir`)
   );
 });
@@ -170,9 +169,9 @@ el("selection-merge").addEventListener("click", () => {
   openMerge(state.allWorks.filter((w) => selected.has(w.id)), clear);
 });
 el("selection-delete").addEventListener("click", () => {
-  if (!confirm(`Supprimer ${plural(selected.size)}, avec leurs impressions ?`)) return;
+  if (!confirm(removalQuestion(state.allWorks.filter((w) => selected.has(w.id))))) return;
   applyToSelection(
-    (work) => deleteWork(work.id),
+    (work) => remove(work),
     (what, s) => `${what} supprimée${s}`
   );
 });

@@ -1,6 +1,7 @@
 // Propositions de films et de livres.
+import { add as addWork } from "../../js/actions/works.js";
 import { icon } from "../../js/core/icons.js";
-import { fetchJson, saveWork } from "../../js/data/api.js";
+import { fetchJson } from "../../js/data/api.js";
 import { enrich } from "../ajout/enrich.js";
 import { loadWorks } from "../liste/library.js";
 import { shopButton } from "../fiche/shop.js";
@@ -142,7 +143,7 @@ export function renderReco() {
         const { reason, from, ...data } = item;
         const found = universe === "film" ? await enrich(data) : data;
         const work = { ...found, why: reason, whyFrom: from };
-        await saveWork({ ...work, status: "a_voir", progress: 0, total: work.total || 0 });
+        await addWork(work);
         notify("Ajouté à découvrir");
       })
     );

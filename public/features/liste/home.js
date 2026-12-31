@@ -1,16 +1,17 @@
 // Onglet « En cours » vide : au lieu d'un écran blanc, de quoi repartir.
+import { start as startWork } from "../../js/actions/works.js";
 import { icon } from "../../js/core/icons.js";
-import { fetchJson, saveWork } from "../../js/data/api.js";
+import { fetchJson } from "../../js/data/api.js";
 import { cameraInput, gridEl } from "../../js/core/dom.js";
 import { askCoach } from "../ia/coach.js";
 import { openDetail } from "../fiche/detail.js";
-import { cheerFor } from "../app/cheer.js";
+import { followUp } from "../app/cheer.js";
 import { talkAbout } from "../fiche/finished.js";
 import { openAddModal } from "../ajout/form.js";
 import { loadWorks } from "./library.js";
 import { state } from "../../js/core/state.js";
 import { notify } from "../../ui/messages.js";
-import { escapeHtml, formatDate, parseMeta, toPayload } from "../../js/core/utils.js";
+import { escapeHtml, formatDate, parseMeta } from "../../js/core/utils.js";
 
 const DAY = 86400 * 1000;
 
@@ -48,9 +49,9 @@ function workRow(work, actionLabel, onAction) {
 async function start(work, row) {
   for (const b of row.querySelectorAll("button")) b.disabled = true;
   try {
-    await saveWork({ ...toPayload(work), status: "en_cours" });
+    const { work: started } = await startWork(work);
     notify(`« ${work.title} » est en cours`);
-    cheerFor({ ...work, status: "en_cours" }, work)?.();
+    followUp(started, work)?.();
     await loadWorks();
   } catch (err) {
     for (const b of row.querySelectorAll("button")) b.disabled = false;

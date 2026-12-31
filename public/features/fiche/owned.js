@@ -1,5 +1,5 @@
 // « Je l'ai maintenant » : un clic, et un petit dessin qui confirme.
-import { setOwned } from "../../js/data/api.js";
+import { own } from "../../js/actions/works.js";
 import { loadWorks } from "../liste/library.js";
 import { state } from "../../js/core/state.js";
 import { notify } from "../../ui/messages.js";
@@ -13,7 +13,7 @@ export function ownedLink(work) {
   button.addEventListener("click", async () => {
     button.disabled = true;
     try {
-      await setOwned([work.id], true);
+      await own([work.id], true);
     } catch (err) {
       button.disabled = false;
       return notify(err.message, true);

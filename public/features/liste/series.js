@@ -1,5 +1,5 @@
 // Séries : piles dans la grille, vue de tous les tomes, regroupement.
-import { saveWork } from "../../js/data/api.js";
+import { update } from "../../js/actions/works.js";
 import { modalDetail } from "../../js/core/dom.js";
 import { openDetail } from "../fiche/detail.js";
 import { openAddModal } from "../ajout/form.js";
@@ -7,7 +7,7 @@ import { shopButton } from "../fiche/shop.js";
 import { loadWorks } from "./library.js";
 import { state } from "../../js/core/state.js";
 import { notify } from "../../ui/messages.js";
-import { escapeHtml, normalize, parseMeta, statusLabel, toPayload } from "../../js/core/utils.js";
+import { escapeHtml, normalize, parseMeta, statusLabel } from "../../js/core/utils.js";
 
 const el = (id) => document.getElementById(id);
 const modalSeries = el("modal-series");
@@ -165,7 +165,7 @@ modalDetail.addEventListener("close", () => {
   if (!document.querySelector("dialog[open]")) state.fromSeries = "";
 });
 
-const withSeries = (work, series) => saveWork({ ...toPayload(work), series });
+const withSeries = (work, series) => update(work, { series });
 
 // Le nombre de tomes est le même pour toute la série.
 export async function shareTotal(key, total) {

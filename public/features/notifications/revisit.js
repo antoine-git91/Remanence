@@ -1,10 +1,11 @@
 // La fenêtre « Et si tu y revenais ? » : après une impression, ou quand rien n'a été terminé depuis un moment.
-import { fetchJson, saveWork } from "../../js/data/api.js";
+import { replay } from "../../js/actions/works.js";
+import { fetchJson } from "../../js/data/api.js";
 import { loadWorks } from "../liste/library.js";
 import { icon } from "../../js/core/icons.js";
 import { state } from "../../js/core/state.js";
 import { notify } from "../../ui/messages.js";
-import { escapeHtml, finishedText, lastRating, parseMeta, replyText, seen, stars, toPayload } from "../../js/core/utils.js";
+import { escapeHtml, finishedText, lastRating, parseMeta, replyText, seen, stars } from "../../js/core/utils.js";
 import { commented } from "../profil/persona-rules.js";
 import { preferences } from "../app/preferences.js";
 import { REVISIT_MIN, SNOOZE_DAYS, candidates, check, due, idle, later, ownNotes, references, revisitPrompt, sources } from "./revisit-rules.js";
@@ -92,8 +93,7 @@ function show(found) {
 // La première fois garde sa date et sa note ; l'œuvre repart dans « À découvrir ».
 async function again() {
   const { work } = shown;
-  const meta = parseMeta(work);
-  await saveWork({ ...toPayload(work), status: "a_voir", progress: 0, rating: 0, finishedAt: undefined, history: [...meta.history, { finishedAt: meta.finishedAt || "", rating: meta.rating }] });
+  await replay(work);
   await loadWorks();
   notify(`Ajouté à ${work.universe === "film" ? "revoir" : "relire"}, dans « À découvrir »`);
 }

@@ -94,11 +94,13 @@ function turn(dx, node, change) {
   ghost.setAttribute("aria-hidden", "true");
   Object.assign(ghost.style, { position: "fixed", top: `${box.top}px`, left: `${box.left}px`, width: `${box.width}px`, margin: "0", pointerEvents: "none" });
   change();
+  // Le nouvel écran est repéré avant d'ajouter la copie, qui lui ressemble assez pour être prise pour lui.
+  const next = node();
   old.after(ghost);
   const step = Math.sign(dx) * innerWidth;
   const timing = { duration: 240, easing: "ease-out" };
   ghost.animate([{ translate: `${dx}px 0` }, { translate: `${step}px 0` }], { ...timing, fill: "forwards" }).finished.then(() => ghost.remove());
-  node().animate([{ translate: `${dx - step}px 0` }, { translate: "0 0" }], timing);
+  next.animate([{ translate: `${dx - step}px 0` }, { translate: "0 0" }], timing);
 }
 // Le doigt relevé après un glissement n'ouvre pas la carte.
 main.addEventListener(

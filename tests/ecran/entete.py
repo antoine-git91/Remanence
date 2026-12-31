@@ -46,7 +46,10 @@ with sync_playwright() as pw:
     glisse(300,70); glisse(60,300); a,c=[float(x.split('px')[0]) for x in pg.evaluate('departs')]; assert a>0>c, (a,c)
     assert pg.locator('main .grid').count()==1, 'la copie de l’ancienne liste est retirée'
     ou=pg.url; pg.click('#btn-profile'); t(); choisi=lambda:pg.inner_text('.profile-tabs [aria-selected=true]')
+    # L'écran qui arrive est bien le nouveau, pas la copie de celui qu'on quitte.
+    pg.evaluate("(()=>{window.arrivees=[];const vrai=Element.prototype.animate;Element.prototype.animate=function(k,o){if(this.dataset.panel&&!this.getAttribute('aria-hidden'))arrivees.push(this.dataset.panel);return vrai.call(this,k,o)}})()")
     assert choisi()=='Portrait'; glisse(300,70,y=600); assert choisi()=='Bilan', choisi()
+    assert pg.evaluate('arrivees')==['profil-bilan'], pg.evaluate('arrivees')
     assert pg.locator('[data-panel=profil-portrait], [data-panel=profil-bilan]').count()==2
     glisse(60,300,y=600); assert choisi()=='Portrait'
     pg.go_back(); t()
@@ -59,7 +62,14 @@ with sync_playwright() as pw:
     pg.click('#serie-group'); t(); assert pg.input_value('#group-name')=='Silo' and pg.locator('#group-list li').count()==2; pg.click('#modal-group [value=cancel]'); t()
     pg.click('#btn-relances'); t(); assert pg.is_visible('#relances-on') and pg.is_visible('#btn-trigger-reminders'); pg.keyboard.press('Escape'); t()
     def ecarter():
-        r=ligne.bounding_box(); y=r['y']+r['height']/2
+        # La liste peut se redessiner juste à ce moment : on attend que la ligne ait sa place.
+        r=None
+        for _ in range(20):
+            r=ligne.bounding_box()
+            if r: break
+            pg.wait_for_timeout(100)
+        assert r, pg.inner_text('main')[:200]
+        y=r['y']+r['height']/2
         pg.mouse.move(r['x']+r['width']-30,y); pg.mouse.down(); pg.mouse.move(r['x']+30,y,steps=8); pg.mouse.up(); t()
     ecarter(); assert not ligne.count() and pg.is_visible('#reminders-undo') and not pg.is_visible('#modal-serie')
     pg.click('#reminders-undo button'); t(); assert ligne.count()==1

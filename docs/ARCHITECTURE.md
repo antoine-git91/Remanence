@@ -7,7 +7,7 @@ Un worker Cloudflare sert le site et l'API. JavaScript sans étape de constructi
 ```
 public/                 site (servi tel quel)
   index.html, login.html, style.css, sw.js, manifest, logos, icônes
-  styles/tokens.css     réglages : couleurs, thèmes, arrondis, tailles de texte (le seul endroit où les définir)
+  styles/tokens.css     réglages (le seul endroit) : quelques couleurs choisies, les autres mélangées, arrondis, tailles ; public, lu par la connexion
   ui/                   composants : ils ne connaissent ni les œuvres ni l'API
     add-button.js         le « + » aspiré sur les pages sans ajout
     ai-sign.js            signe de l'IA dans les conversations

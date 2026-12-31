@@ -1,32 +1,38 @@
-/* Les réglages de style : couleurs, thèmes, arrondis. Une valeur se change ici et nulle part ailleurs. */
+/* Les réglages de style. Les couleurs choisies sont ici, au début ; toutes les autres en sont des mélanges. */
 :root {
-  /* Les deux univers : orange pour les films, bleu pour les livres ; « ink » se lit sur fond clair. */
   --film: #f0a04b;
   --livre: #8db9ee;
   --film-ink: #9a5200;
   --livre-ink: #1f5c9e;
-  /* Écrit posé sur un aplat de couleur, et couleurs neutres des réglages et du bilan. */
-  --on-accent: #0b1020;
-  --neutral-accent: #cdd4e6;
-  --navy: #2f3a56;
-  /* L'IA : son dégradé. */
-  --ai-line: linear-gradient(100deg, #6fb1ff, #b98cff, #ff7eb6, #ffb457);
-  /* Voiles et ombres. */
-  --veil: rgba(0, 0, 0, 0.7);
-  --veil-full: rgba(0, 0, 0, 0.92);
-  --shadow: rgba(0, 0, 0, 0.3);
-  --shadow-strong: rgba(0, 0, 0, 0.6);
-  --shadow-light: rgba(20, 24, 40, 0.2);
-  /* Gris neutres des réglages, du bilan et de l'en-tête. */
-  --neutral-bg: #16181f;
-  --neutral-muted: #a6aec0;
-  --neutral-surface: #1c1f28;
-  --neutral-surface-2: #232733;
-  --neutral-border: #353b49;
-  --neutral-text: #e8eaf0;
-  --neutral-press: #e6e9f0;
-  --neutral-line: #c9ced9;
+  --ai-1: #6fb1ff;
+  --ai-2: #b98cff;
+  --ai-3: #ff7eb6;
+  --ai-4: #ffb457;
+  --ai-line: linear-gradient(100deg, var(--ai-1), var(--ai-2), var(--ai-3), var(--ai-4));
+  /* Facettes propres au logo et aux figures d'attente. */
+  --logo-orange-dark: #c97f30;
+  --logo-orange-light: #ffc27d;
+  --logo-blue-dark: #6793cc;
+  --logo-paper: #eadfc9;
+  --night: #0f1115;
   --white: #ffffff;
+  --black: #000000;
+  --alert: #e05252;
+
+  --navy: color-mix(in srgb, var(--livre) 30%, var(--night));
+  --on-accent: var(--night);
+  --neutral-accent: color-mix(in srgb, var(--livre) 35%, color-mix(in srgb, var(--white) 85%, var(--night)));
+  --veil: color-mix(in srgb, var(--black) 75%, transparent);
+  --shadow: color-mix(in srgb, var(--black) 35%, transparent);
+  --shadow-light: color-mix(in srgb, var(--navy) 20%, transparent);
+  --neutral-bg: var(--night);
+  --neutral-surface: color-mix(in srgb, var(--livre) 6%, var(--night));
+  --neutral-surface-2: color-mix(in srgb, var(--livre) 12%, var(--night));
+  --neutral-border: var(--navy);
+  --neutral-text: color-mix(in srgb, var(--white) 91%, var(--night));
+  --neutral-muted: color-mix(in srgb, var(--white) 62%, var(--night));
+  --neutral-press: color-mix(in srgb, var(--navy) 8%, var(--white));
+  --neutral-line: color-mix(in srgb, var(--navy) 20%, var(--white));
   /* Arrondis : petit, moyen, grand, pilule. */
   --radius-pill: 999px;
   --radius-s: 8px;
@@ -42,33 +48,33 @@
 
 /* Thème sombre (par défaut) */
 :root {
-  --bg: #0f1115;
-  --surface: #171a21;
-  --surface-2: #1f242e;
-  --border: #2a303c;
-  --text: #e8ecf2;
-  --muted: #98a2b3;
-  --accent: #7c9cff;
-  --danger: #e05252;
+  --bg: var(--neutral-bg);
+  --surface: var(--neutral-surface);
+  --surface-2: var(--neutral-surface-2);
+  --border: color-mix(in srgb, var(--livre) 20%, var(--night));
+  --text: var(--neutral-text);
+  --muted: var(--neutral-muted);
+  --accent: var(--neutral-accent);
+  --danger: var(--alert);
   --radius: 12px;
-  --splash: #0f1115;
+  --splash: var(--bg);
 }
 
 /* Un thème par univers */
-body[data-universe="film"] { --bg: #120f0d; --surface: #1d1815; --surface-2: #29211b; --border: #3b2f25; --accent: var(--film); }
-body[data-universe="livre"] { --bg: #0d1015; --surface: #151a22; --surface-2: #1d2531; --border: #2b3749; --accent: var(--livre); }
+body[data-universe="film"] { --bg: color-mix(in srgb, var(--white) 3%, color-mix(in srgb, var(--film) 5%, var(--black))); --surface: color-mix(in srgb, var(--white) 7%, color-mix(in srgb, var(--film) 5%, var(--black))); --surface-2: color-mix(in srgb, var(--white) 8%, color-mix(in srgb, var(--film) 9%, var(--black))); --border: color-mix(in srgb, var(--white) 11%, color-mix(in srgb, var(--film) 14%, var(--black))); --accent: var(--film); }
+body[data-universe="livre"] { --bg: color-mix(in srgb, var(--white) 2%, color-mix(in srgb, var(--livre) 6%, var(--black))); --surface: color-mix(in srgb, var(--white) 3%, color-mix(in srgb, var(--livre) 10%, var(--black))); --surface-2: color-mix(in srgb, var(--white) 2%, color-mix(in srgb, var(--livre) 17%, var(--black))); --border: color-mix(in srgb, var(--white) 3%, color-mix(in srgb, var(--livre) 26%, var(--black))); --accent: var(--livre); }
 [data-tone="film"] { --accent: var(--film); }
 [data-tone="livre"] { --accent: var(--livre); }
 dialog.sheet[data-tone="film"] { --accent: var(--film); }
 dialog.sheet[data-tone="livre"] { --accent: var(--livre); }
 
 /* Thème clair : mêmes variables, teintes assez foncées pour se lire sur fond blanc */
-:root[data-theme="clair"] { color-scheme: light; --splash: #f7f7f8; --bg: #f7f7f9; --surface: #ffffff; --surface-2: #eef0f4; --border: #d5d9e2; --text: #1a1d24; --muted: #565e6f; --accent: #3d55c9; --danger: #b3261e; }
-:root[data-theme="clair"] body[data-universe] { --bg: #f7f7f8; --surface: #ffffff; --surface-2: #eff0f3; --border: #dfe1e6; }
+:root[data-theme="clair"] { color-scheme: light; --splash: color-mix(in srgb, var(--night) 3%, var(--white)); --bg: color-mix(in srgb, var(--night) 3%, var(--white)); --surface: var(--white); --surface-2: color-mix(in srgb, var(--navy) 8%, var(--white)); --border: color-mix(in srgb, var(--navy) 20%, var(--white)); --text: var(--night); --muted: color-mix(in srgb, var(--navy) 80%, var(--white)); --accent: var(--navy); --danger: color-mix(in srgb, var(--alert) 75%, var(--black)); }
+:root[data-theme="clair"] body[data-universe] { --bg: color-mix(in srgb, var(--night) 3%, var(--white)); --surface: var(--white); --surface-2: color-mix(in srgb, var(--navy) 8%, var(--white)); --border: color-mix(in srgb, var(--navy) 20%, var(--white)); }
 :root[data-theme="clair"] body[data-universe="film"] { --accent: var(--film-ink); }
 :root[data-theme="clair"] body[data-universe="livre"] { --accent: var(--livre-ink); }
 :root[data-theme="clair"] [data-tone="film"] { --accent: var(--film-ink); }
 :root[data-theme="clair"] [data-tone="livre"] { --accent: var(--livre-ink); }
-:root[data-theme="clair"] dialog.modal, :root[data-theme="clair"] .toasts, :root[data-theme="clair"] .recap { --bg: #f5f6f9; --surface: #ffffff; --surface-2: #eceef3; --border: #d3d7e0; --muted: #565e6f; --accent: var(--navy); }
+:root[data-theme="clair"] dialog.modal, :root[data-theme="clair"] .toasts, :root[data-theme="clair"] .recap { --bg: color-mix(in srgb, var(--night) 3%, var(--white)); --surface: var(--white); --surface-2: color-mix(in srgb, var(--navy) 8%, var(--white)); --border: color-mix(in srgb, var(--navy) 20%, var(--white)); --muted: color-mix(in srgb, var(--navy) 80%, var(--white)); --accent: var(--navy); }
 :root[data-theme="clair"] dialog.sheet[data-tone="film"] { --accent: var(--film-ink); }
 :root[data-theme="clair"] dialog.sheet[data-tone="livre"] { --accent: var(--livre-ink); }

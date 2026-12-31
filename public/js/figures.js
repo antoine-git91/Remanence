@@ -1,5 +1,5 @@
 // Figures faites des mêmes six triangles : on passe de l'une à l'autre en déplaçant leurs pointes.
-const O = "#f0a04b", O2 = "#c97f30", O3 = "#ffc27d", B = "#8db9ee", B2 = "#6793cc", C = "#eadfc9";
+const [O, O2, O3, B, B2, C] = ["film", "logo-orange-dark", "logo-orange-light", "livre", "logo-blue-dark", "logo-paper"].map((n) => `var(--${n})`);
 const tri = (points, color) => [points.split(/[ ,]+/).map(Number), color];
 const none = (x, y) => [[x, y, x, y, x, y], C];
 
@@ -20,7 +20,7 @@ export function figure(svg, name) {
     ...FIGURES[name].map(([points, color]) => {
       const polygon = document.createElementNS(SVG, "polygon");
       polygon.setAttribute("points", points.join(" "));
-      polygon.setAttribute("fill", color);
+      polygon.style.fill = color;
       return polygon;
     })
   );
@@ -33,7 +33,7 @@ export function between(svg, from, to, k) {
     const [a, colorA] = FIGURES[from][i];
     const [b, colorB] = FIGURES[to][i];
     polygon.setAttribute("points", a.map((v, j) => (v + (b[j] - v) * eased).toFixed(1)).join(" "));
-    polygon.setAttribute("fill", eased < 0.5 ? colorA : colorB);
+    polygon.style.fill = eased < 0.5 ? colorA : colorB;
   });
 }
 

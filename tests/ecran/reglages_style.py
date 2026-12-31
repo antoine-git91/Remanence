@@ -17,3 +17,15 @@ assert '/styles/tokens.css' in (public / 'index.html').read_text()
 for f in (public / 'ui').glob('*.js'):
     imports = re.findall(r'from "([^"]+)"', f.read_text())
     assert not [i for i in imports if '/features/' in i or '/data/' in i], f'{f.name} dépend de l\'appli : {imports}'
+# Ailleurs aussi, les couleurs viennent de tokens.css. Seule la barre du téléphone et l'écran de
+# lancement, lus avant toute feuille de style, sont écrits en dur : ils doivent suivre le fond.
+for f in [*public.rglob('*.js'), *public.glob('*.html')]:
+    if f.name == 'theme.js':
+        continue
+    texte = re.sub(r'<meta name="theme-color"[^>]*>', '', f.read_text())
+    dur = re.findall(r'(?:"|:\s*)(#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{3}))(?![\w-])', texte)
+    assert not dur, f'{f.name} : couleurs en dur : {dur}'
+jetons = (public / 'styles/tokens.css').read_text()
+nuit = re.search(r'--night: (#\w+)', jetons)[1]
+for nom in ('js/core/theme.js', 'manifest.webmanifest', 'login.html'):
+    assert nuit in (public / nom).read_text(), f'{nom} ne suit plus le fond sombre'

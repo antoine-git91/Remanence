@@ -11,7 +11,7 @@
     document.documentElement.dataset.theme = theme;
     let meta = document.querySelector('meta[name="theme-color"]');
     if (!meta) meta = document.head.appendChild(Object.assign(document.createElement("meta"), { name: "theme-color" }));
-    meta.content = theme === "clair" ? "#f7f7f9" : "#0f1115";
+    meta.content = theme === "clair" ? "#f7f7f8" : "#0f1115";
   }
   window.remanenceTheme = {
     get: () => choice,

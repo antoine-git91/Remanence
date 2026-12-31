@@ -5,7 +5,7 @@ import { readJsonSafe } from "./api.js";
 import { gridEl, remindersPanel, statsEl } from "./dom.js";
 import { closePage, onPageChange } from "./pages.js";
 import { openDetail } from "./features/detail.js";
-import { filterWorks, onFiltersChange, renderFilters, shelved } from "./features/filters.js";
+import { filterWorks, onFiltersChange, renderFilters, shelf, shelved } from "./features/filters.js";
 import { renderHome } from "./features/home.js";
 import { renderJournal } from "./features/journal.js";
 import { renderReco } from "./features/reco.js";
@@ -16,6 +16,7 @@ import { renderProfile, renderSettings } from "./features/stats.js";
 import { state } from "./state.js";
 import { place } from "./features/slide.js";
 import { notify } from "./ui.js";
+import { setAddAway } from "./ui/add-button.js";
 import { escapeHtml, parseMeta, stars, statusLabel } from "./utils.js";
 
 // Gardée sous la main : la liste l'efface et la replace.
@@ -47,10 +48,11 @@ function render() {
   const inPage = Boolean(state.page);
   document.querySelector(".header").classList.toggle("hidden", !listed);
   const fab = document.getElementById("btn-open-add");
-  fab.classList.toggle("hidden", inPage);
+  setAddAway(inPage);
   fab.setAttribute("aria-label", `Ajouter un ${state.universe === "film" ? "film" : "livre"}`);
   const title = document.getElementById("page-title");
   title.textContent = state.universe === "film" ? "Films" : "Livres";
+  title.classList.toggle("hidden", !listed);
   document.getElementById("btn-page-back").classList.toggle("hidden", !["settings", "journal", "notifications"].includes(state.page));
   document.getElementById("page-back-label").textContent = state.page === "notifications" ? "Retour" : "Retour au profil";
   remindersPanel.classList.toggle("hidden", state.page !== "notifications");
@@ -129,23 +131,30 @@ function renderWorks() {
 
 // Ce qu'on n'a pas chez soi porte un panier, une fois qu'on a commencé à cocher.
 function markWanted(card, works) {
-  if (!shelved() || works.some((w) => parseMeta(w).owned)) return;
-  card.insertAdjacentHTML("beforeend", `<span class="card__badge card__badge--wanted" role="img" aria-label="À avoir" title="À avoir">${icon("cart")}</span>`);
+  if (!shelved()) return;
+  const owned = works.some((w) => parseMeta(w).owned);
+  // Dans « Tout », les deux se distinguent : maison ou panier.
+  if (owned && shelf()) return;
+  const [kind, label, name] = owned ? ["home", "Chez moi", "home"] : ["wanted", "À avoir", "cart"];
+  card.insertAdjacentHTML("beforeend", `<span class="card__badge card__badge--${kind}" role="img" aria-label="${label}" title="${label}">${icon(name)}</span>`);
 }
 
 // Une œuvre terminée sans impression : une bulle vide, en pointillé.
-let noted = null;
 
 function markNoted(card) {
   card.querySelector(".card__badge--quiet")?.remove();
-  if (!noted || state.view !== "termine" || noted.has(card.dataset.work)) return;
+  if (!state.noted || state.view !== "termine" || state.noted.has(card.dataset.work)) return;
   card.insertAdjacentHTML("beforeend", `<span class="card__badge card__badge--quiet" role="img" aria-label="Pas encore d'impression" title="Pas encore d'impression"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5h16v11H10l-5 3.5v-3.5H4z"/></svg></span>`);
 }
 
 async function loadNoted() {
   try {
     const notes = await (await fetch("/api/reflections")).json();
-    noted = new Set((Array.isArray(notes) ? notes : []).map((note) => String(note.work_id)));
+    const found = new Set((Array.isArray(notes) ? notes : []).map((note) => String(note.work_id)));
+    const changed = String([...found].sort()) !== String([...(state.noted || [])].sort());
+    state.noted = found;
+    // La liste filtrée sur « À commenter » change avec les impressions.
+    if (changed && document.querySelector('#filter-tags [data-filter="uncommented"]')) return render();
   } catch {
     return;
   }
@@ -175,7 +184,7 @@ function stackCard(group) {
 }
 
 function syncTabs() {
-  place(Math.max(0, ["en_cours", "a_voir", "termine"].indexOf(state.view)));
+  place(Math.max(0, ["a_voir", "en_cours", "termine"].indexOf(state.view)));
   document.querySelectorAll(".tabs__btn").forEach((b) => {
     b.classList.toggle("tabs__btn--active", !state.page && b.dataset.universe === state.universe);
   });

@@ -79,6 +79,19 @@ export async function mergeWorks(request, env, url, user) {
   return Response.json({ ok: true });
 }
 
+// Date d'ajout : fixée à la création. Une œuvre d'avant cette date garde, à sa première modification,
+// celle de sa dernière modification : c'est aussi ce que la liste affiche en attendant.
+function addedDate(existing, work) {
+  if (!existing) return work.addedAt || new Date().toISOString().slice(0, 19).replace("T", " ");
+  let meta = {};
+  try {
+    meta = JSON.parse(existing.data_json || "{}");
+  } catch {
+    // Données illisibles : on repart de la date de modification.
+  }
+  return meta.addedAt || existing.updated_at;
+}
+
 // Œuvres. Renvoie undefined si la méthode n'est pas prise en charge.
 export async function works(request, env, url, user) {
   if (request.method === "GET") {
@@ -92,7 +105,7 @@ export async function works(request, env, url, user) {
   if (request.method === "POST") {
     const work = await request.json();
     const id = work.id || crypto.randomUUID();
-    const existing = work.id ? await env.DB.prepare("SELECT 1 AS ok FROM works WHERE id = ?").bind(id).first() : null;
+    const existing = work.id ? await env.DB.prepare("SELECT data_json, updated_at FROM works WHERE id = ?").bind(id).first() : null;
     if (existing && !(await ownsWork(env, user, id))) return Response.json({ error: "Œuvre introuvable" }, { status: 404 });
     // Nouvelle œuvre d'un autre compte : son appartenance est notée avant qu'elle n'existe.
     if (!existing && !user.owner) {
@@ -102,6 +115,7 @@ export async function works(request, env, url, user) {
     const history = await keptList(env, work, "history");
     const editions = await keptList(env, work, "editions");
     const owned = await keptOwned(env, work);
+    const addedAt = addedDate(existing, work);
     await env.DB.prepare(
       `INSERT INTO works (id, universe, title, status, tmdb_id, tmdb_url, poster_url, progress, total, data_json, updated_at)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
@@ -121,7 +135,7 @@ export async function works(request, env, url, user) {
         work.posterUrl || null,
         Number(work.progress) || 0,
         Number(work.total) || 0,
-        JSON.stringify({ ...work, id, posterUrl: undefined, finishedAt, history, editions, owned })
+        JSON.stringify({ ...work, id, posterUrl: undefined, finishedAt, history, editions, owned, addedAt })
       )
       .run();
     return Response.json({ ok: true, id });

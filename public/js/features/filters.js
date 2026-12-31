@@ -3,7 +3,7 @@ import { icon } from "../icons.js";
 import { state } from "../state.js";
 import { escapeHtml, normalize, parseMeta } from "../utils.js";
 
-const empty = () => ({ title: "", author: "", genre: "", rating: 0 });
+const empty = () => ({ title: "", author: "", genre: "", rating: 0, sort: "", uncommented: false });
 // Le réalisateur d'un film, l'auteur d'un livre.
 const creator = (work) => String(parseMeta(work).creators[work.universe === "film" ? "director" : "author"] || "").trim();
 const contains = (value, typed) => !typed || normalize(value).includes(normalize(typed));
@@ -14,7 +14,7 @@ const listed = () => state.allWorks.filter((w) => w.universe === state.universe 
 // « Chez moi » ou « À avoir », pour ce qu'on a à découvrir. Le choix n'existe qu'une fois une œuvre cochée.
 const chosenShelf = {};
 export const shelved = () => state.view === "a_voir" && listed().some((w) => parseMeta(w).owned);
-const shelf = () => (shelved() ? chosenShelf[state.universe] || "" : "");
+export const shelf = () => (shelved() ? chosenShelf[state.universe] || "" : "");
 const onShelf = (work, name) => !name || parseMeta(work).owned === (name === "home");
 const inView = () => listed().filter((w) => onShelf(w, shelf()));
 
@@ -36,8 +36,24 @@ function renderShelf(shown) {
     })
   );
 }
-// En cours, la liste est courte : le filtre n'apparaît qu'à partir de six œuvres.
-const MIN = { en_cours: 6, a_voir: 2, termine: 1 };
+// Les tris de chaque onglet ; le premier est celui par défaut.
+const SORTS = {
+  en_cours: ["added", "title"],
+  a_voir: ["added", "title"],
+  termine: ["finished", "added", "title", "rating"],
+};
+const SORT_NAMES = { added: "Date d'ajout", finished: "Date de fin", title: "Titre", rating: "Note" };
+const addedOn = (work) => String(parseMeta(work).addedAt || work.updated_at || "");
+const finishedOn = (work) => String(parseMeta(work).finishedAt || work.updated_at || "");
+const newest = (read) => (a, b) => read(b).localeCompare(read(a));
+const ORDERS = {
+  added: newest(addedOn),
+  finished: newest(finishedOn),
+  title: (a, b) => a.title.localeCompare(b.title, "fr"),
+  rating: (a, b) => parseMeta(b).rating - parseMeta(a).rating || newest(finishedOn)(a, b),
+};
+// Une impression s'écrit sur ce qu'on a commencé.
+const commentable = () => state.view !== "a_voir";
 
 const el = (id) => document.getElementById(id);
 const form = el("filter-panel");
@@ -47,12 +63,14 @@ export const onFiltersChange = (callback) => (onChange = callback);
 
 const genres = (work) => String(parseMeta(work).genre || "").split(/[,/]/).map((g) => g.trim()).filter(Boolean);
 
-function matches(work, { title, author, genre, rating }) {
+function matches(work, { title, author, genre, rating, uncommented }) {
+  if (uncommented && state.noted?.has(String(work.id))) return false;
   return contains(work.title, title) && contains(creator(work), author) && (!genre || genres(work).includes(genre)) && (!rating || parseMeta(work).rating >= rating);
 }
 
 export function filterWorks(list) {
-  return MIN[state.view] ? list.filter((w) => onShelf(w, shelf()) && matches(w, current())) : list;
+  const sort = current().sort || SORTS[state.view][0];
+  return list.filter((w) => onShelf(w, shelf()) && matches(w, current())).sort(ORDERS[sort]);
 }
 
 // Ce qui est réglé dans la fenêtre ; rien ne s'applique avant « Voir ».
@@ -81,6 +99,22 @@ function count() {
 }
 
 function fillChoices() {
+  const chosen = draft.sort || SORTS[state.view][0];
+  el("filter-sort").replaceChildren(
+    ...SORTS[state.view].map((name, i) =>
+      button("tag", SORT_NAMES[name], chosen === name, () => {
+        draft.sort = i ? name : "";
+        fillChoices();
+      })
+    )
+  );
+  el("filter-note-field").classList.toggle("hidden", !commentable());
+  el("filter-uncommented").replaceChildren(
+    button("tag", "À commenter", draft.uncommented, () => {
+      draft.uncommented = !draft.uncommented;
+      fillChoices();
+    })
+  );
   const list = [...new Set([...inView().flatMap(genres), draft.genre].filter(Boolean))].sort((a, b) => a.localeCompare(b, "fr"));
   el("filter-genre-field").classList.toggle("hidden", !list.length);
   el("filter-genre").replaceChildren(
@@ -146,7 +180,7 @@ function suggest() {
 
 function fillForm() {
   const { one, who } = names();
-  el("filters-title").textContent = `Filtrer les ${one}s`;
+  el("filters-title").textContent = "Trier et filtrer";
   el("filter-author-label").textContent = who;
   el("filter-title").value = draft.title;
   el("filter-author").value = draft.author;
@@ -166,6 +200,8 @@ function setOpen(open) {
 
 function tags(current) {
   return [
+    ["sort", current.sort && `Tri : ${SORT_NAMES[current.sort]}`],
+    ["uncommented", current.uncommented && "À commenter"],
     ["title", current.title && `« ${current.title} »`],
     ["author", current.author],
     ["genre", current.genre],
@@ -176,17 +212,17 @@ function tags(current) {
 let shownFor = "";
 
 export function renderFilters() {
-  const active = MIN[state.view] ? tags(current()).length : 0;
-  const visible = !state.page && Boolean(MIN[state.view]) && (inView().length >= MIN[state.view] || active > 0);
-  const sorting = !state.page && shelved();
-  el("filter-bar").classList.toggle("hidden", !visible && !sorting);
-  el("btn-filter").classList.toggle("hidden", !visible);
+  // La ligne est là sur chaque liste, même courte : la liste ne monte pas quand on change d'état.
+  const visible = !state.page;
+  const sorting = visible && shelved();
+  el("filter-bar").classList.toggle("hidden", !visible);
   renderShelf(sorting);
   // Le panneau se referme quand on change d'onglet, pas quand la liste se recharge.
   const key = `${visible}:${state.universe}:${state.view}`;
   if (key !== shownFor) setOpen(false);
   shownFor = key;
   if (!visible) return;
+  el("btn-filter").classList.toggle("filters__icon--idle", !listed().length);
 
   const chosen = current();
   el("filter-tags").innerHTML = "";
@@ -194,9 +230,10 @@ export function renderFilters() {
     const tag = document.createElement("button");
     tag.type = "button";
     tag.className = "tag";
+    tag.dataset.filter = name;
     tag.textContent = label;
     tag.insertAdjacentHTML("beforeend", icon("close"));
-    tag.setAttribute("aria-label", `Retirer le filtre ${label}`);
+    tag.setAttribute("aria-label", name === "sort" ? "Revenir au tri habituel" : `Retirer le filtre ${label}`);
     tag.addEventListener("click", () => {
       chosen[name] = empty()[name];
       onChange();

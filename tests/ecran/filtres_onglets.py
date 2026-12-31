@@ -1,4 +1,4 @@
-# Filtres par onglet : À découvrir, En cours à partir de six œuvres, sans note hors Terminés.
+# Trier et filtrer : la ligne est sur chaque onglet, chacun garde ses choix, sans note hors Terminés.
 import json,mimetypes
 from playwright.sync_api import sync_playwright
 root=RACINE
@@ -17,10 +17,10 @@ def handle(route):
 with sync_playwright() as pw:
     b=pw.chromium.launch(); pg=b.new_page(viewport={'width':390,'height':800}); pg.route('https://x.test/**',handle); pg.goto('https://x.test/')
     pg.wait_for_timeout(1300); pg.click('[data-universe=livre]')
-    assert not pg.is_visible('#filter-bar'), 'cinq en cours : pas de filtre'
+    assert pg.is_visible('#btn-filter'), 'la ligne est là même sur une liste courte'
     pg.click('[data-view=a_voir]'); pg.click('#btn-filter')
     assert not pg.is_visible('#filter-rating') and pg.locator('#filter-genre button').all_inner_texts()==['Policier','Roman']
-    assert pg.inner_text('#filters-title')=='Filtrer les livres' and pg.inner_text('#filter-apply')=='Voir les 8 livres'
+    assert pg.inner_text('#filters-title')=='Trier et filtrer' and pg.inner_text('#filter-apply')=='Voir les 8 livres'
     # Deux champs, chacun ses propositions
     assert pg.inner_text('#filter-author-label')=='Auteur' and pg.evaluate("document.activeElement.tagName")=='BUTTON', 'le clavier ne s’ouvre pas tout seul'
     pg.fill('#filter-title','titre'); assert pg.locator('#filter-title-suggest .filters__option').count()==4 and not pg.is_visible('#filter-genre')
@@ -51,7 +51,6 @@ with sync_playwright() as pw:
     pg.screenshot(path=SORTIE+'filtre_termines.png'); pg.keyboard.press('Escape'); pg.wait_for_timeout(200)
     pg.click('[data-view=a_voir]'); assert pg.locator('.card:visible').count()==3
     pg.click('#filter-tags .tag'); assert pg.locator('.card:visible').count()==8
-    works.append(w(25,'en_cours','Roman')); pg.reload(); pg.wait_for_timeout(700); pg.click('[data-universe=livre]')
-    assert pg.is_visible('#btn-filter')
+    pg.click('[data-view=en_cours]')
     pg.click('#btn-filter'); pg.fill('#filter-title','zzz'); assert pg.is_disabled('#filter-apply')
     print('filtres par onglet : vérifiés'); b.close()

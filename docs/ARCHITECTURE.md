@@ -73,6 +73,7 @@ public/                 site (servi tel quel)
     about.js              consigne de « Ce qu'il faut savoir » et lecture de la réponse
     ai-window.js, .css    HTML et style de la fenêtre IA (comportement dans ai.js)
     ai-photo.js           couverture photographiée dans la fenêtre IA, retrouvée au catalogue
+    ai-titles.js          le titre cité dans la fenêtre IA, vérifié au catalogue : homonymes, œuvres récentes
     ai-notes.js           ce qui peut partir vers l'IA
     ai-notice.js          Notice « Comment Rémanence utilise l'IA » : à la première ouverture, puis depuis les Réglages.
     ai-rules.js           La consigne du bouton « IA » (demandes libres, films et livres seulement) et la lecture de sa réponse.

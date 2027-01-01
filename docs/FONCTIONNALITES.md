@@ -111,7 +111,7 @@ Une IA (Gemini) qui parle comme un ami de lecture ou de cinéma. L'œuvre est le
 - « Relancer » refait la dernière réponse ; une réponse coupée est redemandée une fois.
 
 ## Bouton IA
-Une conversation libre sur les films, les livres et tout ce qui les entoure, sans spoil ; elle suit les relances (« comment ça ? », « dis-m'en plus »). Seules les œuvres retrouvées dans un catalogue (ou déjà dans la liste) sont montrées ; un titre écarté est nommé, avec son année. La fin d'une histoire n'est discutée que pour une œuvre terminée, et à la demande. Quand on parle d'une œuvre de la liste, un bouton propose de continuer avec son coach, message prérempli. La conversation n'est pas enregistrée.
+Une conversation libre sur les films, les livres et tout ce qui les entoure, sans spoil ; elle suit les relances (« comment ça ? », « dis-m'en plus »). Seules les œuvres retrouvées dans un catalogue (ou déjà dans la liste) sont montrées ; un titre écarté est nommé, avec son année. Quand le message cite une œuvre absente de la liste, elle est cherchée dans les catalogues : s'il y en a plusieurs de ce titre, « Tu parles duquel ? » ; si l'IA la connaît mal (récente, autre année), elle reçoit sa fiche avant de répondre. La fin d'une histoire n'est discutée que pour une œuvre terminée, et à la demande. Quand on parle d'une œuvre de la liste, un bouton propose de continuer avec son coach, message prérempli. La conversation n'est pas enregistrée.
 
 Appareil photo à côté de la saisie, pour prendre une photo ou importer une image : une couverture ou une affiche est lue, puis retrouvée dans les catalogues ; l'IA dit si l'œuvre est pour soi, avec sa carte pour l'ajouter. Dans le doute, elle demande « C'est lequel ? ». La photo n'est pas enregistrée.
 

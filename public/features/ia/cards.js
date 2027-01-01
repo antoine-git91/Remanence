@@ -1,4 +1,5 @@
 // La carte d'une œuvre proposée, la même pour le coach, l'IA et « Me proposer ».
+import { cover, noCover } from "../../ui/cover.js";
 import { escapeHtml } from "../../js/core/utils.js";
 
 // `actions` : les boutons à poser sous le texte.
@@ -8,8 +9,8 @@ export function ideaCard({ universe, title, creator = "", year = "", posterUrl =
   li.dataset.tone = universe;
   const kind = universe === "film" ? "Film" : "Livre";
   const image = posterUrl
-    ? `<button type="button" class="pcard__image" data-zoom="${escapeHtml(posterUrl)}" aria-label="Agrandir ${escapeHtml(title)}"><img src="${escapeHtml(posterUrl)}" alt="" /></button>`
-    : `<span class="pcard__image pcard__image--none" aria-hidden="true"></span>`;
+    ? `<button type="button" class="pcard__image" data-zoom="${escapeHtml(posterUrl)}" aria-label="Agrandir ${escapeHtml(title)}">${cover(posterUrl, { universe })}</button>`
+    : noCover(universe, "pcard__image pcard__image--none");
   li.innerHTML = `
     <div class="pcard__pic">${image}<span class="pcard__num">${Number(number) || ""}</span></div>
     <div class="pcard__body">

@@ -1,4 +1,5 @@
 // Propositions de films et de livres.
+import { cover } from "../../ui/cover.js";
 import { add as addWork } from "../../js/actions/works.js";
 import { icon } from "../../js/core/icons.js";
 import { fetchJson } from "../../js/data/api.js";
@@ -58,7 +59,7 @@ function renderTile(items) {
   const n = items.length;
   const fan = items
     .slice(0, 3)
-    .map((item) => (item.posterUrl ? `<img src="${escapeHtml(item.posterUrl)}" alt="" />` : "<i></i>"))
+    .map((item) => cover(item.posterUrl, { universe: item.universe }))
     .join("");
   recoButton.innerHTML = `${icon("sparkle")}<span class="reco-tile__fan" data-n="${Math.min(n, 3)}">${fan}</span><strong>${n} idée${n > 1 ? "s" : ""} pour toi</strong><span class="reco-tile__more">${n > 1 ? "Les" : "La"} revoir ›</span>`;
 }

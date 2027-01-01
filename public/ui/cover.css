@@ -1,0 +1,3 @@
+/* Couverture sans image : la même partout, à la taille de l'endroit. */
+.cover { display: flex; align-items: center; justify-content: center; background: var(--surface-2); color: var(--muted); }
+.cover .ico { width: 45%; max-width: 2.4rem; height: auto; aspect-ratio: 1; margin: 0; }

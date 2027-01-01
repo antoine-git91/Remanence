@@ -66,6 +66,7 @@ Photographier la couverture et/ou la 4ᵉ de couverture : l'IA relève titre, au
 Même titre et auteur (et même année pour un film) : « Mettre à jour l'édition », « Ajouter cette édition » ou annuler. Impressions, note, dates et statut restent uniques.
 
 ### Couvertures, affiches et synopsis
+- Sans image (ou si elle ne charge pas), l'icône film ou livre s'affiche, partout pareil.
 - Couverture manquante : l'image de l'ISBN, puis celle d'une autre édition du même titre et auteur, en le signalant. Sinon : sa propre photo, « Coller la couverture » (image ou adresse) ou recherche sur le web.
 - Film sans synopsis ou sans affiche : à l'ouverture de la fiche, à l'ajout et à l'import, l'appli traduit le synopsis anglais de TMDb (mention ajoutée) et prend une affiche d'une autre langue. Rien n'est inventé.
 

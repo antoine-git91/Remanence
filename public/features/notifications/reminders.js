@@ -1,4 +1,5 @@
 // Rappels et notifications.
+import { cover } from "../../ui/cover.js";
 import { fetchJson } from "../../js/data/api.js";
 import { icon } from "../../js/core/icons.js";
 import { seriesSuggestions } from "../liste/series-finder.js";
@@ -135,7 +136,7 @@ function openSeries({ works, open, refuse }) {
   sheet.dataset.tone = works[0].universe;
   document.getElementById("serie-list").innerHTML = works
     .map(
-      (w) => `<li>${w.poster_url ? `<img src="${escapeHtml(w.poster_url)}" alt="" />` : `<span class="serie-list__none">${icon(w.universe === "film" ? "film" : "book")}</span>`}
+      (w) => `<li>${cover(w.poster_url, { universe: w.universe, cls: "serie-list__none" })}
         <span>${escapeHtml(w.title)}<small class="muted">${escapeHtml(statusLabel(w.status))}</small></span></li>`
     )
     .join("");

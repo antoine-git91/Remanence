@@ -1,4 +1,5 @@
 // Chargement des œuvres, navigation et grille.
+import { cover } from "../../ui/cover.js";
 import { settle } from "../../ui/bar-motion.js";
 import { icon } from "../../js/core/icons.js";
 import { readJsonSafe } from "../../js/data/api.js";
@@ -107,7 +108,7 @@ function renderWorks() {
     card.className = elsewhere.length ? "card card--stack" : "card";
     card.dataset.work = work.id;
     card.innerHTML = `
-      ${work.poster_url ? `<img class="card__poster" src="${escapeHtml(work.poster_url)}" alt="${escapeHtml(work.title)}" loading="lazy" />` : `<div class="card__poster"></div>`}
+      ${cover(work.poster_url, { universe: work.universe, cls: "card__poster", alt: work.title, lazy: true })}
       <div class="card__body">
         <h3 class="card__title">${escapeHtml(work.title)}</h3>
         <p class="card__meta">${year ? `${escapeHtml(year)} · ` : ""}${escapeHtml(work.status === "a_voir" && parseMeta(work).history.length ? (work.universe === "film" ? "À revoir" : "À relire") : statusLabel(work.status))}${progressText}</p>
@@ -167,11 +168,11 @@ document.addEventListener("close", loadNoted, true);
 // La pile montre le premier tome de l'onglet ; les autres dépassent derrière.
 function stackCard(group) {
   const info = seriesInfo(seriesKey(group[0]));
-  const cover = group.find((w) => w.poster_url)?.poster_url;
+  const first = group.find((w) => w.poster_url)?.poster_url;
   const card = document.createElement("article");
   card.className = "card card--stack";
   card.innerHTML = `
-    ${cover ? `<img class="card__poster" src="${escapeHtml(cover)}" alt="" loading="lazy" />` : `<div class="card__poster"></div>`}
+    ${cover(first, { universe: group[0].universe, cls: "card__poster", lazy: true })}
     <div class="card__body">
       <h3 class="card__title">${icon("books")} ${escapeHtml(info.name)}</h3>
       <p class="card__meta">${group.length} ${info.film ? "films" : "tomes"} ici · ${escapeHtml(info.progress)}</p>

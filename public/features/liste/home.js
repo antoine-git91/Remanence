@@ -1,4 +1,5 @@
 // Onglet « En cours » vide : au lieu d'un écran blanc, de quoi repartir.
+import { cover } from "../../ui/cover.js";
 import { start as startWork } from "../../js/actions/works.js";
 import { icon } from "../../js/core/icons.js";
 import { fetchJson } from "../../js/data/api.js";
@@ -30,10 +31,7 @@ function button(label, onClick, className = "btn") {
   return node;
 }
 
-const poster = (work) =>
-  work.poster_url
-    ? `<img class="home__poster" src="${escapeHtml(work.poster_url)}" alt="" />`
-    : `<div class="home__poster"></div>`;
+const poster = (work) => cover(work.poster_url, { universe: work.universe, cls: "home__poster" });
 
 function workRow(work, actionLabel, onAction) {
   const { creators, year } = parseMeta(work);

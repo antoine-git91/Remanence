@@ -1,4 +1,5 @@
 // Fenêtre de recherche à plusieurs critères : films (TMDb), livres (BnF et Open Library).
+import { cover, noCover } from "../../ui/cover.js";
 import { icon } from "../../js/core/icons.js";
 import { fetchJson } from "../../js/data/api.js";
 import { addUniverseSelect, modalAdd } from "../../js/core/dom.js";
@@ -122,9 +123,10 @@ el("btn-add-photo").addEventListener("click", () => {
 export const useBook = (book) => choose(() => pickBook(book));
 
 function result({ posterUrl, title, meta, googleUrl, owned = "" }, pick) {
+  const universe = addUniverseSelect.value;
   const li = document.createElement("li");
   li.className = "book-result";
-  li.innerHTML = `${posterUrl ? `<span class="thumb"><img src="${escapeHtml(posterUrl)}" alt="" />${loupe(posterUrl)}</span>` : `<span class="book-result__empty"></span>`}
+  li.innerHTML = `${posterUrl ? `<span class="thumb">${cover(posterUrl, { universe, cls: "book-result__empty" })}${loupe(posterUrl)}</span>` : noCover(universe, "book-result__empty")}
     <span><strong>${escapeHtml(title)}</strong><span class="muted">${escapeHtml(meta)}</span>${owned}${
       googleUrl ? `<a href="${escapeHtml(googleUrl)}" target="_blank" rel="noopener noreferrer">Voir sur Google Books ${icon("external")}</a>` : ""
     }</span>`;
@@ -156,7 +158,7 @@ function editions({ title, author, editions: books }) {
     const box = document.createElement("div");
     box.className = "prop-box";
     const google = book.googleUrl || (book.source === "Google Books" ? book.sourceUrl : "");
-    box.innerHTML = `<button type="button" class="prop">${book.posterUrl ? `<img src="${escapeHtml(book.posterUrl)}" alt="" />` : '<span class="prop__none">Sans image</span>'}
+    box.innerHTML = `<button type="button" class="prop">${cover(book.posterUrl, { universe: "livre", cls: "prop__none" })}
       <span>${escapeHtml(book.publisher || "Éditeur inconnu")}</span><small class="muted">${escapeHtml([book.year, book.source].filter(Boolean).join(" · "))}</small></button>
       ${loupe(book.posterUrl)}${google ? `<a href="${escapeHtml(google)}" target="_blank" rel="noopener noreferrer">Google ${icon("external")}</a>` : ""}`;
     box.querySelector("button").addEventListener("click", () => choose(() => pickBook(book)));

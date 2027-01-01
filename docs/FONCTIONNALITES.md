@@ -185,7 +185,7 @@ L'accès est protégé par une connexion. Les données sont dans une base Cloudf
 
 | Usage | Ce qui part vers Gemini |
 |---|---|
-| Coach | l'œuvre (titre, résumé, progression), les titres et séries de la bibliothèque, les « Pas intéressé », les messages, les impressions sans cadenas de cette œuvre et d'autres, le jour et l'heure pendant une lecture |
+| Coach | l'œuvre (titre, résumé, genre, édition, longueur, série, « Ce qu'il faut savoir », progression), les titres et séries de la bibliothèque, les « Pas intéressé », les messages, les impressions sans cadenas de cette œuvre et d'autres, le jour et l'heure pendant une lecture |
 | Bouton IA | la demande, les « Pas intéressé », la liste des œuvres avec séries, notes et impressions sans cadenas |
 | Me proposer, cadeau | la liste des œuvres, les impressions sans cadenas |
 | Profil personnalisé, bilan, revoir | une sélection d'œuvres et d'impressions sans cadenas |
@@ -199,4 +199,5 @@ L'accès est protégé par une connexion. Les données sont dans une base Cloudf
 - Le cadenas retire aussi, avant l'envoi, les citations d'une impression verrouillée présentes dans les anciens échanges. Il ne rappelle pas ce qui a déjà été envoyé.
 
 ## Pas encore fait
+- Reprendre tout le cadrage de l'IA (coach, bouton IA, propositions), une fois le rangement du code terminé.
 - Propositions hebdomadaires automatiques.

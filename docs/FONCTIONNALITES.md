@@ -13,7 +13,7 @@ Les règles à ne pas casser sont dans [REGLES.md](REGLES.md).
 
 ## Ouverture et première visite
 - Au lancement et au rechargement, le R s'assemble et reste jusqu'à l'arrivée des œuvres (1,5 s au moins). Après la connexion, la caméra, le livre et le crayon passent en entier (2,5 s au moins). Rien ne bouge si le téléphone demande moins d'animations.
-- À la première connexion, une **bienvenue** dit l'essentiel sur l'IA (Gemini, cadenas, rien de personnel, erreurs possibles, 3114 et 112). Elle ne se ferme que par « J'ai compris ».
+- À la première connexion, une **bienvenue** dit à quoi sert l'IA (en parler, trouver quoi découvrir, reconnaître une photo), puis l'essentiel (Gemini et ses erreurs, cadenas, rien de personnel, pas d'avis médical ni psychologique, 3114 et 112). Elle ne se ferme que par « J'ai compris ».
 - Puis **« Une petite visite ? »** : « Plus tard » (ou la fenêtre baissée) ou « Voir la visite ». Quatre écrans (ajouter, suivre, coach, propositions), l'image à part dans un téléphone, avec « Quitter », « Précédent » et « Suivant ». Captures dans `public/img/`, refaites par `python3 tests/captures_visite.py`.
 - Un compte qui avait déjà vu la visite et la notice ne voit ni l'une ni l'autre fenêtre. S'il n'en avait vu qu'une partie, il les voit.
 - « Quoi de neuf ? » : une fois par version et par compte (réglage `news_seen`), jamais pour un nouveau compte. La liste est dans `public/features/app/news-list.js` : ajouter une version en tête à chaque changement visible.

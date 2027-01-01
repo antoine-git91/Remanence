@@ -28,9 +28,12 @@ with sync_playwright() as pw:
 
     # Nouveau compte : la bienvenue ne se baisse pas, ni au clavier ni d'un toucher à côté.
     compte(); pg=ouvrir(); pg.wait_for_selector('#modal-welcome[open]'); pg.wait_for_timeout(600)
-    texte=pg.inner_text('#modal-welcome'); assert all(m in texte for m in ['Gemini','cadenas','3114','112','dans la cloche']), texte
-    assert pg.evaluate("(e=>e.scrollHeight-e.clientHeight)(document.querySelector('#modal-welcome .first__body'))")<=1, 'la bienvenue défile'
-    assert pg.evaluate('document.activeElement.id')=='welcome-ok'
+    texte=pg.inner_text('#modal-welcome'); assert all(m in texte for m in ['Gemini','se tromper','cadenas','médical','3114','112','reconnaître une couverture','dans la cloche']), texte
+    assert pg.locator('#welcome-logo polygon').count()==4
+    # Sur un petit téléphone elle défile jusqu'à la dernière ligne, le bouton restant en bas.
+    fin=pg.locator('#modal-welcome .first__body > p.muted'); fin.scroll_into_view_if_needed(); dans_l_ecran(pg,'#modal-welcome .first__body > p.muted','#welcome-ok')
+    pg.screenshot(path=SORTIE+'bienvenue-bas.png'); pg.evaluate("document.querySelector('#modal-welcome .first__body').scrollTop=0")
+    assert pg.evaluate('document.activeElement.id')=='welcome-title'
     dans_l_ecran(pg,'#welcome-ok'); pg.screenshot(path=SORTIE+'bienvenue.png')
     haut=pg.locator('#modal-welcome').bounding_box()['height']; assert haut>=640*0.92
     for _ in range(3): pg.keyboard.press('Escape'); pg.wait_for_timeout(300)

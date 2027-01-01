@@ -7,24 +7,31 @@ document.body.insertAdjacentHTML(
   "beforeend",
   `<dialog id="modal-welcome" class="modal sheet first" aria-labelledby="welcome-title">
   <div class="first__body">
-    <h2 id="welcome-title" class="first__title">Bienvenue dans Rémanence</h2>
-    <p>Ton carnet de films et de livres, avec une IA pour en parler.</p>
+    <svg id="welcome-logo" class="first__logo" viewBox="0 0 100 100" aria-hidden="true"></svg>
+    <h2 id="welcome-title" tabindex="-1" autofocus class="first__title">Bienvenue dans Rémanence</h2>
+    <p>Ton carnet de films et de livres.</p>
+    <h3 class="first__lead">Dans l'appli, tu découvriras une IA pour :</h3>
+    <ul class="first__uses">
+      <li>parler de ce que tu vois et lis, sans te raconter la suite ;</li>
+      <li>trouver quoi découvrir, d'après les œuvres de ton carnet et en analysant tes impressions, c'est-à-dire ce que tu écris dessus ;</li>
+      <li>reconnaître une couverture ou une affiche en photo.</li>
+    </ul>
     <div class="first__box">
       <h3>Avant de commencer, à savoir sur l'IA</h3>
       <ul class="first__list">
-        ${point("sparkle", "C'est Gemini, de Google", "Il reçoit tes œuvres, tes messages, tes photos et tes impressions.")}
-        ${point("lock", "Le cadenas garde une impression pour toi", "Elle n'est alors jamais envoyée à l'IA.")}
+        ${point("sparkle", "C'est Gemini, de Google, et il peut se tromper", "Il reçoit tes œuvres, tes messages, tes photos et tes impressions.")}
+        ${point("lock", "Tu peux garder une impression pour toi", "Avec le cadenas, l'IA ne la lira jamais.")}
         ${point("pencil", "N'écris rien de personnel", "Google peut garder ces textes.")}
-        ${point("chat", "Elle peut se tromper", "Ni médecin, ni psychologue. En cas de mal-être : 3114. En cas d'urgence : 112.")}
+        ${point("chat", "N'utilise jamais l'IA pour un avis médical ou psychologique", "Si tu vas mal, alors parle à un proche ou à un professionnel, ou appelle le 3114. En cas d'urgence, le 112.")}
       </ul>
     </div>
     <p class="muted">Le texte complet t'attend dans la cloche.</p>
   </div>
-  <div class="first__actions"><button id="welcome-ok" class="btn btn--primary" type="button" autofocus>J'ai compris</button></div>
+  <div class="first__actions"><button id="welcome-ok" class="btn btn--primary" type="button">J'ai compris</button></div>
 </dialog>
 <dialog id="modal-offer" class="modal sheet first" aria-labelledby="offer-title">
   <form method="dialog" class="sheet__head">
-    <h2 id="offer-title" class="first__title">Une petite visite ?</h2>
+    <h2 id="offer-title" tabindex="-1" autofocus class="first__title">Une petite visite ?</h2>
     <button value="cancel" aria-label="Fermer"></button>
   </form>
   <div class="first__body">
@@ -39,12 +46,12 @@ document.body.insertAdjacentHTML(
   </div>
   <div class="first__actions">
     <button id="offer-later" class="btn" type="button">Plus tard</button>
-    <button id="offer-see" class="btn btn--primary" type="button" autofocus>Voir la visite</button>
+    <button id="offer-see" class="btn btn--primary" type="button">Voir la visite</button>
   </div>
 </dialog>
 <dialog id="modal-tour" class="modal sheet first tour" aria-labelledby="tour-title">
   <form method="dialog" class="sheet__head">
-    <div><p id="tour-count" class="muted"></p><h2 id="tour-title" class="first__title"></h2></div>
+    <div><p id="tour-count" class="muted"></p><h2 id="tour-title" tabindex="-1" autofocus class="first__title"></h2></div>
     <button value="cancel" aria-label="Fermer"></button>
   </form>
   <p id="tour-text" class="tour__text"></p>
@@ -52,7 +59,10 @@ document.body.insertAdjacentHTML(
   <div class="first__actions">
     <button id="tour-skip" class="btn" type="button">Quitter</button>
     <button id="tour-prev" class="btn" type="button">Précédent</button>
-    <button id="tour-next" class="btn btn--primary" type="button" autofocus>Suivant</button>
+    <button id="tour-next" class="btn btn--primary" type="button">Suivant</button>
   </div>
 </dialog>`
 );
+
+// Le logo est celui de l'écran d'ouverture : le R n'est dessiné qu'une fois.
+document.getElementById("welcome-logo").innerHTML = document.querySelector("#splash svg").innerHTML;

@@ -13,6 +13,10 @@
   <link rel="stylesheet" href="/ui/chat.css" />
   <link rel="stylesheet" href="/ui/menu.css" />
   <link rel="stylesheet" href="/features/ia/ai-window.css" />
+  <link rel="stylesheet" href="/features/ajout/add-window.css" />
+  <link rel="stylesheet" href="/features/ajout/search-window.css" />
+  <link rel="stylesheet" href="/features/ajout/editions-window.css" />
+  <link rel="stylesheet" href="/ui/photo-choice.css" />
   <link rel="icon" href="/icon-192.png" type="image/png" />
   <link rel="apple-touch-icon" href="/icon-192.png" />
   <link rel="manifest" href="/manifest.webmanifest" crossorigin="use-credentials" />
@@ -134,7 +138,6 @@
       <button id="finish-series" class="btn hidden" type="button"></button>
     </section>
 
-
     <!-- Recherche et filtres de l'onglet affiché -->
     <section id="filter-bar" class="filters hidden">
       <div class="filters__row">
@@ -162,85 +165,6 @@
     </section>
     <section id="stats-panel" class="hidden" aria-live="polite"></section>
   </main>
-
-  <!-- « À savoir » sur une œuvre pas encore ajoutée -->
-  <dialog id="modal-about" class="modal sheet" aria-labelledby="draft-about-title">
-    <div class="sheet__head"><div><h2 id="draft-about-title">À savoir</h2><p id="draft-about-work" class="muted"></p></div></div>
-    <div class="modal__body"><div id="draft-about" class="about stack"></div></div>
-  </dialog>
-
-  <!-- Recherche à plusieurs critères -->
-  <dialog id="modal-search" class="modal sheet">
-    <form method="dialog" class="sheet__head">
-      <h2 id="search-title">Rechercher</h2>
-      <button class="btn btn--ghost" value="cancel" aria-label="Fermer"><svg class="ico" aria-hidden="true"><use href="#i-close"></use></svg></button>
-    </form>
-    <div class="modal__body stack">
-      <form id="form-search" class="stack">
-        <div class="field">
-          <label id="search-q-label" class="sr-only" for="search-q">Titre</label>
-          <div class="searchline">
-            <input id="search-q" type="search" enterkeyhint="search" />
-            <button id="btn-search" class="btn btn--primary" type="submit" aria-label="Chercher"><svg class="ico" aria-hidden="true"><use href="#i-search"></use></svg></button>
-          </div>
-          <label id="btn-scan" class="btn hidden" data-search="livre" for="scan-input"><svg class="ico ico--lead" aria-hidden="true"><use href="#i-camera"></use></svg> Scanner le code-barres</label>
-          <input id="scan-input" type="file" accept="image/*" capture="environment" hidden />
-
-        </div>
-        <details id="search-more" class="more">
-          <summary><svg class="ico" aria-hidden="true"><use href="#i-plus"></use></svg> Plus de critères</summary>
-        <div class="field" data-search="film">
-          <label for="search-director">Réalisateur</label>
-          <input id="search-director" type="search" placeholder="Ex : Denis Villeneuve" />
-        </div>
-        <div class="field" data-search="film">
-          <label for="search-actor">Acteur ou actrice</label>
-          <input id="search-actor" type="search" placeholder="Ex : Zendaya" />
-        </div>
-        <div class="field" data-search="livre">
-          <label for="search-author">Auteur</label>
-          <input id="search-author" type="search" placeholder="Ex : Frank Herbert" />
-        </div>
-        <div class="field" data-search="livre">
-          <label for="search-publisher">Édition (éditeur)</label>
-          <input id="search-publisher" type="search" placeholder="Ex : Pocket, Folio" />
-        </div>
-        <div class="field">
-          <label for="search-year">Année</label>
-          <input id="search-year" type="number" min="1800" max="2100" />
-        </div>
-        <div class="field" data-search="livre">
-          <label for="search-isbn">ISBN / code-barres</label>
-          <input id="search-isbn" type="search" inputmode="numeric" placeholder="978..." />
-        </div>
-        </details>
-      </form>
-      <div id="add-choices" class="add-choices hidden">
-        <button id="btn-add-photo" class="btn" type="button"><svg class="ico" aria-hidden="true"><use href="#i-camera"></use></svg> Photo ou image</button>
-        <button id="btn-add-manual" class="btn" type="button"><svg class="ico" aria-hidden="true"><use href="#i-pencil"></use></svg> Saisir à la main</button>
-      </div>
-      <p id="add-hint" class="muted hidden">Une photo peut contenir plusieurs œuvres : elles sont ajoutées ensemble.</p>
-      <p id="search-notice" class="muted" role="status"></p>
-      <ul id="search-results" class="search-results" aria-live="polite"></ul>
-      <p id="search-google" class="muted hidden">Powered by Google</p>
-      <section id="rescue" class="rescue stack" data-search="livre" aria-label="Lire mon exemplaire">
-        <p><strong>Introuvable ?</strong> <span class="muted">Photographie ton exemplaire.</span></p>
-        <div class="row">
-          <label class="btn" for="rescue-front"><svg class="ico ico--lead" aria-hidden="true"><use href="#i-camera"></use></svg> Couverture</label>
-          <label class="btn" for="rescue-back"><svg class="ico ico--lead" aria-hidden="true"><use href="#i-camera"></use></svg> 4ᵉ de couverture</label>
-        </div>
-        <input id="rescue-front" type="file" accept="image/*" capture="environment" hidden />
-        <input id="rescue-back" type="file" accept="image/*" capture="environment" hidden />
-        <button id="btn-rescue" class="btn" type="button" disabled>Lire les photos</button>
-        <p id="rescue-status" class="muted" role="status"></p>
-        <small class="muted privacy"><svg class="ico ico--lead" aria-hidden="true"><use href="#i-lock"></use></svg> Les photos sont envoyées à l'IA de Google : n'y mets jamais de données personnelles (nom, adresse, santé…).</small>
-      </section>
-    </div>
-  </dialog>
-
-  <input id="photo-camera-input" type="file" accept="image/*" capture="environment" hidden />
-  <input id="photo-upload-input" type="file" accept="image/*" hidden />
-
 
   <dialog id="modal-filters" class="modal sheet" aria-labelledby="filters-title">
     <form method="dialog" class="sheet__head">
@@ -283,15 +207,6 @@
         <button id="filter-apply" class="btn btn--primary" type="submit"></button>
       </div>
     </form>
-  </dialog>
-
-  <dialog id="modal-editions" class="modal sheet" aria-labelledby="editions-title">
-    <form method="dialog" class="sheet__head">
-      <h2 id="editions-title"></h2>
-      <button class="btn btn--icon" value="cancel" aria-label="Fermer">×</button>
-    </form>
-    <div id="editions-body" class="sheet__scroll"></div>
-    <button type="button" class="linkish sheet__none" data-pick="-1">Aucune de ces propositions</button>
   </dialog>
 
   <dialog id="modal-reco" class="modal sheet reco-sheet" aria-labelledby="reco-sheet-title">
@@ -368,19 +283,6 @@
       <button class="btn btn--ghost" value="cancel" aria-label="Fermer"><svg class="ico" aria-hidden="true"><use href="#i-close"></use></svg></button>
     </form>
     <div id="shop-body" class="modal__body stack"></div>
-  </dialog>
-
-  <!-- Ajout par photo : deux grands boutons -->
-  <dialog id="modal-photo" class="modal sheet">
-    <form method="dialog" class="sheet__head">
-      <h2>Ajouter par photo</h2>
-      <button class="btn btn--ghost" value="cancel" aria-label="Fermer"><svg class="ico" aria-hidden="true"><use href="#i-close"></use></svg></button>
-    </form>
-    <div class="modal__body photo-choices">
-      <small class="muted privacy"><svg class="ico ico--lead" aria-hidden="true"><use href="#i-lock"></use></svg> La photo est envoyée à l'IA de Google : n'y mets jamais de données personnelles (nom, adresse, santé…).</small>
-      <button id="btn-photo-camera" class="btn" type="button"><svg class="ico ico--lead" aria-hidden="true"><use href="#i-camera"></use></svg> Prendre une photo</button>
-      <button id="btn-photo-upload" class="btn" type="button"><svg class="ico ico--lead" aria-hidden="true"><use href="#i-image"></use></svg> Importer une image</button>
-    </div>
   </dialog>
 
   <!-- Autres œuvres d'un auteur ou d'un réalisateur -->
@@ -506,9 +408,6 @@
       <p id="app-version" class="muted"></p>
     </div>
   </dialog>
-
-
-
 
   <!-- Fusion de fiches d'une même œuvre -->
   <dialog id="modal-merge" class="modal sheet" aria-labelledby="merge-title">
@@ -662,206 +561,6 @@
   </div>
 
   <div id="toast-container" class="toasts" popover="manual" aria-live="polite"></div>
-
-  <!-- Modale : Ajouter / Modifier une œuvre -->
-  <dialog id="modal-add" class="modal sheet">
-    <form method="dialog" class="sheet__head add-head">
-      <button id="btn-add-back" class="btn btn--ghost sheet__back hidden" type="button" aria-label="Retour à la recherche"><svg class="ico" aria-hidden="true"><use href="#i-back"></use></svg></button>
-      <h2 id="modal-add-title">Ajouter une œuvre</h2>
-      <button class="btn btn--ghost" value="cancel" aria-label="Fermer"><svg class="ico" aria-hidden="true"><use href="#i-close"></use></svg></button>
-    </form>
-    <div class="sheet__head edit-head"><h2 id="edit-head">Modifier</h2></div>
-
-    <div class="modal__body">
-      <div class="field hidden">
-        <label for="add-universe">Univers</label>
-        <select id="add-universe">
-          <option value="film">Film</option>
-          <option value="livre">Livre</option>
-        </select>
-      </div>
-
-      <button id="btn-open-search" class="btn searchbox-open" type="button" aria-haspopup="dialog"><svg class="ico ico--lead" aria-hidden="true"><use href="#i-search"></use></svg> Rechercher un film</button>
-
-      <form id="form-add-work" class="stack">
-        <input type="hidden" id="work-id" />
-        <input type="hidden" id="work-tmdb-id" />
-        <input type="hidden" id="work-tmdb-url" />
-        <input type="hidden" id="work-poster-url" />
-
-        <div id="add-preview" class="add-preview hidden">
-          <img id="add-preview-img" alt="" />
-          <button id="add-preview-nocover" class="btn add-preview__nocover" type="button" aria-label="Ajouter une image"><svg class="ico" aria-hidden="true"><use href="#i-image"></use></svg></button>
-          <div><strong id="add-preview-title"></strong><span id="add-preview-by" class="muted"></span><span id="add-preview-meta" class="muted"></span></div>
-        </div>
-        <div id="add-trailer"></div>
-        <div id="add-summary" class="tech-sheet__synopsis hidden">
-          <strong></strong>
-          <p class="clamped"></p>
-          <button type="button" class="linkish more-text hidden" aria-expanded="false">Voir plus</button>
-        </div>
-        <button id="btn-add-about" type="button" class="btn btn--ai about-card hidden"><svg class="ico" aria-hidden="true"><use href="#i-sparkle"></use></svg><span>Ce qu’il faut savoir<small>Histoire, ton, contexte</small></span><span class="muted" aria-hidden="true">›</span></button>
-        <p id="cover-note" class="muted hidden" role="status"></p>
-        <div id="work-identity">
-        <div class="edit-cover">
-          <img id="edit-cover-img" class="hidden" alt="" />
-          <button id="edit-search" type="button" class="linkish">Chercher</button>
-        </div>
-        <div class="edit-fields">
-        <div class="field">
-          <label for="work-title">Titre</label>
-          <input id="work-title" type="text" required />
-        </div>
-
-        <div class="row">
-          <div class="field" data-only="film">
-            <label for="creator-director">Réalisateur</label>
-            <input id="creator-director" type="text" />
-          </div>
-          <div class="field" data-only="livre">
-            <label for="creator-author">Auteur</label>
-            <input id="creator-author" type="text" />
-          </div>
-        </div>
-
-        </div>
-        </div>
-        <div class="field">
-          <span id="status-label" class="field__label">Où en es-tu ?</span>
-          <div class="segmented" role="group" aria-labelledby="status-label"><button type="button" class="btn" data-status-pick="a_voir" aria-pressed="false">À découvrir</button><button type="button" class="btn" data-status-pick="en_cours" aria-pressed="false">En cours</button><button type="button" class="btn" data-status-pick="termine" aria-pressed="false">Terminé</button></div>
-          <select id="work-status" class="hidden">
-            <option value="en_cours">En cours</option>
-            <option value="a_voir">À découvrir</option>
-            <option value="termine">Terminé</option>
-          </select>
-        </div>
-
-        <label class="owned-check"><input type="checkbox" id="work-owned" /> Je l'ai chez moi</label>
-
-        <div class="field">
-          <span id="rating-label" class="field__label">Ta note</span>
-          <div class="starpick" role="group" aria-labelledby="rating-label"><button type="button" data-star="1" aria-label="1 sur 5"><svg class="ico" aria-hidden="true"><use href="#i-star"></use></svg></button><button type="button" data-star="2" aria-label="2 sur 5"><svg class="ico" aria-hidden="true"><use href="#i-star"></use></svg></button><button type="button" data-star="3" aria-label="3 sur 5"><svg class="ico" aria-hidden="true"><use href="#i-star"></use></svg></button><button type="button" data-star="4" aria-label="4 sur 5"><svg class="ico" aria-hidden="true"><use href="#i-star"></use></svg></button><button type="button" data-star="5" aria-label="5 sur 5"><svg class="ico" aria-hidden="true"><use href="#i-star"></use></svg></button></div>
-          <select id="work-rating" class="hidden">
-            <option value="0">Pas encore noté</option>
-            <option value="1">★</option>
-            <option value="2">★★</option>
-            <option value="3">★★★</option>
-            <option value="4">★★★★</option>
-            <option value="5">★★★★★</option>
-          </select>
-        </div>
-
-        <div class="field">
-          <label for="finished-year">Terminé en</label>
-          <div class="row finished-when">
-            <select id="finished-month" aria-label="Mois de fin (facultatif)"></select>
-            <select id="finished-year" aria-label="Année de fin"></select>
-          </div>
-          <input id="work-finished" type="hidden" />
-        </div>
-
-        <div class="field">
-          <label for="work-reflection">Ton impression (facultatif)</label>
-          <textarea id="work-reflection" rows="3" placeholder="Ce qui te reste : une idée, une scène, une gêne…"></textarea>
-        </div>
-
-          <div class="field" id="progress-field">
-            <label for="work-progress">Progression</label>
-            <input id="work-progress" type="number" min="0" value="0" />
-          </div>
-        <details id="work-more" class="more">
-          <summary><svg class="ico" aria-hidden="true"><use href="#i-plus"></use></svg> Plus de détails <span class="muted">série, édition, image…</span></summary>
-        <div class="row">
-          <div class="field">
-            <label for="work-year">Année</label>
-            <input id="work-year" type="number" min="1800" max="2100" placeholder="Ex : 1982" />
-          </div>
-          <div class="field">
-            <label for="work-format">Format</label>
-            <input id="work-format" type="text" placeholder="Ex : Poche, Grand format, 4K" />
-          </div>
-        </div>
-
-        <div class="field">
-          <label for="work-series">Série</label>
-          <input id="work-series" type="text" list="series-names" placeholder="Laisser vide si l'œuvre est seule" />
-          <datalist id="series-names"></datalist>
-        </div>
-        <div class="row">
-          <div class="field">
-            <label for="work-series-number">Tome n°</label>
-            <input id="work-series-number" type="number" min="1" max="999" />
-          </div>
-          <div class="field">
-            <label for="work-series-total">Nombre de tomes</label>
-            <input id="work-series-total" type="number" min="1" max="999" />
-          </div>
-        </div>
-
-        <div class="row">
-          <div class="field" data-only="livre">
-            <label for="work-publisher">Édition</label>
-            <input id="work-publisher" type="text" placeholder="Ex : Pocket, Robert Laffont" />
-          </div>
-          <div class="field" data-only="livre">
-            <label for="work-isbn">ISBN / code-barres</label>
-            <input id="work-isbn" type="text" inputmode="numeric" placeholder="978..." />
-          </div>
-        </div>
-
-        <div class="field">
-          <label for="work-cover">Couverture (ta propre photo)</label>
-          <img id="cover-preview" class="cover-preview hidden" alt="Aperçu de la couverture" />
-          <input id="work-cover" type="file" accept="image/*" />
-          <button id="btn-paste-cover" class="btn hidden" type="button"><svg class="ico ico--lead" aria-hidden="true"><use href="#i-clipboard"></use></svg> Coller la couverture</button>
-          <button id="btn-use-cover" class="btn hidden" type="button">Utiliser la couverture trouvée</button>
-          <input id="work-cover-url" type="url" placeholder="Ou colle l'adresse d'une image (https://…)" aria-label="Adresse d'une image" />
-          <a id="cover-web-search" class="muted" target="_blank" rel="noopener noreferrer">Chercher une image sur le web <svg class="ico" aria-hidden="true"><use href="#i-external"></use></svg></a>
-          <small class="muted">Puis appui long sur l'image, « Copier l'image », et « Coller ».</small>
-        </div>
-
-        <div class="row">
-          <div class="field">
-            <label for="work-genre">Genre</label>
-            <input id="work-genre" type="text" placeholder="Rempli par la recherche, modifiable" />
-          </div>
-        </div>
-
-        <label class="check" data-only="livre">
-          <input id="work-comic" type="checkbox" />
-          C'est une BD, un manga ou des comics
-        </label>
-
-        <div class="row" id="comic-creators">
-          <div class="field" data-only="livre">
-            <label for="creator-illustrator">Illustrateur</label>
-            <input id="creator-illustrator" type="text" />
-          </div>
-          <div class="field" data-only="livre">
-            <label for="creator-colorist">Coloriste</label>
-            <input id="creator-colorist" type="text" />
-          </div>
-        </div>
-
-        <div class="field">
-          <label for="work-synopsis">Synopsis / Cadrage</label>
-          <textarea id="work-synopsis" rows="3" placeholder="Résumé court ou contexte de lecture/visionnage..."></textarea>
-        </div>
-
-          <div class="field">
-            <label for="work-total">Nombre de pages</label>
-            <input id="work-total" type="number" min="0" value="0" />
-          </div>
-        </details>
-        <button id="btn-delete-work" class="btn btn--danger hidden" type="button">Supprimer</button>
-        <div class="row form-actions form-actions--sticky">
-          <button id="btn-cancel-edit" class="btn" type="button">Annuler</button>
-          <button id="btn-add-coach" class="btn btn--ai coach-btn hidden" type="button"><span><svg class="ico" aria-hidden="true"><use href="#i-sparkle"></use></svg> Coach</span><small>Est-il pour toi ?</small></button>
-          <button class="btn btn--primary" type="submit">Valider</button>
-        </div>
-      </form>
-    </div>
-  </dialog>
 
   <!-- Modale : Fiche technique, Impressions & Coach Gemini -->
   <dialog id="modal-detail" class="modal sheet detail">

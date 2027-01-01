@@ -21,6 +21,7 @@
   <link rel="stylesheet" href="/features/ajout/search-window.css" />
   <link rel="stylesheet" href="/features/ajout/editions-window.css" />
   <link rel="stylesheet" href="/ui/photo-choice.css" />
+  <link rel="stylesheet" href="/features/app/first-run-window.css" />
   <link rel="icon" href="/icon-192.png" type="image/png" />
   <link rel="apple-touch-icon" href="/icon-192.png" />
   <link rel="manifest" href="/manifest.webmanifest" crossorigin="use-credentials" />
@@ -263,21 +264,6 @@
   <input id="backup-input" type="file" accept="application/json,.json" hidden />
 
   <!-- Bilan d'une année -->
-  <!-- Visite guidée de la première connexion (contenu : features/tour.js) -->
-  <dialog id="modal-tour" class="modal tour" aria-labelledby="tour-title">
-    <div class="modal__body tour__body">
-      <img id="tour-img" alt="" />
-      <h2 id="tour-title"></h2>
-      <p id="tour-text"></p>
-      <div id="tour-dots" class="tour__dots" aria-hidden="true"></div>
-      <div class="tour__actions">
-        <button id="tour-skip" class="btn btn--ghost" type="button">Passer</button>
-        <button id="tour-prev" class="btn" type="button">Précédent</button>
-        <button id="tour-next" class="btn btn--primary" type="button">Suivant</button>
-      </div>
-    </div>
-  </dialog>
-
   <!-- Quoi de neuf -->
   <dialog id="modal-news" class="modal sheet" aria-labelledby="news-title">
     <form method="dialog" class="sheet__head">
@@ -352,6 +338,7 @@
       </ul></details>
       <details class="help__part"><summary>La cloche</summary><ul>
         <li>Elle apparaît au-dessus d'IA quand un rappel attend. Les rappels sont aussi dans les réglages.</li>
+        <li><b>La notice sur l'IA</b> y attend jusqu'à ce que tu touches « J'ai compris ». Elle reste ensuite dans les réglages.</li>
         <li><b>Le chiffre</b> compte les œuvres en cours sans mise à jour depuis plus de 7 jours. Touche la cloche pour les voir.</li>
         <li><b>Relances du coach</b> (cloche, puis la roue) <b>:</b> une notification quand un <b>livre</b> n'avance plus depuis 7 jours, vers 19 h. Sans réponse, une seconde suit une semaine plus tard, puis il n'insiste pas.</li>
         <li><b>Tester :</b> envoie tout de suite une notification d'essai.</li>
@@ -418,7 +405,7 @@
       <h3>Si un compte est supprimé</h3>
       <p>Ses œuvres, impressions, messages au coach et réglages sont effacés de l'appli. L'hébergeur (Cloudflare) garde un historique de la base pendant 7 à 30 jours selon l'offre, et la suppression n'efface pas ce qui a déjà été envoyé à Google. Pour supprimer ton compte, demande à la personne qui t'a invité.</p>
       <p class="muted">L'IA peut se tromper : garde tes propres mots.</p>
-      <form method="dialog"><button class="btn btn--primary">J'ai compris</button></form>
+      <form method="dialog"><button id="btn-ai-read" class="btn btn--primary">J'ai compris</button></form>
     </div>
   </dialog>
 

@@ -146,6 +146,7 @@ Les clés et mots de passe restent dans les secrets Cloudflare, jamais dans le d
 - Le cadeau cite une note vérifiée ou un thème, jamais une œuvre déjà connue ou invérifiable (`ecran/bilan_periode`).
 
 ## Vie privée
+- Un nouveau compte voit la bienvenue (l'essentiel sur l'IA) avant que quoi que ce soit parte vers l'IA ; elle ne se ferme que par son bouton (`ecran/visite`).
 - Toute lecture d'impressions destinée à l'IA passe par `shareable` ou `redact` (`public/features/ia/ai-notes.js`) (`ecran/cadenas`, `serveur/cadenas`).
 
 ## Connexion

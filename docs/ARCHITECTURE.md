@@ -114,7 +114,9 @@ public/                 site (servi tel quel)
     news-list.js          Ce qui change d'une version à l'autre, la plus récente d'abord. N'y mettre que ce qui se voit ou s'utilise.
     news.js               « Quoi de neuf ? » : une fois par version et par compte, et toujours dans l'Aide.
     preferences.js        préférences du compte et thème
-    tour.js               Visite guidée : quelques écrans à la première connexion, puis depuis l'Aide.
+    first-run.js          Première connexion : la bienvenue, puis la visite proposée.
+    first-run-window.js, .css  leurs fenêtres et celle de la visite
+    tour.js               Visite guidée : quatre écrans, à la première connexion ou depuis l'Aide.
     welcome.js            Juste après la connexion : la caméra, le livre puis le crayon, en entier, pendant que tout arrive.
 src/                    worker
   index.js              aiguillage

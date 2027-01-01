@@ -3,6 +3,8 @@
 import { ideaActions } from "./coach-actions.js";
 import { ideaCard } from "./cards.js";
 import { verifySuggestion } from "./reco.js";
+import { gone, remember } from "./added.js";
+import { arrive, leave } from "../../ui/motion.js";
 import { state } from "../../js/core/state.js";
 import { normalize } from "../../js/core/utils.js";
 
@@ -35,22 +37,41 @@ function markSeen(work, count) {
   }
 }
 
-export function setIdeas(work, ideas) {
-  // L'œuvre dont on parle n'est pas une proposition.
-  current = { work, ideas: unique(ideas).filter((idea) => !work || normalize(idea.title) !== normalize(work.title)) };
+function showCount() {
   const count = current.ideas.length;
   line.classList.toggle("hidden", !count);
-  line.dataset.tone = work?.universe || "";
   document.getElementById("coach-ideas-count").textContent = count;
+  return count;
+}
+
+// Ajoutée depuis sa carte : elle quitte la fenêtre et la ligne.
+async function added(idea, id, button) {
+  remember(idea, id);
+  arrive(id);
+  const shownCard = button.closest(".pcard");
+  if (shownCard) await leave(shownCard);
+  current.ideas = current.ideas.filter((one) => key(one) !== key(idea));
+  showCount();
+  if (current.work && seen(current.work) > current.ideas.length) markSeen(current.work, current.ideas.length);
+  if (!list.children.length) modal.close();
+}
+
+export function setIdeas(work, ideas) {
+  // L'œuvre dont on parle n'est pas une proposition.
+  current = { work, ideas: unique(ideas).filter((idea) => (!work || normalize(idea.title) !== normalize(work.title)) && !gone(idea)) };
+  const count = showCount();
+  line.dataset.tone = work?.universe || "";
   line.classList.toggle("coach-ideas--new", Boolean(work) && count > seen(work));
 }
 
 function card(idea, index, work) {
   const match = found.get(key(idea));
-  return ideaCard(
+  const element = ideaCard(
     { ...idea, number: index + 1, posterUrl: match?.posterUrl || "", year: match?.year || "" },
-    ideaActions({ ...idea, tmdbId: match?.tmdbId }, work)
+    ideaActions({ ...idea, tmdbId: match?.tmdbId }, work, (id, button) => added(idea, id, button))
   );
+  element.dataset.idea = key(idea);
+  return element;
 }
 
 // Dans la bulle, chaque titre cité devient un lien, à la couleur de son univers.
@@ -101,7 +122,9 @@ function open(only) {
     const match = await verifySuggestion(idea, idea.universe, "").catch(() => null);
     if (!match) return;
     found.set(key(idea), match);
-    if (current.work?.id === work.id) list.children[index]?.replaceWith(card(idea, index, work));
+    // Sa carte a pu partir entre-temps : on la retrouve par son œuvre, pas par sa place.
+    const shownCard = [...list.children].find((one) => one.dataset.idea === key(idea));
+    if (current.work?.id === work.id && !shownCard?.style.pointerEvents) shownCard?.replaceWith(card(idea, index, work));
   });
 }
 

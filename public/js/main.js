@@ -1,5 +1,6 @@
 // Point d'entrée : chaque module branche ses propres boutons.
 import "../features/ajout/windows.js";
+import "../features/fiche/windows.js";
 import { loadWorks } from "../features/liste/library.js";
 import { openDetail } from "../features/fiche/detail.js";
 import { state } from "./core/state.js";

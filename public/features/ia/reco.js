@@ -1,5 +1,6 @@
 // Propositions de films et de livres.
 import { cover } from "../../ui/cover.js";
+import { arrive, leave } from "../../ui/motion.js";
 import { add as addWork } from "../../js/actions/works.js";
 import { icon } from "../../js/core/icons.js";
 import { fetchJson } from "../../js/data/api.js";
@@ -144,8 +145,12 @@ export function renderReco() {
         const { reason, from, ...data } = item;
         const found = universe === "film" ? await enrich(data) : data;
         const work = { ...found, why: reason, whyFrom: from };
-        await addWork(work);
+        const saved = await addWork(work);
+        arrive(saved.work.id);
+        add.textContent = "✓ Ajouté";
         notify("Ajouté à découvrir");
+        // La carte s'en va avant que la liste ne se recharge.
+        await leave(li);
       })
     );
     dismiss.addEventListener("click", () =>

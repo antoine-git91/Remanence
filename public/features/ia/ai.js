@@ -18,6 +18,8 @@ import { AI_HISTORY, aiInstruction, parseAnswer } from "./ai-rules.js";
 import { libraryList } from "./shared-rules.js";
 import { ideaCard } from "./cards.js";
 import { showList } from "./coach-ideas.js";
+import { gone, remember } from "./added.js";
+import { arrive, keepOnly, leave } from "../../ui/motion.js";
 import { openDetail } from "../fiche/detail.js";
 import { enrich } from "../ajout/enrich.js";
 import { verifySuggestion } from "./reco.js";
@@ -29,6 +31,8 @@ const input = document.getElementById("ai-input");
 // Les échanges de la séance : { asked, reply, discuss, items, dropped }.
 let turns = [];
 let busy = false;
+// Les ajouts en cours : un nouvel affichage ne leur rend pas un bouton actif.
+const adding = new Set();
 // L'œuvre qu'il envisage d'ajouter, quand la question vient de la fenêtre d'ajout.
 let subject = null;
 
@@ -66,20 +70,28 @@ const listed = (item) => state.allWorks.find((w) => w.universe === item.universe
 
 async function addSuggestion(item, element) {
   element.disabled = true;
+  adding.add(item);
   try {
     // Un livre photographié : on garde la fiche du catalogue telle quelle.
-    if (item.catalog) {
-      await add(item.catalog);
-      await loadWorks();
-      return render();
+    let saved;
+    if (item.catalog) saved = await add(item.catalog);
+    else {
+      const creators = item.universe === "film" ? { director: item.creator } : { author: item.creator };
+      const found = await enrich({ universe: item.universe, title: item.title, year: item.year, creators, tmdbId: item.tmdbId });
+      const complete = found.tmdbId || found.tmdbUrl ? found : { ...found, posterUrl: item.posterUrl, total: item.total };
+      saved = await add(complete, { why: item.reason, whyFrom: "Proposé par l'IA à ta demande." });
     }
-    const creators = item.universe === "film" ? { director: item.creator } : { author: item.creator };
-    const found = await enrich({ universe: item.universe, title: item.title, year: item.year, creators, tmdbId: item.tmdbId });
-    const complete = found.tmdbId || found.tmdbUrl ? found : { ...found, posterUrl: item.posterUrl, total: item.total };
-    await add(complete, { why: item.reason, whyFrom: "Proposé par l'IA à ta demande." });
+    arrive(saved.work.id);
+    const added = Object.assign(document.createElement("span"), { className: "owned fade-in", textContent: "✓ Ajouté" });
+    const shownCard = element.closest(".pcard");
+    element.replaceWith(added);
+    if (shownCard) await leave(shownCard);
+    remember(item, saved.work.id);
     await loadWorks();
+    adding.delete(item);
     render();
   } catch (err) {
+    adding.delete(item);
     element.disabled = false;
     notify(err.message, true);
   }
@@ -93,7 +105,10 @@ function card(item, index, asked) {
         button("En parler", () => discuss(work, asked)),
       ]
     : [button("+ À découvrir", (element) => addSuggestion(item, element))];
-  if (!work) actions[0].classList.add("btn--go");
+  if (!work) {
+    actions[0].classList.add("btn--go");
+    actions[0].disabled = adding.has(item);
+  }
   if (item.universe === "film") {
     const trailer = trailerButton({ universe: "film", title: item.title, year: item.year, tmdbId: item.tmdbId });
     trailer.classList.add("msg__action");
@@ -178,18 +193,30 @@ const question = (title, by) => {
 };
 
 function choice(turn, found, index) {
-  const pick = button("C'est celui-ci", () => !busy && run(turn, () => (turn.choose ? turn.choose(found) : about(turn, found))), "btn msg__action btn--go");
-  return ideaCard({ ...found, number: index + 1 }, [pick]);
+  const pick = button("C'est celui-ci", async (element) => {
+    if (busy) return;
+    busy = true;
+    const chosen = element.closest(".pcard");
+    await keepOnly(chosen);
+    turn.candidates = [found];
+    turn.chosen = true;
+    run(turn, async () => {
+      await (turn.choose ? turn.choose(found) : about(turn, found));
+      // La réponse arrive : elle apparaît en fondu, la carte retenue s'éclaire.
+      turn.fresh = true;
+    });
+  }, "btn msg__action btn--go");
+  return ideaCard({ ...found, number: index + 1 }, turn.chosen ? [] : [pick]);
 }
 
 // Les œuvres de la discussion qui ne sont dans aucune liste, réunies : la discussion peut être longue.
 function proposals() {
   const all = turns.flatMap((turn) => (turn.items || []).map((item) => ({ item, asked: turn.asked })));
   const unique = new Map(all.map((one) => [`${one.item.universe}:${normalize(one.item.title)}:${one.item.year || ""}`, one]));
-  return [...unique.values()].filter((one) => !listed(one.item));
+  return [...unique.values()].filter((one) => !listed(one.item) && !gone(one.item));
 }
 
-// La fenêtre ouverte : ce qu'on y ajoute reste affiché, coché, jusqu'à sa fermeture.
+// La fenêtre ouverte : ce qu'on y ajoute la quitte ; vide, elle se ferme.
 let shown = [];
 const ideasModal = document.getElementById("modal-ideas");
 const fill = () => showList(`Propositions (${shown.length})`, shown.map((one, index) => card(one.item, index, one.asked)));
@@ -202,7 +229,11 @@ function render() {
     if (turn.photo) asked.prepend(Object.assign(document.createElement("img"), { className: "msg__photo", src: turn.photo, alt: "Ta photo" }));
     thread.append(asked);
     if (turn.reply === undefined) continue;
-    if (turn.reply) thread.append(signature("IA"), bubble(false, turn.reply));
+    if (turn.reply) {
+      const reply = bubble(false, turn.reply);
+      if (turn.fresh) reply.classList.add("fade-in");
+      thread.append(signature("IA"), reply);
+    }
     // Un livre et son adaptation peuvent porter le même titre : un bouton pour chacun.
     const works = turn.discuss ? state.allWorks.filter((w) => normalize(w.title) === normalize(turn.discuss)) : [];
     if (works.length) {
@@ -217,18 +248,26 @@ function render() {
       list.append(...turn.candidates.map((found, index) => choice(turn, found, index)));
       thread.append(list);
     }
-    if (turn.items.length) {
+    const items = turn.items.filter((item) => !gone(item));
+    if (items.length) {
       const list = Object.assign(document.createElement("ul"), { className: "pcards" });
-      list.append(...turn.items.map((item, index) => card(item, index, turn.asked)));
+      list.append(...items.map((item, index) => card(item, index, turn.asked)));
+      if (turn.fresh) list.firstElementChild.classList.add("glow");
       thread.append(list);
     }
+    // La lueur ne joue qu'une fois.
+    if (!busy) turn.fresh = false;
     if (turn.dropped?.length) thread.append(Object.assign(document.createElement("div"), { className: "muted", textContent: `Introuvable dans les catalogues, donc écarté : ${turn.dropped.join(", ")}.` }));
   }
   if (busy) thread.append(typing("Je cherche"));
   const count = proposals().length;
   document.getElementById("ai-ideas").classList.toggle("hidden", !count);
   document.getElementById("ai-ideas-count").textContent = count;
-  if (shown.length && ideasModal.open) fill();
+  if (shown.length && ideasModal.open) {
+    shown = shown.filter((one) => !gone(one.item));
+    if (shown.length) fill();
+    else ideasModal.close();
+  }
   // Avant de commencer : des débuts de phrase. Ensuite : de quoi affiner d'un toucher.
   for (const chip of modal.querySelectorAll("[data-example]")) chip.classList.toggle("hidden", turns.length > 0);
   for (const chip of modal.querySelectorAll("[data-refine]")) chip.classList.toggle("hidden", !turns.length || Boolean(turns.at(-1).unsure) || Boolean(subject));

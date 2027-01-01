@@ -23,6 +23,7 @@ public/                 site (servi tel quel)
     clamp.js              un texte limité à quelques lignes, avec « Voir plus »
     sheet.js              composant « fenêtre » (poignée, gestes), avec sheet.css
     photo-choice.js, .css D'où vient la photo, appareil ou galerie : la même fenêtre pour l'ajout et l'IA.
+    motion.js, .css       les animations : carte qui s'en va, choix qui remonte, lueur sur ce qui arrive
     zoom.js               Affiche ou couverture en grand. Une loupe posée sur une vignette ne choisit rien, elle montre.
   js/
     main.js             point d'entrée
@@ -59,6 +60,7 @@ public/                 site (servi tel quel)
     quote.js              citation photographiée
     reflections.js        impressions
     shop.js               liens d'achat, de location et de streaming
+    *-window(s).js, .css  HTML et style de la fiche et de ses fenêtres (detail, side) ; windows.js les pose dans la page
     trailer-rules.js      Quelle vidéo TMDb montrer, et ce qu'on peut dire de sa langue. Sans DOM.
     trailer.js            Bande-annonce d'un film : lue dans l'appli, chargée seulement quand on la demande.
   features/ajout/         ajouter et modifier
@@ -73,6 +75,7 @@ public/                 site (servi tel quel)
     search.js             recherche dans les catalogues
   features/ia/            coach, demandes à l'IA, propositions
     about.js              consigne de « Ce qu'il faut savoir » et lecture de la réponse
+    ideas-window.js, .css la fenêtre des propositions, pour le coach et le bouton IA
     ai-window.js, .css    HTML et style de la fenêtre IA (comportement dans ai.js)
     ai-photo.js           couverture photographiée dans la fenêtre IA, retrouvée au catalogue
     ai-titles.js          le titre cité dans la fenêtre IA, vérifié au catalogue : homonymes, œuvres récentes

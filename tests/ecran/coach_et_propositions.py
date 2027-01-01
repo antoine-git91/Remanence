@@ -45,5 +45,7 @@ with sync_playwright() as pw:
     pg.click('[data-universe=livre]'); pg.click('#btn-reco'); pg.wait_for_timeout(600); assert pg.locator('.reco__item').count()>0 and len(calls)==n
     pg.locator('.reco__item >> text=Pas intéressé').first.click(); pg.wait_for_timeout(300)
     pg.locator('.reco__item >> text=À découvrir').first.click(); pg.wait_for_timeout(400)
-    pg.wait_for_timeout(500); assert not pg.is_visible('#modal-reco') and 'Me proposer' in pg.inner_text('#btn-reco')
+    # « ✓ Ajouté » reste un instant avant que la carte s'en aille.
+    assert 'Ajouté' in pg.locator('.reco__item').first.inner_text()
+    pg.wait_for_timeout(1500); assert not pg.is_visible('#modal-reco') and 'Me proposer' in pg.inner_text('#btn-reco')
     print('refusé',dismissed,'liste',pg.inner_text('#works-grid').replace('\n',' '),'erreurs',errs); b.close()

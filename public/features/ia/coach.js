@@ -1,7 +1,7 @@
 // Coach Gemini : un ami de lecture ou de cinéma, qui débat sans spoil.
 import { confirmAction } from "../../ui/ask.js";
 import { setIcon } from "../../js/core/icons.js";
-import { actionsRow, bubble, composer, hello, signature, typing } from "../../ui/chat.js";
+import { actionsRow, bubble, composer, hello, showFrom, signature, typing } from "../../ui/chat.js";
 import { fetchJson, readJsonSafe } from "../../js/data/api.js";
 import { coachMessagesEl } from "../../js/core/dom.js";
 import { keepButton, pauseButtons, splitReply } from "./coach-actions.js";
@@ -161,6 +161,7 @@ const shortcuts = () => new Map([...document.querySelectorAll("[data-goal]")].ma
 async function answer(work, text, replaced) {
   pendingCoach.add(work.id);
   showThinking(work.id);
+  let done = false;
   try {
     let history = await fetchJson(`/api/coach?workId=${encodeURIComponent(work.id)}`);
     // Pour refaire une réponse, on repart de ce qui précède la question.
@@ -202,15 +203,16 @@ async function answer(work, text, replaced) {
     if (replaced) await fetchJson(`/api/coach?id=${encodeURIComponent(replaced)}`, { method: "DELETE" });
     if (reply.reason) notify(`Réponse coupée par Gemini (${reply.reason}) : touche « Relancer »`, true);
     if (state.activeWork?.id === work.id) await loadCoach(work.id);
-    return true;
+    done = true;
   } catch (err) {
     notify(err.message, true);
-    return false;
   } finally {
     pendingCoach.delete(work.id);
     searching.delete(work.id);
     showThinking(work.id);
   }
+  if (done && state.activeWork?.id === work.id) showFrom(coachMessagesEl, [...coachMessagesEl.querySelectorAll(".msg--user")].at(-1));
+  return done;
 }
 
 async function send(text) {

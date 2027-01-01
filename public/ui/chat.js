@@ -42,6 +42,11 @@ export function actionsRow(buttons, mine = false) {
   return row;
 }
 
+// La question en haut du fil : la réponse se lit dessous, depuis son début.
+export function showFrom(thread, message) {
+  if (message) thread.scrollTop += message.getBoundingClientRect().top - thread.getBoundingClientRect().top - 8;
+}
+
 // La saisie : elle grandit avec le texte (la feuille de style borne sa hauteur) ; au clavier d'ordinateur Entrée envoie,
 // au doigt elle va à la ligne. `send` reçoit le message ; `ready` dit s'il peut partir maintenant.
 export function composer(form, send, ready = () => true) {

@@ -1,6 +1,6 @@
 // La fenêtre « IA » : demander librement des films et des livres. Rien n'est enregistré : tout s'efface avec l'appli.
 import { add } from "../../js/actions/works.js";
-import { actionsRow, bubble, composer, hello, signature, typing } from "../../ui/chat.js";
+import { actionsRow, bubble, composer, hello, showFrom, signature, typing } from "../../ui/chat.js";
 import { setIcon } from "../../js/core/icons.js";
 import { fetchJson } from "../../js/data/api.js";
 import { redact, shareable } from "./ai-notes.js";
@@ -121,7 +121,7 @@ async function run(turn, work) {
   busy = false;
   render();
   const asked = thread.querySelectorAll(".msg--user").item(turns.indexOf(turn));
-  if (asked) thread.scrollTop += asked.getBoundingClientRect().top - thread.getBoundingClientRect().top - 8;
+  showFrom(thread, asked);
 }
 
 function sendPhoto(file) {
@@ -264,7 +264,7 @@ async function send(text) {
   render();
   // La question reste en haut, la réponse se lit dessous.
   const asked = thread.querySelectorAll(".msg--user").item(turns.length - 1);
-  if (asked) thread.scrollTop += asked.getBoundingClientRect().top - thread.getBoundingClientRect().top - 8;
+  showFrom(thread, asked);
 }
 
 const box = composer(document.getElementById("form-ai"), send, () => !busy);

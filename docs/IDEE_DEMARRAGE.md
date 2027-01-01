@@ -32,6 +32,13 @@ Qu'un nouveau comprenne l'appli, sache ce que fait l'IA et reçoive de vraies pr
 ## Seconde mise en ligne : le questionnaire
 Il n'est pas imposé : un **bandeau « Pour commencer »** sur l'accueil (« Dis-moi ce que tu aimes, je te propose trois idées. »), qu'on peut fermer.
 
+**Quand le bandeau s'affiche** : les trois à la fois.
+- Moins de **5 œuvres terminées**, films et livres confondus (le seuil déjà utilisé pour décrire les goûts et montrer les graphiques). « À découvrir » et « En cours » ne comptent pas.
+- Le questionnaire n'a pas été fait jusqu'au bout.
+- Le bandeau n'a pas été fermé avec sa croix.
+
+Il disparaît seul à la cinquième œuvre terminée. Les comptes existants qui remplissent ces conditions le voient aussi. Le questionnaire est toujours dans l'aide, pour tout le monde.
+
 1. **Plutôt films ou livres ?** Films, Livres, Les deux. Toucher un bouton passe à la suite.
 2. **Quels genres aimes-tu ?** Trois au plus. « + Plus précis » ouvre les genres ciblés, d'abord ceux des genres choisis, le reste derrière « Voir les autres genres ». Un genre précis **remplace** son grand genre dans les trois.
 3. **Dis-le à l'IA**, facultatif, avec le style IA de l'appli (bordure multicolore, étoile). Un exemple en gris dans le champ (« Un thème, une ambiance, un titre adoré… ») et trois puces qui écrivent le début de la phrase : « J'aime quand… », « Un peu comme… », « Surtout pas… ». Puces et boutons restent visibles au-dessus du clavier.
@@ -74,14 +81,15 @@ L'étape 3 commence par ce message, au-dessus du champ : « Sans genre, mes idé
 - Aucun envoi à l'IA avant que l'écran de bienvenue ait été vu.
 - Propositions vérifiées dans les catalogues, comme « Me proposer » (`public/features/ia/reco.js`). « Surtout pas… » est respecté.
 - Le texte saisi est une donnée, jamais une consigne pour l'IA.
-- Un compte qui a déjà vu la visite et la notice ne revoit rien.
+- Un compte qui a déjà vu la visite et la notice ne revoit ni l'accueil ni la visite. Il peut voir le bandeau.
 - Si l'IA est en panne à la fin, le dire et garder les réponses pour réessayer.
 
 ## Plus tard
 Le même questionnaire quand « Me proposer » manque de données.
 
 ## À tester
-- Nouveau compte : bienvenue, puis visite proposée, puis bandeau. Ancien compte : rien.
+- Nouveau compte : bienvenue, puis visite proposée, puis bandeau. Ancien compte : ni bienvenue ni visite.
+- Bandeau : affiché à 4 œuvres terminées, absent à 5 ; absent si le questionnaire est fini ou le bandeau fermé ; affiché pour un ancien compte avec peu d'œuvres terminées.
 - « Plus tard » : pas de visite, et elle se retrouve dans l'aide.
 - La notice est dans la cloche jusqu'à sa lecture, puis dans les Réglages.
 - Chaque étape passée seule ; tout passé ; fenêtre baissée au milieu.

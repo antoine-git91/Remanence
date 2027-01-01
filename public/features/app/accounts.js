@@ -1,4 +1,5 @@
 // Comptes : le propriétaire en crée pour faire tester ; chacun a sa propre bibliothèque.
+import { nameProfile } from "../../ui/menu.js";
 import { confirmAction } from "../../ui/ask.js";
 import { fetchJson } from "../../js/data/api.js";
 import { openPage } from "../../js/core/pages.js";
@@ -76,11 +77,11 @@ async function fill(section) {
   });
 }
 
-// Le prénom sous l'icône du profil : on voit tout de suite dans quel compte on est.
+// Le bouton Profil dit le prénom, pour un lecteur d'écran.
 fetchJson("/api/me")
   .then((me) => {
     if (!me?.name) return;
-    document.getElementById("btn-profile").setAttribute("aria-label", `Profil de ${me.name}`);
+    nameProfile(me.name);
   })
   .catch(() => {});
 

@@ -10,6 +10,7 @@ import { notify } from "../../ui/messages.js";
 import { normalize, parseMeta, seen, statusLabel, replyText } from "../../js/core/utils.js";
 import { article } from "./about.js";
 import { readCover } from "./ai-photo.js";
+import { onMenu } from "../../ui/menu.js";
 import { AI_HISTORY, aiInstruction, parseAnswer } from "./ai-rules.js";
 import { libraryList } from "./shared-rules.js";
 import { ideaCard } from "./cards.js";
@@ -269,10 +270,12 @@ async function send(text) {
 
 const box = composer(document.getElementById("form-ai"), send, () => !busy);
 
-document.getElementById("btn-ai").addEventListener("click", () => {
-  subject = null;
-  render();
-  modal.showModal();
+onMenu({
+  ai() {
+    subject = null;
+    render();
+    modal.showModal();
+  },
 });
 for (const chip of modal.querySelectorAll("[data-refine], [data-about]")) chip.addEventListener("click", () => send(chip.dataset.refine || chip.dataset.about));
 

@@ -1,4 +1,5 @@
 // Rappels et notifications.
+import { showBell } from "../../ui/menu.js";
 import { cover } from "../../ui/cover.js";
 import { fetchJson } from "../../js/data/api.js";
 import { icon } from "../../js/core/icons.js";
@@ -194,9 +195,8 @@ export function renderReminders() {
 
 // La cloche ne se montre que s'il y a quelque chose, ou pour refermer sa page.
 export function renderBell() {
-  const bell = document.getElementById("btn-notifications");
   const waiting = Number(notifBadgeEl.textContent) > 0;
-  bell.classList.toggle("hidden", state.page ? state.page !== "notifications" : !waiting);
+  showBell(state.page ? state.page === "notifications" : waiting);
 }
 
 // Abonne cet appareil aux relances envoyées par le worker.

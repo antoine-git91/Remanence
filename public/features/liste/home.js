@@ -1,4 +1,5 @@
 // Onglet « En cours » vide : au lieu d'un écran blanc, de quoi repartir.
+import { goTo } from "../../ui/menu.js";
 import { cover } from "../../ui/cover.js";
 import { start as startWork } from "../../js/actions/works.js";
 import { icon } from "../../js/core/icons.js";
@@ -80,7 +81,7 @@ function startSection(list) {
     button(
       `${icon("sparkle", true)} Me proposer`,
       () => {
-        document.querySelector('.subtabs__btn[data-view="a_voir"]').click();
+        goTo({ view: "a_voir" });
         document.getElementById("btn-reco").click();
       },
       "btn btn--ai"

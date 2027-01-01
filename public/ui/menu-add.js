@@ -1,4 +1,4 @@
-// Le « + » sur les pages sans ajout : il est aspiré dans un point, qui reste à sa place, et en ressort au retour.
+// Pièce du menu (ui/menu.js) : le « + » aspiré dans un point sur les pages sans ajout, où il ressort au retour.
 const fab = document.getElementById("btn-open-add");
 const slot = fab.parentElement;
 const art = slot.querySelector(".bar__away");

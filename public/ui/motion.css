@@ -1,0 +1,9 @@
+/* La lueur, à la couleur de l'univers, qui s'estompe. Les mouvements sont dans motion.js. */
+.glow { animation: motion-glow 1s ease-out both; }
+.arrive { animation: motion-fade 0.35s ease both, motion-glow 1s 0.3s ease-out both; }
+.fade-in { animation: motion-fade 0.35s ease both; }
+@keyframes motion-glow {
+  0%, 20% { border-color: color-mix(in srgb, var(--accent) 75%, transparent); box-shadow: 0 0 10px 1px color-mix(in srgb, var(--accent) 25%, transparent); }
+}
+@keyframes motion-fade { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .glow, .arrive, .fade-in { animation: none; } }

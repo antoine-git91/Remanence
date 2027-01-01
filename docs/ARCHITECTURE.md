@@ -23,6 +23,7 @@ public/                 site (servi tel quel)
     clamp.js              un texte limité à quelques lignes, avec « Voir plus »
     sheet.js              composant « fenêtre » (poignée, gestes), avec sheet.css
     photo-choice.js, .css D'où vient la photo, appareil ou galerie : la même fenêtre pour l'ajout et l'IA.
+    motion.js, .css       les animations : carte qui s'en va, choix qui remonte, lueur sur ce qui arrive
     zoom.js               Affiche ou couverture en grand. Une loupe posée sur une vignette ne choisit rien, elle montre.
   js/
     main.js             point d'entrée

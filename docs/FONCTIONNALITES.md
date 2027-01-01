@@ -120,6 +120,8 @@ Appareil photo à côté de la saisie, pour prendre une photo ou importer une im
 - Elles restent sur l'appareil, pour le compte, jusqu'à la demande suivante. « Pas intéressé » est mémorisé.
 - Toucher une proposition ouvre son aperçu : À découvrir, Déjà vu ou lu, Me le procurer, Pas intéressé, bande-annonce.
 - Le coach, l'IA et « Me proposer » utilisent la même carte.
+- Une proposition ajoutée l'indique un instant, puis sa carte s'en va (discussion IA, « Propositions », « Me proposer »). Dans la liste, l'œuvre arrivée s'éclaire brièvement, une fois les fenêtres fermées.
+- « C'est celui-ci » : les autres cartes s'en vont, celle choisie remonte et s'éclaire avec la réponse. Avec « animations réduites » sur l'appareil, rien ne bouge.
 
 Pour le coach, le bouton IA et « Me proposer » : pas d'autre volet d'une série qu'on a déjà (une saga nouvelle est proposée par son premier volet), et rien de ce qu'on a marqué « Pas intéressé ».
 

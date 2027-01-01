@@ -17,6 +17,7 @@ public/                 site (servi tel quel)
     finished-date.js      date de fin en mois et année
     loader.js             Les attentes (coach, recherche, photo) : la caméra, le livre et le crayon se succèdent.
     messages.js           messages à l'écran
+    cover.js              couverture d'une œuvre (image ou icône), avec cover.css
     clamp.js              un texte limité à quelques lignes, avec « Voir plus »
     sheet.js              composant « fenêtre » (poignée, gestes), avec sheet.css
     zoom.js               Affiche ou couverture en grand. Une loupe posée sur une vignette ne choisit rien, elle montre.

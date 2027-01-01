@@ -1,4 +1,5 @@
 // « Même livre » / « Même film » : réunir des fiches en une seule, après avoir choisi celle qui s'affiche.
+import { cover } from "../../ui/cover.js";
 import { save } from "../../js/actions/works.js";
 import { fetchJson } from "../../js/data/api.js";
 import { loadWorks } from "../liste/library.js";
@@ -14,7 +15,7 @@ export function openMerge(works, done) {
   list.innerHTML = works
     .map(
       (w, i) => `<label class="merge__item"><input type="radio" name="keep" value="${i}" ${i ? "" : "checked"} />
-        ${w.poster_url ? `<img src="${escapeHtml(w.poster_url)}" alt="" />` : '<span class="prop__none">Sans image</span>'}
+        ${cover(w.poster_url, { universe: w.universe, cls: "prop__none" })}
         <span><strong>${escapeHtml(w.title)}</strong><small class="muted">${escapeHtml([by(w), statusLabel(w.status)].filter(Boolean).join(" · "))}</small></span></label>`
     )
     .join("");

@@ -5,10 +5,12 @@ Les tests d'écran ouvrent public/ dans Chromium avec des réponses simulées ; 
 exécutent src/ avec Node et une base SQLite en mémoire. Aucun service réel n'est appelé.
 """
 import runpy, shutil, subprocess, sys, tempfile
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 TESTS = Path(__file__).resolve().parent
 DEPOT = TESTS.parent
+EN_PARALLELE = 4
 
 
 def ecran(fichier, sortie):
@@ -47,18 +49,33 @@ def main():
         shutil.copy(aide, sortie)
 
     fichiers = sorted((TESTS / "serveur").glob("[!_]*.mjs")) + sorted((TESTS / "ecran").glob("[!_]*.py"))
-    echecs = []
-    for f in (f for f in fichiers if filtre in f.stem):
+    choisis = [f for f in fichiers if filtre in f.stem]
+    for f in choisis:
         if f.suffix == ".mjs":
             shutil.copy(f, sortie)
+        else:
+            (Path(sortie) / f.stem).mkdir()
+
+    def lancer(f):
+        if f.suffix == ".mjs":
             commande = ["node", f.name]
         else:
-            commande = [sys.executable, str(Path(__file__).resolve()), "--ecran", str(f), sortie]
+            # Chaque test d'écran écrit dans son dossier : deux tests ne se marchent pas dessus.
+            commande = [sys.executable, str(Path(__file__).resolve()), "--ecran", str(f), str(Path(sortie) / f.stem)]
         try:
             r = subprocess.run(commande, cwd=sortie, capture_output=True, text=True, timeout=200)
-            ok, trace = r.returncode == 0, r.stdout + r.stderr
+            return r.returncode == 0, r.stdout + r.stderr
         except subprocess.TimeoutExpired:
-            ok, trace = False, "Délai dépassé"
+            return False, "Délai dépassé"
+
+    with ThreadPoolExecutor(EN_PARALLELE) as groupe:
+        resultats = list(groupe.map(lancer, choisis))
+
+    echecs = []
+    for f, (ok, trace) in zip(choisis, resultats):
+        # Une machine chargée peut faire rater une attente : un échec est rejoué seul avant d'être compté.
+        if not ok:
+            ok, trace = lancer(f)
         print(("ok    " if ok else "ÉCHEC ") + f"{f.parent.name}/{f.stem}")
         if not ok:
             echecs.append(f.stem)

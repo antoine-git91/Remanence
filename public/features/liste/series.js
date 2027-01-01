@@ -1,4 +1,5 @@
 // Séries : piles dans la grille, vue de tous les tomes, regroupement.
+import { cover } from "../../ui/cover.js";
 import { update } from "../../js/actions/works.js";
 import { modalDetail } from "../../js/core/dom.js";
 import { openDetail } from "../fiche/detail.js";
@@ -85,10 +86,10 @@ export function openSeries(key, from = "") {
 
   const owned = (work) => {
     const { number } = parseMeta(work).series;
-    const cover = work.poster_url ? `<img src="${escapeHtml(work.poster_url)}" alt="" />` : `<span class="tile__cover"></span>`;
+    const image = cover(work.poster_url, { universe: work.universe, cls: "tile__cover" });
     grid.appendChild(
       tile(
-        `${cover}<strong>${number ? `${unit} ${number}` : "Sans numéro"}</strong><span>${escapeHtml(work.title)}</span><span class="tile__status">${escapeHtml(statusLabel(work.status))}</span>`,
+        `${image}<strong>${number ? `${unit} ${number}` : "Sans numéro"}</strong><span>${escapeHtml(work.title)}</span><span class="tile__status">${escapeHtml(statusLabel(work.status))}</span>`,
         mixed && from ? (work.status === from ? "tile--here" : "tile--elsewhere") : "",
         () => {
           modalSeries.close();

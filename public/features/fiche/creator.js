@@ -1,4 +1,5 @@
 // Toucher un auteur ou un réalisateur : ses autres œuvres, à ajouter à découvrir.
+import { cover } from "../../ui/cover.js";
 import { add as addWork } from "../../js/actions/works.js";
 import { setIcon } from "../../js/core/icons.js";
 import { fetchJson } from "../../js/data/api.js";
@@ -75,7 +76,7 @@ function unknown(items) {
 function row(item) {
   const li = document.createElement("li");
   li.className = "home__row";
-  li.innerHTML = `${item.posterUrl ? `<img class="home__poster" src="${escapeHtml(item.posterUrl)}" alt="" />` : `<div class="home__poster"></div>`}
+  li.innerHTML = `${cover(item.posterUrl, { universe: item.universe, cls: "home__poster" })}
     <span class="home__title"><strong>${escapeHtml(item.title)}</strong><span class="muted">${escapeHtml(item.year)}</span></span>
     <button type="button" class="btn btn--primary">+ À découvrir</button>`;
   const add = li.querySelector("button");

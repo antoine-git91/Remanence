@@ -1,4 +1,5 @@
 // La fenêtre « Et si tu y revenais ? » : après une impression, ou quand rien n'a été terminé depuis un moment.
+import { cover } from "../../ui/cover.js";
 import { replay } from "../../js/actions/works.js";
 import { fetchJson } from "../../js/data/api.js";
 import { loadWorks } from "../liste/library.js";
@@ -60,7 +61,7 @@ function show(found) {
   const noteDay = (note) => String(note?.created_at || "").slice(0, 10);
   el("revisit-body").innerHTML = `
     <div class="revisit__work">
-      ${work.poster_url ? `<img src="${escapeHtml(work.poster_url)}" alt="" />` : `<div class="revisit__cover">${escapeHtml(work.title)}</div>`}
+      ${cover(work.poster_url, { universe: work.universe, cls: "revisit__cover" })}
       <div>
         <p class="revisit__type" data-tone="${film ? "film" : "livre"}">${icon(film ? "film" : "book")} ${film ? "Film" : "Livre"}</p>
         <p><strong>${escapeHtml(work.title)}</strong></p>

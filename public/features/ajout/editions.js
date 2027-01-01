@@ -1,4 +1,5 @@
 // Les éditions d'une œuvre, dans sa fiche : toucher une couverture l'affiche sur la carte.
+import { cover } from "../../ui/cover.js";
 import { confirmAction } from "../../ui/ask.js";
 import { save } from "../../js/actions/works.js";
 import { loadWorks } from "../liste/library.js";
@@ -16,7 +17,7 @@ export function editionsBlock(work, reopen) {
   block.innerHTML = `<strong>${all.length} éditions</strong><div class="props">${all
     .map(
       (e, i) => `<div class="prop-box"><button type="button" class="prop" data-show="${i - 1}" aria-pressed="${i === 0}">
-        ${e.posterUrl ? `<img src="${escapeHtml(e.posterUrl)}" alt="" />` : '<span class="prop__none">Sans image</span>'}
+        ${cover(e.posterUrl, { universe: work.universe, cls: "prop__none" })}
         <span>${escapeHtml(e.publisher || e.format || "Édition")}</span><small class="muted">${escapeHtml(e.year || "")}</small></button>
         ${loupe(e.posterUrl)}${i ? `<button type="button" class="linkish" data-drop="${i - 1}">Retirer</button>` : '<small class="muted">Affichée</small>'}</div>`
     )

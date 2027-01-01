@@ -1,4 +1,5 @@
 // Ajout par photo, une ou plusieurs œuvres, suivi dans un bandeau qui ne bloque pas l'app.
+import { cover } from "../../ui/cover.js";
 import { own, save } from "../../js/actions/works.js";
 import { readJsonSafe } from "../../js/data/api.js";
 import { cameraInput, uploadInput } from "../../js/core/dom.js";
@@ -209,7 +210,7 @@ function showProposals(i) {
   const shown = effective(item);
   row.querySelector("[data-title]").textContent = shown.title;
   row.querySelector("[data-about]").textContent = about(shown);
-  row.querySelector("[data-cover]").innerHTML = coverImg(choice);
+  row.querySelector("[data-cover]").innerHTML = cover(choice?.posterUrl, { universe: shown.universe, cls: "detected__none" });
   // Un autre livre choisi peut être, ou ne plus être, un doublon.
   const owned = duplicateOf(state.allWorks, shown)?.id || "";
   if (owned !== row.dataset.owned) {
@@ -249,7 +250,7 @@ function openChoices(i) {
     number += 1;
     const under = film ? [p.title, p.year] : [p.publisher || p.year || "Sans éditeur", p.publisher ? p.year : "éditeur inconnu"];
     return `<li class="prop-box"><button type="button" class="prop" data-pick="${list.indexOf(p)}" aria-pressed="${p === item.choice}">
-      ${coverImg(p) || '<span class="prop__none">Sans image</span>'}<span>${escapeHtml(under[0] || "")}</span><small class="muted">${escapeHtml(under[1] || "")}</small></button>
+      ${cover(p.posterUrl, { universe: film ? "film" : "livre", cls: "prop__none" })}<span>${escapeHtml(under[0] || "")}</span><small class="muted">${escapeHtml(under[1] || "")}</small></button>
       <span class="prop__num">${number}</span>${loupe(p.posterUrl)}</li>`;
   };
   // Des livres différents gardent leur titre au-dessus de leurs éditions.

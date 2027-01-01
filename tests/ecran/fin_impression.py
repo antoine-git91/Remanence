@@ -16,7 +16,7 @@ def handle(route):
         if r.method=='POST': d=json.loads(r.post_data); msgs.append({'role':d['role'],'content':d['content']}); return j({'ok':True})
         return j(msgs)
     if p=='/api/gemini': gem.append(1); return j({'candidates':[{'content':{'parts':[{'text':'Pourquoi cette idée ?'}]}}]})
-    if p=='/api/settings': return j({'news_seen':'2.4','ai_notice':'oui','tour_seen':'oui'})
+    if p=='/api/settings': return j({'news_seen':'2.5','ai_notice':'oui','tour_seen':'oui'})
     if p.startswith('/api/'): return j([])
     f='/index.html' if p=='/' else p
     route.fulfill(path=root+f,content_type=mimetypes.guess_type(f)[0])

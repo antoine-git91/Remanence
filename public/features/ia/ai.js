@@ -1,4 +1,5 @@
 // La fenêtre « IA » : demander librement des films et des livres. Rien n'est enregistré : tout s'efface avec l'appli.
+import "./ai-window.js";
 import { add } from "../../js/actions/works.js";
 import { actionsRow, bubble, composer, hello, showFrom, signature, typing } from "../../ui/chat.js";
 import { setIcon } from "../../js/core/icons.js";

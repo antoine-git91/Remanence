@@ -70,6 +70,7 @@ public/                 site (servi tel quel)
     search.js             recherche dans les catalogues
   features/ia/            coach, demandes à l'IA, propositions
     about.js              consigne de « Ce qu'il faut savoir » et lecture de la réponse
+    ai-window.js, .css    HTML et style de la fenêtre IA (comportement dans ai.js)
     ai-photo.js           couverture photographiée dans la fenêtre IA, retrouvée au catalogue
     ai-notes.js           ce qui peut partir vers l'IA
     ai-notice.js          Notice « Comment Rémanence utilise l'IA » : à la première ouverture, puis depuis les Réglages.

@@ -1,7 +1,7 @@
 // Coach Gemini : un ami de lecture ou de cinéma, qui débat sans spoil.
 import { confirmAction } from "../../ui/ask.js";
 import { setIcon } from "../../js/core/icons.js";
-import { hello, signature } from "../../ui/ai-sign.js";
+import { actionsRow, bubble, composer, hello, showFrom, signature, typing } from "../../ui/chat.js";
 import { fetchJson, readJsonSafe } from "../../js/data/api.js";
 import { coachMessagesEl } from "../../js/core/dom.js";
 import { keepButton, pauseButtons, splitReply } from "./coach-actions.js";
@@ -78,9 +78,7 @@ function appendCoachBubble(role, content, kept, last = false) {
   const mine = role === "user";
   const { text: said, source } = mine ? { text: content } : splitSource(content);
   const { text, pause } = mine ? { text: said } : splitReply(said);
-  const div = document.createElement("div");
-  div.className = `msg msg--${mine ? "user" : "model"}`;
-  div.textContent = text;
+  const div = bubble(mine, text);
   if (!mine) linkTitles(div);
   if (source) div.appendChild(sourceNote(source));
   coachMessagesEl.querySelector(".ai__hello")?.remove();
@@ -94,12 +92,7 @@ function appendCoachBubble(role, content, kept, last = false) {
       : pause && last
         ? pauseButtons(synthesize)
         : [];
-  if (actions.length) {
-    const row = document.createElement("div");
-    row.className = `msg__actions${mine ? " msg__actions--user" : ""}`;
-    row.append(...actions);
-    coachMessagesEl.appendChild(row);
-  }
+  if (actions.length) coachMessagesEl.appendChild(actionsRow(actions, mine));
   coachMessagesEl.scrollTop = coachMessagesEl.scrollHeight;
 }
 
@@ -115,12 +108,7 @@ function showThinking(workId) {
   for (const button of document.querySelectorAll("#form-coach button, #btn-synthesize, [data-ask]")) button.disabled = busy;
   coachMessagesEl.querySelector(".msg--typing")?.remove();
   if (!busy) return;
-  const bubble = document.createElement("div");
-  bubble.className = "msg msg--model msg--typing";
-  bubble.setAttribute("role", "status");
-  bubble.textContent = searching.get(workId) || "Je réfléchis";
-  bubble.insertAdjacentHTML("beforeend", "<i></i><i></i><i></i>");
-  coachMessagesEl.appendChild(bubble);
+  coachMessagesEl.appendChild(typing(searching.get(workId) || "Je réfléchis"));
   coachMessagesEl.scrollTop = coachMessagesEl.scrollHeight;
 }
 
@@ -173,6 +161,7 @@ const shortcuts = () => new Map([...document.querySelectorAll("[data-goal]")].ma
 async function answer(work, text, replaced) {
   pendingCoach.add(work.id);
   showThinking(work.id);
+  let done = false;
   try {
     let history = await fetchJson(`/api/coach?workId=${encodeURIComponent(work.id)}`);
     // Pour refaire une réponse, on repart de ce qui précède la question.
@@ -214,47 +203,25 @@ async function answer(work, text, replaced) {
     if (replaced) await fetchJson(`/api/coach?id=${encodeURIComponent(replaced)}`, { method: "DELETE" });
     if (reply.reason) notify(`Réponse coupée par Gemini (${reply.reason}) : touche « Relancer »`, true);
     if (state.activeWork?.id === work.id) await loadCoach(work.id);
-    return true;
+    done = true;
   } catch (err) {
     notify(err.message, true);
-    return false;
   } finally {
     pendingCoach.delete(work.id);
     searching.delete(work.id);
     showThinking(work.id);
   }
+  if (done && state.activeWork?.id === work.id) showFrom(coachMessagesEl, [...coachMessagesEl.querySelectorAll(".msg--user")].at(-1));
+  return done;
 }
 
-document.getElementById("form-coach").addEventListener("submit", async (e) => {
-  e.preventDefault();
+async function send(text) {
   const work = state.activeWork; // figé : l'utilisateur peut ouvrir une autre œuvre pendant l'attente
-  if (!work || pendingCoach.has(work.id)) return;
-  const input = document.getElementById("coach-input");
-  const text = input.value.trim();
-  if (!text) return;
-  input.value = "";
-  fitInput();
   appendCoachBubble("user", text);
-  // Le message non traité revient dans la zone de saisie.
-  if (!(await answer(work, text)) && state.activeWork?.id === work.id && !input.value) {
-    input.value = text;
-    fitInput();
-  }
-});
-
-// La saisie grandit avec le texte ; la feuille de style borne sa hauteur, puis elle défile.
-const coachInput = document.getElementById("coach-input");
-function fitInput() {
-  coachInput.style.height = "auto";
-  if (coachInput.value) coachInput.style.height = `${coachInput.scrollHeight + 2}px`;
+  if (!(await answer(work, text)) && state.activeWork?.id === work.id) box.restore(text);
 }
-coachInput.addEventListener("input", fitInput);
-// Au clavier d'ordinateur, Entrée envoie ; au doigt, elle va à la ligne.
-coachInput.addEventListener("keydown", (e) => {
-  if (e.key !== "Enter" || e.shiftKey || e.isComposing || !matchMedia("(pointer: fine)").matches) return;
-  e.preventDefault();
-  coachInput.form.requestSubmit();
-});
+
+const box = composer(document.getElementById("form-coach"), send, () => Boolean(state.activeWork) && !pendingCoach.has(state.activeWork.id));
 
 // Sous la dernière réponse : la refaire si elle est coupée ou à côté.
 function retryButton(messages) {
@@ -269,10 +236,7 @@ function retryButton(messages) {
     button.disabled = true;
     answer(work, question.content, last.id).then((done) => (button.disabled = done));
   });
-  const row = document.createElement("div");
-  row.className = "msg__actions";
-  row.append(button);
-  coachMessagesEl.appendChild(row);
+  coachMessagesEl.appendChild(actionsRow([button]));
 }
 
 async function synthesize() {
@@ -316,7 +280,7 @@ document.getElementById("btn-synthesize").addEventListener("click", synthesize);
 export function askCoach(text) {
   if (!state.activeWork || pendingCoach.has(state.activeWork.id)) return;
   showDetailTab("coach");
-  document.getElementById("coach-input").value = text;
+  box.set(text);
   document.getElementById("form-coach").requestSubmit();
 }
 

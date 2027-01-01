@@ -105,6 +105,7 @@ Une IA (Gemini) qui parle comme un ami de lecture ou de cinéma. L'œuvre est le
 - Une œuvre qu'on relit ou revoit est traitée comme déjà connue : rien au-delà de la page actuelle, sauf si on le demande.
 - Quand il lui manque un fait, il consulte Wikipédia, TMDb ou les catalogues de livres, le dit et cite la source. Pour une histoire non finie, seul le début de l'article est lu.
 - Les titres cités sont soulignés : un toucher ouvre la carte. Ses propositions sont réunies sous le fil, numérotées, dans une fenêtre du bas.
+- Après une réponse, ta question reste en haut : la réponse se lit depuis son début (coach comme bouton IA).
 - « Garder dans mes impressions » sous tes messages ; le texte du coach n'y entre que par une synthèse.
 - Quand l'objectif de l'échange est atteint, ou via « Synthétiser » : une synthèse disant qui a dit quoi, corrigeable, puis enregistrée dans les impressions ; la discussion est alors effacée.
 - « Relancer » refait la dernière réponse ; une réponse coupée est redemandée une fois.

@@ -17,13 +17,14 @@ import { revisit } from "./routes/revisit.js";
 import { reflections } from "./routes/reflections.js";
 import { settings } from "./routes/settings.js";
 import { tmdb } from "./routes/tmdb.js";
-import { completeWork, markOwned, works, mergeWorks } from "./routes/works.js";
+import { completeWork, markOwned, saveAbout, works, mergeWorks } from "./routes/works.js";
 
 const DATA_ROUTES = {
   "/api/works": works,
   "/api/works/complete": completeWork,
   "/api/works/merge": mergeWorks,
   "/api/works/owned": markOwned,
+  "/api/works/about": saveAbout,
   "/api/reflections": reflections,
   "/api/coach": coach,
   "/api/dismissed": dismissed,

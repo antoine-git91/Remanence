@@ -22,10 +22,7 @@ export async function loadCoach(workId) {
   coachMessagesEl.innerHTML = "";
   setIdeas(null, []);
   document.getElementById("btn-synthesize").classList.add("hidden");
-  // « Donne-moi envie » n'a de sens que pour une œuvre en cours.
-  for (const button of document.querySelectorAll("[data-while]")) {
-    button.classList.toggle("hidden", state.activeWork?.status !== button.dataset.while);
-  }
+  showShortcuts();
   try {
     const res = await fetch(`/api/coach?workId=${encodeURIComponent(workId)}`);
     const messages = await readJsonSafe(res);
@@ -52,9 +49,29 @@ export async function loadCoach(workId) {
   }
 }
 
+// Chaque raccourci dit avec quels statuts il a un sens (data-while).
+function showShortcuts() {
+  for (const button of document.querySelectorAll("[data-while]")) {
+    button.classList.toggle("hidden", !button.dataset.while.split(" ").includes(state.activeWork?.status));
+  }
+}
+
+// Ce que le coach promet sur les spoils ; rien à promettre quand l'œuvre est terminée.
+const NO_SPOIL = {
+  a_voir: "J’évite les spoils : je ne te raconte pas la suite.",
+  en_cours: "J’évite les spoils : je m’arrête là où tu en es.",
+};
+
 // Un fil vide : le coach demande de quelle œuvre on parle.
 function greet() {
-  if (state.activeWork) coachMessagesEl.replaceChildren(hello(`On parle de « ${state.activeWork.title} » ?`));
+  const work = state.activeWork;
+  if (work) coachMessagesEl.replaceChildren(hello(`On parle de « ${work.title} » ?`, NO_SPOIL[work.status]));
+}
+
+// Le statut vient de changer dans la fiche : les raccourcis et l'accueil le suivent.
+export function followStatus() {
+  showShortcuts();
+  if (coachMessagesEl.querySelector(".ai__hello")) greet();
 }
 
 function appendCoachBubble(role, content, kept, last = false) {

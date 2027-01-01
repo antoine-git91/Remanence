@@ -44,6 +44,7 @@ public/                 site (servi tel quel)
     series.js             séries, piles et regroupement
     slide.js              Glisser passe d'un état à l'autre sur la liste, et de Portrait à Bilan dans le profil.
   features/fiche/         la fiche d'une œuvre
+    about.js              « Ce qu'il faut savoir » : le bloc de la fiche et l'écran « À savoir »
     creator.js            autres œuvres d'un auteur ou réalisateur
     detail.js             fiche et onglets
     film-extra.js         synopsis et affiche manquants d'un film
@@ -64,6 +65,7 @@ public/                 site (servi tel quel)
     photo.js              ajout par photo
     search.js             recherche dans les catalogues
   features/ia/            coach, demandes à l'IA, propositions
+    about.js              consigne de « Ce qu'il faut savoir » et lecture de la réponse
     ai-notes.js           ce qui peut partir vers l'IA
     ai-notice.js          Notice « Comment Rémanence utilise l'IA » : à la première ouverture, puis depuis les Réglages.
     ai-rules.js           La consigne du bouton « IA » (demandes libres, films et livres seulement) et la lecture de sa réponse.

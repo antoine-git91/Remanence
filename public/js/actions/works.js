@@ -1,6 +1,6 @@
 // Ce que l'appli fait sur une œuvre. Les écrans appellent ces fonctions ; les règles sont ici, à un seul endroit.
 // Pas d'affichage ici : chaque écran décide ensuite quoi montrer.
-import { deleteWork, saveWork, setOwned } from "../data/api.js";
+import { deleteWork, saveAbout, saveWork, setOwned } from "../data/api.js";
 import { parseMeta, toPayload } from "../core/utils.js";
 
 export const justFinished = (status, previous) => status === "termine" && previous !== "termine";
@@ -49,3 +49,9 @@ export const removalWords = (works) =>
     : { title: `Supprimer ${works.length} œuvres ?`, text: "Leurs impressions et les discussions avec le coach seront effacées. C'est définitif." };
 
 export const remove = (work) => deleteWork(work.id);
+
+// Garde avec l'œuvre ce que l'IA en a écrit, pour ne pas le redemander.
+export async function keepAbout(work, about) {
+  await saveAbout(work.id, about);
+  work.data_json = JSON.stringify({ ...JSON.parse(work.data_json || "{}"), about });
+}

@@ -31,6 +31,7 @@ export function parseMeta(work) {
       editions: Array.isArray(parsed.editions) ? parsed.editions : [],
       why: parsed.why,
       whyFrom: parsed.whyFrom,
+      about: parsed.about,
     };
   } catch {
     return { creators: {}, year: "", format: "", synopsis: "", genre: "", publisher: "", isbn: "", rating: 0, series: {}, history: [], editions: [] };

@@ -52,7 +52,7 @@ Puis **les propositions**, faites avec le type, les genres (précis compris), le
 | Science-fiction | cyberpunk, space opera, dystopie, voyage dans le temps |
 | Fantastique | gothique, horreur, fantasy, conte |
 | Comédie | romantique, absurde, satire, humour noir |
-| Aventure | voyage, survie, cape et épée, espionnage |
+| Aventure | voyage, survie, cape et d'épée, espionnage |
 
 Six genres précis au plus par grand genre.
 

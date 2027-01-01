@@ -17,6 +17,14 @@ le vérifier : après une modification, lire leur sortie. « — » : rien ne la
 | Une œuvre n'est ajoutée « À découvrir » que si un catalogue la connaît | `ecran/coach_actions` |
 | Une réponse coupée est redemandée une fois | `ecran/coach_reponse_coupee` |
 
+## Ce qu'il faut savoir
+| Règle | Test |
+|---|---|
+| Proposé seulement sur une œuvre à découvrir | `ecran/a_savoir` (vérifié) |
+| Aucun spoil dans le texte écrit par l'IA | — (dépend de l'IA) |
+| Ni impressions ni bibliothèque ne sont envoyées | `ecran/a_savoir` (vérifié) |
+| Écrit une fois puis gardé ; un enregistrement de l'œuvre ne l'efface pas | `serveur/a_savoir`, `ecran/a_savoir` (vérifié) |
+
 ## Actions sur une œuvre
 
 Ce que l'application fait aujourd'hui, action par action. À relire avant de toucher au code qui enregistre.

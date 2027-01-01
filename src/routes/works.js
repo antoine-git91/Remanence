@@ -25,6 +25,27 @@ async function keptOwned(env, work) {
   return JSON.parse(prior?.data_json || "{}").owned || undefined;
 }
 
+// « Ce qu'il faut savoir », écrit par l'IA : gardé quand l'appli enregistre sans le citer.
+async function keptAbout(env, work) {
+  if (work.about) return work.about;
+  const prior = work.id ? await env.DB.prepare("SELECT data_json FROM works WHERE id = ?").bind(work.id).first() : null;
+  return JSON.parse(prior?.data_json || "{}").about;
+}
+
+// L'enregistre sans toucher à updated_at : lire une présentation ne retarde pas les relances.
+export async function saveAbout(request, env, url, user) {
+  if (request.method !== "POST") return undefined;
+  const { id, about } = await request.json();
+  if (!id || !(await ownsWork(env, user, id))) return Response.json({ error: "Œuvre introuvable" }, { status: 404 });
+  const work = await env.DB.prepare("SELECT data_json FROM works WHERE id = ?").bind(id).first();
+  if (!work) return Response.json({ error: "Œuvre introuvable" }, { status: 404 });
+  const clean = {};
+  for (const name of ["histoire", "ton", "contexte", "entrer", "key", "url"]) clean[name] = String(about?.[name] || "").slice(0, 900);
+  const data = { ...JSON.parse(work.data_json || "{}"), about: clean };
+  await env.DB.prepare("UPDATE works SET data_json = ? WHERE id = ?").bind(JSON.stringify(data), id).run();
+  return Response.json({ ok: true });
+}
+
 // « Chez moi » ou non, pour une ou plusieurs œuvres. Sans toucher à updated_at : cocher ne retarde pas les relances.
 export async function markOwned(request, env, url, user) {
   if (request.method !== "POST") return undefined;
@@ -115,6 +136,7 @@ export async function works(request, env, url, user) {
     const history = await keptList(env, work, "history");
     const editions = await keptList(env, work, "editions");
     const owned = await keptOwned(env, work);
+    const about = await keptAbout(env, work);
     const addedAt = addedDate(existing, work);
     await env.DB.prepare(
       `INSERT INTO works (id, universe, title, status, tmdb_id, tmdb_url, poster_url, progress, total, data_json, updated_at)
@@ -135,7 +157,7 @@ export async function works(request, env, url, user) {
         work.posterUrl || null,
         Number(work.progress) || 0,
         Number(work.total) || 0,
-        JSON.stringify({ ...work, id, posterUrl: undefined, finishedAt, history, editions, owned, addedAt })
+        JSON.stringify({ ...work, id, posterUrl: undefined, finishedAt, history, editions, owned, about, addedAt })
       )
       .run();
     return Response.json({ ok: true, id });

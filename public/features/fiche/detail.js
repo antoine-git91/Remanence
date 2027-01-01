@@ -1,5 +1,6 @@
-// Fiche d'une œuvre, et ses deux écrans : le coach et les impressions.
+// Fiche d'une œuvre, et ses écrans : le coach, les impressions et « À savoir ».
 import { editionsBlock } from "../ajout/editions.js";
+import { aboutBlock } from "./about.js";
 import { icon } from "../../js/core/icons.js";
 import { creatorLinks } from "./creator.js";
 import { completeFilm } from "./film-extra.js";
@@ -12,7 +13,7 @@ import { ownedLink } from "./owned.js";
 import { followUp } from "../app/cheer.js";
 import { save } from "../../js/actions/works.js";
 import { coachMessagesEl, modalDetail } from "../../js/core/dom.js";
-import { loadCoach } from "../ia/coach.js";
+import { followStatus, loadCoach } from "../ia/coach.js";
 import { openAddModal } from "../ajout/form.js";
 import { loadReflections } from "./reflections.js";
 import { loadWorks } from "../liste/library.js";
@@ -53,12 +54,15 @@ quick.addEventListener("click", (e) => {
 
 // Suit le statut enregistré, pas celui en cours de choix.
 function toggleNotesButton(status) {
+  document.getElementById("coach-why").textContent = COACH_WHY[status] || "";
   document.getElementById("btn-open-notes").classList.toggle("hidden", !hasStarted(status));
 }
 
 // La fiche, puis le coach ou les impressions à sa place, dans la même fenêtre.
 const sheet = document.getElementById("modal-detail");
-const SCREENS = { coach: "Coach", reflexions: "Impressions" };
+const SCREENS = { coach: "Coach", reflexions: "Impressions", savoir: "À savoir" };
+// Sous « Coach » : pourquoi l'appeler, selon l'avancée.
+const COACH_WHY = { a_voir: "Une question avant de te lancer ?", en_cours: "Besoin d’en parler ?", termine: "Débattre de l’œuvre" };
 
 export function showDetailTab(name) {
   const screen = SCREENS[name];
@@ -152,6 +156,9 @@ export async function openDetail(work, tab = "fiche") {
     ${meta.why && work.status === "a_voir" ? `<aside class="why">${icon("sparkle")}<div><strong>Pourquoi cette proposition</strong><p>${escapeHtml(meta.why)}</p>${meta.whyFrom ? `<p class="muted">${escapeHtml(meta.whyFrom)}</p>` : ""}</div></aside>` : ""}
   `;
   clampSynopsis();
+  const about = aboutBlock(work, () => showDetailTab("savoir"));
+  about.classList.toggle("hidden", work.status !== "a_voir");
+  document.querySelector("#detail-sheet .tech-sheet__synopsis").after(about);
   if (meta.editions.length) document.getElementById("detail-sheet").appendChild(editionsBlock(work, openDetail));
   // Une œuvre à découvrir reste à trouver.
   if (work.status === "a_voir") {
@@ -224,6 +231,8 @@ document.getElementById("form-quick-progress").addEventListener("submit", async 
     const { work: saved, finished } = await save(updated, before);
     state.activeWork = { ...state.activeWork, status: updated.status, progress: saved.progress, data_json: JSON.stringify(saved) };
     toggleNotesButton(updated.status);
+    followStatus();
+    document.getElementById("btn-about")?.classList.toggle("hidden", updated.status !== "a_voir");
     // La liste derrière la fiche suit l'œuvre dans son nouvel onglet ; une page reste en place.
     if (!state.page) {
       state.universe = updated.universe;

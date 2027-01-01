@@ -68,8 +68,9 @@ Même titre et auteur (et même année pour un film) : « Mettre à jour l'édit
 Elle monte du bas. Couverture à gauche (la toucher l'agrandit), titre et auteur ou réalisateur à droite, crayon dans le coin. La source ne s'affiche que s'il y a une page en ligne.
 - Le texte de l'œuvre est titré « Résumé » (livre) ou « Synopsis » (film), limité à quatre lignes avec « Voir plus ». Les informations sont sur deux colonnes, avec un tiret quand l'une manque.
 - Pour une œuvre venue d'une proposition, « Pourquoi cette proposition » suit dans un encadré.
+- Sur une œuvre à découvrir, sous le texte : « Ce qu'il faut savoir » ouvre l'écran « À savoir » (de quoi ça parle, le ton et le public, un peu de contexte, pour bien entrer dedans ; une rubrique incertaine est absente). L'IA l'écrit à la première ouverture à partir de la fiche et du début d'un article de Wikipédia, avec la consigne de ne rien dévoiler ; le texte est gardé avec l'œuvre, et réécrit si le titre ou l'auteur sont corrigés.
 - Toujours visibles en bas : le statut en un toucher, puis la page (livre en cours) ou la note sur 5 (œuvre terminée). « Mettre à jour » n'apparaît que s'il y a un changement.
-- En dessous : « Coach » et, pour une œuvre commencée, « Mes impressions ». Ils prennent la place de la fiche dans la même fenêtre ; « ← » ou la touche retour y ramène.
+- En dessous : « Coach », avec une ligne selon l'avancée (« Une question avant de te lancer ? », « Besoin d’en parler ? », « Débattre de l’œuvre »), et, pour une œuvre commencée, « Mes impressions ». Ils prennent la place de la fiche dans la même fenêtre ; « ← » ou la touche retour y ramène.
 - Une œuvre à avoir affiche « Je l'ai maintenant » : un toucher la range chez soi.
 - Plusieurs éditions : toucher une couverture pour l'afficher, ou la retirer.
 
@@ -90,7 +91,8 @@ Un message animé, sans chiffres, au début d'une œuvre, à la reprise après d
 ## Coach
 Une IA (Gemini) qui parle comme un ami de lecture ou de cinéma. L'œuvre est le centre, mais la conversation peut s'élargir à tout ce qui touche aux films et aux livres.
 - Ton au choix : complice, contradicteur, à l'écoute. Il a pour consigne de ne rien dévoiler au-delà de la progression ; aucune consigne ne le garantit à 100 %.
-- Des suggestions au-dessus de la saisie : où j'en étais, je bloque, envie de reprendre, débattre, éclaircir une idée, relier à mes autres œuvres, quoi découvrir.
+- Des suggestions au-dessus de la saisie, selon le statut : à découvrir, « Donne-moi envie » et « C'est pour moi ? » ; en cours, où j'en étais et envie de reprendre ; en cours ou terminée, je bloque et débattre. Toujours : éclaircir une idée, relier à mes autres œuvres, quoi découvrir.
+- Un fil vide rappelle la règle sur les spoils (à découvrir : la suite n'est pas racontée ; en cours : arrêt là où on en est).
 - « Où j'en étais ? » part des notes et des échanges. S'il manque des souvenirs et qu'on le demande, il résume (tout si l'œuvre est terminée, jusqu'où on en est sinon) en signalant ce qui vient de sa mémoire.
 - Une œuvre qu'on relit ou revoit est traitée comme déjà connue : rien au-delà de la page actuelle, sauf si on le demande.
 - Quand il lui manque un fait, il consulte Wikipédia, TMDb ou les catalogues de livres, le dit et cite la source. Pour une histoire non finie, seul le début de l'article est lu.
@@ -180,6 +182,7 @@ L'accès est protégé par une connexion. Les données sont dans une base Cloudf
 | Bouton IA | la demande, les « Pas intéressé », la liste des œuvres avec séries, notes et impressions sans cadenas |
 | Me proposer, cadeau | la liste des œuvres, les impressions sans cadenas |
 | Profil personnalisé, bilan, revoir | une sélection d'œuvres et d'impressions sans cadenas |
+| Ce qu'il faut savoir | le titre, l'auteur ou réalisateur, l'année, le genre, le résumé et le début d'un article de Wikipédia |
 | Photo, citation, livre introuvable | la photo |
 | Synopsis anglais | le texte à traduire |
 

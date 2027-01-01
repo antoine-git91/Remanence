@@ -562,6 +562,7 @@
       <p>Quand tu demandes des propositions, utilises le bouton IA, parles au coach, reçois un bilan, demandes ton profil personnalisé ou utilises une photo : des informations sur tes œuvres, tes messages au coach, tes photos et tes impressions sans cadenas.</p>
       <p>Quand le coach a besoin de vérifier un fait, un titre ou un nom part vers Wikipédia, TMDb ou les catalogues de livres. La discussion elle-même ne leur est pas envoyée.</p>
       <p>Une fois dix œuvres commentées, l'appli peut aussi le faire d'elle-même, pour te proposer de revoir ou relire une œuvre. Tu peux couper cela dans les réglages.</p>
+      <p>« Ce qu’il faut savoir » n’envoie que la fiche de l’œuvre (titre, auteur ou réalisateur, année, genre, résumé) et le début d’un article de Wikipédia.</p>
       <h3>Ce qui peut être conservé</h3>
       <p>Google peut garder ces textes et, selon l'offre utilisée, s'en servir pour améliorer ses services, avec une relecture humaine possible.</p>
       <h3>À ne pas écrire</h3>
@@ -929,6 +930,10 @@
           <ul id="reflections-list" class="notes-list"></ul>
         </section>
 
+      <section class="panel hidden" data-panel="savoir">
+        <div id="about" class="about stack"></div>
+      </section>
+
       <section class="panel" data-panel="coach">
           <details class="privacy privacy--coach">
             <summary><svg class="ico ico--lead" aria-hidden="true"><use href="#i-lock"></use></svg> <strong>N'écris rien de personnel.</strong> <span class="privacy__more">Détail</span></summary>
@@ -938,10 +943,12 @@
           <button id="coach-ideas" type="button" class="coach-ideas hidden" aria-haspopup="dialog"><svg class="ico ico--lead" aria-hidden="true"><use href="#i-sparkle"></use></svg> <span>Propositions du coach (<span id="coach-ideas-count">0</span>)</span></button>
           <div class="chips chips--scroll">
             <button id="btn-synthesize" type="button" class="btn hidden">Synthétiser</button>
+            <button type="button" class="btn" data-while="a_voir" data-goal="envie" data-ask="Donne-moi envie de commencer, sans rien me révéler.">Donne-moi envie</button>
+            <button type="button" class="btn" data-while="a_voir" data-goal="pourmoi" data-ask="Est-ce que c’est pour moi ? Compare avec ce que j’ai noté, sans rien me révéler.">C’est pour moi ?</button>
             <button type="button" class="btn" data-while="en_cours" data-goal="rappel" data-ask="Rappelle-moi où j'en étais, seulement à partir de mes notes et de nos échanges.">Où j'en étais ?</button>
-            <button type="button" class="btn" data-goal="bloque" data-ask="Je bloque. Aide-moi à comprendre pourquoi et à reprendre.">Je bloque</button>
+            <button type="button" class="btn" data-while="en_cours termine" data-goal="bloque" data-ask="Je bloque. Aide-moi à comprendre pourquoi et à reprendre.">Je bloque</button>
             <button type="button" class="btn" data-while="en_cours" data-goal="envie" data-ask="Donne-moi envie de reprendre, sans rien me révéler.">Donne-moi envie</button>
-            <button type="button" class="btn" data-goal="debat" data-ask="Débattons de mes impressions : choisis-en une et propose-moi un autre point de vue.">Débattre de mes impressions</button>
+            <button type="button" class="btn" data-while="en_cours termine" data-goal="debat" data-ask="Débattons de mes impressions : choisis-en une et propose-moi un autre point de vue.">Débattre de mes impressions</button>
             <button type="button" class="btn" data-goal="decouvrir" data-ask="À partir de notre discussion, propose-moi quoi découvrir ensuite.">Et après ?</button>
             <button type="button" class="btn" data-goal="eclaircir" data-ask="Aide-moi à éclaircir une idée de l'œuvre à partir de mes notes. Commence par me demander laquelle si ce n'est pas clair.">Éclaircir une idée</button>
             <button type="button" class="btn" data-goal="liens" data-ask="Est-ce que ça rejoint quelque chose que j'ai écrit sur une autre œuvre ?">Relier à mes autres œuvres</button>
@@ -955,7 +962,7 @@
     </div>
     <div class="detail__actions">
       <button id="btn-open-notes" class="btn" type="button"><svg class="ico ico--lead" aria-hidden="true"><use href="#i-chat"></use></svg> Mes impressions</button>
-      <button id="btn-open-coach" class="btn btn--ai" type="button"><svg class="ico ico--lead" aria-hidden="true"><use href="#i-sparkle"></use></svg> Coach</button>
+      <button id="btn-open-coach" class="btn btn--ai coach-btn" type="button"><span><svg class="ico ico--lead" aria-hidden="true"><use href="#i-sparkle"></use></svg> Coach</span><small id="coach-why"></small></button>
     </div>
   </dialog>
 

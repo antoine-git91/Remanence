@@ -11,11 +11,13 @@ import { notify } from "../../ui/messages.js";
 import { normalize, parseMeta, seen, statusLabel, replyText } from "../../js/core/utils.js";
 import { article } from "./about.js";
 import { readCover } from "./ai-photo.js";
+import { namedWorks } from "./ai-titles.js";
 import { choosePhoto } from "../../ui/photo-choice.js";
 import { onMenu } from "../../ui/menu.js";
 import { AI_HISTORY, aiInstruction, parseAnswer } from "./ai-rules.js";
 import { libraryList } from "./shared-rules.js";
 import { ideaCard } from "./cards.js";
+import { showList } from "./coach-ideas.js";
 import { openDetail } from "../fiche/detail.js";
 import { enrich } from "../ajout/enrich.js";
 import { verifySuggestion } from "./reco.js";
@@ -52,6 +54,7 @@ const button = (text, run, className = "btn msg__action") => {
 
 // Ouvre la fiche sur le coach, le message déjà écrit : il ne reste qu'à l'envoyer.
 function discuss(work, text) {
+  ideasModal.close();
   modal.close();
   openDetail(work, "coach");
   const field = document.getElementById("coach-input");
@@ -99,15 +102,41 @@ function card(item, index, asked) {
   return ideaCard({ ...item, number: index + 1 }, actions);
 }
 
-// La couverture lue sur la photo, telle que le catalogue la connaît : on demande si elle est pour lui.
-async function about(turn, found) {
+// Une œuvre du catalogue devient celle dont on parle : sa fiche accompagne la suite de l'échange.
+async function hold(found) {
   const detail = found.universe === "film" ? await enrich({ universe: "film", title: found.title, year: found.year, creators: {}, tmdbId: found.tmdbId }) : found.catalog;
   const creator = detail.creators?.director || detail.creators?.author || found.creator;
   const meta = { ...detail, creators: found.universe === "film" ? { director: creator } : { author: creator } };
   subject = { work: { universe: found.universe, title: found.title, total: detail.total || 0, data_json: JSON.stringify(meta) }, about: null };
+  return creator;
+}
+
+// La réponse sur cette œuvre-là, sa carte en tête.
+async function answerAbout(turn, found, creator) {
+  Object.assign(turn, { reply: undefined, items: [], candidates: null, unsure: false, choose: null });
+  Object.assign(turn, await ask(turn.asked));
+  turn.items = [{ ...found, creator }, ...turn.items.filter((item) => normalize(item.title) !== normalize(found.title))];
+}
+
+// La couverture lue sur la photo : on demande si elle est pour lui.
+async function about(turn, found) {
+  const creator = await hold(found);
   turn.asked = question(found.title, [creator, found.year]);
-  Object.assign(turn, await ask(turn.asked), { candidates: null, unsure: false });
-  turn.items = [{ ...found, creator }, ...turn.items];
+  await answerAbout(turn, found, creator);
+}
+
+// Le titre qu'il a cité : plusieurs œuvres, on demande laquelle ; une que l'IA connaît mal, on la lui décrit.
+async function checkNamed(turn, named, text) {
+  if (named && listed(named)) return;
+  const held = subject && { title: subject.work.title, year: parseMeta(subject.work).year };
+  const found = await namedWorks(named, text, held).catch(() => []);
+  if (found.length === 1) return answerAbout(turn, found[0], await hold(found[0]));
+  if (!found.length) return;
+  Object.assign(turn, {
+    reply: `Plusieurs ${named.universe === "film" ? "films" : "livres"} s'appellent « ${named.title} ». Tu parles duquel ?`,
+    items: [], dropped: [], discuss: "", candidates: found, unsure: true,
+    choose: async (chosen) => answerAbout(turn, chosen, await hold(chosen)),
+  });
 }
 
 // Un tour de conversation : l'attente, la réponse ou l'erreur, puis on remonte à la question.
@@ -149,9 +178,21 @@ const question = (title, by) => {
 };
 
 function choice(turn, found, index) {
-  const pick = button("C'est celui-ci", () => !busy && run(turn, () => about(turn, found)), "btn msg__action btn--go");
+  const pick = button("C'est celui-ci", () => !busy && run(turn, () => (turn.choose ? turn.choose(found) : about(turn, found))), "btn msg__action btn--go");
   return ideaCard({ ...found, number: index + 1 }, [pick]);
 }
+
+// Les œuvres de la discussion qui ne sont dans aucune liste, réunies : la discussion peut être longue.
+function proposals() {
+  const all = turns.flatMap((turn) => (turn.items || []).map((item) => ({ item, asked: turn.asked })));
+  const unique = new Map(all.map((one) => [`${one.item.universe}:${normalize(one.item.title)}:${one.item.year || ""}`, one]));
+  return [...unique.values()].filter((one) => !listed(one.item));
+}
+
+// La fenêtre ouverte : ce qu'on y ajoute reste affiché, coché, jusqu'à sa fermeture.
+let shown = [];
+const ideasModal = document.getElementById("modal-ideas");
+const fill = () => showList(`Propositions (${shown.length})`, shown.map((one, index) => card(one.item, index, one.asked)));
 
 function render() {
   thread.replaceChildren();
@@ -181,9 +222,13 @@ function render() {
       list.append(...turn.items.map((item, index) => card(item, index, turn.asked)));
       thread.append(list);
     }
-    if (turn.dropped) thread.append(Object.assign(document.createElement("div"), { className: "muted", textContent: `${turn.dropped} titre(s) introuvable(s) dans les catalogues : écarté(s).` }));
+    if (turn.dropped?.length) thread.append(Object.assign(document.createElement("div"), { className: "muted", textContent: `Introuvable dans les catalogues, donc écarté : ${turn.dropped.join(", ")}.` }));
   }
   if (busy) thread.append(typing("Je cherche"));
+  const count = proposals().length;
+  document.getElementById("ai-ideas").classList.toggle("hidden", !count);
+  document.getElementById("ai-ideas-count").textContent = count;
+  if (shown.length && ideasModal.open) fill();
   // Avant de commencer : des débuts de phrase. Ensuite : de quoi affiner d'un toucher.
   for (const chip of modal.querySelectorAll("[data-example]")) chip.classList.toggle("hidden", turns.length > 0);
   for (const chip of modal.querySelectorAll("[data-refine]")) chip.classList.toggle("hidden", !turns.length || Boolean(turns.at(-1).unsure) || Boolean(subject));
@@ -233,7 +278,9 @@ async function ask(text) {
     })
   );
   const items = checked.filter(Boolean);
-  return { reply: answer.reply, discuss: answer.discuss, items, dropped: checked.length - items.length };
+  // Un titre écarté est nommé, avec son année : de quoi le chercher soi-même.
+  const dropped = answer.ideas.filter((_, i) => !checked[i]).map((idea) => (idea.year ? `${idea.title} (${idea.year})` : idea.title));
+  return { reply: answer.reply, discuss: answer.discuss, items, dropped, named: answer.named };
 }
 
 // Depuis la fenêtre d'ajout : « est-ce pour moi ? », sans rien enregistrer ni reproposer cette œuvre.
@@ -257,6 +304,7 @@ async function send(text) {
     Object.assign(turn, await ask(text));
     // L'œuvre en question ne se repropose pas : elle s'ajoute depuis la fenêtre restée dessous.
     if (subject) turn.items = turn.items.filter((item) => normalize(item.title) !== normalize(subject.work.title));
+    await checkNamed(turn, turn.named, text);
   } catch (err) {
     notify(err.message, true);
     // Le message non traité revient dans la zone de saisie.
@@ -288,6 +336,12 @@ for (const example of document.querySelectorAll("[data-example]")) {
     input.focus();
   });
 }
+
+document.getElementById("ai-ideas").addEventListener("click", () => {
+  shown = proposals();
+  fill();
+});
+ideasModal.addEventListener("close", () => (shown = []));
 
 document.getElementById("btn-ai-photo").addEventListener("click", () => choosePhoto("Photographier une couverture", sendPhoto));
 

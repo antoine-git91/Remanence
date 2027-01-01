@@ -9,6 +9,8 @@ async function films(item) {
   return (data.results || []).map((m) => ({
     id: m.id,
     title: m.title,
+    originalTitle: m.original_title,
+    votes: m.vote_count || 0,
     year: String(m.release_date || "").slice(0, 4),
     posterUrl: m.poster_path ? `https://image.tmdb.org/t/p/w500${m.poster_path}` : "",
   }));

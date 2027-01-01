@@ -1,5 +1,6 @@
 // Toucher un auteur ou un réalisateur : ses autres œuvres, à ajouter à découvrir.
 import { cover } from "../../ui/cover.js";
+import { lineCard } from "../../ui/line-card.js";
 import { add as addWork } from "../../js/actions/works.js";
 import { setIcon } from "../../js/core/icons.js";
 import { fetchJson } from "../../js/data/api.js";
@@ -74,12 +75,16 @@ function unknown(items) {
 }
 
 function row(item) {
-  const li = document.createElement("li");
-  li.className = "home__row";
-  li.innerHTML = `${cover(item.posterUrl, { universe: item.universe, cls: "home__poster" })}
-    <span class="home__title"><strong>${escapeHtml(item.title)}</strong><span class="muted">${escapeHtml(item.year)}</span></span>
-    <button type="button" class="btn btn--primary">+ À découvrir</button>`;
-  const add = li.querySelector("button");
+  const add = Object.assign(document.createElement("button"), { type: "button", className: "btn btn--primary", textContent: "+ À découvrir" });
+  const shop = shopButton({ universe: item.universe, title: item.title, year: item.year, author: item.creators.author, isbn: item.isbn, tmdbId: item.tmdbId }, "");
+  const trailer = item.universe === "film" ? trailerButton({ universe: "film", title: item.title, year: item.year, tmdbId: item.tmdbId }, "") : null;
+  const li = lineCard({
+    pic: cover(item.posterUrl, { universe: item.universe, cls: "pcard__image" }),
+    title: item.title,
+    meta: item.year,
+    actions: [add, trailer, shop],
+    tone: item.universe,
+  });
   add.addEventListener("click", async () => {
     add.disabled = true;
     try {
@@ -92,11 +97,6 @@ function row(item) {
       notify(err.message, true);
     }
   });
-  li.insertBefore(
-    shopButton({ universe: item.universe, title: item.title, year: item.year, author: item.creators.author, isbn: item.isbn, tmdbId: item.tmdbId }, ""),
-    add
-  );
-  if (item.universe === "film") li.insertBefore(trailerButton({ universe: "film", title: item.title, year: item.year, tmdbId: item.tmdbId }, ""), add);
   return li;
 }
 

@@ -213,15 +213,15 @@ input, select, textarea {
   list-style: none;
   margin: 0.5rem 0 0;
   padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
   max-height: 260px;
   overflow-y: auto;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-s);
 }
 
 .search-results:empty { display: none; }
-.search-results li { padding: 0.5rem 0.75rem; cursor: pointer; border-bottom: 1px solid var(--border); }
-.search-results li:hover { background: var(--surface-2); }
+.search-results li:not(.pcard) { padding: 0.75rem; cursor: pointer; border: 1px solid var(--border); border-radius: var(--radius); }
 
 .panel__title { margin: 0 0 0.75rem; font-size: 1rem; }
 
@@ -390,9 +390,9 @@ input, select, textarea {
 .home__note .btn--primary { grid-column: 1 / -1; }
 
 /* Résultats de recherche de livres */
-.book-result { display: flex; gap: 0.6rem; align-items: center; }
+.book-result { cursor: pointer; align-items: center; flex: none; }
+.book-result:hover { border-color: var(--accent); }
 .book-result img, .book-result__empty { width: 3.5rem; height: 5.25rem; flex: none; object-fit: cover; border-radius: var(--radius-s); background: var(--surface-2); }
-.book-result > span:last-child { display: flex; flex-direction: column; min-width: 0; }
 
 /* Zone de recherche, distincte de la fiche à remplir */
 .searchbox { gap: 0.6rem; padding: 0.9rem; margin-bottom: 1.25rem; border: 1px solid var(--accent); border-radius: var(--radius); background: var(--surface-2); }
@@ -1261,3 +1261,10 @@ dialog.modal.sheet.preview[open] { height: 90vh; height: 90dvh; max-height: 90vh
 .form-actions .coach-btn, .form-actions .coach-btn ~ .btn { flex: 1; }
 .about-card.hidden, .form-actions .coach-btn.hidden { display: none; }
 #draft-about-work { margin: 0; }
+/* Carte en ligne : une image sans bouton garde le même format. */
+img.pcard__image { object-fit: cover; height: auto; }
+.pcard__pic .cover { border: 1px solid var(--border); }
+.pcard.book-result { cursor: pointer; }
+
+/* Photo envoyée à l'IA. */
+.msg__photo { display: block; width: 6rem; border-radius: var(--radius-s); margin-bottom: 0.4rem; }

@@ -18,6 +18,7 @@ public/                 site (servi tel quel)
     loader.js             Les attentes (coach, recherche, photo) : la caméra, le livre et le crayon se succèdent.
     messages.js           messages à l'écran
     cover.js              couverture d'une œuvre (image ou icône), avec cover.css
+    line-card.js          carte en ligne (propositions, résultats, œuvres d'un auteur)
     clamp.js              un texte limité à quelques lignes, avec « Voir plus »
     sheet.js              composant « fenêtre » (poignée, gestes), avec sheet.css
     zoom.js               Affiche ou couverture en grand. Une loupe posée sur une vignette ne choisit rien, elle montre.
@@ -68,6 +69,7 @@ public/                 site (servi tel quel)
     search.js             recherche dans les catalogues
   features/ia/            coach, demandes à l'IA, propositions
     about.js              consigne de « Ce qu'il faut savoir » et lecture de la réponse
+    ai-photo.js           couverture photographiée dans la fenêtre IA, retrouvée au catalogue
     ai-notes.js           ce qui peut partir vers l'IA
     ai-notice.js          Notice « Comment Rémanence utilise l'IA » : à la première ouverture, puis depuis les Réglages.
     ai-rules.js           La consigne du bouton « IA » (demandes libres, films et livres seulement) et la lecture de sa réponse.

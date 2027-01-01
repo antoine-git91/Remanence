@@ -112,6 +112,8 @@ Une IA (Gemini) qui parle comme un ami de lecture ou de cinéma. L'œuvre est le
 ## Bouton IA
 Une conversation libre sur les films, les livres et tout ce qui les entoure, sans spoil ; elle suit les relances (« comment ça ? », « dis-m'en plus »). Seules les œuvres retrouvées dans un catalogue (ou déjà dans la liste) sont montrées. La fin d'une histoire n'est discutée que pour une œuvre terminée, et à la demande. Quand on parle d'une œuvre de la liste, un bouton propose de continuer avec son coach, message prérempli. La conversation n'est pas enregistrée.
 
+Appareil photo à côté de la saisie : une couverture ou une affiche est lue, puis retrouvée dans les catalogues ; l'IA dit si l'œuvre est pour soi, avec sa carte pour l'ajouter. Dans le doute, elle demande « C'est lequel ? ». La photo n'est pas enregistrée.
+
 ## Propositions
 - **Me proposer**, première case de « À découvrir » : jusqu'à trois œuvres, vérifiées dans TMDb ou les catalogues de livres, chacune avec sa raison et l'œuvre ou la note sur laquelle elle s'appuie. Sans impression, c'est l'histoire des œuvres qui compte, pas seulement le genre.
 - Elles restent sur l'appareil, pour le compte, jusqu'à la demande suivante. « Pas intéressé » est mémorisé.
@@ -192,7 +194,7 @@ L'accès est protégé par une connexion. Les données sont dans une base Cloudf
 | Profil personnalisé, bilan, revoir | une sélection d'œuvres et d'impressions sans cadenas |
 | Ce qu'il faut savoir | le titre, l'auteur ou réalisateur, l'année, le genre, le résumé et le début d'un article de Wikipédia |
 | « Est-il pour toi ? » avant l'ajout | comme le bouton IA, plus la fiche de l'œuvre et le début d'un article de Wikipédia |
-| Photo, citation, livre introuvable | la photo |
+| Photo, citation, livre introuvable, photo dans la fenêtre IA | la photo |
 | Synopsis anglais | le texte à traduire |
 
 - TMDb, Open Library, la BnF, Google Books et Wikipédia reçoivent les recherches (un titre ou un nom).

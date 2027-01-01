@@ -9,6 +9,7 @@ import { state } from "../../js/core/state.js";
 import { notify } from "../../ui/messages.js";
 import { normalize, parseMeta, seen, statusLabel, replyText } from "../../js/core/utils.js";
 import { article } from "./about.js";
+import { readCover } from "./ai-photo.js";
 import { AI_HISTORY, aiInstruction, parseAnswer } from "./ai-rules.js";
 import { libraryList } from "./shared-rules.js";
 import { ideaCard } from "./cards.js";
@@ -61,6 +62,12 @@ const listed = (item) => state.allWorks.find((w) => w.universe === item.universe
 async function addSuggestion(item, element) {
   element.disabled = true;
   try {
+    // Un livre photographié : on garde la fiche du catalogue telle quelle.
+    if (item.catalog) {
+      await add(item.catalog);
+      await loadWorks();
+      return render();
+    }
     const creators = item.universe === "film" ? { director: item.creator } : { author: item.creator };
     const found = await enrich({ universe: item.universe, title: item.title, year: item.year, creators, tmdbId: item.tmdbId });
     const complete = found.tmdbId || found.tmdbUrl ? found : { ...found, posterUrl: item.posterUrl, total: item.total };
@@ -90,6 +97,60 @@ function card(item, index, asked) {
   return ideaCard({ ...item, number: index + 1 }, actions);
 }
 
+// La couverture lue sur la photo, telle que le catalogue la connaît : on demande si elle est pour lui.
+async function about(turn, found) {
+  const detail = found.universe === "film" ? await enrich({ universe: "film", title: found.title, year: found.year, creators: {}, tmdbId: found.tmdbId }) : found.catalog;
+  const creator = detail.creators?.director || detail.creators?.author || found.creator;
+  const meta = { ...detail, creators: found.universe === "film" ? { director: creator } : { author: creator } };
+  subject = { work: { universe: found.universe, title: found.title, total: detail.total || 0, data_json: JSON.stringify(meta) }, about: null };
+  turn.asked = question(found.title, [creator, found.year]);
+  Object.assign(turn, await ask(turn.asked), { candidates: null, unsure: false });
+  turn.items = [{ ...found, creator }, ...turn.items];
+}
+
+// Un tour de conversation : l'attente, la réponse ou l'erreur, puis on remonte à la question.
+async function run(turn, work) {
+  busy = true;
+  render();
+  thread.scrollTop = thread.scrollHeight;
+  try {
+    await work();
+  } catch (err) {
+    notify(err.message, true);
+    turns = turns.filter((t) => t !== turn);
+  }
+  busy = false;
+  render();
+  const asked = thread.querySelectorAll(".msg--user").item(turns.indexOf(turn));
+  if (asked) thread.scrollTop += asked.getBoundingClientRect().top - thread.getBoundingClientRect().top - 8;
+}
+
+function sendPhoto(file) {
+  if (busy) return;
+  const turn = { asked: "J'ai photographié une couverture.", items: [] };
+  turns.push(turn);
+  subject = null;
+  run(turn, async () => {
+    const { image, title, sure, others } = await readCover(file);
+    turn.photo = image;
+    if (sure) return about(turn, sure);
+    const reply = !title
+      ? "Je n'arrive pas à lire le titre : reprends la photo bien à plat, de face."
+      : others.length ? `J'ai lu « ${title} ». C'est lequel ?` : `J'ai lu « ${title} », mais je ne le trouve pas dans les catalogues.`;
+    Object.assign(turn, { reply, candidates: others, unsure: true });
+  });
+}
+
+const question = (title, by) => {
+  const who = by.filter(Boolean).join(", ");
+  return `Est-ce que « ${title} »${who ? ` (${who})` : ""} est pour moi ? Compare avec ce que j'ai aimé, sans rien me révéler.`;
+};
+
+function choice(turn, found, index) {
+  const pick = button("C'est celui-ci", () => !busy && run(turn, () => about(turn, found)), "btn msg__action btn--go");
+  return ideaCard({ ...found, number: index + 1 }, [pick]);
+}
+
 function bubble(className, text) {
   return Object.assign(document.createElement("div"), { className, textContent: text });
 }
@@ -98,7 +159,9 @@ function render() {
   thread.replaceChildren();
   if (!turns.length) thread.append(hello("Que veux-tu découvrir ?"));
   for (const turn of turns) {
-    thread.append(bubble("msg msg--user", turn.asked));
+    const asked = bubble("msg msg--user", turn.asked);
+    if (turn.photo) asked.prepend(Object.assign(document.createElement("img"), { className: "msg__photo", src: turn.photo, alt: "Ta photo" }));
+    thread.append(asked);
     if (turn.reply === undefined) continue;
     if (turn.reply) thread.append(signature("IA"), bubble("msg msg--model", turn.reply));
     // Un livre et son adaptation peuvent porter le même titre : un bouton pour chacun.
@@ -110,6 +173,11 @@ function render() {
         row.append(button(`En parler sur sa fiche : ${work.title} (${kind})`, () => discuss(work, turn.asked)));
       }
       thread.append(row);
+    }
+    if (turn.candidates?.length) {
+      const list = Object.assign(document.createElement("ul"), { className: "pcards" });
+      list.append(...turn.candidates.map((found, index) => choice(turn, found, index)));
+      thread.append(list);
     }
     if (turn.items.length) {
       const list = Object.assign(document.createElement("ul"), { className: "pcards" });
@@ -126,8 +194,8 @@ function render() {
   }
   // Avant de commencer : des débuts de phrase. Ensuite : de quoi affiner d'un toucher.
   for (const chip of modal.querySelectorAll("[data-example]")) chip.classList.toggle("hidden", turns.length > 0);
-  for (const chip of modal.querySelectorAll("[data-refine]")) chip.classList.toggle("hidden", !turns.length || Boolean(subject));
-  for (const chip of modal.querySelectorAll("[data-about]")) chip.classList.toggle("hidden", !turns.length || !subject);
+  for (const chip of modal.querySelectorAll("[data-refine]")) chip.classList.toggle("hidden", !turns.length || Boolean(turns.at(-1).unsure) || Boolean(subject));
+  for (const chip of modal.querySelectorAll("[data-about]")) chip.classList.toggle("hidden", !turns.length || Boolean(turns.at(-1).unsure) || !subject);
   document.getElementById("btn-ai-clear").classList.toggle("hidden", !turns.length);
   for (const element of modal.querySelectorAll("#form-ai button, .chips .btn")) element.disabled = busy;
 }
@@ -179,11 +247,9 @@ async function ask(text) {
 // Depuis la fenêtre d'ajout : « est-ce pour moi ? », sans rien enregistrer ni reproposer cette œuvre.
 export function askBeforeAdding(work, about) {
   const { creators, year } = parseMeta(work);
-  const by = [creators.director || creators.author, year].filter(Boolean).join(", ");
-  const { title } = work;
   subject = { work, about };
   modal.showModal();
-  const text = `Est-ce que « ${title} »${by ? ` (${by})` : ""} est pour moi ? Compare avec ce que j'ai aimé, sans rien me révéler.`;
+  const text = question(work.title, [creators.director || creators.author, year]);
   if (turns.at(-1)?.asked !== text) send(text);
   else render();
 }
@@ -240,6 +306,14 @@ for (const example of document.querySelectorAll("[data-example]")) {
     input.focus();
   });
 }
+
+const camera = document.getElementById("ai-photo");
+document.getElementById("btn-ai-photo").addEventListener("click", () => camera.click());
+camera.addEventListener("change", () => {
+  const file = camera.files?.[0];
+  camera.value = "";
+  if (file) sendPhoto(file);
+});
 
 document.getElementById("btn-ai-clear").addEventListener("click", () => {
   turns = [];

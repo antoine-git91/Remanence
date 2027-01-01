@@ -1,5 +1,6 @@
 // Fenêtre de recherche à plusieurs critères : films (TMDb), livres (BnF et Open Library).
 import { cover, noCover } from "../../ui/cover.js";
+import { lineCard } from "../../ui/line-card.js";
 import { icon } from "../../js/core/icons.js";
 import { fetchJson } from "../../js/data/api.js";
 import { addUniverseSelect, modalAdd } from "../../js/core/dom.js";
@@ -124,12 +125,17 @@ export const useBook = (book) => choose(() => pickBook(book));
 
 function result({ posterUrl, title, meta, googleUrl, owned = "" }, pick) {
   const universe = addUniverseSelect.value;
-  const li = document.createElement("li");
-  li.className = "book-result";
-  li.innerHTML = `${posterUrl ? `<span class="thumb">${cover(posterUrl, { universe, cls: "book-result__empty" })}${loupe(posterUrl)}</span>` : noCover(universe, "book-result__empty")}
-    <span><strong>${escapeHtml(title)}</strong><span class="muted">${escapeHtml(meta)}</span>${owned}${
+  const li = lineCard({
+    pic: posterUrl
+      ? `<span class="thumb">${cover(posterUrl, { universe, cls: "book-result__empty" })}${loupe(posterUrl)}</span>`
+      : noCover(universe, "book-result__empty"),
+    title,
+    meta,
+    body: `${owned}${
       googleUrl ? `<a href="${escapeHtml(googleUrl)}" target="_blank" rel="noopener noreferrer">Voir sur Google Books ${icon("external")}</a>` : ""
-    }</span>`;
+    }`,
+    className: "book-result",
+  });
   li.querySelector("a")?.addEventListener("click", (e) => e.stopPropagation());
   li.addEventListener("click", () => {
     choose(pick);

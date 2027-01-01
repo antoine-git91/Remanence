@@ -34,7 +34,7 @@ try:
         c=cx.cookies()[0]; assert c['name']=='__Host-remanence' and c['httpOnly'] and c['secure'] and c['sameSite']=='Lax'
         assert pg.evaluate('document.cookie')=='', 'cookie lisible par un script'
         # Les nouveautés ont leur propre test : notées lues, elles ne couvrent pas la suite.
-        assert pg.evaluate("fetch('/api/settings',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key:'news_seen',value:'2.5'})}).then(r=>r.status)")==200
+        assert pg.evaluate("fetch('/api/settings',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key:'news_seen',value:'2.6'})}).then(r=>r.status)")==200
         pg.evaluate("document.getElementById('modal-detail').close()"); t()
         attendre("document.querySelector('#page-title').textContent.length>0")
         pg.screenshot(path=SORTIE+'connecte.png')

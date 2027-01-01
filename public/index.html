@@ -247,7 +247,7 @@
     <div class="ai__body">
       <details class="privacy privacy--coach">
         <summary><svg class="ico ico--lead" aria-hidden="true"><use href="#i-lock"></use></svg> <strong>N'écris rien de personnel.</strong> <span class="privacy__more">Détail</span></summary>
-        <p>Ta demande, tes œuvres et tes impressions sans cadenas sont envoyées à l'IA de Google. Cette conversation n'est pas enregistrée.</p>
+        <p>Ta demande, tes photos, tes œuvres et tes impressions sans cadenas sont envoyées à l'IA de Google. Cette conversation n'est pas enregistrée.</p>
       </details>
       <div id="ai-thread" class="chat" aria-live="polite"></div>
       <div class="chips chips--scroll">
@@ -263,6 +263,8 @@
         <button id="btn-ai-clear" type="button" class="btn btn--ghost hidden">Réinitialiser</button>
       </div>
       <form id="form-ai" class="composer">
+        <button id="btn-ai-photo" type="button" class="btn" aria-label="Photographier une couverture"><svg class="ico" aria-hidden="true"><use href="#i-camera"></use></svg></button>
+        <input id="ai-photo" type="file" accept="image/*" class="hidden" />
         <textarea id="ai-input" rows="1" required placeholder="Écris ici…" aria-label="Ta demande à l'IA"></textarea>
         <button type="submit" class="btn btn--primary" aria-label="Envoyer">↑</button>
       </form>

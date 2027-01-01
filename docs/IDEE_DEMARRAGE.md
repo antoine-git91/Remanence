@@ -2,7 +2,7 @@
 
 Rien n'est codé. Avant de coder : lire ce fichier et [REGLES.md](REGLES.md), dire ce qui est compris, ce qui paraît risqué, proposer un plan, puis attendre son « go ».
 
-Antoine a trois maquettes, hors du dépôt : `demarrage-accueil.png`, `demarrage-genres.png`, `demarrage-questionnaire.png`. Les lui demander. Leurs couvertures sont inventées.
+Antoine a trois maquettes, hors du dépôt : `demarrage-accueil.png`, `demarrage-genres.png`, `demarrage-questionnaire.png`. Les lui demander. Leurs couvertures sont inventées, et la phrase « Envoyé à l'IA à la fin » de l'étape 3 est dépassée : écrire « Envoyé à l'IA pour choisir des titres et te proposer des idées. »
 
 ## But
 Qu'un nouveau comprenne l'appli, sache ce que fait l'IA et reçoive de vraies propositions dès le premier jour. À mettre en ligne vite, en deux fois.
@@ -60,7 +60,7 @@ Six genres précis au plus par grand genre.
 Pas de liste prédéfinie. Des titres larges, d'**époques différentes**, selon le type, les genres (précis compris) et la saisie.
 - **Jusqu'à 72 titres par personne** (36 films et 36 livres avec « Les deux »), **chargés par 9** : les suivants arrivent avec « En voir d'autres ».
 - **Films** : les mieux notés de TMDb, par genre et par époque (`discover/movie`, que le relais `/api/tmdb` laisse déjà passer). Écarter ceux notés par trop peu de gens. Si la personne a écrit quelque chose, l'IA ajoute des titres qui y répondent, vérifiés dans TMDb.
-- **Livres** : l'IA propose des livres **réputés**, puis l'appli les vérifie dans ses catalogues (Open Library, BnF, Google Books), qui donnent la couverture. Un livre introuvable est écarté. Ne pas écrire « les mieux notés » pour les livres : aucun catalogue ne sait les trier par note.
+- **Livres** : l'IA propose des livres **réputés**, puis l'appli les vérifie dans ses catalogues (Open Library, BnF, Google Books), qui donnent la couverture. Un livre introuvable est écarté. Ne pas écrire « les mieux notés » pour les livres : Google Books ne sait pas trier par note, la BnF n'en donne pas, et Open Library n'est pas vérifié.
 - La note de Google Books, quand il y a assez d'avis, sert seulement à départager deux livres. Aujourd'hui, `src/googlebooks.js` ne la lit pas.
 - Jamais deux fois le même titre, ni deux volets d'une même saga.
 - Quelques secondes d'attente, avec l'animation de l'appli.

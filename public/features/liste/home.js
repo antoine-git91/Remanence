@@ -4,7 +4,8 @@ import { cover } from "../../ui/cover.js";
 import { start as startWork } from "../../js/actions/works.js";
 import { icon } from "../../js/core/icons.js";
 import { fetchJson } from "../../js/data/api.js";
-import { cameraInput, gridEl } from "../../js/core/dom.js";
+import { gridEl } from "../../js/core/dom.js";
+import { takePhoto } from "../../ui/photo-choice.js";
 import { askCoach } from "../ia/coach.js";
 import { openDetail } from "../fiche/detail.js";
 import { followUp } from "../app/cheer.js";
@@ -74,7 +75,7 @@ function startSection(list) {
   }
   const actions = element("div", "home__actions");
   actions.append(
-    button(`${icon("camera", true)} Prendre une photo`, () => cameraInput.click()),
+    button(`${icon("camera", true)} Prendre une photo`, takePhoto),
     button(`${icon("search", true)} Rechercher un ${state.universe === "film" ? "film" : "livre"}`, () =>
       openAddModal({ universe: state.universe, status: "en_cours", searchFirst: true })
     ),

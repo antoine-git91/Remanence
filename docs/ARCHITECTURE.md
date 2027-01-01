@@ -22,6 +22,7 @@ public/                 site (servi tel quel)
     line-card.js          carte en ligne (propositions, résultats, œuvres d'un auteur)
     clamp.js              un texte limité à quelques lignes, avec « Voir plus »
     sheet.js              composant « fenêtre » (poignée, gestes), avec sheet.css
+    photo-choice.js       D'où vient la photo, appareil ou galerie : la même fenêtre pour l'ajout et l'IA.
     zoom.js               Affiche ou couverture en grand. Une loupe posée sur une vignette ne choisit rien, elle montre.
   js/
     main.js             point d'entrée
@@ -70,6 +71,7 @@ public/                 site (servi tel quel)
     search.js             recherche dans les catalogues
   features/ia/            coach, demandes à l'IA, propositions
     about.js              consigne de « Ce qu'il faut savoir » et lecture de la réponse
+    ai-window.js, .css    HTML et style de la fenêtre IA (comportement dans ai.js)
     ai-photo.js           couverture photographiée dans la fenêtre IA, retrouvée au catalogue
     ai-notes.js           ce qui peut partir vers l'IA
     ai-notice.js          Notice « Comment Rémanence utilise l'IA » : à la première ouverture, puis depuis les Réglages.

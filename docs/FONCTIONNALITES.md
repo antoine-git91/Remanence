@@ -113,7 +113,7 @@ Une IA (Gemini) qui parle comme un ami de lecture ou de cinéma. L'œuvre est le
 ## Bouton IA
 Une conversation libre sur les films, les livres et tout ce qui les entoure, sans spoil ; elle suit les relances (« comment ça ? », « dis-m'en plus »). Seules les œuvres retrouvées dans un catalogue (ou déjà dans la liste) sont montrées. La fin d'une histoire n'est discutée que pour une œuvre terminée, et à la demande. Quand on parle d'une œuvre de la liste, un bouton propose de continuer avec son coach, message prérempli. La conversation n'est pas enregistrée.
 
-Appareil photo à côté de la saisie : une couverture ou une affiche est lue, puis retrouvée dans les catalogues ; l'IA dit si l'œuvre est pour soi, avec sa carte pour l'ajouter. Dans le doute, elle demande « C'est lequel ? ». La photo n'est pas enregistrée.
+Appareil photo à côté de la saisie, pour prendre une photo ou importer une image : une couverture ou une affiche est lue, puis retrouvée dans les catalogues ; l'IA dit si l'œuvre est pour soi, avec sa carte pour l'ajouter. Dans le doute, elle demande « C'est lequel ? ». La photo n'est pas enregistrée.
 
 ## Propositions
 - **Me proposer**, première case de « À découvrir » : jusqu'à trois œuvres, vérifiées dans TMDb ou les catalogues de livres, chacune avec sa raison et l'œuvre ou la note sur laquelle elle s'appuie. Sans impression, c'est l'histoire des œuvres qui compte, pas seulement le genre.

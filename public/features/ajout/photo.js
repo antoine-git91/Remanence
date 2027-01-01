@@ -2,7 +2,7 @@
 import { cover } from "../../ui/cover.js";
 import { own, save } from "../../js/actions/works.js";
 import { readJsonSafe } from "../../js/data/api.js";
-import { cameraInput, uploadInput } from "../../js/core/dom.js";
+import { onPhoto } from "../../ui/photo-choice.js";
 import { enrich } from "./enrich.js";
 import { addEdition, duplicateOf, groupEditions, isSure, withEdition } from "./match-rules.js";
 import { propose } from "../ia/proposals.js";
@@ -386,23 +386,4 @@ el("import-body").addEventListener("submit", async (e) => {
   notify(done);
 });
 
-cameraInput.addEventListener("change", async (e) => {
-  const file = e.target.files?.[0];
-  await analyzeImageFile(file);
-  cameraInput.value = "";
-});
-
-uploadInput.addEventListener("change", async (e) => {
-  const file = e.target.files?.[0];
-  await analyzeImageFile(file);
-  uploadInput.value = "";
-});
-
-// Choix de la source dans une fenêtre : de grandes cibles pour le doigt.
-const modalPhoto = document.getElementById("modal-photo");
-for (const [button, input] of [["btn-photo-camera", cameraInput], ["btn-photo-upload", uploadInput]]) {
-  document.getElementById(button).addEventListener("click", () => {
-    input.click();
-    modalPhoto.close();
-  });
-}
+onPhoto(analyzeImageFile);

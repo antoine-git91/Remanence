@@ -1,0 +1,12 @@
+/* Les propositions d'une discussion : la ligne sous le fil, puis la fenêtre du bas. */
+/* Coach : la ligne sous le fil, puis la fenêtre du bas. */
+.coach-ideas { display: flex; align-items: center; gap: 0.3rem; width: 100%; flex: none; padding: 0.55rem 0.75rem; font: inherit; font-size: var(--text-s); cursor: pointer; border: 1px solid var(--accent); border-radius: var(--radius); background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); }
+.coach-ideas.hidden { display: none; }
+/* Le chevron blanc dit que la liste s'ouvre vers le haut ; le point des nouveautés se place avant lui. */
+.coach-ideas .coach-ideas__up { order: 1; margin-left: auto; color: var(--text); }
+.coach-ideas--new .coach-ideas__up { margin-left: 0.3rem; }
+/* Dans le bouton IA : plus voyante. */
+#ai-ideas { border: 2px solid var(--film); background: color-mix(in srgb, var(--film) 16%, transparent); color: var(--text); }
+#ai-ideas .ico { color: var(--film); }
+.coach-ideas--new::after { content: ""; width: 0.55rem; height: 0.55rem; border-radius: 50%; background: var(--accent); margin-left: auto; }
+#modal-ideas[data-single] .pcard__num { display: none; }

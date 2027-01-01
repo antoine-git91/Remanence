@@ -1,0 +1,7 @@
+/* Depuis la fiche : auteur ou réalisateur, boutique, bande-annonce. */
+.creator-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.6rem; }
+#shop-body section h3 { margin: 0 0 0.5rem; }
+#shop-body a.btn { text-decoration: none; }
+.trailer { display: flex; flex-direction: column; gap: 0.7rem; }
+.trailer iframe { width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: var(--radius-s); background: var(--veil); }
+#modal-trailer .modal__header p { margin: 0; }

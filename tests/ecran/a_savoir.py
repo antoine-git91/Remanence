@@ -15,7 +15,7 @@ def handle(route):
         if fail[0]: fail[0]=False; return j({'error':'Le service est saturé'},503)
         return j({'candidates':[{'content':{'parts':[{'text':json.dumps(answer)}]}}]})
     if p=='/api/works/about': kept.append(json.loads(r.post_data)); return j({'ok':True})
-    if p=='/api/settings': return j({'news_seen':'2.6','ai_notice':'oui','tour_seen':'oui'})
+    if p=='/api/settings': return j({'news_seen':'2.7','ai_notice':'oui','tour_seen':'oui'})
     if p.startswith('/api/'): return j([])
     f='/index.html' if p=='/' else p
     route.fulfill(path=root+f,content_type=mimetypes.guess_type(f)[0])

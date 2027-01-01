@@ -13,7 +13,9 @@ Les règles à ne pas casser sont dans [REGLES.md](REGLES.md).
 
 ## Ouverture et première visite
 - Au lancement et au rechargement, le R s'assemble et reste jusqu'à l'arrivée des œuvres (1,5 s au moins). Après la connexion, la caméra, le livre et le crayon passent en entier (2,5 s au moins). Rien ne bouge si le téléphone demande moins d'animations.
-- À la première connexion : quatre écrans de visite (ajouter, suivre, coach, propositions), que « Passer » ferme, puis la notice sur l'IA. Captures dans `public/img/`, refaites par `python3 tests/captures_visite.py`.
+- À la première connexion, une **bienvenue** dit à quoi sert l'IA (en parler, trouver quoi découvrir, reconnaître une photo), puis l'essentiel (Gemini et ses erreurs, cadenas, rien de personnel, pas d'avis médical ni psychologique, 3114 et 112). Elle ne se ferme que par « J'ai compris ».
+- Puis **« Une petite visite ? »** : « Plus tard » (ou la fenêtre baissée) ou « Voir la visite ». Quatre écrans (ajouter, suivre, coach, propositions), l'image à part dans un téléphone, avec « Quitter », « Précédent » et « Suivant ». Captures dans `public/img/`, refaites par `python3 tests/captures_visite.py`.
+- Un compte qui avait déjà vu la visite et la notice ne voit ni l'une ni l'autre fenêtre. S'il n'en avait vu qu'une partie, il les voit.
 - « Quoi de neuf ? » : une fois par version et par compte (réglage `news_seen`), jamais pour un nouveau compte. La liste est dans `public/features/app/news-list.js` : ajouter une version en tête à chaque changement visible.
 
 ## Listes
@@ -174,7 +176,7 @@ L'icône « ? », en haut à droite du profil, ouvre le mode d'emploi (`#modal-h
 
 ## Rappels et relances
 Deux choses différentes.
-- **Rappels dans l'appli** (la cloche) : toute œuvre « En cours », film ou livre, sans mise à jour depuis plus de 7 jours ; une série à regrouper ; le portrait prêt. Glissé de côté, un rappel est écarté (avec « Annuler ») : une œuvre revient une semaine plus tard, une série seulement si elle grandit, le portrait à sa prochaine nouveauté.
+- **Rappels dans l'appli** (la cloche) : toute œuvre « En cours », film ou livre, sans mise à jour depuis plus de 7 jours ; une série à regrouper ; le portrait prêt ; la notice sur l'IA tant qu'elle n'est pas lue (elle ne s'écarte pas). Glissé de côté, un rappel est écarté (avec « Annuler ») : une œuvre revient une semaine plus tard, une série seulement si elle grandit, le portrait à sa prochaine nouveauté.
 - **Relances du coach** (notification sur le téléphone) : les livres seulement. Vers 19 h (heure de Paris), une par soir ; une par livre et par semaine, deux au maximum sans réponse. Phrases fixes, sans IA.
 - Activation : la cloche puis la roue « Relances », sur chaque appareil. Sur iPhone, ajouter d'abord l'appli à l'écran d'accueil.
 - Pour essayer une nouveauté des notifications : ajouter un ou deux rappels marqués « Essai », sans écriture en base.
@@ -201,7 +203,7 @@ L'accès est protégé par une connexion. Les données sont dans une base Cloudf
 | Synopsis anglais | le texte à traduire |
 
 - TMDb, Open Library, la BnF, Google Books et Wikipédia reçoivent les recherches (un titre ou un nom).
-- La notice « Comment Rémanence utilise l'IA » s'affiche à la première ouverture, puis depuis les Réglages.
+- La notice « Comment Rémanence utilise l'IA » attend dans la cloche jusqu'à ce qu'on touche « J'ai compris », et reste dans les Réglages. Elle ne s'ouvre pas d'elle-même.
 - Le cadenas retire aussi, avant l'envoi, les citations d'une impression verrouillée présentes dans les anciens échanges. Il ne rappelle pas ce qui a déjà été envoyé.
 
 ## Pas encore fait

@@ -1,5 +1,6 @@
 // Rappels et notifications.
 import { showBell } from "../../ui/menu.js";
+import { noticeUnread, showAiNotice } from "../ia/ai-notice.js";
 import { cover } from "../../ui/cover.js";
 import { fetchJson } from "../../js/data/api.js";
 import { icon } from "../../js/core/icons.js";
@@ -153,11 +154,22 @@ function openSeries({ works, open, refuse }) {
   sheet.showModal();
 }
 
+// La notice sur l'IA ne s'écarte pas : elle part quand on l'a lue.
+function noticeRow() {
+  const li = document.createElement("li");
+  li.className = "reminders__row";
+  li.innerHTML = `<button type="button" class="reminders__item" data-notice><span>Comment Rémanence utilise l'IA, à lire</span><span class="reminders__go" aria-hidden="true">›</span></button>`;
+  li.querySelector("button").addEventListener("click", showAiNotice);
+  return li;
+}
+document.addEventListener("notice-read", () => renderReminders());
+
 export function renderReminders() {
   const items = computeReminders().filter((item) => !snoozed(item.id));
   const portrait = state.portraitReminder && read(PORTRAIT, "") !== state.portraitReminder ? state.portraitReminder : "";
   const series = seriesSuggestions();
-  notifBadgeEl.textContent = String(items.length + series.length + (portrait ? 1 : 0));
+  const notice = noticeUnread();
+  notifBadgeEl.textContent = String(items.length + series.length + (portrait ? 1 : 0) + (notice ? 1 : 0));
   renderBell();
   const rows = items.map(({ id, text, time }) =>
     reminder({
@@ -188,6 +200,7 @@ export function renderReminders() {
     row.querySelector("button").dataset.portrait = "";
     rows.unshift(row);
   }
+  if (notice) rows.unshift(noticeRow());
   if (!rows.length) rows.push(Object.assign(document.createElement("li"), { className: "muted", textContent: "Aucun rappel en attente." }));
   remindersListEl.replaceChildren(...rows);
   offerPush();

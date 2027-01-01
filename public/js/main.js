@@ -13,7 +13,6 @@ import "../features/fiche/quote.js";
 import "../features/profil/stats.js";
 import "../features/profil/journal.js";
 import "../features/ia/reco.js";
-import "../features/notifications/reminders.js";
 import "../features/ajout/photo.js";
 import "../features/ajout/enrich.js";
 import "../features/ajout/form.js";
@@ -25,10 +24,11 @@ import "../features/ia/coach.js";
 import "../features/ia/ai.js";
 import { showNews } from "../features/app/news.js";
 import { loadPreferences, preferences as chosen } from "../features/app/preferences.js";
-import { firstTour, showTour } from "../features/app/tour.js";
+import { firstRun } from "../features/app/first-run.js";
+import { showTour } from "../features/app/tour.js";
+import { renderReminders } from "../features/notifications/reminders.js";
 import { checkPortrait } from "../features/profil/portrait-signal.js";
 import { checkRevisit } from "../features/notifications/revisit.js";
-import { firstAiNotice } from "../features/ia/ai-notice.js";
 import { maybeShowRecap } from "../features/profil/recap.js";
 
 document.getElementById("btn-tour").addEventListener("click", () => {
@@ -44,11 +44,12 @@ async function start() {
   // Aucune fenêtre ne passe par-dessus l'ouverture.
   await window.remanenceSplash;
   const id = new URLSearchParams(location.search).get("coach");
-  // La visite puis la notice passent avant tout ce qui peut appeler l'IA.
+  // La bienvenue passe avant tout ce qui peut appeler l'IA.
   await preferences;
   const newcomer = chosen.tour === "non";
-  await firstTour();
-  await firstAiNotice();
+  // La notice pas encore lue attend dans la cloche.
+  renderReminders();
+  await firstRun();
   checkPortrait();
   // Les nouveautés d'abord ; ce jour-là, pas d'autre fenêtre derrière. Ouvert depuis un rappel, on les garde pour plus tard.
   if (!id && (await showNews({ newcomer }))) return;

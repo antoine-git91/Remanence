@@ -1,24 +1,14 @@
-// Notice « Comment Rémanence utilise l'IA » : à la première ouverture, puis depuis les Réglages.
-import { fetchJson } from "../../js/data/api.js";
-import { preferences } from "../app/preferences.js";
+// Notice « Comment Rémanence utilise l'IA » : elle attend dans la cloche, et reste dans les Réglages.
+// Elle est lue quand on touche « J'ai compris » ; la baisser ne suffit pas.
+import { preferences, savePreference } from "../app/preferences.js";
 
 const modal = document.getElementById("modal-ai");
 
+export const noticeUnread = () => preferences.ai_notice === "non";
 export const showAiNotice = () => modal.showModal();
 
-// Seulement si le serveur dit qu'elle n'a pas été lue ; se termine quand elle est fermée.
-export function firstAiNotice() {
-  if (preferences.ai_notice !== "non") return Promise.resolve();
-  return new Promise((resolve) => {
-    modal.addEventListener(
-      "close",
-      () => {
-        preferences.ai_notice = "oui";
-        fetchJson("/api/settings", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ key: "ai_notice", value: "oui" }) }).catch(() => {});
-        resolve();
-      },
-      { once: true }
-    );
-    showAiNotice();
-  });
-}
+document.getElementById("btn-ai-read").addEventListener("click", () => {
+  if (!noticeUnread()) return;
+  savePreference("ai_notice", "oui");
+  document.dispatchEvent(new Event("notice-read"));
+});

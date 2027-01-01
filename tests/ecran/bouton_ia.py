@@ -27,7 +27,7 @@ with sync_playwright() as pw:
     pg.wait_for_timeout(1500); pg.click('#btn-ai'); t(); assert pg.is_visible('#modal-chat-ai') and pg.is_visible('#works-grid') and pg.inner_text('.ai__hello').strip()=='Que veux-tu découvrir ?'
     pg.screenshot(path=SORTIE+'ia-vide.png')
     pg.fill('#ai-input','Des romans comme ceux de Colleen Hoover'); pg.click('#form-ai [type=submit]'); pg.wait_for_timeout(1200)
-    assert pg.locator('#ai-thread .pcard').count()==1 and 'écarté' in pg.inner_text('#ai-thread')
+    assert pg.locator('#ai-thread .pcard').count()==1 and 'donc écarté : Livre inventé.' in pg.inner_text('#ai-thread')
     pg.screenshot(path=SORTIE+'ia-reponse.png')
     pg.click('#ai-thread >> text=+ À découvrir'); t(); assert added[0]['title']=='Une île' and added[0]['status']=='a_voir'
     pg.fill('#ai-input','Je pensais à la fin du Phare'); pg.click('#form-ai [type=submit]'); pg.wait_for_timeout(1200)

@@ -10,7 +10,7 @@ const PROMPT =
   'Réponds UNIQUEMENT en JSON : {"universe":"","title":"","creator":"","year":""}';
 
 // Un résultat de catalogue, sous la forme attendue par la carte, l'ajout et la question à l'IA.
-function entry(read, found) {
+export function entry(read, found) {
   const film = read.universe === "film";
   const creator = found.author || read.creator;
   return {

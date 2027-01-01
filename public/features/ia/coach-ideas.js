@@ -1,4 +1,5 @@
 // Les propositions de la discussion, réunies : une ligne sous le fil, et une fenêtre qui les montre toutes.
+// La ligne est celle du coach ; la fenêtre sert aussi au bouton IA (showList).
 import { ideaActions } from "./coach-actions.js";
 import { ideaCard } from "./cards.js";
 import { verifySuggestion } from "./reco.js";
@@ -73,6 +74,16 @@ export function linkTitles(bubble) {
   );
 }
 
+// La fenêtre du bas, remplie de cartes déjà faites.
+export function showList(title, cards, { tone = "", single = false } = {}) {
+  modal.dataset.tone = tone;
+  modal.toggleAttribute("data-single", single);
+  modal.setAttribute("aria-label", title);
+  document.getElementById("ideas-title").textContent = title;
+  list.replaceChildren(...cards);
+  if (!modal.open) modal.showModal();
+}
+
 // Sans argument : toutes les propositions ; sinon l'œuvre touchée dans la discussion.
 function open(only) {
   const { work } = current;
@@ -82,11 +93,8 @@ function open(only) {
     markSeen(work, ideas.length);
     line.classList.remove("coach-ideas--new");
   }
-  modal.dataset.tone = only ? only[0].universe : work.universe;
-  modal.toggleAttribute("data-single", Boolean(only));
-  document.getElementById("ideas-title").textContent = only ? "Cité dans la discussion" : `Propositions du coach (${ideas.length})`;
-  list.replaceChildren(...ideas.map((idea, index) => card(idea, index, work)));
-  modal.showModal();
+  const title = only ? "Cité dans la discussion" : `Propositions du coach (${ideas.length})`;
+  showList(title, ideas.map((idea, index) => card(idea, index, work)), { tone: only ? only[0].universe : work.universe, single: Boolean(only) });
   // La fenêtre s'ouvre tout de suite ; les couvertures arrivent ensuite, carte par carte.
   ideas.forEach(async (idea, index) => {
     if (found.has(key(idea))) return;

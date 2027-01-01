@@ -26,7 +26,8 @@ with sync_playwright() as pw:
     pg.screenshot(path=SORTIE+'ca.png')
     pg.click('text=Garder dans mes impressions'); pg.wait_for_timeout(400)
     assert pg.inner_text('#coach-ideas-count')=='2' and not pg.locator('#coach-messages >> text=À découvrir').count()
-    pg.click('#coach-ideas'); pg.wait_for_timeout(700)
+    c=pg.locator('#coach-ideas .coach-ideas__up').bounding_box(); l=pg.locator('#coach-ideas').bounding_box(); assert l['x']+l['width']-(c['x']+c['width'])<20, ('chevron au bout',c,l)
+    pg.screenshot(path=SORTIE+'coach-ligne.png'); pg.click('#coach-ideas'); pg.wait_for_timeout(700)
     assert pg.locator('#ideas-list .pcard__num').all_inner_texts()==['1','2']
     pg.screenshot(path=SORTIE+'coach-feuille.png')
     card=lambda title:pg.locator('#ideas-list .pcard',has_text=title)

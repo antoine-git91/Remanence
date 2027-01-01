@@ -804,6 +804,10 @@ html[data-splash~="welcome"] #splash .splash__figures { display: block; animatio
 /* Coach : la ligne sous le fil, puis la fenêtre du bas. */
 .coach-ideas { display: flex; align-items: center; gap: 0.3rem; width: 100%; flex: none; padding: 0.55rem 0.75rem; font: inherit; font-size: var(--text-s); cursor: pointer; border: 1px solid var(--accent); border-radius: var(--radius); background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); }
 .coach-ideas.hidden { display: none; }
+/* Dans le bouton IA : plus voyante, et un chevron blanc dit qu'elle s'ouvre vers le haut. */
+#ai-ideas { border: 2px solid var(--film); background: color-mix(in srgb, var(--film) 16%, transparent); color: var(--text); }
+#ai-ideas .ico { color: var(--film); }
+#ai-ideas .coach-ideas__up { margin-left: auto; color: var(--text); }
 .coach-ideas--new::after { content: ""; width: 0.55rem; height: 0.55rem; border-radius: 50%; background: var(--accent); margin-left: auto; }
 .sheet .pcards { overflow-y: auto; margin: 0; padding: 0.4rem 0.75rem 1rem; }
 .sheet .pcard { flex: none; background: var(--surface-2); }

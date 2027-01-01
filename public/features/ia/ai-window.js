@@ -14,6 +14,7 @@ document.body.insertAdjacentHTML(
       <p>Ta demande, tes photos, tes œuvres et tes impressions sans cadenas sont envoyées à l'IA de Google. Cette conversation n'est pas enregistrée.</p>
     </details>
     <div id="ai-thread" class="chat" aria-live="polite"></div>
+    <button id="ai-ideas" type="button" class="coach-ideas hidden" aria-haspopup="dialog"><svg class="ico ico--lead" aria-hidden="true"><use href="#i-sparkle"></use></svg> <span>Propositions (<span id="ai-ideas-count">0</span>)</span></button>
     <div class="chips chips--scroll">
       <button type="button" class="btn" data-example="Des romans comme ceux de ">Comme un auteur que j'aime…</button>
       <button type="button" class="btn" data-example="Un film ou un livre où ">Une histoire où…</button>

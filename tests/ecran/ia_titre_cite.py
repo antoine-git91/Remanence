@@ -35,11 +35,16 @@ with sync_playwright() as pw:
     pg.locator('#ai-thread .pcard:has-text("2026") button:has-text("celui-ci")').click(); t()
     assert 'Réponse sur la bonne' in fil() and 'Tu parles duquel' not in fil() and pg.locator('#ai-thread .pcard').count()==1, fil()
     assert '2026' in json.dumps(asked[-1]['systemInstruction']) and asked[-1]['contents'][-1]['parts'][0]['text']=='Que vaut Le Casse ?'
+    # La ligne « Propositions » garde les œuvres hors liste ; sa fenêtre les montre.
+    assert pg.is_visible('#ai-ideas') and pg.inner_text('#ai-ideas-count')=='1'
+    pg.click('#ai-ideas'); t(); assert pg.inner_text('#ideas-title')=='Propositions (1)' and pg.locator('#ideas-list .pcard').count()==1
+    pg.screenshot(path=SORTIE+'titre-propositions.png'); pg.keyboard.press('Escape'); t()
+    assert not pg.is_visible('#modal-ideas') and pg.is_visible('#modal-chat-ai')
     # La suite parle du même film : on ne redemande pas.
     named['year']='2026'; n=len(asked); envoyer('Et les acteurs ?')
     assert len(asked)==n+1 and 'Tu parles duquel' not in fil()
     # Une année dans le message tranche.
-    pg.click('#btn-ai-clear'); t(); named['year']=''; envoyer('Que vaut Le Casse de 2026 ?')
+    pg.click('#btn-ai-clear'); t(); assert not pg.is_visible('#ai-ideas'); named['year']=''; envoyer('Que vaut Le Casse de 2026 ?')
     assert 'Tu parles duquel' not in fil() and 'Réponse sur la bonne' in fil(), fil()
     # Un seul film, récent : l'IA reçoit sa fiche avant de répondre.
     pg.click('#btn-ai-clear'); t(); del films[0]; named['year']='2024'; n=len(asked); envoyer('Que vaut Le Casse ?')

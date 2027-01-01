@@ -1,0 +1,20 @@
+# Idées à faire
+
+Les idées d'Antoine pour plus tard. Rien ne se code sans son « go ». Une idée réalisée est retirée d'ici et décrite dans FONCTIONNALITES.md.
+
+## Démarrage d'un nouvel utilisateur (branche à part)
+- Choisir : plutôt films, livres ou les deux, pour ne pas poser des questions inutiles.
+- Choisir ses genres de prédilection, puis des titres parmi des suggestions, pour remplir « À découvrir ».
+- À la fin, proposer de découvrir l'appli et lancer la visite.
+- Le même questionnaire quand on demande des propositions avec trop peu de données.
+- Un bouton « Passer ».
+- À vérifier avant : les catalogues de livres savent-ils proposer des titres connus par genre ?
+
+## Connexion avec l'empreinte digitale
+- Se connecter à l'appli avec l'empreinte (clé d'accès), le mot de passe restant en secours.
+
+## Cadrage de l'IA
+- Tout reprendre ensemble pour que ce soit « aux petits oignons ». Discussion avant tout code.
+
+## Rangement du code
+- Continuer à séparer les fenêtres de `index.html` par domaine, comme la fenêtre IA.

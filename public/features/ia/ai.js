@@ -17,6 +17,7 @@ import { onMenu } from "../../ui/menu.js";
 import { AI_HISTORY, aiInstruction, parseAnswer } from "./ai-rules.js";
 import { libraryList } from "./shared-rules.js";
 import { ideaCard } from "./cards.js";
+import { showList } from "./coach-ideas.js";
 import { openDetail } from "../fiche/detail.js";
 import { enrich } from "../ajout/enrich.js";
 import { verifySuggestion } from "./reco.js";
@@ -53,6 +54,7 @@ const button = (text, run, className = "btn msg__action") => {
 
 // Ouvre la fiche sur le coach, le message déjà écrit : il ne reste qu'à l'envoyer.
 function discuss(work, text) {
+  ideasModal.close();
   modal.close();
   openDetail(work, "coach");
   const field = document.getElementById("coach-input");
@@ -180,6 +182,18 @@ function choice(turn, found, index) {
   return ideaCard({ ...found, number: index + 1 }, [pick]);
 }
 
+// Les œuvres de la discussion qui ne sont dans aucune liste, réunies : la discussion peut être longue.
+function proposals() {
+  const all = turns.flatMap((turn) => (turn.items || []).map((item) => ({ item, asked: turn.asked })));
+  const unique = new Map(all.map((one) => [`${one.item.universe}:${normalize(one.item.title)}:${one.item.year || ""}`, one]));
+  return [...unique.values()].filter((one) => !listed(one.item));
+}
+
+// La fenêtre ouverte : ce qu'on y ajoute reste affiché, coché, jusqu'à sa fermeture.
+let shown = [];
+const ideasModal = document.getElementById("modal-ideas");
+const fill = () => showList(`Propositions (${shown.length})`, shown.map((one, index) => card(one.item, index, one.asked)));
+
 function render() {
   thread.replaceChildren();
   if (!turns.length) thread.append(hello("Que veux-tu découvrir ?"));
@@ -211,6 +225,10 @@ function render() {
     if (turn.dropped?.length) thread.append(Object.assign(document.createElement("div"), { className: "muted", textContent: `Introuvable dans les catalogues, donc écarté : ${turn.dropped.join(", ")}.` }));
   }
   if (busy) thread.append(typing("Je cherche"));
+  const count = proposals().length;
+  document.getElementById("ai-ideas").classList.toggle("hidden", !count);
+  document.getElementById("ai-ideas-count").textContent = count;
+  if (shown.length && ideasModal.open) fill();
   // Avant de commencer : des débuts de phrase. Ensuite : de quoi affiner d'un toucher.
   for (const chip of modal.querySelectorAll("[data-example]")) chip.classList.toggle("hidden", turns.length > 0);
   for (const chip of modal.querySelectorAll("[data-refine]")) chip.classList.toggle("hidden", !turns.length || Boolean(turns.at(-1).unsure) || Boolean(subject));
@@ -318,6 +336,12 @@ for (const example of document.querySelectorAll("[data-example]")) {
     input.focus();
   });
 }
+
+document.getElementById("ai-ideas").addEventListener("click", () => {
+  shown = proposals();
+  fill();
+});
+ideasModal.addEventListener("close", () => (shown = []));
 
 document.getElementById("btn-ai-photo").addEventListener("click", () => choosePhoto("Photographier une couverture", sendPhoto));
 

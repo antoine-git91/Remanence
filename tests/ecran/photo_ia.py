@@ -32,6 +32,8 @@ with sync_playwright() as pw:
     pg.screenshot(path=SORTIE+'ph-recherche.png')
     pg.evaluate("document.querySelectorAll('dialog[open]').forEach(d=>d.close())"); t()
     pg.click('#btn-ai'); t()
+    # La saisie de l'IA grandit avec le texte, comme celle du coach.
+    h=lambda: pg.locator('#ai-input').bounding_box()['height']; one=h(); pg.fill('#ai-input','un\ndeux\ntrois'); assert h()>one; pg.fill('#ai-input',''); assert h()==one
     photo=lambda: (pg.set_input_files('#ai-photo',SORTIE+'c.png'), pg.wait_for_timeout(1600))
     photo()
     assert pg.locator('#ai-thread .msg__photo').count()==1 and 'est pour moi' in pg.inner_text('#ai-thread')

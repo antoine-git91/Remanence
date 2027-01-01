@@ -10,7 +10,7 @@ public/                 site (servi tel quel)
   styles/tokens.css     réglages (le seul endroit) : quelques couleurs choisies, les autres mélangées, arrondis, tailles ; public, lu par la connexion
   ui/                   composants : ils ne connaissent ni les œuvres ni l'API
     add-button.js         le « + » aspiré sur les pages sans ajout
-    ai-sign.js            signe de l'IA dans les conversations
+    chat.js, chat.css     discussion avec l’IA, partagée par la fenêtre IA et le coach
     choices.css           composant « choix » : le sélecteur (`.segmented`) et les puces (`.chips`, `.chips--scroll`)
     ask.js                La seule façon de poser une question avant d'agir (`ask`, `confirmAction`) : jamais `confirm()`.
     bar-motion.js         En changeant d'onglet, la barre des filtres se replie ou se déplie, et la liste suit sans sauter.

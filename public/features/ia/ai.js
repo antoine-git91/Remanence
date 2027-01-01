@@ -1,6 +1,6 @@
 // La fenêtre « IA » : demander librement des films et des livres. Rien n'est enregistré : tout s'efface avec l'appli.
 import { add } from "../../js/actions/works.js";
-import { hello, signature } from "../../ui/ai-sign.js";
+import { actionsRow, bubble, composer, hello, signature, typing } from "../../ui/chat.js";
 import { setIcon } from "../../js/core/icons.js";
 import { fetchJson } from "../../js/data/api.js";
 import { redact, shareable } from "./ai-notes.js";
@@ -20,7 +20,6 @@ import { trailerButton } from "../fiche/trailer.js";
 
 const modal = document.getElementById("modal-chat-ai");
 const thread = document.getElementById("ai-thread");
-const form = document.getElementById("form-ai");
 const input = document.getElementById("ai-input");
 // Les échanges de la séance : { asked, reply, discuss, items, dropped }.
 let turns = [];
@@ -151,28 +150,23 @@ function choice(turn, found, index) {
   return ideaCard({ ...found, number: index + 1 }, [pick]);
 }
 
-function bubble(className, text) {
-  return Object.assign(document.createElement("div"), { className, textContent: text });
-}
-
 function render() {
   thread.replaceChildren();
   if (!turns.length) thread.append(hello("Que veux-tu découvrir ?"));
   for (const turn of turns) {
-    const asked = bubble("msg msg--user", turn.asked);
+    const asked = bubble(true, turn.asked);
     if (turn.photo) asked.prepend(Object.assign(document.createElement("img"), { className: "msg__photo", src: turn.photo, alt: "Ta photo" }));
     thread.append(asked);
     if (turn.reply === undefined) continue;
-    if (turn.reply) thread.append(signature("IA"), bubble("msg msg--model", turn.reply));
+    if (turn.reply) thread.append(signature("IA"), bubble(false, turn.reply));
     // Un livre et son adaptation peuvent porter le même titre : un bouton pour chacun.
     const works = turn.discuss ? state.allWorks.filter((w) => normalize(w.title) === normalize(turn.discuss)) : [];
     if (works.length) {
-      const row = bubble("msg__actions", "");
-      for (const work of works) {
+      const buttons = works.map((work) => {
         const kind = work.universe === "film" ? "le film" : "le livre";
-        row.append(button(`En parler sur sa fiche : ${work.title} (${kind})`, () => discuss(work, turn.asked)));
-      }
-      thread.append(row);
+        return button(`En parler sur sa fiche : ${work.title} (${kind})`, () => discuss(work, turn.asked));
+      });
+      thread.append(actionsRow(buttons));
     }
     if (turn.candidates?.length) {
       const list = Object.assign(document.createElement("ul"), { className: "pcards" });
@@ -184,14 +178,9 @@ function render() {
       list.append(...turn.items.map((item, index) => card(item, index, turn.asked)));
       thread.append(list);
     }
-    if (turn.dropped) thread.append(bubble("muted", `${turn.dropped} titre(s) introuvable(s) dans les catalogues : écarté(s).`));
+    if (turn.dropped) thread.append(Object.assign(document.createElement("div"), { className: "muted", textContent: `${turn.dropped} titre(s) introuvable(s) dans les catalogues : écarté(s).` }));
   }
-  if (busy) {
-    const typing = bubble("msg msg--model msg--typing", "");
-    typing.setAttribute("role", "status");
-    typing.innerHTML = "Je cherche<i></i><i></i><i></i>";
-    thread.append(typing);
-  }
+  if (busy) thread.append(typing("Je cherche"));
   // Avant de commencer : des débuts de phrase. Ensuite : de quoi affiner d'un toucher.
   for (const chip of modal.querySelectorAll("[data-example]")) chip.classList.toggle("hidden", turns.length > 0);
   for (const chip of modal.querySelectorAll("[data-refine]")) chip.classList.toggle("hidden", !turns.length || Boolean(turns.at(-1).unsure) || Boolean(subject));
@@ -269,7 +258,7 @@ async function send(text) {
     notify(err.message, true);
     // Le message non traité revient dans la zone de saisie.
     turns = turns.filter((t) => t !== turn);
-    input.value = input.value || text;
+    box.restore(text);
   }
   busy = false;
   render();
@@ -278,19 +267,7 @@ async function send(text) {
   if (asked) thread.scrollTop += asked.getBoundingClientRect().top - thread.getBoundingClientRect().top - 8;
 }
 
-form.addEventListener("submit", (e) => {
-  e.preventDefault();
-  const text = input.value.trim();
-  if (!text || busy) return;
-  input.value = "";
-  send(text);
-});
-
-input.addEventListener("keydown", (e) => {
-  if (e.key !== "Enter" || e.shiftKey || e.isComposing || !matchMedia("(pointer: fine)").matches) return;
-  e.preventDefault();
-  form.requestSubmit();
-});
+const box = composer(document.getElementById("form-ai"), send, () => !busy);
 
 document.getElementById("btn-ai").addEventListener("click", () => {
   subject = null;
@@ -302,7 +279,7 @@ for (const chip of modal.querySelectorAll("[data-refine], [data-about]")) chip.a
 // Un exemple se complète avant d'être envoyé.
 for (const example of document.querySelectorAll("[data-example]")) {
   example.addEventListener("click", () => {
-    input.value = example.dataset.example;
+    box.set(example.dataset.example);
     input.focus();
   });
 }

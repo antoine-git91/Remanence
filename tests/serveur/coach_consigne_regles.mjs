@@ -79,3 +79,9 @@ assert.match(prompt({}), /sinon ne la nomme pas/);
 assert.match(prompt({ work: work("termine", 600) }), /leur existence, leur titre et leur année peuvent se dire/);
 console.log("réponses courtes, faits et titres : vérifiés");
 assert.match(prompt({}), /au ton de son message/);
+
+// La fiche complète part avec la consigne, soumise à la même règle.
+const full = { ...work("en_cours", 100), data_json: JSON.stringify({ genre: "SF", series: { name: "Dune", number: 1 }, about: { histoire: "Une planète de sable." } }) };
+const sheet = prompt({ work: full });
+assert.match(sheet, /FICHE DE L'ŒUVRE[^\n]*SF[^\n]*Dune[^\n]*600 pages[^\n]*planète de sable/);
+console.log("fiche complète : vérifiée");

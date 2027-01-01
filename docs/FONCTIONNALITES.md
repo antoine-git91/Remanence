@@ -54,6 +54,11 @@ Illustrateur et coloriste n'apparaissent que pour une BD, un manga ou des comics
 - Choix automatique seulement si le titre et l'auteur concordent. « Voir les n éditions » ouvre une grille numérotée.
 - Un bandeau montre l'avancement et les œuvres trouvées, sans bloquer l'appli ; « Voir » mène aux œuvres ajoutées. Fermer ou recharger la page interrompt l'import.
 
+### Résultat choisi dans un catalogue
+- La fenêtre montre la couverture, les auteurs, l'édition, les pages et le résumé ; ces informations ne se modifient qu'après l'ajout, au crayon sur la fiche. Sans image, la toucher ouvre les champs. Le nombre de pages n'est demandé que s'il manque à une lecture en cours.
+- À découvrir : « Ce qu'il faut savoir » (gardé avec l'œuvre si on l'ajoute) et « Coach », qui demande à la fenêtre IA si l'œuvre est pour soi, en lui donnant la fiche (genre, série, résumé, « Ce qu'il faut savoir ») et le début d'un article de Wikipédia, avec la consigne de ne rien dévoiler ; puces propres à cette question. Rien de cette discussion n'est enregistré.
+- « ← » ou la fenêtre baissée rendent la liste des résultats telle quelle ; une confirmation n'est demandée que si l'on a saisi quelque chose.
+
 ### Livre introuvable
 Photographier la couverture et/ou la 4ᵉ de couverture : l'IA relève titre, auteur, éditeur et ISBN, et résume la 4ᵉ sans spoil. La fiche est à relire avant d'enregistrer.
 
@@ -180,11 +185,12 @@ L'accès est protégé par une connexion. Les données sont dans une base Cloudf
 
 | Usage | Ce qui part vers Gemini |
 |---|---|
-| Coach | l'œuvre (titre, résumé, progression), les titres et séries de la bibliothèque, les « Pas intéressé », les messages, les impressions sans cadenas de cette œuvre et d'autres, le jour et l'heure pendant une lecture |
+| Coach | l'œuvre (titre, résumé, genre, édition, longueur, série, « Ce qu'il faut savoir », progression), les titres et séries de la bibliothèque, les « Pas intéressé », les messages, les impressions sans cadenas de cette œuvre et d'autres, le jour et l'heure pendant une lecture |
 | Bouton IA | la demande, les « Pas intéressé », la liste des œuvres avec séries, notes et impressions sans cadenas |
 | Me proposer, cadeau | la liste des œuvres, les impressions sans cadenas |
 | Profil personnalisé, bilan, revoir | une sélection d'œuvres et d'impressions sans cadenas |
 | Ce qu'il faut savoir | le titre, l'auteur ou réalisateur, l'année, le genre, le résumé et le début d'un article de Wikipédia |
+| « Est-il pour toi ? » avant l'ajout | comme le bouton IA, plus la fiche de l'œuvre et le début d'un article de Wikipédia |
 | Photo, citation, livre introuvable | la photo |
 | Synopsis anglais | le texte à traduire |
 
@@ -193,4 +199,5 @@ L'accès est protégé par une connexion. Les données sont dans une base Cloudf
 - Le cadenas retire aussi, avant l'envoi, les citations d'une impression verrouillée présentes dans les anciens échanges. Il ne rappelle pas ce qui a déjà été envoyé.
 
 ## Pas encore fait
+- Reprendre tout le cadrage de l'IA (coach, bouton IA, propositions), une fois le rangement du code terminé.
 - Propositions hebdomadaires automatiques.

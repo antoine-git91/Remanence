@@ -32,10 +32,10 @@ with sync_playwright() as pw:
     pg.click('.card'); t()
     assert 'Format' not in pg.inner_text('#detail-sheet')
     a,c=[pg.locator('#detail-sheet .fact').nth(i).bounding_box() for i in (0,1)]; assert a['y']==c['y'], 'une seule donnée par ligne'
-    assert pg.is_visible('.more-text') and not pg.is_visible('#quick-stars') and pg.is_visible('#quick-progress') and not pg.is_visible('#quick-submit')
+    assert pg.is_visible('#detail-sheet .more-text') and not pg.is_visible('#quick-stars') and pg.is_visible('#quick-progress') and not pg.is_visible('#quick-submit')
     box=pg.locator('#form-quick-progress').bounding_box(); assert box['y']+box['height']<=845, 'mise à jour rapide hors écran'
     pg.screenshot(path=SORTIE+'fiche-encours.png')
-    h=pg.locator('#modal-detail .tech-sheet__synopsis p').bounding_box()['height']; pg.click('.more-text'); assert pg.locator('#modal-detail .tech-sheet__synopsis p').bounding_box()['height']>h and pg.inner_text('.more-text')=='Voir moins'
+    h=pg.locator('#modal-detail .tech-sheet__synopsis p').bounding_box()['height']; pg.click('#detail-sheet .more-text'); assert pg.locator('#modal-detail .tech-sheet__synopsis p').bounding_box()['height']>h and pg.inner_text('#detail-sheet .more-text')=='Voir moins'
     pg.fill('#quick-progress','55'); assert pg.is_visible('#quick-submit')
     pg.click('[data-quick-status=termine]'); assert pg.is_visible('#quick-stars') and not pg.is_visible('#quick-progress')
     pg.screenshot(path=SORTIE+'fiche-termine.png')

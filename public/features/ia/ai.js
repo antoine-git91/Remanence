@@ -8,6 +8,7 @@ import { loadWorks } from "../liste/library.js";
 import { state } from "../../js/core/state.js";
 import { notify } from "../../ui/messages.js";
 import { normalize, parseMeta, seen, statusLabel, replyText } from "../../js/core/utils.js";
+import { article } from "./about.js";
 import { AI_HISTORY, aiInstruction, parseAnswer } from "./ai-rules.js";
 import { libraryList } from "./shared-rules.js";
 import { ideaCard } from "./cards.js";
@@ -23,6 +24,22 @@ const input = document.getElementById("ai-input");
 // Les échanges de la séance : { asked, reply, discuss, items, dropped }.
 let turns = [];
 let busy = false;
+// L'œuvre qu'il envisage d'ajouter, quand la question vient de la fenêtre d'ajout.
+let subject = null;
+
+// Tout ce qu'on sait d'elle ; de l'article, le début seulement.
+async function sheetOf({ work, about }) {
+  const meta = parseMeta(work);
+  const by = meta.creators.director || meta.creators.author || "";
+  const page = await article(work, by);
+  return {
+    titre: work.title, type: work.universe, par: by, annee: meta.year, genre: meta.genre, editeur: meta.publisher,
+    longueur: work.total ? `${work.total} ${work.universe === "film" ? "minutes" : "pages"}` : "",
+    serie: meta.series.name, tome: meta.series.number || "", resume: meta.synopsis.slice(0, 1200),
+    a_savoir: about ? [about.histoire, about.ton, about.contexte].filter(Boolean).join(" ") : "",
+    article: page?.text.slice(0, 3000) || "",
+  };
+}
 
 const button = (text, run, className = "btn msg__action") => {
   const element = Object.assign(document.createElement("button"), { type: "button", className, textContent: text });
@@ -109,12 +126,14 @@ function render() {
   }
   // Avant de commencer : des débuts de phrase. Ensuite : de quoi affiner d'un toucher.
   for (const chip of modal.querySelectorAll("[data-example]")) chip.classList.toggle("hidden", turns.length > 0);
-  for (const chip of modal.querySelectorAll("[data-refine]")) chip.classList.toggle("hidden", !turns.length);
+  for (const chip of modal.querySelectorAll("[data-refine]")) chip.classList.toggle("hidden", !turns.length || Boolean(subject));
+  for (const chip of modal.querySelectorAll("[data-about]")) chip.classList.toggle("hidden", !turns.length || !subject);
   document.getElementById("btn-ai-clear").classList.toggle("hidden", !turns.length);
   for (const element of modal.querySelectorAll("#form-ai button, .chips .btn")) element.disabled = busy;
 }
 
 async function ask(text) {
+  const sheet = subject ? await sheetOf(subject) : null;
   const [every, dismissed] = await Promise.all([fetchJson("/api/reflections"), fetchJson("/api/dismissed").catch(() => [])]);
   const reflections = shareable(every);
   const profile = state.allWorks.slice(0, 150).map((w) => ({
@@ -138,7 +157,7 @@ async function ask(text) {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
-      systemInstruction: { parts: [{ text: aiInstruction(profile, libraryList(state.allWorks), (Array.isArray(dismissed) ? dismissed : []).map((d) => d.title)) }] },
+      systemInstruction: { parts: [{ text: aiInstruction(profile, libraryList(state.allWorks), (Array.isArray(dismissed) ? dismissed : []).map((d) => d.title), sheet) }] },
       contents: said,
       generationConfig: { responseMimeType: "application/json" },
     }),
@@ -157,6 +176,18 @@ async function ask(text) {
   return { reply: answer.reply, discuss: answer.discuss, items, dropped: checked.length - items.length };
 }
 
+// Depuis la fenêtre d'ajout : « est-ce pour moi ? », sans rien enregistrer ni reproposer cette œuvre.
+export function askBeforeAdding(work, about) {
+  const { creators, year } = parseMeta(work);
+  const by = [creators.director || creators.author, year].filter(Boolean).join(", ");
+  const { title } = work;
+  subject = { work, about };
+  modal.showModal();
+  const text = `Est-ce que « ${title} »${by ? ` (${by})` : ""} est pour moi ? Compare avec ce que j'ai aimé, sans rien me révéler.`;
+  if (turns.at(-1)?.asked !== text) send(text);
+  else render();
+}
+
 async function send(text) {
   if (busy) return;
   busy = true;
@@ -166,6 +197,8 @@ async function send(text) {
   thread.scrollTop = thread.scrollHeight;
   try {
     Object.assign(turn, await ask(text));
+    // L'œuvre en question ne se repropose pas : elle s'ajoute depuis la fenêtre restée dessous.
+    if (subject) turn.items = turn.items.filter((item) => normalize(item.title) !== normalize(subject.work.title));
   } catch (err) {
     notify(err.message, true);
     // Le message non traité revient dans la zone de saisie.
@@ -193,8 +226,12 @@ input.addEventListener("keydown", (e) => {
   form.requestSubmit();
 });
 
-document.getElementById("btn-ai").addEventListener("click", () => modal.showModal());
-for (const chip of modal.querySelectorAll("[data-refine]")) chip.addEventListener("click", () => send(chip.dataset.refine));
+document.getElementById("btn-ai").addEventListener("click", () => {
+  subject = null;
+  render();
+  modal.showModal();
+});
+for (const chip of modal.querySelectorAll("[data-refine], [data-about]")) chip.addEventListener("click", () => send(chip.dataset.refine || chip.dataset.about));
 
 // Un exemple se complète avant d'être envoyé.
 for (const example of document.querySelectorAll("[data-example]")) {
@@ -206,6 +243,7 @@ for (const example of document.querySelectorAll("[data-example]")) {
 
 document.getElementById("btn-ai-clear").addEventListener("click", () => {
   turns = [];
+  subject = null;
   render();
 });
 

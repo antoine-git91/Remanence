@@ -1,6 +1,7 @@
 // Fiche d'une œuvre, et ses écrans : le coach, les impressions et « À savoir ».
 import { editionsBlock } from "../ajout/editions.js";
 import { aboutBlock } from "./about.js";
+import { clamp } from "../../ui/clamp.js";
 import { icon } from "../../js/core/icons.js";
 import { creatorLinks } from "./creator.js";
 import { completeFilm } from "./film-extra.js";
@@ -94,20 +95,6 @@ sheet.addEventListener("cancel", (e) => {
 });
 
 // Quatre lignes, puis « Voir plus » seulement si le texte dépasse.
-function clampSynopsis() {
-  const text = document.querySelector("#detail-sheet .tech-sheet__synopsis p");
-  const button = document.querySelector("#detail-sheet .more-text");
-  // Mesuré quand le texte s'affiche ou change (onglet ouvert, synopsis complété).
-  new ResizeObserver(() => {
-    if (text.classList.contains("clamped")) button.classList.toggle("hidden", text.scrollHeight <= text.clientHeight + 1);
-  }).observe(text);
-  button.addEventListener("click", () => {
-    const open = !text.classList.toggle("clamped");
-    button.textContent = open ? "Voir moins" : "Voir plus";
-    button.setAttribute("aria-expanded", String(open));
-  });
-}
-
 export async function openDetail(work, tab = "fiche") {
   state.activeWork = work;
   const meta = parseMeta(work);
@@ -155,7 +142,7 @@ export async function openDetail(work, tab = "fiche") {
     </div>
     ${meta.why && work.status === "a_voir" ? `<aside class="why">${icon("sparkle")}<div><strong>Pourquoi cette proposition</strong><p>${escapeHtml(meta.why)}</p>${meta.whyFrom ? `<p class="muted">${escapeHtml(meta.whyFrom)}</p>` : ""}</div></aside>` : ""}
   `;
-  clampSynopsis();
+  clamp(document.querySelector("#detail-sheet .tech-sheet__synopsis p"), document.querySelector("#detail-sheet .more-text"));
   const about = aboutBlock(work, () => showDetailTab("savoir"));
   about.classList.toggle("hidden", work.status !== "a_voir");
   document.querySelector("#detail-sheet .tech-sheet__synopsis").after(about);

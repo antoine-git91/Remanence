@@ -158,6 +158,12 @@
     <section id="stats-panel" class="hidden" aria-live="polite"></section>
   </main>
 
+  <!-- « À savoir » sur une œuvre pas encore ajoutée -->
+  <dialog id="modal-about" class="modal sheet" aria-labelledby="draft-about-title">
+    <div class="sheet__head"><div><h2 id="draft-about-title">À savoir</h2><p id="draft-about-work" class="muted"></p></div></div>
+    <div class="modal__body"><div id="draft-about" class="about stack"></div></div>
+  </dialog>
+
   <!-- Recherche à plusieurs critères -->
   <dialog id="modal-search" class="modal sheet">
     <form method="dialog" class="sheet__head">
@@ -251,6 +257,8 @@
         <button type="button" class="btn hidden" data-refine="Plutôt des films.">Des films plutôt</button>
         <button type="button" class="btn hidden" data-refine="Plutôt des livres.">Des livres plutôt</button>
         <button type="button" class="btn hidden" data-refine="Propose-en d'autres.">D'autres idées</button>
+        <button type="button" class="btn hidden" data-about="Qu’est-ce qui pourrait me freiner ?">Qu’est-ce qui pourrait me freiner ?</button>
+        <button type="button" class="btn hidden" data-about="Dans le même genre, qu’est-ce que tu me conseilles ?">Dans le même genre</button>
         <button id="btn-ai-clear" type="button" class="btn btn--ghost hidden">Réinitialiser</button>
       </div>
       <form id="form-ai" class="composer">
@@ -713,6 +721,12 @@
           <div><strong id="add-preview-title"></strong><span id="add-preview-by" class="muted"></span><span id="add-preview-meta" class="muted"></span></div>
         </div>
         <div id="add-trailer"></div>
+        <div id="add-summary" class="tech-sheet__synopsis hidden">
+          <strong></strong>
+          <p class="clamped"></p>
+          <button type="button" class="linkish more-text hidden" aria-expanded="false">Voir plus</button>
+        </div>
+        <button id="btn-add-about" type="button" class="btn btn--ai about-card hidden"><svg class="ico" aria-hidden="true"><use href="#i-sparkle"></use></svg><span>Ce qu’il faut savoir<small>Histoire, ton, contexte</small></span><span class="muted" aria-hidden="true">›</span></button>
         <p id="cover-note" class="muted hidden" role="status"></p>
         <div id="work-identity">
         <div class="edit-cover">
@@ -868,6 +882,7 @@
         <button id="btn-delete-work" class="btn btn--danger hidden" type="button">Supprimer</button>
         <div class="row form-actions form-actions--sticky">
           <button id="btn-cancel-edit" class="btn" type="button">Annuler</button>
+          <button id="btn-add-coach" class="btn btn--ai coach-btn hidden" type="button"><span><svg class="ico" aria-hidden="true"><use href="#i-sparkle"></use></svg> Coach</span><small>Est-il pour toi ?</small></button>
           <button class="btn btn--primary" type="submit">Valider</button>
         </div>
       </form>

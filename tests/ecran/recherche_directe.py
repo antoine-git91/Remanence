@@ -23,7 +23,7 @@ with sync_playwright() as pw:
     pg.on('pageerror',lambda e:errs.append(str(e))); pg.route('https://x.test/**',handle); pg.goto('https://x.test/')
     t=lambda:pg.wait_for_timeout(600); v=pg.is_visible
     pg.click('[data-universe=livre]'); pg.click('[data-view=en_cours]'); t(); pg.click('text=Rechercher un livre'); t(); print('recherche directe',v('#modal-search'),pg.inner_text('#search-title')); pg.dispatch_event('#modal-search [value=cancel]','click'); t(); print('fermée: plus de fenêtre',not v('dialog[open]'))
-    pg.click('text=Rechercher un livre'); t(); pg.fill('#search-q','Germinal'); pg.click('#btn-search'); t(); pg.click('#search-results li'); t(); print('choix → fiche',v('#modal-add'),pg.input_value('#work-title')); pg.dispatch_event('#modal-add [value=cancel]','click'); pg.click('#modal-abandon [value=yes]'); t()
+    pg.click('text=Rechercher un livre'); t(); pg.fill('#search-q','Germinal'); pg.click('#btn-search'); t(); pg.click('#search-results li'); t(); print('choix → fiche',v('#modal-add'),pg.input_value('#work-title')); pg.dispatch_event('#modal-add .add-head [value=cancel]','click'); pg.wait_for_timeout(600); pg.dispatch_event('#modal-search [value=cancel]','click'); t()
     pg.click('#btn-open-add'); t(); pg.keyboard.press('Escape'); t(); print('depuis ajout: tout est fermé',not v('dialog[open]'))
     pg.click('[data-view=a_voir]'); pg.click('#btn-reco'); pg.wait_for_selector('.reco__item'); print(pg.inner_text('#reco-status'))
     for x in pg.locator('.reco__item p').all_inner_texts(): print(' ',x)

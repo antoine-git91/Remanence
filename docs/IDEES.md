@@ -2,6 +2,9 @@
 
 Les idées d'Antoine pour plus tard. Rien ne se code sans son « go ». Une idée réalisée est retirée d'ici et décrite dans FONCTIONNALITES.md.
 
+## Une idée pour la suite
+- Après une œuvre notée 4 ou 5, l'IA cherche une seule œuvre liée, qui attend dans la cloche ; rien si le lien n'est pas fort. Le bandeau de fin est allégé. La tâche complète : IDEE_SUITE.md.
+
 ## Démarrage d'un nouvel utilisateur (branche à part)
 - Choisir : plutôt films, livres ou les deux, pour ne pas poser des questions inutiles.
 - Choisir ses genres de prédilection, puis des titres parmi des suggestions, pour remplir « À découvrir ».

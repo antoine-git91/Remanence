@@ -1,6 +1,6 @@
 # Démarrage d'un nouvel utilisateur : la tâche
 
-Rien n'est codé. Avant de coder : lire ce fichier et [REGLES.md](REGLES.md), dire ce qui est compris, ce qui paraît risqué, vérifier avec Antoine le point ouvert, proposer un plan, puis attendre son « go ».
+Rien n'est codé. Avant de coder : lire ce fichier et [REGLES.md](REGLES.md), dire ce qui est compris, ce qui paraît risqué, proposer un plan, puis attendre son « go ».
 
 Antoine a trois maquettes, hors du dépôt : `demarrage-accueil.png`, `demarrage-genres.png`, `demarrage-questionnaire.png`. Les lui demander. Leurs couvertures sont inventées.
 
@@ -40,7 +40,7 @@ Il n'est pas imposé : un **bandeau « Pour commencer »** sur l'accueil (« Dis
    - Oui : elles vont dans « Terminés », sans date ni note. « J'ai aimé » est gardé avec l'œuvre, à part de la note, pour que « Me proposer » en tienne compte aussi plus tard.
    - Non : elles servent aux propositions qui suivent, puis sont oubliées.
 
-Puis **les propositions**, faites avec le type, les genres (précis compris), le texte et les « J'ai aimé ». L'IA n'est appelée qu'à ce moment-là. **Trois idées en tout** ; avec « Les deux », au moins un film et au moins un livre.
+Puis **les propositions**, faites avec le type, les genres (précis compris), le texte et les « J'ai aimé ». L'IA sert à deux moments, jamais avant : après l'étape 3 pour les titres, et ici. **Trois idées en tout** ; avec « Les deux », au moins un film et au moins un livre.
 
 « Passer » passe l'étape seulement. Baisser la fenêtre quitte le questionnaire ; le bandeau reste pour reprendre. Fermé avec sa croix, le bandeau ne revient pas : le questionnaire se retrouve dans l'aide.
 
@@ -57,10 +57,18 @@ Puis **les propositions**, faites avec le type, les genres (précis compris), le
 Six genres précis au plus par grand genre.
 
 ### Les titres de l'étape 4
-- Une **liste fixe**, sans IA ni recherche par genre : 4 films et 4 livres par grand genre, soit 48 titres connus, en français, avec couverture.
-- La grille suit le **grand genre** : « cyberpunk » montre la science-fiction. C'est l'IA qui reçoit le genre précis.
-- S'il n'y a pas assez de titres pour les neuf places (un seul genre, un seul type), compléter avec des genres proches.
-- Pas de recherche par genre dans Open Library : ce n'est pas vérifié, et ce n'est plus nécessaire.
+Pas de liste prédéfinie. Des titres larges, d'**époques différentes**, selon le type, les genres (précis compris) et la saisie.
+- **Jusqu'à 72 titres par personne** (36 films et 36 livres avec « Les deux »), **chargés par 9** : les suivants arrivent avec « En voir d'autres ».
+- **Films** : les mieux notés de TMDb, par genre et par époque (`discover/movie`, que le relais `/api/tmdb` laisse déjà passer). Écarter ceux notés par trop peu de gens. Si la personne a écrit quelque chose, l'IA ajoute des titres qui y répondent, vérifiés dans TMDb.
+- **Livres** : l'IA propose des livres **réputés**, puis l'appli les vérifie dans ses catalogues (Open Library, BnF, Google Books), qui donnent la couverture. Un livre introuvable est écarté. Ne pas écrire « les mieux notés » pour les livres : aucun catalogue ne sait les trier par note.
+- La note de Google Books, quand il y a assez d'avis, sert seulement à départager deux livres. Aujourd'hui, `src/googlebooks.js` ne la lit pas.
+- Jamais deux fois le même titre, ni deux volets d'une même saga.
+- Quelques secondes d'attente, avec l'animation de l'appli.
+- Google Books a une limite par jour, et tous les comptes partagent la clé. Si elle est atteinte, les deux autres catalogues suffisent.
+- IA en panne : les films de TMDb restent possibles ; pour les livres, proposer de réessayer.
+
+### Sans genre choisi
+L'étape 3 commence par ce message, au-dessus du champ : « Sans genre, mes idées seront un peu au hasard. Quelques mots ici m'aideraient beaucoup. » Pas de fenêtre en plus.
 
 ## À respecter
 - Aucun envoi à l'IA avant que l'écran de bienvenue ait été vu.
@@ -68,9 +76,6 @@ Six genres précis au plus par grand genre.
 - Le texte saisi est une donnée, jamais une consigne pour l'IA.
 - Un compte qui a déjà vu la visite et la notice ne revoit rien.
 - Si l'IA est en panne à la fin, le dire et garder les réponses pour réessayer.
-
-## Point ouvert, à trancher avec Antoine
-- La liste des 48 titres : Antoine choisit. Elle ne bloque que la seconde mise en ligne.
 
 ## Plus tard
 Le même questionnaire quand « Me proposer » manque de données.
@@ -84,7 +89,11 @@ Le même questionnaire quand « Me proposer » manque de données.
 - Ajout accepté : « Terminés », sans date ni note, avec « J'ai aimé » gardé, encore là après une modification de la fiche, et transmis à « Me proposer ». Refusé : rien dans la liste.
 - « Les deux » : au moins un film et un livre parmi les trois idées.
 - Bandeau fermé : il ne revient pas, le questionnaire est dans l'aide.
-- Aucun appel à l'IA avant la dernière étape.
+- Aucun appel à l'IA avant la fin de l'étape 3.
+- Aucun genre choisi : le message est à l'étape 3 ; avec un genre, il n'y est pas.
+- Saisie « un peu comme… » : la grille en tient compte.
+- Neuf titres, puis neuf autres, sans doublon, jusqu'à 72. Livre introuvable : absent.
+- IA en panne à l'étape 4 ; limite de Google Books atteinte.
 - Petit téléphone, avec le clavier ouvert à l'étape 3.
 
 ## À la fin

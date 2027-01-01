@@ -22,7 +22,7 @@ public/                 site (servi tel quel)
     line-card.js          carte en ligne (propositions, résultats, œuvres d'un auteur)
     clamp.js              un texte limité à quelques lignes, avec « Voir plus »
     sheet.js              composant « fenêtre » (poignée, gestes), avec sheet.css
-    photo-choice.js       D'où vient la photo, appareil ou galerie : la même fenêtre pour l'ajout et l'IA.
+    photo-choice.js, .css D'où vient la photo, appareil ou galerie : la même fenêtre pour l'ajout et l'IA.
     zoom.js               Affiche ou couverture en grand. Une loupe posée sur une vignette ne choisit rien, elle montre.
   js/
     main.js             point d'entrée
@@ -62,6 +62,8 @@ public/                 site (servi tel quel)
     trailer-rules.js      Quelle vidéo TMDb montrer, et ce qu'on peut dire de sa langue. Sans DOM.
     trailer.js            Bande-annonce d'un film : lue dans l'appli, chargée seulement quand on la demande.
   features/ajout/         ajouter et modifier
+    *-window.js, .css     HTML et style des fenêtres d'ajout, de recherche et d'éditions (add, search, editions)
+    windows.js            les pose dans la page ; main.js l'importe en premier
     cover-scan.js         livre introuvable : photo de couverture ou de 4e
     editions.js           Les éditions d'une œuvre, dans sa fiche : toucher une couverture l'affiche sur la carte.
     enrich.js             complète une œuvre détectée

@@ -1,0 +1,4 @@
+/* Le choix de la source d'une photo. */
+.photo-choices { display: flex; flex-direction: column; gap: 0.8rem; padding: 1.25rem; }
+.photo-choices .btn { display: flex; flex-direction: column; align-items: center; gap: 0.4rem; min-height: 7rem; justify-content: center; font-size: var(--text-l); }
+.photo-choices .btn span { font-size: var(--text-xxl); }

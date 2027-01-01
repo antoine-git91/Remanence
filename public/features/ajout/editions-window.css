@@ -1,0 +1,4 @@
+/* La fenêtre des éditions à l'import. */
+.sheet__scroll { overflow-y: auto; padding: 0 0.75rem 0.5rem; }
+.sheet__scroll .choices__name { margin: 0.5rem 0; }
+.sheet__none { align-self: flex-start; padding: 0.6rem 1rem; }

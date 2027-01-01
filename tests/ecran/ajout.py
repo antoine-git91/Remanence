@@ -30,8 +30,8 @@ with sync_playwright() as pw:
     pg.click('#btn-open-add'); pg.fill('#search-q','dune'); pg.press('#search-q','Enter'); t(); pg.click('#search-results li'); t()
     assert v('#add-preview') and not v('#work-title') and not v('#work-series') and not v('#work-rating')
     assert pg.inner_text('#add-preview-title')=='Dune' and '928 pages' in pg.inner_text('#add-preview-meta')
-    assert v('#work-progress') and not v('.starpick')
-    pg.click('[data-status-pick=termine]'); assert v('.starpick') and v('#work-reflection') and not v('#work-progress')
+    assert v('#work-progress') and not v('#modal-add .starpick')
+    pg.click('[data-status-pick=termine]'); assert v('#modal-add .starpick') and v('#work-reflection') and not v('#work-progress')
     pg.click('[data-star="4"] svg'); assert pg.input_value('#work-rating')=='4'
     pg.screenshot(path=SORTIE+'ajout-fiche.png')
     pg.click('#work-more summary'); assert v('#work-title') and v('#work-series')

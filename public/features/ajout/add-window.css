@@ -1,0 +1,38 @@
+/* La fenêtre d'ajout et de modification. */
+.cover-preview { width: 110px; border-radius: var(--radius-s); }
+.form-actions .btn { flex: 1; }
+#cover-note a { color: var(--accent); }
+.searchbox-open { width: 100%; min-height: var(--tap-l); margin-bottom: 1.25rem; border-color: var(--accent); font-weight: 700; }
+/* Fiche courte */
+#form-add-work { gap: 0.5rem; }
+.add-preview { display: flex; gap: 0.9rem; align-items: center; margin-bottom: 0.5rem; }
+.add-preview img { width: 4.5rem; aspect-ratio: 2 / 3; object-fit: cover; border-radius: var(--radius-s); flex: none; }
+.add-preview div { display: flex; flex-direction: column; min-width: 0; }
+.add-preview.hidden, .add-preview img.hidden { display: none; }
+.add-preview__nocover { width: 4.5rem; aspect-ratio: 2 / 3; flex: none; }
+.field__label { font-size: var(--text-s); }
+.form-actions--sticky { position: sticky; bottom: -1.25rem; margin: 0 -1.25rem -1.25rem; padding: 0.75rem 1.25rem calc(0.75rem + env(safe-area-inset-bottom)); background: var(--surface); border-top: 1px solid var(--border); }
+.form-actions--sticky .btn { min-height: var(--tap); }
+.finished-when select { flex: 1; min-width: 0; }
+#add-preview-img { cursor: zoom-in; }
+#add-trailer:empty { display: none; }
+/* Modifier une fiche : une fenêtre du bas, la couverture à côté du titre. */
+.edit-cover { display: none; }
+.is-editing #work-identity { display: flex; gap: 0.9rem; align-items: flex-start; }
+.is-editing #work-identity .edit-fields { flex: 1; min-width: 0; }
+.is-editing .edit-cover { flex: none; display: flex; flex-direction: column; align-items: center; gap: 0.2rem; width: 5rem; }
+.edit-cover img { width: 5rem; aspect-ratio: 2 / 3; object-fit: cover; border-radius: var(--radius-s); }
+.edit-cover .linkish { min-height: 2.5rem; }
+.edit-fields .row { margin: 0; }
+.is-editing #status-label { display: none; }
+/* Modifier : une seconde fenêtre par-dessus la fiche, de la même taille : elle la recouvre exactement. */
+#modal-add:not(.stacked) > .edit-head { display: none; }
+.edit-head { flex: none; justify-content: center; }
+#modal-add .edit-head h2 { font-size: var(--text-xl); }
+dialog#modal-add.stacked[open] { width: min(40rem, 100%); max-width: 100%; height: 94vh; height: 94dvh; max-height: 94vh; max-height: 94dvh; margin: auto auto 0; border-top: 2px solid var(--accent); border-radius: var(--radius-l) var(--radius-l) 0 0; }
+dialog#modal-add.stacked::backdrop { background: none; }
+#modal-add.stacked > .add-head { display: none; }
+#modal-add.stacked > .edit-body { flex: 1; padding: 0.4rem 1.25rem 1.25rem; }
+/* Dans la fenêtre d'ajout : le coach et « Ajouter » se partagent la place. */
+.form-actions .coach-btn, .form-actions .coach-btn ~ .btn { flex: 1; }
+#draft-about-work { margin: 0; }

@@ -12,7 +12,7 @@ Donner envie de continuer quand on vient d'aimer une œuvre, sans ajouter de fen
 4. Dans les rappels, une ligne en haut, avec l'étoile de l'IA : « Une idée pour la suite : « Titre » », et dessous d'où elle vient (ex. « À lire, chez toi »).
 5. Toucher la ligne ouvre la fiche, avec l'encadré « Pourquoi cette proposition » (il existe déjà).
 
-Antoine a un GIF de ce déroulé (`fin-de-livre.gif`, hors du dépôt) : le lui demander. Il ne montre pas l'étoile de l'IA sur la ligne, décidée après.
+Le déroulé en images : [fin-de-livre.gif](maquettes/fin-de-livre.gif) (livres et note inventés). Il ne montre pas l'étoile de l'IA sur la ligne, décidée après.
 
 ## Quand la cloche s'active
 Il faut les trois à la fois :
@@ -112,4 +112,4 @@ Les encouragements au début et pendant une œuvre ne changent pas.
 Les tests simulent l'IA : la qualité des liens se juge en essayant avec de vraies œuvres.
 
 ## À la fin
-Mettre à jour FONCTIONNALITES.md (ajout par photo, fin d'une œuvre, encouragements, rappels, tableau de ce qui part vers Gemini), REGLES.md (dont « Import par photo : date inconnue »), la notice sur l'IA, l'aide et « Quoi de neuf ? ». Puis retirer l'idée de IDEES.md et supprimer ce fichier.
+Mettre à jour FONCTIONNALITES.md (ajout par photo, fin d'une œuvre, encouragements, rappels, tableau de ce qui part vers Gemini), REGLES.md (dont « Import par photo : date inconnue »), la notice sur l'IA, l'aide et « Quoi de neuf ? ». Puis retirer l'idée de IDEES.md et supprimer ce fichier et son GIF.

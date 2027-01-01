@@ -2,7 +2,9 @@
 
 Rien n'est codé. Avant de coder : lire ce fichier et [REGLES.md](REGLES.md), dire ce qui est compris, ce qui paraît risqué, proposer un plan, puis attendre son « go ».
 
-Antoine a trois maquettes, hors du dépôt : `demarrage-accueil.png`, `demarrage-genres.png`, `demarrage-questionnaire.png`. Les lui demander. Leurs couvertures sont inventées, et la phrase « Envoyé à l'IA à la fin » de l'étape 3 est dépassée : écrire « Envoyé à l'IA pour choisir des titres et te proposer des idées. »
+Les maquettes, à regarder avant le plan (couvertures inventées). Si l'une contredit ce fichier, le fichier a raison.
+- [L'accueil et la visite](maquettes/demarrage-accueil.png) : première mise en ligne
+- [Le bandeau](maquettes/demarrage-bandeau.png), [films ou livres et genres](maquettes/demarrage-genres.png), [saisie, « J'ai aimé », ajout](maquettes/demarrage-questionnaire.png) : seconde mise en ligne
 
 ## But
 Qu'un nouveau comprenne l'appli, sache ce que fait l'IA et reçoive de vraies propositions dès le premier jour. À mettre en ligne vite, en deux fois.
@@ -105,4 +107,4 @@ Le même questionnaire quand « Me proposer » manque de données.
 - Petit téléphone, avec le clavier ouvert à l'étape 3.
 
 ## À la fin
-Mettre à jour FONCTIONNALITES.md (première visite, rappels, tableau de ce qui part vers Gemini), REGLES.md, l'aide (avec le questionnaire), la notice et « Quoi de neuf ? ». Puis retirer l'idée de IDEES.md et supprimer ce fichier.
+Mettre à jour FONCTIONNALITES.md (première visite, rappels, tableau de ce qui part vers Gemini), REGLES.md, l'aide (avec le questionnaire), la notice et « Quoi de neuf ? ». Puis retirer l'idée de IDEES.md et supprimer ce fichier et ses maquettes.

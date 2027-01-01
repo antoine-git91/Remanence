@@ -27,5 +27,5 @@ with sync_playwright() as pw:
     for i in ['work-title','creator-author','work-publisher','work-year','work-isbn','work-synopsis','work-genre']: print(i,pg.input_value('#'+i))
     print(sent, pg.input_value('#work-poster-url')[:30], pg.is_visible('#modal-search'), errs)
     pg.click('#btn-add-back'); pg.press('#search-q','Enter'); pg.wait_for_timeout(500); print('reset', pg.is_disabled('#btn-rescue'), pg.inner_text('label[for=rescue-front]'))
-    pg.dispatch_event('#modal-search [value=cancel]','click'); pg.wait_for_timeout(500); pg.dispatch_event('#modal-add .add-head [value=cancel]','click'); pg.click('#modal-abandon [value=yes]'); pg.wait_for_timeout(500); pg.click('[data-universe=film]'); pg.click('#btn-open-add'); print('film', pg.is_visible('.rescue'), errs)
+    pg.dispatch_event('#modal-search [value=cancel]','click'); pg.wait_for_timeout(500); pg.dispatch_event('#modal-add .add-head [value=cancel]','click'); pg.wait_for_timeout(600); pg.dispatch_event('#modal-search [value=cancel]','click'); pg.wait_for_timeout(500); pg.click('[data-universe=film]'); pg.click('#btn-open-add'); print('film', pg.is_visible('.rescue'), errs)
     b.close()

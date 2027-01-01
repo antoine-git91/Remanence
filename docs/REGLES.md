@@ -28,6 +28,13 @@ le vérifier : après une modification, lire leur sortie. « — » : rien ne la
 | Ni impressions ni bibliothèque ne sont envoyées | `ecran/a_savoir` (vérifié) |
 | Écrit une fois puis gardé ; un enregistrement de l'œuvre ne l'efface pas | `serveur/a_savoir`, `ecran/a_savoir` (vérifié) |
 
+## Ajouter une œuvre
+| Règle | Test |
+|---|---|
+| Un résultat de catalogue ne se modifie pas avant l'ajout | `ecran/ajout_fiche` (vérifié) |
+| La liste des résultats est rendue au retour ; confirmation seulement après une saisie | `ecran/ajout_fiche` (vérifié) |
+| La discussion « est-ce pour moi ? » n'est pas enregistrée et ne repropose pas l'œuvre | `ecran/ajout_fiche` (vérifié) |
+
 ## Actions sur une œuvre
 
 Ce que l'application fait aujourd'hui, action par action. À relire avant de toucher au code qui enregistre.

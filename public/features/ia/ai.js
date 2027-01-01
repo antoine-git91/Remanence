@@ -157,7 +157,14 @@ async function ask(text) {
   return { reply: answer.reply, discuss: answer.discuss, items, dropped: checked.length - items.length };
 }
 
-async function send(text) {
+// Depuis la fenêtre d'ajout : « est-ce pour moi ? », sans rien enregistrer ni reproposer cette œuvre.
+export function askBeforeAdding(title, by) {
+  modal.showModal();
+  const text = `Est-ce que « ${title} »${by ? ` (${by})` : ""} est pour moi ? Compare avec ce que j'ai aimé, sans rien me révéler.`;
+  if (turns.at(-1)?.asked !== text) send(text, title);
+}
+
+async function send(text, skip) {
   if (busy) return;
   busy = true;
   const turn = { asked: text };
@@ -166,6 +173,7 @@ async function send(text) {
   thread.scrollTop = thread.scrollHeight;
   try {
     Object.assign(turn, await ask(text));
+    if (skip) turn.items = turn.items.filter((item) => normalize(item.title) !== normalize(skip));
   } catch (err) {
     notify(err.message, true);
     // Le message non traité revient dans la zone de saisie.

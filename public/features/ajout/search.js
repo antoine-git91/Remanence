@@ -1,7 +1,7 @@
 // Fenêtre de recherche à plusieurs critères : films (TMDb), livres (BnF et Open Library).
 import { icon } from "../../js/core/icons.js";
 import { fetchJson } from "../../js/data/api.js";
-import { addUniverseSelect } from "../../js/core/dom.js";
+import { addUniverseSelect, modalAdd } from "../../js/core/dom.js";
 import { filmSaga } from "./enrich.js";
 import { duplicateOf, groupEditions } from "./match-rules.js";
 import { loupe } from "../../ui/zoom.js";
@@ -16,6 +16,15 @@ const modal = el("modal-search");
 const list = el("search-results");
 const notice = el("search-notice");
 let preset = {}; // saga à proposer quand on vient d'un volet manquant
+let picked = false; // un résultat de la liste a été choisi : on peut y revenir
+
+export const canReturn = () => picked;
+// La liste telle qu'on l'a laissée. `leave` : la refermer sans choisir ferme aussi l'ajout.
+export function reopenResults(leave) {
+  preset.direct = !leave;
+  preset.leave = leave;
+  modal.showModal();
+}
 
 const isFilm = () => addUniverseSelect.value === "film";
 const value = (id) => el(id).value.trim();
@@ -23,6 +32,7 @@ const value = (id) => el(id).value.trim();
 // Les champs partent de ce que la fiche contient déjà.
 export function openSearch(options = {}) {
   preset = options;
+  picked = false;
   const film = isFilm();
   el("form-search").reset();
   list.innerHTML = "";
@@ -53,8 +63,9 @@ el("btn-open-search").addEventListener("click", () => openSearch());
 // Ouverte directement (sans passer par l'ajout) : la fermer sans rien choisir ferme tout.
 modal.addEventListener("close", () => {
   // Si quelque chose a déjà été saisi, on revient à la fiche au lieu de tout fermer.
-  if (preset.direct) closeIfEmpty();
-  preset.direct = false;
+  if (preset.leave) modalAdd.close();
+  else if (preset.direct) closeIfEmpty();
+  preset.direct = preset.leave = false;
 });
 
 let running = false;
@@ -83,7 +94,8 @@ el("form-search").addEventListener("submit", (e) => {
 });
 
 function choose(pick) {
-  preset.direct = false;
+  picked = modal.open;
+  preset.direct = preset.leave = false;
   modal.close();
   if (!el("work-id").value) setFound(true);
   pick();

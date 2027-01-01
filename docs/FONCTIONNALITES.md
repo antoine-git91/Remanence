@@ -54,6 +54,11 @@ Illustrateur et coloriste n'apparaissent que pour une BD, un manga ou des comics
 - Choix automatique seulement si le titre et l'auteur concordent. « Voir les n éditions » ouvre une grille numérotée.
 - Un bandeau montre l'avancement et les œuvres trouvées, sans bloquer l'appli ; « Voir » mène aux œuvres ajoutées. Fermer ou recharger la page interrompt l'import.
 
+### Résultat choisi dans un catalogue
+- La fenêtre montre la couverture, les auteurs, l'édition, les pages et le résumé ; ces informations ne se modifient qu'après l'ajout, au crayon sur la fiche. Sans image, la toucher ouvre les champs. Le nombre de pages n'est demandé que s'il manque à une lecture en cours.
+- À découvrir : « Ce qu'il faut savoir » (gardé avec l'œuvre si on l'ajoute) et « Coach », qui demande à la fenêtre IA si l'œuvre est pour soi. Rien de cette discussion n'est enregistré.
+- « ← » ou la fenêtre baissée rendent la liste des résultats telle quelle ; une confirmation n'est demandée que si l'on a saisi quelque chose.
+
 ### Livre introuvable
 Photographier la couverture et/ou la 4ᵉ de couverture : l'IA relève titre, auteur, éditeur et ISBN, et résume la 4ᵉ sans spoil. La fiche est à relire avant d'enregistrer.
 

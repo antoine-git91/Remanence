@@ -9,7 +9,7 @@ import { own, remove, removalWords, save } from "../../js/actions/works.js";
 import { addUniverseSelect, modalAdd } from "../../js/core/dom.js";
 import { openDetail, showDetailTab } from "../fiche/detail.js";
 import { loadWorks } from "../liste/library.js";
-import { openSearch } from "./search.js";
+import { openSearch, canReturn, reopenResults } from "./search.js";
 import { resumeYear } from "../profil/yearly.js";
 import { seriesKey, shareTotal, resumeSeries } from "../liste/series.js";
 import { state } from "../../js/core/state.js";
@@ -17,6 +17,9 @@ import { notify } from "../../ui/messages.js";
 import { STATUS_LABELS, escapeHtml, isComic, parseMeta, shrinkImage, statusLabel, toPayload } from "../../js/core/utils.js";
 import { trailerButton } from "../fiche/trailer.js";
 import { zoom } from "../../ui/zoom.js";
+import { askBeforeAdding } from "../ia/ai.js";
+import { draftAbout, showDraftAbout } from "../fiche/about.js";
+import { clamp } from "../../ui/clamp.js";
 import { addEdition, duplicateOf, withEdition } from "./match-rules.js";
 
 // La raison d'une proposition reste attachée à l'œuvre quand on la modifie.
@@ -46,11 +49,59 @@ comicBox.addEventListener("change", showComicFields);
 for (const id of ["work-genre", "work-format"]) document.getElementById(id).addEventListener("change", detectComic);
 
 // --- Couverture et ISBN ---
-// Fiche courte : le résultat choisi est résumé en haut, ses champs restent sous « Plus de détails ».
+// Fiche courte : le résultat choisi est résumé en haut. Venu d'un catalogue, il ne se modifie pas avant l'ajout ;
+// sinon (photo, saisie à la main), ses champs restent sous « Plus de détails ».
 const more = document.getElementById("work-more");
 const identity = document.getElementById("work-identity");
 const form = document.getElementById("form-add-work");
 let found = false;
+let touched = false; // une saisie de sa part, depuis le résultat choisi
+let uncovered = false; // il a demandé à ajouter une image : les champs se montrent
+const summary = document.getElementById("add-summary");
+const measureSummary = clamp(summary.querySelector("p"), summary.querySelector("button"));
+const totalField = document.getElementById("work-total").closest(".field");
+
+// L'œuvre telle qu'elle serait ajoutée, pour l'IA.
+function draft() {
+  const value = (id) => document.getElementById(id).value.trim();
+  const universe = addUniverseSelect.value;
+  const creators = universe === "film" ? { director: value("creator-director") } : { author: value("creator-author") };
+  return { universe, title: value("work-title"), data_json: JSON.stringify({ creators, year: value("work-year"), genre: value("work-genre"), synopsis: value("work-synopsis") }) };
+}
+
+function showExtras() {
+  const value = (id) => document.getElementById(id).value.trim();
+  const adding = !value("work-id");
+  const locked = adding && found && Boolean(value("work-tmdb-url") || value("work-tmdb-id"));
+  more.classList.toggle("hidden", locked && !uncovered);
+  // Le nombre de pages ne se demande que s'il manque à une lecture en cours.
+  const ask = locked && !uncovered && addUniverseSelect.value === "livre" && value("work-status") === "en_cours";
+  if (ask && (!Number(value("work-total")) || totalField.previousElementSibling?.id === "progress-field")) document.getElementById("progress-field").after(totalField);
+  else if (totalField.parentElement !== more) more.append(totalField);
+  const text = adding && found ? value("work-synopsis") : "";
+  summary.classList.toggle("hidden", !text);
+  const p = summary.querySelector("p");
+  if (p.textContent !== text) {
+    summary.querySelector("strong").textContent = addUniverseSelect.value === "film" ? "Synopsis" : "Résumé";
+    p.textContent = text;
+    measureSummary();
+  }
+  const wanted = adding && found && value("work-status") === "a_voir" && Boolean(value("work-title"));
+  document.getElementById("btn-add-about").classList.toggle("hidden", !wanted);
+  document.getElementById("btn-add-coach").classList.toggle("hidden", !wanted);
+}
+
+document.getElementById("btn-add-about").addEventListener("click", () => {
+  const work = draft();
+  document.getElementById("draft-about-work").textContent = work.title;
+  document.getElementById("modal-about").showModal();
+  showDraftAbout(work, document.getElementById("draft-about"));
+});
+document.getElementById("btn-add-coach").addEventListener("click", () => {
+  const work = draft();
+  const { creators, year } = parseMeta(work);
+  askBeforeAdding(work.title, [creators.director || creators.author, year].filter(Boolean).join(", "));
+});
 
 export function refreshSheet() {
   const value = (id) => document.getElementById(id).value.trim();
@@ -58,6 +109,7 @@ export function refreshSheet() {
   const total = Number(value("work-total"));
   document.getElementById("add-preview").classList.toggle("hidden", !found);
   showAddTrailer(found && film);
+  showExtras();
   if (!found) return;
   const img = document.getElementById("add-preview-img");
   document.getElementById("add-preview-nocover").classList.toggle("hidden", Boolean(value("work-poster-url")));
@@ -121,6 +173,8 @@ async function giveUp() {
   const edit = editing();
   const leave = () => (edit ? leaveEdit() : lower(modalAdd));
   if (values() === initial) return leave();
+  // Rien de saisi depuis le résultat choisi : on revient à la liste, sans question.
+  if (!edit && !touched && canReturn()) return reopenResults(true);
   if (document.getElementById("modal-abandon")) return;
   const words = { id: "modal-abandon", danger: true, cancel: edit ? "Continuer à modifier" : "Continuer l'ajout" };
   if (await confirmAction(edit ? "Abandonner les modifications ?" : "Abandonner cet ajout ?", "Abandonner", words)) leave();
@@ -148,6 +202,7 @@ function closeForm() {
 
 export function setFound(value) {
   found = value;
+  touched = uncovered = false;
   // Sans résultat à résumer, titre et auteur se saisissent en premier.
   if (found) more.querySelector("summary").after(identity);
   else document.getElementById("status-label").closest(".field").before(identity);
@@ -158,12 +213,17 @@ document.getElementById("add-preview-img").addEventListener("click", (e) => zoom
 
 // Pas d'image trouvée : un toucher mène aux moyens d'en ajouter une.
 document.getElementById("add-preview-nocover").addEventListener("click", () => {
-  more.open = true;
+  uncovered = more.open = true;
+  showExtras();
   document.getElementById("work-cover").closest(".field").scrollIntoView({ block: "center" });
 });
 
 // Un champ refusé sous « Plus de détails » doit pouvoir se voir.
-form.addEventListener("invalid", () => (more.open = true), true);
+form.addEventListener("invalid", () => {
+  more.classList.remove("hidden");
+  more.open = true;
+}, true);
+form.addEventListener("input", () => (touched = true));
 
 // Le statut et la note se choisissent d'un toucher ; les listes cachées gardent la valeur.
 function syncPicks() {
@@ -183,6 +243,7 @@ function syncPicks() {
 form.addEventListener("click", (e) => {
   const button = e.target.closest("[data-status-pick], [data-star]");
   if (!button) return;
+  touched = true;
   const select = document.getElementById(button.dataset.star ? "work-rating" : "work-status");
   // Toucher à nouveau la note choisie l'efface.
   const value = button.dataset.statusPick || (select.value === button.dataset.star ? "0" : button.dataset.star);
@@ -241,7 +302,7 @@ export async function findMissingCover() {
   if (value("work-title") !== wanted.title) return;
   if (value("work-poster-url")) return note.classList.add("hidden");
   if (!found?.url) {
-    note.textContent = "Aucune couverture trouvée : ajoute la tienne sous « Plus de détails ».";
+    note.textContent = "Aucune couverture trouvée : touche l'image pour ajouter la tienne.";
     return;
   }
   setCover(found.url);
@@ -341,6 +402,7 @@ document.getElementById("form-add-work").addEventListener("submit", async (e) =>
       id: document.getElementById("work-id").value || undefined,
       universe: addUniverseSelect.value,
       title: document.getElementById("work-title").value.trim(),
+      about: document.getElementById("work-id").value ? undefined : draftAbout(draft()),
       year: document.getElementById("work-year").value.trim(),
       format: document.getElementById("work-format").value.trim(),
       synopsis: document.getElementById("work-synopsis").value.trim(),
@@ -553,7 +615,9 @@ export function openAddModal(data = {}) {
 document.getElementById("btn-open-add").addEventListener("click", () =>
   openAddModal({ universe: state.universe, status: STATUS_LABELS[state.view] ? state.view : "en_cours" })
 );
-document.getElementById("btn-add-back").addEventListener("click", () => openSearch({ direct: true, adding: true }));
+document.getElementById("btn-add-back").addEventListener("click", () =>
+  canReturn() ? reopenResults(!touched) : openSearch({ direct: true, adding: true })
+);
 addUniverseSelect.addEventListener("change", () => {
   toggleSearchBlocks();
   showComicFields();

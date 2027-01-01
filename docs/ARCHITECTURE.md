@@ -9,7 +9,8 @@ public/                 site (servi tel quel)
   index.html, login.html, style.css, sw.js, manifest, logos, icônes
   styles/tokens.css     réglages (le seul endroit) : quelques couleurs choisies, les autres mélangées, arrondis, tailles ; public, lu par la connexion
   ui/                   composants : ils ne connaissent ni les œuvres ni l'API
-    add-button.js         le « + » aspiré sur les pages sans ajout
+    menu.js, menu.css     barre du bas, bouton IA, cloche et les trois états
+    menu-add.js           le « + » aspiré sur les pages sans ajout (pièce du menu)
     chat.js, chat.css     discussion avec l’IA, partagée par la fenêtre IA et le coach
     choices.css           composant « choix » : le sélecteur (`.segmented`) et les puces (`.chips`, `.chips--scroll`)
     ask.js                La seule façon de poser une question avant d'agir (`ask`, `confirmAction`) : jamais `confirm()`.

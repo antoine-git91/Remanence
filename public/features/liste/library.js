@@ -4,7 +4,7 @@ import { settle } from "../../ui/bar-motion.js";
 import { icon } from "../../js/core/icons.js";
 import { readJsonSafe } from "../../js/data/api.js";
 import { gridEl, remindersPanel, statsEl } from "../../js/core/dom.js";
-import { closePage, onPageChange } from "../../js/core/pages.js";
+import { closePage, onPageChange, openPage } from "../../js/core/pages.js";
 import { openDetail } from "../fiche/detail.js";
 import { filterWorks, onFiltersChange, renderFilters, shelf, shelved } from "./filters.js";
 import { renderHome } from "./home.js";
@@ -15,9 +15,10 @@ import { attachCard, renderSelection } from "./selection.js";
 import { groupWorks, openSeries, seriesInfo, seriesKey, statusBreakdown } from "./series.js";
 import { renderProfile, renderSettings } from "../profil/stats.js";
 import { state } from "../../js/core/state.js";
-import { place } from "./slide.js";
+// Le geste de côté vit à part ; il suffit de le charger.
+import "./slide.js";
 import { notify } from "../../ui/messages.js";
-import { setAddAway } from "../../ui/add-button.js";
+import { onMenu, showMenu } from "../../ui/menu.js";
 import { escapeHtml, parseMeta, stars, statusLabel } from "../../js/core/utils.js";
 
 // Gardée sous la main : la liste l'efface et la replace.
@@ -48,9 +49,6 @@ function render() {
   document.body.dataset.universe = state.universe;
   const inPage = Boolean(state.page);
   document.querySelector(".header").classList.toggle("hidden", !listed);
-  const fab = document.getElementById("btn-open-add");
-  setAddAway(inPage);
-  fab.setAttribute("aria-label", `Ajouter un ${state.universe === "film" ? "film" : "livre"}`);
   const title = document.getElementById("page-title");
   title.textContent = state.universe === "film" ? "Films" : "Livres";
   title.classList.toggle("hidden", !listed);
@@ -59,9 +57,8 @@ function render() {
   remindersPanel.classList.toggle("hidden", state.page !== "notifications");
   gridEl.classList.toggle("hidden", statsMode || inPage);
   statsEl.classList.toggle("hidden", !statsMode || state.page === "notifications");
-  document.getElementById("btn-profile").setAttribute("aria-pressed", String(onProfile));
-  document.getElementById("btn-notifications").setAttribute("aria-pressed", String(state.page === "notifications"));
-  syncTabs();
+  const addLabel = `Ajouter un ${state.universe === "film" ? "film" : "livre"}`;
+  showMenu({ universe: state.universe, view: state.view, page: state.page, onProfile, addLabel });
   renderReco();
   renderFilters();
   if (state.page === "profile") renderProfile();
@@ -184,29 +181,18 @@ function stackCard(group) {
   return card;
 }
 
-function syncTabs() {
-  place(Math.max(0, ["a_voir", "en_cours", "termine"].indexOf(state.view)));
-  document.querySelectorAll(".tabs__btn").forEach((b) => {
-    b.classList.toggle("tabs__btn--active", !state.page && b.dataset.universe === state.universe);
-  });
-  document.querySelectorAll(".subtabs__btn").forEach((b) => {
-    b.classList.toggle("subtabs__btn--active", b.dataset.view === state.view);
-  });
-}
-
-document.querySelectorAll(".tabs__btn").forEach((btn) => {
-  btn.addEventListener("click", () => {
-    state.universe = btn.dataset.universe;
+onMenu({
+  universe(universe) {
+    state.universe = universe;
     if (state.page) closePage();
     else render();
-  });
-});
-
-document.querySelectorAll(".subtabs__btn").forEach((btn) => {
-  btn.addEventListener("click", () => {
-    state.view = btn.dataset.view;
+  },
+  view(view) {
+    state.view = view;
     settle(render);
-  });
+  },
+  profile: () => openPage("profile"),
+  bell: () => openPage("notifications"),
 });
 
 onPageChange(render);

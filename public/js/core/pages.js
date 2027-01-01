@@ -32,7 +32,5 @@ export function closePage() {
 }
 
 window.addEventListener("popstate", () => show(history.state?.page || ""));
-document.getElementById("btn-profile").addEventListener("click", () => openPage("profile"));
-document.getElementById("btn-notifications").addEventListener("click", () => openPage("notifications"));
 // Retour depuis ce qui est rangé sous le profil, ou depuis les rappels.
 document.getElementById("btn-page-back").addEventListener("click", () => history.back());

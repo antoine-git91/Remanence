@@ -1,4 +1,5 @@
 // Formulaire d'ajout et de modification, couverture et ISBN.
+import { onMenu } from "../../ui/menu.js";
 import { ask, confirmAction } from "../../ui/ask.js";
 import { lower } from "../../ui/sheet.js";
 import { setFinished } from "../../ui/finished-date.js";
@@ -613,9 +614,7 @@ export function openAddModal(data = {}) {
   else if (!data.id) findMissingCover();
 }
 
-document.getElementById("btn-open-add").addEventListener("click", () =>
-  openAddModal({ universe: state.universe, status: STATUS_LABELS[state.view] ? state.view : "en_cours" })
-);
+onMenu({ add: () => openAddModal({ universe: state.universe, status: STATUS_LABELS[state.view] ? state.view : "en_cours" }) });
 document.getElementById("btn-add-back").addEventListener("click", () =>
   canReturn() ? reopenResults(!touched) : openSearch({ direct: true, adding: true })
 );

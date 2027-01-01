@@ -1,8 +1,8 @@
 // Glisser passe d'un état à l'autre sur la liste, et de Portrait à Bilan dans le profil.
 import { state } from "../../js/core/state.js";
+import { dragViews, goTo, placeView } from "../../ui/menu.js";
 
 const VIEWS = ["a_voir", "en_cours", "termine"];
-const tabs = document.querySelector(".subtabs");
 const main = document.querySelector("main");
 const grid = () => document.getElementById("works-grid");
 
@@ -13,8 +13,8 @@ function strip() {
       at: VIEWS.indexOf(state.view),
       count: VIEWS.length,
       node: grid,
-      go: (next) => tabs.querySelector(`[data-view="${VIEWS[next]}"]`).click(),
-      mark: place,
+      go: (next) => goTo({ view: VIEWS[next] }),
+      mark: placeView,
     };
   }
   if (state.page !== "profile") return null;
@@ -24,9 +24,6 @@ function strip() {
 }
 let drag = null;
 let swallow = false;
-
-// Le repère sous l'onglet actif : 0, 1 ou 2, et les positions entre les deux pendant le geste.
-export const place = (position) => tabs.style.setProperty("--pos", String(position));
 
 const scrollsSideways = (node) => {
   for (; node && node !== main; node = node.parentElement) {
@@ -52,7 +49,7 @@ main.addEventListener("pointermove", (e) => {
     if (Math.abs(dx) < 12 || Math.abs(dx) < Math.abs(dy) * 1.3) return;
     drag.on = true;
     main.setPointerCapture(e.pointerId);
-    tabs.classList.add("subtabs--drag");
+    dragViews(true);
     drag.moving = drag.node();
   }
   // Au bout de la série, la liste résiste.
@@ -67,7 +64,7 @@ function release(e) {
   const { on, dx, at, count, moving, node, go: change, mark } = drag;
   drag = null;
   if (!on) return;
-  tabs.classList.remove("subtabs--drag");
+  dragViews(false);
   const next = at - Math.sign(dx);
   const go = e.type === "pointerup" && Math.abs(dx) > Math.min(90, innerWidth / 4) && next >= 0 && next < count;
   moving.style.translate = "";

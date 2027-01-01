@@ -1,4 +1,5 @@
 // Bilan de période : félicitations, synthèse des impressions, prochaine œuvre et cadeau.
+import { goTo } from "../../ui/menu.js";
 import { add } from "../../js/actions/works.js";
 import { fetchJson } from "../../js/data/api.js";
 import { loadWorks } from "../liste/library.js";
@@ -232,8 +233,7 @@ el("recap-next").addEventListener("click", () => {
   const films = done.filter((w) => w.universe === "film").length;
   const universe = films > done.length - films ? "film" : "livre";
   const go = () => {
-    document.querySelector(`.tabs__btn[data-universe="${universe}"]`).click();
-    document.querySelector('.subtabs__btn[data-view="a_voir"]').click();
+    goTo({ universe, view: "a_voir" });
     document.getElementById("btn-reco").click();
   };
   modal.close();

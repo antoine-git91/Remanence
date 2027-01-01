@@ -1263,6 +1263,7 @@ dialog.modal.sheet.preview[open] { height: 90vh; height: 90dvh; max-height: 90vh
 #draft-about-work { margin: 0; }
 /* Carte en ligne : une image sans bouton garde le même format. */
 img.pcard__image { object-fit: cover; height: auto; }
+.pcard__pic .cover { border: 1px solid var(--border); }
 .pcard.book-result { cursor: pointer; }
 
 /* Photo envoyée à l'IA. */

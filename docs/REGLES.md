@@ -13,7 +13,7 @@ le vérifier : après une modification, lire leur sortie. « — » : rien ne la
 | L'interdiction de spoiler ouvre et ferme toute consigne | `serveur/coach_consigne_regles` (vérifié) |
 | Question précise : réponse courte sans relance ; suites et influences vérifiées ; aucun titre sans lien (la consigne le demande) | `serveur/coach_consigne_regles` (vérifié) |
 | Après un ajout avec impression, la carte propose de la discuter, sans amorces | `ecran/fin_impression` (vérifié) |
-| Pas de « je comprends » ni d'approbation avant de répondre (la consigne le demande) | `serveur/coach_consigne_regles` (vérifié) |
+| « Je comprends » et les approbations restent rares (la consigne le demande) | `serveur/coach_consigne_regles` (vérifié) |
 | Une synthèse dit qui a dit quoi et n'ajoute aucune idée | — (dépend de l'IA) |
 | La discussion n'est effacée qu'après l'enregistrement de la synthèse | `ecran/coach_synthese` |
 | Une synthèse n'est jamais citée comme une note de l'utilisateur dans les propositions | — |

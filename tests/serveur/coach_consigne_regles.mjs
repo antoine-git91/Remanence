@@ -78,4 +78,4 @@ assert.match(prompt({}), /FAITS :/);
 assert.match(prompt({}), /sinon ne la nomme pas/);
 assert.match(prompt({ work: work("termine", 600) }), /leur existence, leur titre et leur année peuvent se dire/);
 console.log("réponses courtes, faits et titres : vérifiés");
-assert.match(prompt({}), /Pas de « Je comprends »/);
+assert.match(prompt({}), /restent rares/);

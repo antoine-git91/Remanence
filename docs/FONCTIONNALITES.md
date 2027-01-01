@@ -91,7 +91,7 @@ Un message animé, sans chiffres, au début d'une œuvre, à la reprise après d
 ## Coach
 Une IA (Gemini) qui parle comme un ami de lecture ou de cinéma. L'œuvre est le centre, mais la conversation peut s'élargir à tout ce qui touche aux films et aux livres.
 - Ton au choix : complice, contradicteur, à l'écoute. Il a pour consigne de ne rien dévoiler au-delà de la progression ; aucune consigne ne le garantit à 100 %.
-- Ton direct : ni « je comprends » ni approbation avant la réponse (le coach comme le bouton IA).
+- Ton naturel : « je comprends » et les approbations restent rares, jamais en entrée systématique (le coach comme le bouton IA).
 - À une question précise, une réponse courte sans relance ; une question en retour quand on partage un ressenti. Il a pour consigne de vérifier les suites et les influences, et de ne citer aucune œuvre sans dire le lien.
 - Des suggestions au-dessus de la saisie, selon le statut : à découvrir, « Donne-moi envie » et « C'est pour moi ? » ; en cours, où j'en étais et envie de reprendre ; en cours ou terminée, je bloque et débattre. Toujours : éclaircir une idée, relier à mes autres œuvres, quoi découvrir.
 - Un fil vide rappelle la règle sur les spoils (à découvrir : la suite n'est pas racontée ; en cours : arrêt là où on en est).

@@ -2,8 +2,6 @@
 
 export const statsEl = document.getElementById("stats-panel");
 export const gridEl = document.getElementById("works-grid");
-export const cameraInput = document.getElementById("photo-camera-input");
-export const uploadInput = document.getElementById("photo-upload-input");
 export const remindersPanel = document.getElementById("reminders-panel");
 export const remindersListEl = document.getElementById("reminders-list");
 export const notifBadgeEl = document.getElementById("notif-badge");

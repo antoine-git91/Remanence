@@ -11,6 +11,7 @@ import { notify } from "../../ui/messages.js";
 import { normalize, parseMeta, seen, statusLabel, replyText } from "../../js/core/utils.js";
 import { article } from "./about.js";
 import { readCover } from "./ai-photo.js";
+import { choosePhoto } from "../../ui/photo-choice.js";
 import { onMenu } from "../../ui/menu.js";
 import { AI_HISTORY, aiInstruction, parseAnswer } from "./ai-rules.js";
 import { libraryList } from "./shared-rules.js";
@@ -288,13 +289,7 @@ for (const example of document.querySelectorAll("[data-example]")) {
   });
 }
 
-const camera = document.getElementById("ai-photo");
-document.getElementById("btn-ai-photo").addEventListener("click", () => camera.click());
-camera.addEventListener("change", () => {
-  const file = camera.files?.[0];
-  camera.value = "";
-  if (file) sendPhoto(file);
-});
+document.getElementById("btn-ai-photo").addEventListener("click", () => choosePhoto("Photographier une couverture", sendPhoto));
 
 document.getElementById("btn-ai-clear").addEventListener("click", () => {
   turns = [];

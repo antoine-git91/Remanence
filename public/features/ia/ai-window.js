@@ -28,7 +28,6 @@ document.body.insertAdjacentHTML(
     </div>
     <form id="form-ai" class="composer">
       <button id="btn-ai-photo" type="button" class="btn" aria-label="Photographier une couverture"><svg class="ico" aria-hidden="true"><use href="#i-camera"></use></svg></button>
-      <input id="ai-photo" type="file" accept="image/*" class="hidden" />
       <textarea id="ai-input" rows="1" required placeholder="Écris ici…" aria-label="Ta demande à l'IA"></textarea>
       <button type="submit" class="btn btn--primary" aria-label="Envoyer">↑</button>
     </form>

@@ -7,6 +7,7 @@ import { addUniverseSelect, modalAdd } from "../../js/core/dom.js";
 import { filmSaga } from "./enrich.js";
 import { duplicateOf, groupEditions } from "./match-rules.js";
 import { loupe } from "../../ui/zoom.js";
+import { choosePhoto } from "../../ui/photo-choice.js";
 import { filmExtras } from "../fiche/film-extra.js";
 import { closeIfEmpty, detectComic, findMissingCover, offerCover, refreshSheet, setFound, showCover } from "./form.js";
 import { state } from "../../js/core/state.js";
@@ -117,7 +118,7 @@ el("btn-add-manual").addEventListener("click", () => {
 // La photo suit son propre chemin : la fiche vide se ferme avec la recherche.
 el("btn-add-photo").addEventListener("click", () => {
   modal.close();
-  el("modal-photo").showModal();
+  choosePhoto();
 });
 
 // Un livre lu sur les photos : même chemin qu'un résultat de recherche.

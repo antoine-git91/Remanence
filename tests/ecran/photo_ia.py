@@ -34,7 +34,13 @@ with sync_playwright() as pw:
     pg.click('#btn-ai'); t()
     # La saisie de l'IA grandit avec le texte, comme celle du coach.
     h=lambda: pg.locator('#ai-input').bounding_box()['height']; one=h(); pg.fill('#ai-input','un\ndeux\ntrois'); assert h()>one; pg.fill('#ai-input',''); assert h()==one
-    photo=lambda: (pg.set_input_files('#ai-photo',SORTIE+'c.png'), pg.wait_for_timeout(1600))
+    # L'appareil photo ou la galerie, au choix : les deux mènent à la fenêtre IA.
+    source=['#btn-photo-camera']
+    def photo():
+        pg.click('#btn-ai-photo'); assert pg.locator('#btn-photo-camera').is_visible() and pg.locator('#btn-photo-upload').is_visible()
+        with pg.expect_file_chooser() as choix: pg.click(source[0])
+        choix.value.set_files(SORTIE+'c.png'); pg.wait_for_timeout(1600)
+        assert not pg.locator('#modal-photo').is_visible()
     photo()
     assert pg.locator('#ai-thread .msg__photo').count()==1 and 'est pour moi' in pg.inner_text('#ai-thread')
     assert pg.locator('#ai-thread .pcard').count()==1 and 'Arrakis' in asked[-1]
@@ -42,7 +48,7 @@ with sync_playwright() as pw:
     pg.click('#ai-thread .pcard .btn--go'); t()
     assert saved[0]['title']=='Dune' and saved[0]['status']=='a_voir' and 'Pocket' in json.dumps(saved[0]), saved
     # Doute sur le livre : on demande lequel, puis on répond.
-    pg.click('#btn-ai-clear'); t(); results[:]=[{**dune,'title':'Dune, tome 2','author':'Autre'},{**dune,'title':'Dune, le mook','author':'Collectif'}]
+    pg.click('#btn-ai-clear'); t(); source[0]='#btn-photo-upload'; results[:]=[{**dune,'title':'Dune, tome 2','author':'Autre'},{**dune,'title':'Dune, le mook','author':'Collectif'}]
     photo(); assert 'C\u2019est lequel' in pg.inner_text('#ai-thread') or "C'est lequel" in pg.inner_text('#ai-thread')
     pg.screenshot(path=SORTIE+'ph-lequel.png'); assert not pg.locator('#modal-chat-ai .chips [data-refine]:visible, #modal-chat-ai .chips [data-about]:visible').count()
     pg.locator('#ai-thread .pcard button:has-text("celui-ci")').first.click(); t(); assert 'est pour moi' in pg.inner_text('#ai-thread')

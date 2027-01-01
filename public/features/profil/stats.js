@@ -210,7 +210,7 @@ export function renderProfile() {
   };
   // Même ordre que le reste de l'appli : films, puis livres.
   const chooser = (render) => {
-    const seg = Object.assign(document.createElement("div"), { className: "seg" });
+    const seg = Object.assign(document.createElement("div"), { className: "segmented" });
     for (const [universe, label] of [["film", "Films"], ["livre", "Livres"]]) {
       const button = Object.assign(document.createElement("button"), { type: "button", textContent: label });
       button.dataset.seg = universe;

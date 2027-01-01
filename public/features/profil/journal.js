@@ -9,7 +9,7 @@ import { escapeHtml, formatDate } from "../../js/core/utils.js";
 
 // --- Journal des impressions ---
 function chooser() {
-  const seg = Object.assign(document.createElement("div"), { className: "seg" });
+  const seg = Object.assign(document.createElement("div"), { className: "segmented" });
   seg.dataset.tone = state.universe;
   for (const [universe, label] of [["film", "Films"], ["livre", "Livres"]]) {
     const button = Object.assign(document.createElement("button"), { type: "button", textContent: label });

@@ -2,7 +2,7 @@
 import re
 from pathlib import Path
 public = Path(RACINE)
-for nom in ('style.css', 'ui/sheet.css'):
+for nom in ['style.css', *(f'ui/{f.name}' for f in sorted((public / 'ui').glob('*.css')))]:
     css = (public / nom).read_text()
     couleurs = re.findall(r'[:\s,(](#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})(?![\w-])|rgba?\([^)]*\))', css)
     assert not couleurs, f'{nom} : couleurs en dur, à prendre dans tokens.css : {couleurs}'
@@ -12,6 +12,8 @@ for nom in ('style.css', 'ui/sheet.css'):
     # Tailles : les paliers ; 1rem reste pour les champs de saisie.
     for v in re.findall(r'font-size: ([^;}]+)', css):
         assert v.strip() in ('0', '1rem') or v.startswith('var(--text-'), f'{nom} : taille hors paliers : {v}'
+    # Les hauteurs à toucher ont leurs deux réglages.
+    assert not re.search(r'min-(?:height|width): (?:2\.75|2\.9|3|3\.1)rem', css), f'{nom} : hauteur en dur, prendre --tap ou --tap-l'
 assert '/styles/tokens.css' in (public / 'index.html').read_text()
 # Un composant de ui/ ne dépend ni d'un domaine de l'appli ni de l'API.
 for f in (public / 'ui').glob('*.js'):

@@ -63,7 +63,7 @@ function actionButton(name, label, run) {
   button.addEventListener("click", async () => {
     button.disabled = true;
     try {
-      setIcon(button, "check", await run());
+      setIcon(button, "check", await run(button));
     } catch (err) {
       button.disabled = false;
       notify(err.message, true);
@@ -82,24 +82,27 @@ async function retrieve(idea) {
   return found;
 }
 
-async function addIdea(idea, from, status) {
+async function addIdea(idea, from, status, onAdded) {
   const found = await retrieve(idea);
   const origin = `Proposé par ton coach en parlant de « ${from} ».`;
   const { work } = await addWork(found, { why: idea.reason || origin, whyFrom: idea.reason ? origin : "" }, status);
   // Commencer depuis le coach donne le même encouragement qu'ailleurs.
   followUp(work)?.();
   await loadWorks();
+  // La carte ne part qu'après que le bouton a dit où l'œuvre est rangée.
+  onAdded(work.id);
   return status === "en_cours" ? "Dans « En cours »" : "Dans « À découvrir »";
 }
 
 // Les boutons d'une œuvre citée par le coach : la ranger selon où on en est, et pour un film sa bande-annonce.
-export function ideaActions(idea, work) {
+export function ideaActions(idea, work, onAdded) {
   const trailer = idea.universe === "film" ? trailerButton({ universe: "film", title: idea.title, tmdbId: idea.tmdbId }) : null;
   trailer?.classList.add("msg__action");
   if (owned(idea)) return [Object.assign(document.createElement("span"), { className: "owned", textContent: "✓ Déjà dans ta liste" }), trailer];
-  const add = actionButton("plus", "À découvrir", () => addIdea(idea, work.title, "a_voir"));
+  const run = (status) => (button) => addIdea(idea, work.title, status, (id) => onAdded(id, button));
+  const add = actionButton("plus", "À découvrir", run("a_voir"));
   add.classList.add("btn--go");
-  const start = actionButton("plus", "En cours", () => addIdea(idea, work.title, "en_cours"));
+  const start = actionButton("plus", "En cours", run("en_cours"));
   // Déjà vu ou lu : la fiche s'ouvre en « Terminé », avec la place pour une note et une impression.
   const done = Object.assign(document.createElement("button"), { type: "button", className: "btn msg__action", textContent: idea.universe === "film" ? "Déjà vu" : "Déjà lu" });
   done.addEventListener("click", async () => {

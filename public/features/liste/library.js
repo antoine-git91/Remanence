@@ -1,6 +1,7 @@
 // Chargement des œuvres, navigation et grille.
 import { cover } from "../../ui/cover.js";
 import { settle } from "../../ui/bar-motion.js";
+import { welcome } from "../../ui/motion.js";
 import { icon } from "../../js/core/icons.js";
 import { readJsonSafe } from "../../js/data/api.js";
 import { gridEl, remindersPanel, statsEl } from "../../js/core/dom.js";
@@ -68,6 +69,7 @@ function render() {
   else renderWorks();
   renderSelection();
   renderBell();
+  welcome();
 }
 
 onFiltersChange(render);

@@ -1,5 +1,5 @@
 // La consigne du bouton « IA » (demandes libres, films et livres seulement) et la lecture de sa réponse.
-import { DISTRESS, FOLLOW_UP, SAGAS, SYNTHESIS_WARNING, hasSynthesis } from "./shared-rules.js";
+import { DISTRESS, FOLLOW_UP, NATURAL, SAGAS, SYNTHESIS_WARNING, hasSynthesis } from "./shared-rules.js";
 
 export const AI_HISTORY = 10;
 
@@ -10,6 +10,7 @@ export function aiInstruction(profile, excluded, dismissed = []) {
       "Discutes-en librement, y compris d'une œuvre précise. Seulement si le sujet est clairement étranger à tout cela (météo, cuisine, code), " +
       "dis-le gentiment avec tes mots et propose de revenir à un film ou un livre ; « ideas » reste alors vide.",
     FOLLOW_UP,
+    NATURAL,
     "LONGUEUR : court par défaut ; quelques phrases de plus quand il demande des détails.",
     `DÉTRESSE, prioritaire sur tout le reste : ${DISTRESS} Aucune œuvre dans cette réponse : « ideas » et « discuss » restent vides.`,
     "RÈGLE ABSOLUE : aucun spoil, prémisse publique et thèmes seulement. Une seule exception : une œuvre de sa liste marquée « déjà_finie », " +

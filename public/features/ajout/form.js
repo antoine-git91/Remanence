@@ -407,7 +407,7 @@ document.getElementById("form-add-work").addEventListener("submit", async (e) =>
       await shareTotal(seriesKey({ universe: payload.universe, data_json: JSON.stringify(payload) }), payload.series.total);
       await loadWorks();
     }
-    const after = followUp(saved, before, finished);
+    const after = followUp(thought ? { ...saved, thought } : saved, before, finished);
     const edited = after ? null : state.allWorks.find((w) => w.id === editedId);
     if (edited) {
       // La fiche se met à jour dessous avant qu'on la découvre.

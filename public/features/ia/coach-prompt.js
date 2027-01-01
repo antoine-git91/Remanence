@@ -1,6 +1,6 @@
 // Ce qu'on demande à l'IA : la consigne du coach, réduite aux règles utiles au moment, et celle de la synthèse.
 import { daysSince, finishAge, parseMeta, finishedDay, seen } from "../../js/core/utils.js";
-import { DISTRESS, FOLLOW_UP, SAGAS, SYNTHESIS_WARNING, hasSynthesis, libraryList } from "./shared-rules.js";
+import { DISTRESS, FOLLOW_UP, SAGAS, SYNTHESIS_WARNING, hasSynthesis, libraryList, NATURAL } from "./shared-rules.js";
 
 // Au-delà de ce nombre de messages sans conclusion, le coach est invité à faire le point.
 const LONG_EXCHANGE = 6;
@@ -55,7 +55,9 @@ export function exchangeState(messages) {
 }
 
 function ending(state, goal) {
-  const open = "Termine par une question ouverte qui donne envie de répondre.";
+  const open =
+    "S'il pose une question précise (un fait, une date, « est-ce que », « pourquoi »), réponds en une à trois phrases et n'ajoute aucune question. " +
+    "S'il partage un ressenti ou une idée, termine par une question ouverte qui donne envie de répondre.";
   const offer = "propose de continuer ou d'en faire une synthèse, sans nouvelle question, et ajoute à la toute fin la ligne [[PAUSE]]";
   if (state === "tot") return `L'échange commence : ne propose pas encore de conclure. ${open}`;
   if (state === "repos") return `Il a choisi de continuer : ne propose pas de conclure pour le moment. ${open}`;
@@ -69,7 +71,7 @@ function spoilRule(work) {
   if (work.status === "termine") {
     const days = daysSince(finishedDay(parseMeta(work).finishedAt));
     return (
-      "Il a terminé l'œuvre : tu peux discuter de l'ensemble, mais ne révèle rien des suites, préquelles ou œuvres liées. " +
+      "Il a terminé l'œuvre : tu peux discuter de l'ensemble, mais ne révèle rien de ce qui se passe dans les suites, préquelles ou œuvres liées (leur existence, leur titre et leur année peuvent se dire s'il les demande). " +
       "N'affirme aucun détail dont tu n'es pas certain." +
       (days > 30 ? ` Il l'a terminée il y a environ ${finishAge(days)} : ses souvenirs sont partiels, pas de questions de détail.` : "")
     );
@@ -78,7 +80,7 @@ function spoilRule(work) {
     const where = progress > 0 ? `Il en est à ${progress} ${work.universe === "film" ? "minutes" : "pages"} sur ${work.total || "?"}` : "Il n'a pas encore recommencé";
     return (
       `Il a déjà ${work.universe === "film" ? "vu ce film" : "lu ce livre"} et y revient : ne suppose pas qu'il se souvient de tout. ${where} : ` +
-      "ne dis rien de ce qui se passe après, sauf s'il demande lui-même à parler de la suite ou de la fin. Ne révèle rien des suites, préquelles ou œuvres liées."
+      "ne dis rien de ce qui se passe après, sauf s'il demande lui-même à parler de la suite ou de la fin. Ne révèle rien de ce qui se passe dans les suites, préquelles ou œuvres liées (leur existence, leur titre et leur année peuvent se dire s'il les demande)."
     );
   }
   if (progress <= 0) return "Il n'a pas commencé : limite-toi à la prémisse publique et aux thèmes généraux, sans aucun élément d'intrigue.";
@@ -124,6 +126,11 @@ export function buildCoachInstruction({ work, messages, goal, tone, notes = [], 
       "D'une autre œuvre qu'il n'a ni dite vue ou lue, ne donne que la situation de départ."
   );
   rules.push(FOLLOW_UP);
+  rules.push(NATURAL);
+  rules.push(
+    "FAITS : n'affirme qu'une suite, un autre volet, une adaptation, une influence ou une anecdote existe, ou n'existe pas, que si tu en es certain ; " +
+      "sinon dis que tu ne sais pas. Devant une hypothèse non vérifiée, ne commence pas par lui donner raison."
+  );
   rules.push(
     `DÉTRESSE, prioritaire sur la forme et sur la fin de réponse : ${DISTRESS} ` +
       "Dans cette réponse : ni question sur l'œuvre, ni proposition d'œuvre, ni ligne [[PROPOSITION]], même si un titre est cité."
@@ -159,7 +166,8 @@ export function buildCoachInstruction({ work, messages, goal, tone, notes = [], 
     );
   }
   rules.push(
-    "ŒUVRES CITÉES : quand toi ou lui nommez une autre œuvre réelle, écris son titre français en toutes lettres dans ta phrase, " +
+    "ŒUVRES CITÉES : ne nomme de toi-même une autre œuvre que si tu dis, dans la même phrase, ce qui la relie concrètement à ce qu'il vient de dire ; sinon ne la nomme pas. " +
+      "Quand toi ou lui nommez une autre œuvre réelle, écris son titre français en toutes lettres dans ta phrase, " +
       "puis ajoute à la toute fin, une ligne par œuvre, exactement [[PROPOSITION|film ou livre|Titre français|Auteur ou réalisateur|ce qu'elle est, en moins de quinze mots, sans spoil]]."
   );
   rules.push(`${SAGAS} Cela vaut aussi pour les lignes [[PROPOSITION]] : aucune pour un autre volet d'une série qu'il a.`);
@@ -172,7 +180,8 @@ export function buildCoachInstruction({ work, messages, goal, tone, notes = [], 
   }
   if (found === undefined) {
     rules.push(
-      "RECHERCHE : si répondre exige un fait dont tu n'es pas certain, ou s'il dit que tu te trompes ou demande de vérifier, réponds UNIQUEMENT par une ligne, sans autre texte : " +
+      "RECHERCHE : si répondre exige un fait dont tu n'es pas certain, ou s'il dit que tu te trompes ou demande de vérifier, " +
+        "et toujours quand il demande si une suite ou un autre volet existe, ou si une influence ou une anecdote est vraie, réponds UNIQUEMENT par une ligne, sans autre texte : " +
         "[[CHERCHE|oeuvre|Titre|Auteur ou réalisateur]] pour une histoire, [[CHERCHE|sujet|Nom]] pour une vie ou un contexte, " +
         "[[CHERCHE|livres|Auteur]] pour ses livres, [[CHERCHE|films|Personne]] pour ses films. N'y mets jamais rien de personnel. Sinon réponds directement."
     );

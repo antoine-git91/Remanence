@@ -129,7 +129,9 @@ export function followUp(work, before, finished) {
   };
 }
 
-export function cheerFinished(work) {
-  const words = wordsFor(work, sagaComplete(work) ? "sagaDone" : "done");
+// `written` : son impression est déjà là, on ne la lui redemande pas.
+export function cheerFinished(work, written = false) {
+  let words = wordsFor(work, sagaComplete(work) ? "sagaDone" : "done");
+  if (words && written && !sagaComplete(work)) words = [words[0], "C'est noté."];
   if (words) show("done", words);
 }

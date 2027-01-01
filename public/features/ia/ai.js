@@ -181,7 +181,7 @@ function render() {
       list.append(...turn.items.map((item, index) => card(item, index, turn.asked)));
       thread.append(list);
     }
-    if (turn.dropped) thread.append(Object.assign(document.createElement("div"), { className: "muted", textContent: `${turn.dropped} titre(s) introuvable(s) dans les catalogues : écarté(s).` }));
+    if (turn.dropped?.length) thread.append(Object.assign(document.createElement("div"), { className: "muted", textContent: `Introuvable dans les catalogues, donc écarté : ${turn.dropped.join(", ")}.` }));
   }
   if (busy) thread.append(typing("Je cherche"));
   // Avant de commencer : des débuts de phrase. Ensuite : de quoi affiner d'un toucher.
@@ -233,7 +233,9 @@ async function ask(text) {
     })
   );
   const items = checked.filter(Boolean);
-  return { reply: answer.reply, discuss: answer.discuss, items, dropped: checked.length - items.length };
+  // Un titre écarté est nommé, avec son année : de quoi le chercher soi-même.
+  const dropped = answer.ideas.filter((_, i) => !checked[i]).map((idea) => (idea.year ? `${idea.title} (${idea.year})` : idea.title));
+  return { reply: answer.reply, discuss: answer.discuss, items, dropped };
 }
 
 // Depuis la fenêtre d'ajout : « est-ce pour moi ? », sans rien enregistrer ni reproposer cette œuvre.

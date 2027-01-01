@@ -36,11 +36,14 @@ Les encouragements au début et pendant une œuvre ne changent pas.
 2. Elle est en haut des rappels.
 3. S'il reste une suite à lire ou à voir dans la série, pas d'idée : la suite passe avant.
 4. La fenêtre « Revoir et relire » ne s'ouvre pas tant qu'une idée attend dans la cloche.
-5. Un import par photo ne lance aucune recherche, même avec une note. Une note mise plus tard depuis la fiche non plus : seulement à la fin de l'œuvre.
+5. Un import par photo ne lance aucune recherche, même avec une note.
 6. L'idée ne disparaît pas quand on l'ouvre : seulement si on l'écarte, si on commence l'œuvre, ou si une autre la remplace.
 7. Un réglage permet de la couper (voir plus bas).
 8. Le mot de bravo suit le réglage des encouragements (sobre, motivant, aucun).
 9. L'idée est gardée avec le compte, pour la retrouver sur tous ses appareils.
+
+## Point ouvert, à trancher avec Antoine
+- Une note mise **plus tard** depuis la fiche, pour une œuvre finie depuis un moment, lance-t-elle une recherche ?
 
 ## Le réglage
 - Réglages, « Coach et IA », à côté de « Revoir et relire », mais séparé de lui : « Une idée pour la suite ».

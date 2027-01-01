@@ -70,3 +70,12 @@ for (const [status, progress] of [["a_voir", 0], ["en_cours", 100]]) {
 }
 assert.match(prompt({ work: work("a_voir", 0) }), /Il n'a pas commencé/);
 console.log("détresse, sagas, refus, rappel et relecture : vérifiés");
+
+// Question précise sans relance, faits vérifiés, aucun titre sans lien.
+assert.match(prompt({}), /n'ajoute aucune question/);
+assert.match(prompt({}), /toujours quand il demande si une suite/);
+assert.match(prompt({}), /FAITS :/);
+assert.match(prompt({}), /sinon ne la nomme pas/);
+assert.match(prompt({ work: work("termine", 600) }), /leur existence, leur titre et leur année peuvent se dire/);
+console.log("réponses courtes, faits et titres : vérifiés");
+assert.match(prompt({}), /au ton de son message/);

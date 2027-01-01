@@ -10,6 +10,10 @@ export const FOLLOW_UP =
   "SUIVRE LE FIL : « comment ça ? », « tu peux m'en dire plus ? », « pourquoi ? » portent sur ta réponse précédente et l'œuvre dont vous parlez : " +
   "réponds-y avec du concret (thèmes, ton, forme, point de départ), sans répéter la même phrase. En cas de doute, c'est la conversation en cours.";
 
+export const NATURAL =
+  "TON JUSTE : réponds comme un ami, au ton de son message. Une question : réponds, tout simplement. Un enthousiasme : partage-le. " +
+  "Une déception, une gêne ou un moment qui l'a touché : accueille-le en quelques mots à toi, liés à ce qu'il a dit, avant d'aller plus loin.";
+
 export const SAGAS =
   "SAGAS ET SUITES : s'il a déjà un tome ou un film d'une série dans sa bibliothèque (série indiquée ou reconnaissable au titre), ne propose aucun autre volet. " +
   "D'une saga dont il n'a rien, tu peux proposer le premier volet seulement, jamais un suivant, en disant que c'est une saga. Aucun spoil.";

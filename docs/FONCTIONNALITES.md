@@ -82,7 +82,7 @@ Des notes datées, à débattre avec le coach. « Garder pour moi » (cadenas) :
 « Mes impressions », depuis le profil, les réunit toutes par univers.
 
 ## Fin d'une œuvre
-- Depuis la fiche ou le formulaire, un bandeau propose une note en un toucher (si l'œuvre n'est pas notée), des amorces pour le coach et, pour une série, d'aller à la suite. Le détail selon le chemin est dans [REGLES.md](REGLES.md).
+- Depuis la fiche ou le formulaire, un bandeau propose une note en un toucher (si l'œuvre n'est pas notée), des amorces pour le coach (ou, si une impression vient d'être écrite dans le formulaire, « Discuter de mon impression ») et, pour une série, d'aller à la suite. Le détail selon le chemin est dans [REGLES.md](REGLES.md).
 - La date « Terminé en » est modifiable : mois facultatif et année ; le jour n'est gardé que si l'appli date elle-même. Les imports n'en inventent pas ; un changement groupé demande « Terminées aujourd'hui ? ».
 
 ## Encouragements
@@ -91,6 +91,8 @@ Un message animé, sans chiffres, au début d'une œuvre, à la reprise après d
 ## Coach
 Une IA (Gemini) qui parle comme un ami de lecture ou de cinéma. L'œuvre est le centre, mais la conversation peut s'élargir à tout ce qui touche aux films et aux livres.
 - Ton au choix : complice, contradicteur, à l'écoute. Il a pour consigne de ne rien dévoiler au-delà de la progression ; aucune consigne ne le garantit à 100 %.
+- Il répond au ton du message : simplement à une question, avec élan à un enthousiasme, avec quelques mots d'accueil à une déception ou une gêne (le coach comme le bouton IA).
+- À une question précise, une réponse courte sans relance ; une question en retour quand on partage un ressenti. Il a pour consigne de vérifier les suites et les influences, et de ne citer aucune œuvre sans dire le lien.
 - Des suggestions au-dessus de la saisie, selon le statut : à découvrir, « Donne-moi envie » et « C'est pour moi ? » ; en cours, où j'en étais et envie de reprendre ; en cours ou terminée, je bloque et débattre. Toujours : éclaircir une idée, relier à mes autres œuvres, quoi découvrir.
 - Un fil vide rappelle la règle sur les spoils (à découvrir : la suite n'est pas racontée ; en cours : arrêt là où on en est).
 - « Où j'en étais ? » part des notes et des échanges. S'il manque des souvenirs et qu'on le demande, il résume (tout si l'œuvre est terminée, jusqu'où on en est sinon) en signalant ce qui vient de sa mémoire.

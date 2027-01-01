@@ -82,16 +82,19 @@ document.addEventListener("work-finished", (e) => {
   const work = current();
   const words = wording(finished, dateOf(work, finished));
   const days = daysSince(finishedDay(dateOf(work, finished)));
-  if (days !== null && days <= 30) cheerFinished(work || finished);
-  el("finish-title").textContent = words.title;
-  el("finish-sub").textContent = words.sub;
+  if (days !== null && days <= 30) cheerFinished(work || finished, Boolean(finished.thought));
+  // Il vient d'écrire son impression : on ne lui redemande pas ce qu'il lui en reste.
+  const { thought } = finished;
+  el("finish-title").textContent = thought ? `« ${finished.title} » est dans tes terminés` : words.title;
+  el("finish-sub").textContent = thought ? "Ton impression est gardée." : words.sub;
+  el("finish-talk").textContent = thought ? "Discuter de mon impression" : "En parler";
   // Déjà notée : on ne redemande pas.
   const rating = Number((work ? parseMeta(work) : finished).rating) || 0;
   showStars(rating);
   el("finish-stars").classList.toggle("hidden", rating > 0);
 
   el("finish-starters").replaceChildren(
-    ...words.starters.map((text) => {
+    ...(thought ? [] : words.starters).map((text) => {
       const button = Object.assign(document.createElement("button"), { type: "button", className: "btn", textContent: text });
       button.addEventListener("click", () => open(text));
       return button;
@@ -127,7 +130,8 @@ el("finish-series").addEventListener("click", () => {
 
 // Ouvre le coach sur une œuvre. La question d'ouverture n'est ajoutée qu'à une discussion vide,
 // sauf juste après la fin (`fresh`), où elle relance aussi une discussion en cours de lecture.
-export async function talkAbout(work, fresh = false) {
+// `ask` remplace la question d'ouverture : c'est lui qui parle en premier.
+export async function talkAbout(work, fresh = false, ask = false) {
   const meta = parseMeta(work);
   const opening =
     work.status === "termine"
@@ -135,7 +139,7 @@ export async function talkAbout(work, fresh = false) {
       : `Avec le recul, qu'est-ce qui te reste de « ${work.title} » : une scène, une idée, un personnage, ou une gêne ?`;
   try {
     const history = await fetchJson(`/api/coach?workId=${encodeURIComponent(work.id)}`);
-    if (!history.length || (fresh && history.at(-1).content !== opening)) {
+    if (!ask && (!history.length || (fresh && history.at(-1).content !== opening))) {
       await fetchJson("/api/coach", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -156,7 +160,8 @@ async function open(starter) {
   const work = current();
   if (!work) return notify("Œuvre introuvable", true);
   banner.classList.add("hidden");
-  if ((await talkAbout(work, true)) && starter && state.activeWork?.id === work.id) askCoach(starter);
+  const said = finished.thought ? `Débattons de cette impression : « ${finished.thought} »` : starter;
+  if ((await talkAbout(work, true, Boolean(finished.thought))) && said && state.activeWork?.id === work.id) askCoach(said);
 }
 
 el("finish-talk").addEventListener("click", () => open());

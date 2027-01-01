@@ -11,6 +11,9 @@ le vérifier : après une modification, lire leur sortie. « — » : rien ne la
 | Aucun spoil, quel que soit le ton choisi | — (dépend de l'IA) |
 | Le coach ne propose pas de conclure au premier message, fait le point après six, et attend après « Continuer » (la consigne le demande ; l'IA peut s'en écarter) | `serveur/coach_consigne_regles` (vérifié) |
 | L'interdiction de spoiler ouvre et ferme toute consigne | `serveur/coach_consigne_regles` (vérifié) |
+| Question précise : réponse courte sans relance ; suites et influences vérifiées ; aucun titre sans lien (la consigne le demande) | `serveur/coach_consigne_regles` (vérifié) |
+| Après un ajout avec impression, la carte propose de la discuter, sans amorces | `ecran/fin_impression` (vérifié) |
+| La réponse suit le ton du message ; un mot d'accueil seulement quand il y a de quoi (la consigne le demande) | `serveur/coach_consigne_regles` (vérifié) |
 | Une synthèse dit qui a dit quoi et n'ajoute aucune idée | — (dépend de l'IA) |
 | La discussion n'est effacée qu'après l'enregistrement de la synthèse | `ecran/coach_synthese` |
 | Une synthèse n'est jamais citée comme une note de l'utilisateur dans les propositions | — |

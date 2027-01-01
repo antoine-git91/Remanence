@@ -56,7 +56,7 @@ Illustrateur et coloriste n'apparaissent que pour une BD, un manga ou des comics
 
 ### Résultat choisi dans un catalogue
 - La fenêtre montre la couverture, les auteurs, l'édition, les pages et le résumé ; ces informations ne se modifient qu'après l'ajout, au crayon sur la fiche. Sans image, la toucher ouvre les champs. Le nombre de pages n'est demandé que s'il manque à une lecture en cours.
-- À découvrir : « Ce qu'il faut savoir » (gardé avec l'œuvre si on l'ajoute) et « Coach », qui demande à la fenêtre IA si l'œuvre est pour soi. Rien de cette discussion n'est enregistré.
+- À découvrir : « Ce qu'il faut savoir » (gardé avec l'œuvre si on l'ajoute) et « Coach », qui demande à la fenêtre IA si l'œuvre est pour soi, en lui donnant la fiche (genre, série, résumé, « Ce qu'il faut savoir ») et le début d'un article de Wikipédia, avec la consigne de ne rien dévoiler ; puces propres à cette question. Rien de cette discussion n'est enregistré.
 - « ← » ou la fenêtre baissée rendent la liste des résultats telle quelle ; une confirmation n'est demandée que si l'on a saisi quelque chose.
 
 ### Livre introuvable
@@ -190,6 +190,7 @@ L'accès est protégé par une connexion. Les données sont dans une base Cloudf
 | Me proposer, cadeau | la liste des œuvres, les impressions sans cadenas |
 | Profil personnalisé, bilan, revoir | une sélection d'œuvres et d'impressions sans cadenas |
 | Ce qu'il faut savoir | le titre, l'auteur ou réalisateur, l'année, le genre, le résumé et le début d'un article de Wikipédia |
+| « Est-il pour toi ? » avant l'ajout | comme le bouton IA, plus la fiche de l'œuvre et le début d'un article de Wikipédia |
 | Photo, citation, livre introuvable | la photo |
 | Synopsis anglais | le texte à traduire |
 

@@ -66,7 +66,9 @@ function draft() {
   const value = (id) => document.getElementById(id).value.trim();
   const universe = addUniverseSelect.value;
   const creators = universe === "film" ? { director: value("creator-director") } : { author: value("creator-author") };
-  return { universe, title: value("work-title"), data_json: JSON.stringify({ creators, year: value("work-year"), genre: value("work-genre"), synopsis: value("work-synopsis") }) };
+  const meta = { creators, year: value("work-year"), genre: value("work-genre"), synopsis: value("work-synopsis"), publisher: value("work-publisher") };
+  if (value("work-series")) meta.series = { name: value("work-series"), number: Number(value("work-series-number")) || 0, total: Number(value("work-series-total")) || 0 };
+  return { universe, title: value("work-title"), total: Number(value("work-total")) || 0, data_json: JSON.stringify(meta) };
 }
 
 function showExtras() {
@@ -99,8 +101,7 @@ document.getElementById("btn-add-about").addEventListener("click", () => {
 });
 document.getElementById("btn-add-coach").addEventListener("click", () => {
   const work = draft();
-  const { creators, year } = parseMeta(work);
-  askBeforeAdding(work.title, [creators.director || creators.author, year].filter(Boolean).join(", "));
+  askBeforeAdding(work, draftAbout(work));
 });
 
 export function refreshSheet() {

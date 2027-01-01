@@ -37,6 +37,9 @@ with sync_playwright() as pw:
     pg.screenshot(path=SORTIE+'af-savoir.png')
     pg.keyboard.press('Escape'); t(); assert v('#modal-add') and not v('#modal-about')
     pg.click('#btn-add-coach'); t(); assert 'pour moi' in pg.inner_text('#ai-thread') and not pg.locator('#ai-thread .pcard').count()
+    chips=pg.locator('#modal-chat-ai .chips button:visible').all_inner_texts()
+    assert 'Dans le même genre' in chips and 'Plus léger' not in chips, chips
+    assert 'Arrakis' in sent[-1] and 'Pocket' in sent[-1] and '928 pages' in sent[-1] and 'planète de sable' in sent[-1], sent[-1][:400]
     pg.screenshot(path=SORTIE+'af-coach.png')
     pg.keyboard.press('Escape'); t(); assert v('#modal-add') and not saved
     # Le retour rend la liste telle quelle ; un autre choix revient sur la fiche.

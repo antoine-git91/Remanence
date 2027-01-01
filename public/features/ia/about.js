@@ -12,7 +12,7 @@ export function aboutKey(work) {
 }
 
 // Le début de l'article seulement : il ne raconte pas la fin.
-async function article(work, by) {
+export async function article(work, by) {
   const hint = `${work.universe === "film" ? "film" : "roman"} ${by}`.trim();
   const params = new URLSearchParams({ q: work.title, hint, intro: "1" });
   const page = await fetchJson(`/api/wiki?${params}`).catch(() => null);

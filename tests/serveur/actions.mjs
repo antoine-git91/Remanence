@@ -28,5 +28,5 @@ await works.own(["w1"], true);
 assert.deepEqual([sent.at(-1).url, last()], ["/api/works/owned", { ids: ["w1"], owned: true }]);
 await works.remove(dune);
 assert.deepEqual([sent.at(-1).url, sent.at(-1).method], ["/api/works?id=w1", "DELETE"]);
-for (const list of [[dune], [dune, dune]]) assert.match(works.removalQuestion(list), /impressions et l(a|es) discussions? avec le coach/);
+for (const list of [[dune], [dune, dune]]) assert.match(works.removalWords(list).text, /impressions et l(a|es) discussions? avec le coach/);
 console.log("actions sur une œuvre : vérifiées");

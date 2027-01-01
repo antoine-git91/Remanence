@@ -1,4 +1,5 @@
 // Les éditions d'une œuvre, dans sa fiche : toucher une couverture l'affiche sur la carte.
+import { confirmAction } from "../../ui/ask.js";
 import { save } from "../../js/actions/works.js";
 import { loadWorks } from "../liste/library.js";
 import { state } from "../../js/core/state.js";
@@ -25,7 +26,7 @@ export function editionsBlock(work, reopen) {
     const drop = e.target.closest("[data-drop]");
     let next;
     if (show && Number(show.dataset.show) >= 0) next = showEdition(toPayload(work), Number(show.dataset.show));
-    else if (drop && confirm("Retirer cette édition ?")) next = { ...toPayload(work), editions: editions.filter((_, i) => i !== Number(drop.dataset.drop)) };
+    else if (drop && (await confirmAction("Retirer cette édition ?", "Retirer", { danger: true }))) next = { ...toPayload(work), editions: editions.filter((_, i) => i !== Number(drop.dataset.drop)) };
     if (!next) return;
     try {
       await save(next, work);

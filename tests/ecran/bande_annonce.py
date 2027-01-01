@@ -34,7 +34,7 @@ with sync_playwright() as pw:
     assert pg.is_visible('#modal-trailer') and 'youtube-nocookie.com/embed/abcdefgh' in pg.get_attribute('#trailer-frame','src')
     assert pg.inner_text('#trailer-version')=='En VF'; pg.screenshot(path=SORTIE+'bande-annonce.png')
     pg.click('#modal-trailer [value=cancel]'); t(); assert pg.get_attribute('#trailer-frame','src') is None and pg.is_visible('#modal-add')
-    pg.click('#modal-add [value=cancel]'); t(); pg.click('[data-view=a_voir]'); t(); pg.click('.card'); t()
+    pg.dispatch_event('#modal-add [value=cancel]','click'); pg.click('#modal-abandon [value=yes]'); t(); pg.click('[data-view=a_voir]'); t(); pg.click('.card'); t()
     assert pg.is_visible('#detail-sheet .trailer__open')
     assert not errs, errs
     print('bande-annonce, loupe, repère : vérifiés'); b.close()

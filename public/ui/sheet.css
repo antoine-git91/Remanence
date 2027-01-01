@@ -7,6 +7,10 @@ dialog.modal.sheet[open] { max-height: 70vh; max-height: 70dvh; }
 .sheet__head { position: relative; touch-action: none; cursor: grab; user-select: none; }
 .sheet__head button { position: absolute; width: 1px; height: 1px; padding: 0; border: 0; opacity: 0; overflow: hidden; clip-path: inset(50%); }
 .sheet__head { min-height: 3rem; }
+/* La flèche de retour, seul bouton visible d'un titre. */
+.sheet__head button.sheet__back { left: 0.25rem; width: 2.75rem; height: 2.75rem; opacity: 1; clip-path: none; }
+.sheet__head button.sheet__back.hidden { display: none; }
+.sheet__head:has(.sheet__back:not(.hidden)) h2 { margin-left: 2.25rem; }
 dialog.sheet::backdrop { opacity: var(--dim, 1); }
 dialog.sheet.sheet--leaving::backdrop { opacity: 0; transition: opacity 0.22s ease-in; }
 dialog.sheet[open] { animation: sheet-in 0.34s cubic-bezier(0.22, 0.8, 0.3, 1); }
@@ -18,3 +22,10 @@ dialog.sheet[open]::backdrop { animation: sheet-veil 0.34s ease-out; }
 /* La poignée, toujours au-dessus de la fenêtre. */
 dialog.modal.sheet { overflow: visible; touch-action: manipulation; }
 dialog.sheet::before { content: ""; position: absolute; bottom: 100%; left: 50%; translate: -50% 0; width: 3rem; height: 0.32rem; padding: 0.6rem 1.5rem; border-radius: var(--radius-l); background: color-mix(in srgb, var(--white) 80%, transparent) content-box; box-sizing: content-box; touch-action: none; cursor: grab; }
+
+/* La question avant d'agir (ui/ask.js) */
+.ask .sheet__head { justify-content: center; text-align: center; }
+.ask .sheet__head h2 { overflow-wrap: anywhere; }
+.ask .modal__body { padding: 0.25rem 1.25rem 1.25rem; text-align: center; }
+.ask .modal__body p { margin: 0 0 0.25rem; }
+.ask .btn { min-height: 2.9rem; justify-content: center; }

@@ -113,6 +113,8 @@ Les règles communes sont dans `ia/shared-rules.js`. Les tests vérifient ce qui
 | On ne note qu'une œuvre terminée ; une note ancienne est gardée mais masquée | `ecran/fiche`, `ecran/notes` (vérifié) |
 | La mise à jour rapide est visible sans faire défiler | `ecran/fiche` (vérifié) |
 | La suppression (œuvre, impression) demande confirmation | `ecran/selection_multiple` (œuvres) |
+| Une question avant d'agir passe par `ui/ask.js`, jamais par une boîte du navigateur | `ecran/reglages_style` |
+| Une fiche commencée ne se ferme pas sans question | `ecran/ajout` |
 | Aucune erreur JavaScript | tous les tests d'écran |
 
 ## Secrets

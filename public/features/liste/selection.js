@@ -1,5 +1,6 @@
 // Sélection multiple : appui long (ou clic droit) sur une carte, puis actions groupées.
-import { changeStatus, own, remove, removalQuestion } from "../../js/actions/works.js";
+import { ask, confirmAction } from "../../ui/ask.js";
+import { changeStatus, own, remove, removalWords } from "../../js/actions/works.js";
 import { loadWorks } from "./library.js";
 import { openGroup } from "./series.js";
 import { openMerge } from "../fiche/merge.js";
@@ -134,12 +135,16 @@ el("selection-all").addEventListener("click", () => {
   update();
 });
 // Renvoie "today", "unknown", ou "" si on renonce.
-function askWhen() {
-  const modal = el("modal-when");
-  modal.returnValue = "";
-  modal.showModal();
-  return new Promise((resolve) => modal.addEventListener("close", () => resolve(["today", "unknown"].includes(modal.returnValue) ? modal.returnValue : ""), { once: true }));
-}
+const askWhen = () =>
+  ask({
+    id: "modal-when",
+    title: "Terminées aujourd'hui ?",
+    text: "Si tu les as finies il y a longtemps, laisse la date inconnue : ton bilan restera juste.",
+    choices: [
+      { value: "today", label: "Oui, aujourd'hui" },
+      { value: "unknown", label: "Date inconnue" },
+    ],
+  });
 
 el("selection-status").addEventListener("change", async (e) => {
   const status = e.target.value;
@@ -168,8 +173,9 @@ el("selection-merge").addEventListener("click", () => {
   if (busy) return;
   openMerge(state.allWorks.filter((w) => selected.has(w.id)), clear);
 });
-el("selection-delete").addEventListener("click", () => {
-  if (!confirm(removalQuestion(state.allWorks.filter((w) => selected.has(w.id))))) return;
+el("selection-delete").addEventListener("click", async () => {
+  const { title, text } = removalWords(state.allWorks.filter((w) => selected.has(w.id)));
+  if (!(await confirmAction(title, "Supprimer", { text, danger: true }))) return;
   applyToSelection(
     (work) => remove(work),
     (what, s) => `${what} supprimée${s}`

@@ -158,9 +158,9 @@
   </main>
 
   <!-- Recherche à plusieurs critères -->
-  <dialog id="modal-search" class="modal">
-    <form method="dialog" class="modal__header">
-      <h2 id="search-title" class="modal__title">Rechercher</h2>
+  <dialog id="modal-search" class="modal sheet">
+    <form method="dialog" class="sheet__head">
+      <h2 id="search-title">Rechercher</h2>
       <button class="btn btn--ghost" value="cancel" aria-label="Fermer"><svg class="ico" aria-hidden="true"><use href="#i-close"></use></svg></button>
     </form>
     <div class="modal__body stack">
@@ -379,18 +379,18 @@
   </dialog>
 
   <!-- Liens d'achat et de location -->
-  <dialog id="modal-shop" class="modal">
-    <form method="dialog" class="modal__header">
-      <h2 id="shop-title" class="modal__title"></h2>
+  <dialog id="modal-shop" class="modal sheet">
+    <form method="dialog" class="sheet__head">
+      <h2 id="shop-title"></h2>
       <button class="btn btn--ghost" value="cancel" aria-label="Fermer"><svg class="ico" aria-hidden="true"><use href="#i-close"></use></svg></button>
     </form>
     <div id="shop-body" class="modal__body stack"></div>
   </dialog>
 
   <!-- Ajout par photo : deux grands boutons -->
-  <dialog id="modal-photo" class="modal modal--small">
-    <form method="dialog" class="modal__header">
-      <h2 class="modal__title">Ajouter par photo</h2>
+  <dialog id="modal-photo" class="modal sheet">
+    <form method="dialog" class="sheet__head">
+      <h2>Ajouter par photo</h2>
       <button class="btn btn--ghost" value="cancel" aria-label="Fermer"><svg class="ico" aria-hidden="true"><use href="#i-close"></use></svg></button>
     </form>
     <div class="modal__body photo-choices">
@@ -401,9 +401,9 @@
   </dialog>
 
   <!-- Autres œuvres d'un auteur ou d'un réalisateur -->
-  <dialog id="modal-creator" class="modal">
-    <form method="dialog" class="modal__header">
-      <h2 id="creator-title" class="modal__title"></h2>
+  <dialog id="modal-creator" class="modal sheet">
+    <form method="dialog" class="sheet__head">
+      <h2 id="creator-title"></h2>
       <button class="btn btn--ghost" value="cancel" aria-label="Fermer"><svg class="ico" aria-hidden="true"><use href="#i-close"></use></svg></button>
     </form>
     <div class="modal__body stack">
@@ -441,9 +441,9 @@
   </dialog>
 
   <!-- Mode d'emploi -->
-  <dialog id="modal-help" class="modal" aria-labelledby="help-title">
-    <form method="dialog" class="modal__header">
-      <h2 id="help-title" class="modal__title">Aide</h2>
+  <dialog id="modal-help" class="modal sheet" aria-labelledby="help-title">
+    <form method="dialog" class="sheet__head">
+      <h2 id="help-title">Aide</h2>
       <button class="btn btn--ghost" value="cancel" aria-label="Fermer"><svg class="ico" aria-hidden="true"><use href="#i-close"></use></svg></button>
     </form>
     <div class="modal__body help">
@@ -524,46 +524,13 @@
     </div>
   </dialog>
 
-  <!-- Terminer plusieurs œuvres d'un coup -->
-  <dialog id="modal-when" class="modal" aria-labelledby="when-title">
-    <form method="dialog" class="modal__header">
-      <h2 id="when-title" class="modal__title">Terminées aujourd'hui ?</h2>
-      <button class="btn btn--ghost" value="cancel" aria-label="Annuler"><svg class="ico" aria-hidden="true"><use href="#i-close"></use></svg></button>
-    </form>
-    <form method="dialog" class="modal__body when">
-      <p class="muted">Si tu les as finies il y a longtemps, laisse la date inconnue : ton bilan restera juste.</p>
-      <button class="btn btn--primary" value="today">Oui, aujourd'hui</button>
-      <button class="btn" value="unknown">Date inconnue</button>
-    </form>
-  </dialog>
 
-  <!-- Ajout d'une œuvre déjà dans la liste -->
-  <dialog id="modal-abandon" class="modal" aria-labelledby="abandon-title">
-    <form method="dialog" class="modal__body stack">
-      <h2 id="abandon-title" class="modal__title">Abandonner les modifications ?</h2>
-      <button class="btn btn--primary" value="">Continuer à modifier</button>
-      <button class="btn btn--ghost" value="drop">Abandonner</button>
-    </form>
-  </dialog>
 
-  <dialog id="modal-duplicate" class="modal" aria-labelledby="duplicate-title">
-    <form method="dialog" class="modal__header">
-      <h2 id="duplicate-title" class="modal__title">Déjà dans ta liste</h2>
-      <button class="btn btn--ghost" value="" aria-label="Fermer"><svg class="ico" aria-hidden="true"><use href="#i-close"></use></svg></button>
-    </form>
-    <form method="dialog" class="modal__body stack">
-      <p id="duplicate-text"></p>
-      <p class="muted">Mettre à jour remplace l'édition affichée ; ajouter garde les deux. Tes impressions, ta note et tes dates restent.</p>
-      <button class="btn btn--primary" value="update">Mettre à jour l'édition</button>
-      <button class="btn" value="add">Ajouter cette édition</button>
-      <button class="btn btn--ghost" value="">Annuler</button>
-    </form>
-  </dialog>
 
   <!-- Fusion de fiches d'une même œuvre -->
-  <dialog id="modal-merge" class="modal" aria-labelledby="merge-title">
-    <form method="dialog" class="modal__header">
-      <h2 id="merge-title" class="modal__title">Une seule fiche</h2>
+  <dialog id="modal-merge" class="modal sheet" aria-labelledby="merge-title">
+    <form method="dialog" class="sheet__head">
+      <h2 id="merge-title">Une seule fiche</h2>
       <button class="btn btn--ghost" value="" aria-label="Fermer"><svg class="ico" aria-hidden="true"><use href="#i-close"></use></svg></button>
     </form>
     <form method="dialog" class="modal__body stack">
@@ -575,18 +542,18 @@
   </dialog>
 
   <!-- Revoir ou relire : une proposition liée à ce qu'on a écrit -->
-  <dialog id="modal-revisit" class="modal" aria-labelledby="revisit-title">
-    <form method="dialog" class="modal__header">
-      <h2 id="revisit-title" class="modal__title">Et si tu y revenais ?</h2>
+  <dialog id="modal-revisit" class="modal sheet" aria-labelledby="revisit-title">
+    <form method="dialog" class="sheet__head">
+      <h2 id="revisit-title">Et si tu y revenais ?</h2>
       <button class="btn btn--ghost" value="cancel" aria-label="Fermer"><svg class="ico" aria-hidden="true"><use href="#i-close"></use></svg></button>
     </form>
     <div id="revisit-body" class="modal__body revisit"></div>
   </dialog>
 
   <!-- Comment l'appli utilise l'IA -->
-  <dialog id="modal-ai" class="modal" aria-labelledby="ai-title">
-    <form method="dialog" class="modal__header">
-      <h2 id="ai-title" class="modal__title">Comment Rémanence utilise l'IA</h2>
+  <dialog id="modal-ai" class="modal sheet" aria-labelledby="ai-title">
+    <form method="dialog" class="sheet__head">
+      <h2 id="ai-title">Comment Rémanence utilise l'IA</h2>
       <button class="btn btn--ghost" value="cancel" aria-label="Fermer"><svg class="ico" aria-hidden="true"><use href="#i-close"></use></svg></button>
     </form>
     <div class="modal__body ai-notice">
@@ -638,10 +605,10 @@
     </div>
   </dialog>
 
-  <dialog id="modal-year" class="modal">
-    <form method="dialog" class="modal__header">
+  <dialog id="modal-year" class="modal sheet">
+    <form method="dialog" class="sheet__head">
       <div>
-        <h2 id="year-title" class="modal__title"></h2>
+        <h2 id="year-title"></h2>
         <p id="year-sub" class="muted"></p>
       </div>
       <button class="btn btn--ghost" value="cancel" aria-label="Fermer"><svg class="ico" aria-hidden="true"><use href="#i-close"></use></svg></button>
@@ -650,10 +617,10 @@
   </dialog>
 
   <!-- Série : tous les tomes -->
-  <dialog id="modal-series" class="modal">
-    <form method="dialog" class="modal__header">
+  <dialog id="modal-series" class="modal sheet">
+    <form method="dialog" class="sheet__head">
       <div>
-        <h2 id="series-title" class="modal__title"></h2>
+        <h2 id="series-title"></h2>
         <p id="series-progress" class="muted"></p>
       </div>
       <button class="btn btn--ghost" value="cancel" aria-label="Fermer"><svg class="ico" aria-hidden="true"><use href="#i-close"></use></svg></button>
@@ -668,9 +635,9 @@
   </dialog>
 
   <!-- Regrouper la sélection -->
-  <dialog id="modal-group" class="modal">
-    <form method="dialog" class="modal__header">
-      <h2 id="group-title" class="modal__title"></h2>
+  <dialog id="modal-group" class="modal sheet">
+    <form method="dialog" class="sheet__head">
+      <h2 id="group-title"></h2>
       <button class="btn btn--ghost" value="cancel" aria-label="Fermer"><svg class="ico" aria-hidden="true"><use href="#i-close"></use></svg></button>
     </form>
     <div class="modal__body">
@@ -713,10 +680,10 @@
   <div id="toast-container" class="toasts" popover="manual" aria-live="polite"></div>
 
   <!-- Modale : Ajouter / Modifier une œuvre -->
-  <dialog id="modal-add" class="modal">
-    <form method="dialog" class="modal__header">
-      <button id="btn-add-back" class="btn btn--ghost hidden" type="button" aria-label="Retour à la recherche"><svg class="ico" aria-hidden="true"><use href="#i-back"></use></svg></button>
-      <h2 id="modal-add-title" class="modal__title">Ajouter une œuvre</h2>
+  <dialog id="modal-add" class="modal sheet">
+    <form method="dialog" class="sheet__head add-head">
+      <button id="btn-add-back" class="btn btn--ghost sheet__back hidden" type="button" aria-label="Retour à la recherche"><svg class="ico" aria-hidden="true"><use href="#i-back"></use></svg></button>
+      <h2 id="modal-add-title">Ajouter une œuvre</h2>
       <button class="btn btn--ghost" value="cancel" aria-label="Fermer"><svg class="ico" aria-hidden="true"><use href="#i-close"></use></svg></button>
     </form>
     <div class="sheet__head edit-head"><h2 id="edit-head">Modifier</h2></div>

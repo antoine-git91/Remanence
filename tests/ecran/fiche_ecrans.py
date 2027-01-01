@@ -24,7 +24,7 @@ with sync_playwright() as pw:
     y=haut(); edit=lambda:pg.evaluate("document.getElementById('modal-add').open") and pg.is_visible('#form-add-work')
     carte=lambda:pg.locator('#modal-detail .tech-sheet__progress').bounding_box(); avant=carte()
     pg.click('#btn-edit-work'); t(); assert ouverte() and edit() and haut()==y and v('#modal-add') and round(pg.locator('#modal-add').bounding_box()['y'])==y, 'la fiche est recouverte'
-    assert pg.inner_text('#edit-head')=='Modifier le livre' and not v('#modal-add .modal__header'); pg.screenshot(path=SORTIE+'ecrans_modifier.png')
+    assert pg.inner_text('#edit-head')=='Modifier le livre' and not v('#modal-add .add-head'); pg.screenshot(path=SORTIE+'ecrans_modifier.png')
     pg.click('#btn-cancel-edit'); t(); assert ouverte() and not edit() and not v('#modal-add') and not v('#modal-abandon') and haut()==y and carte()==avant
     # Sans changement, tirer la fenêtre du dessus ne ferme qu'elle.
     pg.click('#btn-edit-work'); t()
@@ -46,11 +46,11 @@ with sync_playwright() as pw:
         geste(); t(); assert v('#modal-abandon') and ouverte(), 'confirmation'
         if geste is baisser: pg.screenshot(path=SORTIE+'ecrans_abandon.png')
         pg.click('#modal-abandon [value=""]'); t(); assert edit() and pg.input_value('#work-title')=='Silo corrigé' and haut()==y
-    pg.click('#btn-cancel-edit'); t(); pg.click('#modal-abandon [value=drop]'); t(); assert ouverte() and not edit() and pg.inner_text('#detail-title')=='Silo 1'
+    pg.click('#btn-cancel-edit'); t(); pg.click('#modal-abandon [value=yes]'); t(); assert ouverte() and not edit() and pg.inner_text('#detail-title')=='Silo 1'
     # Enregistrer : la fiche est à jour dessous quand la fenêtre du dessus descend.
     pg.click('#btn-edit-work'); t(); pg.click('#form-add-work [type=submit]'); pg.wait_for_timeout(900); assert ouverte() and not edit()
     # L'ajout retrouve sa fenêtre ordinaire.
-    pg.keyboard.press('Escape'); t(); pg.click('#btn-open-add'); t(); assert v('#modal-add .modal__header') and not v('#modal-add .edit-head') and pg.evaluate("!document.getElementById('modal-add').classList.contains('sheet')")
+    pg.keyboard.press('Escape'); t(); pg.click('#btn-open-add'); t(); assert v('#modal-add .add-head') and not v('#modal-add .edit-head') and pg.evaluate("!document.getElementById('modal-add').classList.contains('stacked')")
     pg.keyboard.press('Escape'); t(); pg.keyboard.press('Escape'); t(); pg.click('.card'); t()
     assert pg.locator('#btn-open-coach').bounding_box()['y']>pg.locator('#form-quick-progress').bounding_box()['y']+pg.locator('#form-quick-progress').bounding_box()['height'], 'boutons à part, sous la carte'
     pg.screenshot(path=SORTIE+'ecrans_fiche.png')

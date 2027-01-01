@@ -25,7 +25,7 @@ with sync_playwright() as pw:
     pg.click('#btn-open-add'); t()
     assert v('#modal-search') and v('#add-choices') and not v('#rescue') and not v('#search-author')
     pg.screenshot(path=SORTIE+'ajout-recherche.png')
-    pg.click('#modal-search [value=cancel]'); t(); assert not v('dialog[open]'), 'une fenêtre reste ouverte'
+    pg.dispatch_event('#modal-search [value=cancel]','click'); t(); assert not v('dialog[open]'), 'une fenêtre reste ouverte'
     # Résultat choisi : fiche courte.
     pg.click('#btn-open-add'); pg.fill('#search-q','dune'); pg.press('#search-q','Enter'); t(); pg.click('#search-results li'); t()
     assert v('#add-preview') and not v('#work-title') and not v('#work-series') and not v('#work-rating')
@@ -41,7 +41,12 @@ with sync_playwright() as pw:
     pg.click('#btn-open-add'); pg.fill('#search-q','Mon livre'); pg.click('#btn-add-manual'); t()
     assert v('#modal-add') and v('#work-title') and v('#creator-author') and pg.input_value('#work-title')=='Mon livre' and not v('#add-preview')
     # Retour à la recherche.
-    pg.click('#btn-add-back'); t(); assert v('#modal-search'); pg.click('#modal-search [value=cancel]'); t(); assert not v('dialog[open]')
+    pg.click('#btn-add-back'); t(); assert v('#modal-search'); pg.dispatch_event('#modal-search [value=cancel]','click'); t()
+    assert v('#modal-add') and not v('#modal-search') and pg.input_value('#work-title')=='Mon livre', 'la saisie reste'
+    # Fermer une fiche commencée demande confirmation.
+    pg.keyboard.press('Escape'); t(); assert v('#modal-abandon') and 'ajout' in pg.inner_text('#modal-abandon h2')
+    pg.click('#modal-abandon [value=""]'); t(); assert pg.input_value('#work-title')=='Mon livre'
+    pg.dispatch_event('#modal-add .add-head [value=cancel]','click'); pg.click('#modal-abandon [value=yes]'); t(); assert not v('dialog[open]')
     # Photo ou image : la fiche vide se ferme, le choix de la source s'ouvre.
     pg.click('#btn-open-add'); pg.click('#btn-add-photo'); t()
     assert v('#modal-photo') and not v('#modal-add') and not v('#modal-search')

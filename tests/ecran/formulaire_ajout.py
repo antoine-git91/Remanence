@@ -12,5 +12,5 @@ with sync_playwright() as pw:
     for u in ['film','livre','film']:
         pg.click(f'[data-universe={u}]'); pg.click('#btn-open-add'); pg.click('#btn-add-manual'); pg.click('#work-more summary')
         print(u,pg.inner_text('#modal-add-title'),[t for t in pg.locator('#modal-add label:visible').all_inner_texts()])
-        pg.click('#modal-add button[value=cancel]')
+        pg.dispatch_event('#modal-add button[value=cancel]','click')
     print(errs); b.close()

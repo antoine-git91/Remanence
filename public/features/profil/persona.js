@@ -1,4 +1,5 @@
 // Mon profil Rémanence : des lignes calculées sans IA, ou à la demande un texte de l'IA, désactivable.
+import { confirmAction } from "../../ui/ask.js";
 import { fetchJson } from "../../js/data/api.js";
 import { state } from "../../js/core/state.js";
 import { notify } from "../../ui/messages.js";
@@ -103,7 +104,7 @@ async function fill(box) {
     }
   });
   box.querySelector("[data-off]")?.addEventListener("click", async () => {
-    if (!confirm("Désactiver le profil personnalisé ? Le texte sera effacé.")) return;
+    if (!(await confirmAction("Désactiver le profil personnalisé ?", "Désactiver", { text: "Le texte sera effacé.", danger: true }))) return;
     try {
       await fetchJson("/api/persona", { method: "DELETE" });
       document.dispatchEvent(new CustomEvent("portrait-changed", { detail: "off" }));

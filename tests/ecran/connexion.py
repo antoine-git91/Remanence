@@ -34,7 +34,7 @@ try:
         c=cx.cookies()[0]; assert c['name']=='__Host-remanence' and c['httpOnly'] and c['secure'] and c['sameSite']=='Lax'
         assert pg.evaluate('document.cookie')=='', 'cookie lisible par un script'
         # Les nouveautés ont leur propre test : notées lues, elles ne couvrent pas la suite.
-        assert pg.evaluate("fetch('/api/settings',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key:'news_seen',value:'1.9'})}).then(r=>r.status)")==200
+        assert pg.evaluate("fetch('/api/settings',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key:'news_seen',value:'2.0'})}).then(r=>r.status)")==200
         pg.evaluate("document.getElementById('modal-detail').close()"); t()
         attendre("document.querySelector('#page-title').textContent.length>0")
         pg.screenshot(path=SORTIE+'connecte.png')
@@ -49,13 +49,13 @@ try:
         # Déconnexion depuis le profil : refuser la confirmation ne change rien.
         pg.click('#btn-profile'); t(); assert pg.inner_text('.account-bar strong').lower()=='antoine'
         pg.click('#btn-settings'); t()
-        pg.once('dialog',lambda d:d.dismiss()); pg.click('#btn-logout'); t()
+        pg.click('#btn-logout'); pg.click('#modal-confirm [value=""]'); t()
         assert pg.url==url+'/' and cx.cookies()
-        pg.once('dialog',lambda d:d.accept()); pg.click('#btn-logout'); pg.wait_for_url(url+'/login'); t()
+        pg.click('#btn-logout'); pg.click('#modal-confirm [value=yes]'); pg.wait_for_url(url+'/login'); t()
         assert not cx.cookies()
         pg.fill('#login-name','Antoine'); pg.fill('#login-password','mot-de-passe-de-test'); pg.click('button[type=submit]'); pg.wait_for_url(url+'/'); t()
         # Déconnexion depuis le profil.
-        pg.click('#btn-profile'); t(); pg.click('#btn-settings'); t(); pg.once('dialog',lambda d:d.accept()); pg.click('#btn-logout'); pg.wait_for_url(url+'/login'); t()
+        pg.click('#btn-profile'); t(); pg.click('#btn-settings'); t(); pg.click('#btn-logout'); pg.click('#modal-confirm [value=yes]'); pg.wait_for_url(url+'/login'); t()
         assert not cx.cookies()
         pg.go_back(); t(); assert pg.evaluate("fetch('/api/works').then(r=>r.status)")==401
         # Session perdue pendant que l'app est ouverte : retour à la connexion.

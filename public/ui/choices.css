@@ -1,0 +1,12 @@
+/* Les choix : un sélecteur (une seule réponse parmi quelques-unes) et les puces (propositions à toucher). */
+
+/* Le sélecteur : <div class="segmented" role="group"> de boutons, l'actif porte aria-pressed="true". */
+.segmented { display: flex; gap: 3px; padding: 3px; border: 1px solid var(--border); border-radius: var(--radius-pill); }
+.segmented button { flex: 1; min-height: var(--tap); padding: 0.3rem; border: 0; border-radius: var(--radius-pill); background: none; color: var(--muted); font: inherit; font-size: var(--text-s); cursor: pointer; }
+/* L'actif se voit au fond, jamais à la graisse. Sur une carte de la même teinte, régler --seg-on. */
+.segmented button[aria-pressed="true"] { background: var(--seg-on, var(--surface-2)); color: var(--text); }
+
+/* Les puces : à la ligne, ou sur une seule ligne qui défile (.chips--scroll). */
+.chips { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.6rem; }
+.chips.chips--scroll { flex: none; flex-wrap: nowrap; overflow-x: auto; margin: 0; padding-bottom: 0.25rem; scrollbar-width: thin; }
+.chips--scroll > .btn { flex: none; white-space: nowrap; }

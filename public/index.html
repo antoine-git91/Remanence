@@ -7,6 +7,7 @@
   <script src="/js/core/theme.js"></script>
   <link rel="stylesheet" href="/styles/tokens.css" />
   <link rel="stylesheet" href="/ui/sheet.css" />
+  <link rel="stylesheet" href="/ui/choices.css" />
   <link rel="stylesheet" href="/style.css" />
   <link rel="icon" href="/icon-192.png" type="image/png" />
   <link rel="apple-touch-icon" href="/icon-192.png" />
@@ -132,7 +133,7 @@
     <!-- Recherche et filtres de l'onglet affiché -->
     <section id="filter-bar" class="filters hidden">
       <div class="filters__row">
-        <div id="owned-seg" class="seg shelf hidden" role="group" aria-label="Chez moi ou à avoir"></div>
+        <div id="owned-seg" class="segmented shelf hidden" role="group" aria-label="Chez moi ou à avoir"></div>
         <button id="btn-filter" class="btn filters__icon" type="button" aria-label="Trier et filtrer" aria-haspopup="dialog" aria-controls="modal-filters">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>
         </button>
@@ -242,7 +243,7 @@
         <p>Ta demande, tes œuvres et tes impressions sans cadenas sont envoyées à l'IA de Google. Cette conversation n'est pas enregistrée.</p>
       </details>
       <div id="ai-thread" class="chat" aria-live="polite"></div>
-      <div class="chips">
+      <div class="chips chips--scroll">
         <button type="button" class="btn" data-example="Des romans comme ceux de ">Comme un auteur que j'aime…</button>
         <button type="button" class="btn" data-example="Un film ou un livre où ">Une histoire où…</button>
         <button type="button" class="btn" data-example="Est-ce que j'ajoute à ma liste ">J'ajoute ce titre ?</button>
@@ -935,7 +936,7 @@
           </details>
           <div id="coach-messages" class="chat"></div>
           <button id="coach-ideas" type="button" class="coach-ideas hidden" aria-haspopup="dialog"><svg class="ico ico--lead" aria-hidden="true"><use href="#i-sparkle"></use></svg> <span>Propositions du coach (<span id="coach-ideas-count">0</span>)</span></button>
-          <div class="chips">
+          <div class="chips chips--scroll">
             <button id="btn-synthesize" type="button" class="btn hidden">Synthétiser</button>
             <button type="button" class="btn" data-while="en_cours" data-goal="rappel" data-ask="Rappelle-moi où j'en étais, seulement à partir de mes notes et de nos échanges.">Où j'en étais ?</button>
             <button type="button" class="btn" data-goal="bloque" data-ask="Je bloque. Aide-moi à comprendre pourquoi et à reprendre.">Je bloque</button>

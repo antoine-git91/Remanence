@@ -19,8 +19,8 @@ Les règles à ne pas casser sont dans [REGLES.md](REGLES.md).
 - « Quoi de neuf ? » : une fois par version et par compte (réglage `news_seen`), jamais pour un nouveau compte. La liste est dans `public/features/app/news-list.js` : ajouter une version en tête à chaque changement visible.
 
 ### Le questionnaire de démarrage
-- Un bandeau **« Pour commencer »** au-dessus des trois états, en films comme en livres, tant qu'il y a moins de 5 œuvres terminées, que le questionnaire n'a pas été fait jusqu'au bout et que le bandeau n'a pas été fermé. Le questionnaire reste dans l'aide, pour tout le monde.
-- Cinq étapes : films, livres ou les deux ; trois genres au plus, un genre précis remplaçant son grand genre ; quelques mots à l'IA (facultatif) ; les œuvres aimées parmi des couvertures, neuf à la fois, jusqu'à 72 ; les ajouter ou non dans « Terminés », sans date ni note, « J'ai aimé » restant avec l'œuvre.
+- Un bandeau **« Pour commencer »** au-dessus des trois états, en films comme en livres, tant qu'il y a moins de 5 œuvres terminées, que le questionnaire n'a pas été fait jusqu'au bout et que le bandeau n'a pas été fermé. Tout le bandeau se touche pour commencer ; il annonce « Tes goûts en 5 questions, et des idées à voir et à lire ! ». Ses quatre icônes bougent quelques secondes, une fois à l'ouverture de l'appli, sauf si le téléphone demande moins d'animations. Le questionnaire reste dans l'aide, pour tout le monde.
+- Cinq étapes : films, livres ou les deux (trois petits boutons côte à côte) ; trois genres au plus, un genre précis remplaçant son grand genre ; quelques mots à l'IA (facultatif) ; les œuvres aimées parmi des couvertures, neuf à la fois, jusqu'à 72 ; les ajouter ou non dans « Terminés », sans date ni note, « J'ai aimé » restant avec l'œuvre.
 - Puis trois propositions, ou trois films et trois livres avec « Les deux ». 
 - Les genres et le texte sont gardés avec le compte après l'étape 3 (pas dans la sauvegarde) et servent à chaque demande de « Me proposer », après les impressions et les notes. Refaire le questionnaire les remplace.
 - Une flèche ramène à la question précédente ; les réponses et les couvertures sont gardées.

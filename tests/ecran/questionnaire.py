@@ -66,6 +66,12 @@ with sync_playwright() as pw:
     for finis,k,vu in [(4,{},True),(5,{},False),(0,{'quiz':'oui'},False),(0,{'quiz_banner':'non'},False)]:
         repartir(finis,**k); pg=ouvrir(); assert pg.is_visible('#start-banner')==vu,(finis,k); pg.close()
     repartir(); pg=ouvrir(); shot(pg,'bandeau')
+    # Les icônes bougent une fois puis se posent ; changer d'écran ne les relance pas.
+    assert 'en 5 questions' in pg.inner_text('#start-banner')
+    assert pg.evaluate("document.getElementById('start-banner').classList.contains('start--alive')")
+    pg.wait_for_timeout(3600); assert not pg.evaluate("document.getElementById('start-banner').classList.contains('start--alive')"); shot(pg,'bandeau-pose')
+    pg.click('#btn-profile'); pg.wait_for_timeout(300); pg.click('#btn-profile'); pg.wait_for_timeout(300)
+    assert not pg.evaluate("document.getElementById('start-banner').classList.contains('start--alive')")
     assert pg.locator('#start-banner').bounding_box()['y'] < pg.locator('.subtabs').bounding_box()['y']
     pg.click('[data-universe=livre]'); pg.wait_for_timeout(400); assert pg.is_visible('#start-banner'); shot(pg,'bandeau-livres')
     pg.click('#btn-profile'); pg.wait_for_timeout(300); assert not pg.is_visible('#start-banner'); pg.click('#btn-profile'); pg.wait_for_timeout(300)
@@ -75,6 +81,8 @@ with sync_playwright() as pw:
 
     # Le parcours complet avec « Les deux ».
     repartir(); pg=ouvrir(); pg.click('#start-go'); shot(pg,'etape1')
+    boites=[pg.locator('.quiz__types .btn').nth(i).bounding_box() for i in range(3)]
+    assert len({round(x['y']) for x in boites})==1 and boites[0]['x']<boites[1]['x']<boites[2]['x'] and boites[0]['height']<130 and boites[0]['y']<pg.viewport_size['height']/2,boites
     pg.click('[data-type="les deux"]'); assert titre(pg)=='Quels genres aimes-tu ?'
     chip=lambda n:pg.locator('#quiz-body .quiz__chips button',has_text=re.compile('^'+re.escape(n)+'$'))
     for n in ['Drame','Science-fiction','Policier']: chip(n).click()

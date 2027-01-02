@@ -1,9 +1,26 @@
 /* Le bandeau « Pour commencer », aux couleurs de l'onglet ouvert. */
-.start { display: grid; grid-template-columns: 1fr auto; align-items: start; gap: 0.75rem 0.5rem; width: min(34rem, calc(100% - 2rem)); margin: 0 auto 0.75rem; padding: 1rem; border: 2px solid var(--accent); border-radius: var(--radius); background: var(--surface); }
+.start { position: relative; display: flex; align-items: center; gap: 0.8rem; width: min(34rem, calc(100% - 2rem)); margin: 0 auto 0.75rem; padding: 1rem 2.4rem 1rem 1.1rem; border: 1px solid var(--accent); border-radius: var(--radius); background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 24%, var(--surface)), var(--surface) 72%); box-shadow: 0 0 18px color-mix(in srgb, var(--accent) 28%, transparent); }
 .start.hidden { display: none; }
 .start h2 { margin: 0; font-size: var(--text-m); }
-.start p { margin: 0.25rem 0 0; }
-.start__go { grid-column: 1 / -1; justify-content: center; min-height: var(--tap-l); background: var(--accent); color: var(--night); font-weight: 600; }
+.start p { margin: 0.2rem 0 0; }
+/* Tout le bandeau se touche ; la croix reste au-dessus. */
+.start__go { position: absolute; inset: 0; display: flex; align-items: flex-end; justify-content: flex-end; padding: 0 0.9rem 0.6rem; border: 0; border-radius: inherit; background: none; color: var(--accent); font: inherit; cursor: pointer; }
+.start #start-close { position: absolute; top: 0.3rem; right: 0.3rem; }
+
+/* Les quatre icônes, posées de travers : elles flottent à l'ouverture, puis se posent. */
+.start__art { flex: none; position: relative; width: 4.2rem; height: 3.8rem; }
+.start__art .ico { position: absolute; margin: 0; }
+.start__art .start__film { left: 0; top: 0.1rem; width: 1.9rem; height: 1.9rem; color: var(--film); rotate: -16deg; }
+.start__art .start__livre { left: 2.35rem; top: 0.65rem; width: 1.7rem; height: 1.7rem; color: var(--livre); rotate: 12deg; }
+.start__art .start__heart { left: 0.55rem; top: 2.25rem; width: 1.35rem; height: 1.35rem; color: var(--accent); rotate: -8deg; }
+.start__art .start__ai { left: 2.3rem; top: 2.55rem; width: 1.15rem; height: 1.15rem; stroke: url(#ai-grad); rotate: 10deg; }
+.start--alive .start__art .ico { animation: start-float 1.5s ease-in-out 2; }
+.start--alive .start__art .start__livre { animation-delay: 0.2s; }
+.start--alive .start__art .start__ai { animation-delay: 0.35s; }
+.start--alive .start__art .start__heart { animation: start-beat 1s ease-in-out 3; }
+@keyframes start-float { 25% { translate: 0 -0.22rem; transform: rotate(7deg); } 75% { translate: 0 0.22rem; transform: rotate(-7deg); } }
+@keyframes start-beat { 30% { scale: 1.2; } 60% { scale: 1; } }
+@media (prefers-reduced-motion: reduce) { .start--alive .start__art .ico { animation: none !important; } }
 
 /* La flèche, à gauche du numéro et de la question. */
 .quiz .sheet__head button.sheet__back:not(.hidden) { top: 1.4rem; left: 0.4rem; }
@@ -14,11 +31,12 @@
 .quiz .first__body { display: flex; flex-direction: column; gap: 0.75rem; padding-top: 0.75rem; }
 .quiz .first__body > * { margin: 0; flex: none; }
 
-/* Films, livres ou les deux : trois grands boutons. */
-.quiz__types { flex: 1 !important; min-height: 0; display: flex; flex-direction: column; gap: 0.75rem; }
-.quiz .first__body:has(.quiz__types) { padding-bottom: calc(1rem + env(safe-area-inset-bottom)); }
-.quiz__types .btn { flex: 1; display: flex; align-items: center; justify-content: center; gap: 0.75rem; font-size: var(--text-l); font-weight: 600; }
-.quiz__types .ico { width: 2rem; height: 2rem; }
+/* Films, livres ou les deux : trois petits boutons côte à côte, au premier tiers de la fenêtre. */
+.quiz__types { display: flex; gap: 0.6rem; margin-top: 8vh !important; }
+.quiz__types .btn { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.5rem; min-height: 6rem; padding: 0.6rem 0.3rem; font-weight: 600; }
+.quiz__types .quiz__icons { display: flex; gap: 0.3rem; }
+.quiz__types i { line-height: 0; }
+.quiz__types .ico { width: 1.7rem; height: 1.7rem; margin: 0; }
 .quiz__types .quiz__film { color: var(--film); }
 .quiz__types .quiz__livre { color: var(--livre); }
 .quiz__types span { color: var(--text); }

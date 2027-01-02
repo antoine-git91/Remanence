@@ -15,8 +15,9 @@ document.body.insertAdjacentHTML(
 document.querySelector(".header").insertAdjacentHTML(
   "beforebegin",
   `<section id="start-banner" class="start hidden" aria-labelledby="start-title">
-  <div><h2 id="start-title">Pour commencer</h2><p class="muted">Des propositions qui peuvent te plaire.</p></div>
+  <span class="start__art" aria-hidden="true"><svg class="ico start__film"><use href="#i-film"></use></svg><svg class="ico start__livre"><use href="#i-book"></use></svg><svg class="ico start__heart"><use href="#i-heart"></use></svg><svg class="ico start__ai"><use href="#i-sparkle"></use></svg></span>
+  <div><h2 id="start-title">Pour commencer</h2><p class="muted">Tes goûts en 5 questions, et des idées à voir et à lire !</p></div>
+  <button id="start-go" class="start__go" type="button" aria-label="Commencer le questionnaire"><span aria-hidden="true">→</span></button>
   <button id="start-close" class="btn btn--ghost" type="button" aria-label="Fermer"><svg class="ico" aria-hidden="true"><use href="#i-close"></use></svg></button>
-  <button id="start-go" class="btn start__go" type="button">C'est parti</button>
 </section>`
 );

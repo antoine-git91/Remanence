@@ -29,6 +29,19 @@ const back = document.getElementById("quiz-back");
 export function renderBanner() {
   const few = state.allWorks.filter((w) => w.status === "termine").length < FINISHED;
   banner.classList.toggle("hidden", Boolean(state.page) || !few || preferences.quiz !== "non" || preferences.quiz_banner !== "oui");
+  if (!banner.classList.contains("hidden")) bringAlive();
+}
+
+// Les icônes bougent une seule fois, à l'ouverture de l'appli, quand le bandeau se voit vraiment.
+let alive = false;
+async function bringAlive() {
+  if (alive) return;
+  alive = true;
+  await window.remanenceSplash;
+  while (document.querySelector("dialog[open]")) await new Promise((done) => setTimeout(done, 300));
+  banner.classList.add("start--alive");
+  // Fini, on retire la classe : revenir sur le bandeau ne relance rien.
+  setTimeout(() => banner.classList.remove("start--alive"), 3400);
 }
 
 let run = 0;
@@ -118,7 +131,7 @@ function askType() {
   const types = element("div", "quiz__types");
   const choice = (type, label, ...universes) => {
     const marks = universes.map((u) => `<i class="quiz__${u}">${icon(u === "film" ? "film" : "book")}</i>`).join("");
-    const node = button(`${marks}<span>${label}</span>`, () => {
+    const node = button(`<span class="quiz__icons">${marks}</span><span>${label}</span>`, () => {
       answers.type = type;
       askGenres();
     });

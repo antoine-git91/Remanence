@@ -137,13 +137,14 @@ export function titleFeed(answers, excluded) {
     while (page.length < wanted) {
       if (!queue.livre.length) {
         if (booksAsked >= quota + STEP) break;
-        booksAsked += STEP;
         const ideas = await ask(
           `Cite ${STEP} livres réputés, d'époques différentes, qui correspondent à ces goûts. ${tastes(answers)}` +
             "N'invente aucun livre. Un seul volet par saga. " +
             `Ne cite pas : ${JSON.stringify([...excluded, ...asked])}. ` +
             'Réponds UNIQUEMENT avec un tableau JSON : [{"title":"titre français","originalTitle":"","creator":"auteur","year":"","saga":"nom de la saga, sinon vide"}]'
         );
+        // Compté après la réponse : une panne ne doit pas entamer la réserve.
+        booksAsked += STEP;
         const kept = ideas.filter((i) => {
           const saga = normalize(i.saga || "");
           if (saga && sagas.has(saga)) return false;

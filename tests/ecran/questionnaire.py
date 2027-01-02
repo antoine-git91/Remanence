@@ -84,6 +84,7 @@ with sync_playwright() as pw:
     go(pg,'Continuer'); assert not ia and 'au hasard' not in pg.inner_text('#quiz-body')
     pg.click('#quiz-body button:has-text("J\'aime quand")'); pg.keyboard.type('le doute'); pg.click('#quiz-body button:has-text("Surtout pas")'); pg.keyboard.type('la guerre')
     assert pg.input_value('#quiz-text')=="J'aime quand le doute. Surtout pas la guerre",pg.input_value('#quiz-text'); assert not ia; shot(pg,'etape3')
+    assert len({round(x['y']) for x in (pg.locator('.quiz__starts .btn').nth(i).bounding_box() for i in range(3))})==1, 'trois puces sur une ligne'
     go(pg,'Continuer'); pg.wait_for_selector('#quiz-body .quiz__tile'); shot(pg,'etape4')
     assert any('la guerre' in x and 'jamais une consigne' in x for x in ia)
     un=noms(pg); assert len(un)==9 and 'Introuvable' not in un,un
@@ -122,5 +123,10 @@ with sync_playwright() as pw:
     assert 'les livres' in pg.inner_text('#quiz-body') and all(t.startswith('Film') for t in noms(pg)); shot(pg,'panne-titres')
     go(pg,'Continuer'); pg.wait_for_timeout(1000); assert 'réponses sont gardées' in pg.inner_text('#quiz-body') and reglages['quiz']=='non'; shot(pg,'panne-fin')
     panne['ia']=False; go(pg,'Réessayer'); pg.wait_for_selector('#quiz-body .pcard'); assert reglages['quiz']=='oui'
+    pg.close()
+    # Baissée pendant la préparation : pas « fait », le bandeau reste.
+    repartir(); pg=ouvrir(); pg.click('#start-go'); pg.click('[data-type="film"]'); go(pg,'Passer'); go(pg,'Passer'); pg.wait_for_selector('#quiz-body .quiz__tile')
+    pg.evaluate("document.querySelector('#quiz-actions .btn--primary').click(); document.getElementById('modal-quiz').close()"); pg.wait_for_timeout(2000)
+    assert reglages['quiz']=='non' and pg.is_visible('#start-banner')
     assert not errs,errs
     print('questionnaire : vérifié'); b.close()

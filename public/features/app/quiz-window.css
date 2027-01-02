@@ -28,8 +28,8 @@
 dialog.modal.sheet.quiz--ai { border-top-color: transparent; background: linear-gradient(var(--surface), var(--surface)) padding-box, var(--ai-line) border-box; }
 .quiz--ai .first__title .ico { stroke: url(#ai-grad); width: 1.5rem; height: 1.5rem; margin-right: 0.5rem; }
 .quiz .first__body > textarea { flex: 1 1 8rem; min-height: 3rem; resize: none; }
-.quiz__starts { display: flex; gap: 0.4rem; flex-wrap: wrap; }
-.quiz__starts .btn { padding-inline: 0.6rem; font-size: var(--text-s); border: 2px solid transparent; border-radius: var(--radius-pill); background: linear-gradient(var(--surface-2), var(--surface-2)) padding-box, var(--ai-line) border-box; }
+.quiz__starts { display: flex; gap: 0.3rem; flex-wrap: wrap; }
+.quiz__starts .btn { flex: 1 1 auto; justify-content: center; padding-inline: 0.25rem; font-size: var(--text-xs); white-space: nowrap; border: 2px solid transparent; border-radius: var(--radius-pill); background: linear-gradient(var(--surface-2), var(--surface-2)) padding-box, var(--ai-line) border-box; }
 
 /* Les couvertures, trois par ligne. */
 .quiz__grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.6rem; align-content: start; }

@@ -317,10 +317,11 @@ async function showIdeas() {
     ]);
     return;
   }
+  // Fenêtre baissée entre-temps : le questionnaire n'est pas fait, le bandeau reste.
+  if (mine !== run || !modal.open) return;
   universes.forEach((u, i) => keepIdeas(u, found[i], "D'après tes réponses au questionnaire."));
   savePreference("quiz", "oui");
   renderBanner();
-  if (mine !== run || !modal.open) return;
   const answered = answers.genres.length || answers.text || answers.liked.length;
   ideas = { universes, words: answered ? "Top, je te connais un peu mieux. Voici des propositions qui peuvent te plaire." : "Super, on commence ! Voici quelques propositions." };
   screen(0, "Pour toi", [], [button("Terminer", () => modal.close(), true)]);

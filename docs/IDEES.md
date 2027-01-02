@@ -2,13 +2,13 @@
 
 Les idées d'Antoine pour plus tard. Rien ne se code sans son « go ». Une idée réalisée est retirée d'ici et décrite dans FONCTIONNALITES.md.
 
-## Démarrage d'un nouvel utilisateur (branche à part)
-- Choisir : plutôt films, livres ou les deux, pour ne pas poser des questions inutiles.
-- Choisir ses genres de prédilection, puis des titres parmi des suggestions, pour remplir « À découvrir ».
-- À la fin, proposer de découvrir l'appli et lancer la visite.
-- Le même questionnaire quand on demande des propositions avec trop peu de données.
-- Un bouton « Passer ».
-- À vérifier avant : les catalogues de livres savent-ils proposer des titres connus par genre ?
+## Une idée pour la suite
+- Quand on vient de finir une œuvre et qu'on la note 4 ou 5, l'IA cherche une seule œuvre liée, qui attend dans la cloche ; rien si le lien n'est pas fort. Pour les autres œuvres notées 4 ou 5, un bouton « Et après ? » dans la fiche. Le bandeau de fin est allégé. La tâche complète : IDEE_SUITE.md.
+
+## Démarrage d'un nouvel utilisateur (à mettre en ligne vite)
+- Fait : l'écran de bienvenue et la visite annoncée.
+- Reste un questionnaire en bandeau : films ou livres, genres, quelques mots pour l'IA, titres aimés, puis des propositions.
+- La tâche complète : IDEE_DEMARRAGE.md.
 
 ## Connexion plus simple pour les testeurs (mise de côté)
 - Lien d'invitation copié ou partagé depuis les réglages : une seule utilisation, 24 heures, pour un testeur seulement.

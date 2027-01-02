@@ -73,17 +73,15 @@ dialog.modal.sheet.quiz--ai { border-top-color: transparent; background: linear-
 button.quiz__tile { cursor: pointer; }
 .quiz__tile[aria-pressed="true"] { border-color: var(--accent); }
 .quiz__tile .quiz__cover { width: 100%; height: auto; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 0; }
-.quiz__tile .quiz__name { font-size: var(--text-s); padding: 0.25rem; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; }
+.quiz__cart { height: 4rem; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.15rem; padding: 0 0.25rem; border-top: 1px solid var(--border); text-align: center; }
+.quiz__name { font-size: var(--text-xs); line-height: 1.2; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; }
+.quiz__genre { color: var(--muted); font-size: 0.65rem; line-height: 1.15; }
 .quiz__tile .quiz__kind { position: absolute; top: 0.25rem; left: 0.25rem; padding: 0.15rem; border-radius: var(--radius-s); background: var(--night); color: var(--white); }
 .quiz__tile .quiz__kind .ico { display: block; width: 1rem; height: 1rem; margin: 0; }
-/* Sans image, le titre reste lisible au-dessus de « J'ai aimé ». */
-.quiz__tile[aria-pressed="true"] .quiz__name { margin-bottom: 1.6rem; }
-.quiz__liked { position: absolute; left: 0; right: 0; bottom: 0; background: var(--accent); color: var(--night); font-weight: 600; font-size: var(--text-s); padding: 0.2rem 0; text-align: center; }
+.quiz__liked { position: absolute; top: 0.25rem; right: 0.25rem; padding: 0.2rem 0.35rem; border-radius: var(--radius-s); background: var(--accent); color: var(--night); font-weight: 600; font-size: 0.65rem; }
 .quiz__grid { gap: 0.5rem; }
 .quiz .pcards { margin: 0; padding: 0; }
-.quiz__genre { position: absolute; left: 0.2rem; max-width: calc(100% - 0.4rem); box-sizing: border-box; padding: 0.2rem 0.35rem; border-radius: var(--radius-s); background: var(--night); color: var(--white); font-size: 0.65rem; line-height: 1.15; text-align: left; }
-/* La couverture est en 3/4 de la largeur de la tuile : la pastille se cale sur son bas. */
-.quiz__tile { container-type: inline-size; }
-.quiz__genre { top: calc(100cqw * 4 / 3 - 0.25rem); translate: 0 -100%; }
 /* Les places des titres qu'on cherche. */
-.quiz__wait { align-self: start; min-width: 0; overflow-anchor: none; display: grid; place-items: center; aspect-ratio: 3 / 4; box-sizing: border-box; border: 1px dashed var(--border); border-radius: var(--radius-s); }
+.quiz__wait { position: relative; align-self: start; min-width: 0; overflow-anchor: none; display: flex; flex-direction: column; box-sizing: border-box; padding: 2px 2px calc(4rem + 2px); border: 1px dashed var(--border); border-radius: var(--radius-s); }
+.quiz__wait::before { content: ""; aspect-ratio: 3 / 4; }
+.quiz__wait .import__spinner { position: absolute; inset: 0; margin: auto; }

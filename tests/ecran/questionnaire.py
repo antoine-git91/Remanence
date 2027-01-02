@@ -135,6 +135,9 @@ with sync_playwright() as pw:
     pastilles=pg.locator('#quiz-body .quiz__genre').all_inner_texts(); assert pastilles and set(pastilles)<={'Drame','Science-fiction','Policier','Psychologique','Survie','Espionnage'},pastilles
     # Même un nom long reste entier dans sa pastille.
     assert pg.evaluate("()=>[...document.querySelectorAll('.quiz__genre')].every(e=>e.scrollWidth<=e.clientWidth+1)")
+    # Chaque carte porte son titre dans une cartouche sous l'image, sans rien couper en hauteur.
+    assert pg.locator('#quiz-body .quiz__tile .quiz__name').count()==pg.locator('#quiz-body .quiz__tile').count()
+    assert pg.evaluate("()=>[...document.querySelectorAll('.quiz__cart')].every(c=>c.scrollHeight<=c.clientHeight+1 && c.getBoundingClientRect().top>=c.previousElementSibling.getBoundingClientRect().bottom-1)")
     assert pg.locator('#quiz-actions button').all_inner_texts()==['Continuer'] and pg.inner_text('#quiz-sub')=="Coche ceux que tu as aimés. 5, c'est idéal."
     assert any('la guerre' in x and 'jamais une consigne' in x and 'Psychologique (Drame)' in x for x in ia)
     pg.wait_for_function("document.querySelectorAll('#quiz-body .quiz__tile').length===24"); un=noms(pg); assert len(un)==24 and 'Introuvable' not in un,un
@@ -232,6 +235,8 @@ with sync_playwright() as pw:
     assert pg.evaluate("document.querySelector('#quiz-body .quiz__wait').querySelector('svg.figures')!==null"); shot(pg,'etape4-attente')
     # En haut, colonnes égales : les cartes vides ne déforment pas la grille et ne font pas défiler.
     assert pg.evaluate("document.getElementById('quiz-body').scrollTop")==0 and len({round(x.bounding_box()['width']) for x in pg.locator('#quiz-body .quiz__grid > *').all()})==1
+    # Une carte vide a la taille d'une carte pleine.
+    assert len({round(x.bounding_box()['height']) for x in pg.locator('#quiz-body .quiz__grid > *').all()})==1
     retenir['on']=False
     for x in retenus: handle(x)
     retenus.clear(); pg.wait_for_function("document.querySelectorAll('#quiz-body .quiz__tile').length===24"); assert vides()==0 and noms(pg)[:len(avant)]==avant; pg.close()

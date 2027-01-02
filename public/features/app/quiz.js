@@ -248,14 +248,13 @@ function askText() {
 const saveTastes = () => savePreference("tastes", JSON.stringify({ genres: answers.genres, text: answers.text }));
 
 const key = (item) => `${item.universe}:${item.title}`;
+// La couverture, puis sa cartouche : le titre et le genre, sans rien poser sur l'image.
 const picture = (item) =>
-  item.posterUrl
-    ? cover(item.posterUrl, { universe: item.universe, cls: "quiz__cover", alt: item.title })
-    : `${cover("", { universe: item.universe, cls: "quiz__cover" })}<span class="quiz__name">${escapeHtml(item.title)}</span>`;
+  cover(item.posterUrl || "", { universe: item.universe, cls: "quiz__cover", alt: item.title }) +
+  `<span class="quiz__cart"><span class="quiz__name">${escapeHtml(item.title)}</span>` +
+  `${item.tag ? `<span class="quiz__genre">${escapeHtml(item.tag)}</span>` : ""}</span>`;
 const kind = (item) => `<span class="quiz__kind">${icon(item.universe === "film" ? "film" : "book")}</span>`;
 
-// La pastille du genre, posée au bas de la couverture.
-const genreTag = (item) => (item.tag ? `<span class="quiz__genre">${escapeHtml(item.tag)}</span>` : "");
 
 async function askLiked() {
   remember(4);
@@ -284,7 +283,7 @@ async function askLiked() {
   };
 
   function tile(item) {
-    const node = element("button", "quiz__tile", `${picture(item)}${kind(item)}${genreTag(item)}`);
+    const node = element("button", "quiz__tile", `${picture(item)}${kind(item)}`);
     node.type = "button";
     node.setAttribute("aria-label", item.title);
     const mark = () => {
@@ -382,7 +381,7 @@ async function askLiked() {
 function askAdd() {
   remember(5);
   const grid = element("div", "quiz__grid");
-  grid.append(...answers.liked.map((item) => element("div", "quiz__tile", `${picture(item)}${kind(item)}${genreTag(item)}`)));
+  grid.append(...answers.liked.map((item) => element("div", "quiz__tile", `${picture(item)}${kind(item)}`)));
   const no = button("Non, merci", showIdeas);
   const yes = button("Oui, les ajouter", addLiked, true);
   screen(5, "On les ajoute à ta liste ?", [element("p", "", "Ils iront dans « Terminés ». Tu pourras les noter plus tard."), grid, note("Dans les deux cas, je m'en sers pour mes propositions.")], [no, yes]);

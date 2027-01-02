@@ -7,7 +7,7 @@ def handle(route):
     j=lambda d:route.fulfill(body=json.dumps(d),content_type='application/json')
     if p=='/api/works':
         if r.method=='POST':
-            d=r.post_data_json; saved.append(d); i=f'n{len(saved)}'
+            d=r.post_data_json; saved.append(d); i=d.get('id') or f'n{len(saved)}'; rows[:]=[x for x in rows if x['id']!=i]
             rows.append(dict(id=i,universe=d['universe'],title=d['title'],status=d['status'],tmdb_id=None,tmdb_url=None,poster_url=None,progress=0,total=0,data_json=json.dumps(d),updated_at='2026-01-01 00:00:00'))
             return j({'ok':True,'id':i})
         return j(rows)
@@ -64,6 +64,29 @@ with sync_playwright() as pw:
     pg=page(); v=pg.is_visible; pg.click('[data-view=termine]'); pg.locator('.card').first.click(); t(); pg.click('#btn-edit-work'); t()
     assert v('#finished-year') and v('#modal-add .starpick') and label()=='Valider' and not v('#btn-add-skip')
     assert pg.evaluate("document.querySelector('#finished-year').getBoundingClientRect().top>document.querySelector('.starpick').getBoundingClientRect().top"); pg.screenshot(path=SORTIE+'dt5.png'); pg.close()
+    # De « À découvrir » à « Terminé » depuis la fiche : le même écran, sans premier temps.
+    def decouverte(univers='livre'):
+        rows[:]=[dict(id='w1',universe=univers,title='Ubik',status='a_voir',tmdb_id=None,tmdb_url=None,poster_url=None,progress=0,total=200,data_json=json.dumps({'creators':{'author':'Philip K. Dick'},'genre':'Science-fiction','owned':True,'why':'Une raison'}),updated_at='2026-01-01 00:00:00')]
+        p=page(); p.click(f'[data-universe={univers}]'); p.click('[data-view=a_voir]'); p.locator('.card').first.click(); p.wait_for_timeout(600); p.click('[data-quick-status=termine]'); return p
+    n=len(saved); pg=decouverte(); v=pg.is_visible; pg.click('#quick-submit'); t()
+    assert len(saved)==n and v('#finished-year') and v('#modal-add .starpick') and v('#work-reflection') and v('#btn-add-skip') and v('#add-preview-title') and not v('#work-title') and not v('#btn-delete-work') and not v('#btn-cancel-edit')
+    assert pg.inner_text('#edit-head')=='Ta lecture' and pg.input_value('#finished-year')==today[:4]
+    assert pg.evaluate("document.querySelector('#finished-year').getBoundingClientRect().top<document.querySelector('.starpick').getBoundingClientRect().top")
+    pg.screenshot(path=SORTIE+'dt8.png')
+    # Retour sans rien saisir : la fiche, rien d'enregistré. Après une saisie, la question est posée.
+    pg.keyboard.press('Escape'); t(); assert v('#modal-detail') and not v('#modal-add') and len(saved)==n
+    pg.click('#quick-submit'); t(); pg.fill('#work-reflection','Tout se défait.'); pg.keyboard.press('Escape'); t(); assert v('#modal-abandon'); pg.click('#modal-abandon [value=""]'); t()
+    pg.select_option('#finished-year','2015'); pg.click('[data-star="4"]'); pg.click(go); t(1200); d=saved[-1]
+    assert len(saved)==n+1 and d['id']=='w1' and d['status']=='termine' and d['finishedAt'].startswith('2015') and d['rating']==4 and d['progress']==200 and d['owned'] and d['genre']=='Science-fiction' and d['why']=='Une raison', d
+    assert notes[-1]=={'workId':'w1','content':'Tout se défait.'} and v('#finish-banner') and not v('#finish-stars') and not v('dialog[open]')
+    pg.screenshot(path=SORTIE+'dt9.png'); pg.close()
+    # « Passer » : ni note, ni date, ni bandeau ; la fiche à jour reste. « Modifier » retrouve ensuite son écran.
+    pg=decouverte(); v=pg.is_visible; pg.click('#quick-submit'); t(); pg.click('#btn-add-skip'); t(1200)
+    assert saved[-1]['status']=='termine' and saved[-1]['finishedAt']=='' and not saved[-1]['rating'] and not v('#finish-banner') and v('#modal-detail') and not v('#modal-add'), saved[-1]
+    pg.click('#btn-edit-work'); t(); assert pg.inner_text('#edit-head')=='Modifier le livre' and v('#work-title') and v('#btn-cancel-edit') and not v('#btn-add-skip') and not v('#work-reflection'); pg.close()
+    # D'« En cours » à « Terminé » : on vient de finir, rien de plus n'est demandé.
+    rows[0]['status']='en_cours'; pg=page(); v=pg.is_visible; pg.click('[data-view=en_cours]'); pg.locator('.card').first.click(); t(); pg.click('[data-quick-status=termine]'); pg.click('#quick-submit'); t(900)
+    assert not v('#modal-add') and v('#finish-banner') and v('#finish-stars'); pg.close()
     # Une seule œuvre gardée sur une photo, en « Terminé » : la date est demandée.
     def importer(titres):
         rows.clear(); photo[:]=[{'title':x,'universe':'livre'} for x in titres]; p=page(); p.set_input_files('#photo-upload-input',SORTIE+'c.png'); p.wait_for_selector('#import-body:not(.hidden)'); p.wait_for_timeout(600); return p

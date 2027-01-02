@@ -15,7 +15,7 @@ import { followUp } from "../app/cheer.js";
 import { save } from "../../js/actions/works.js";
 import { coachMessagesEl, modalDetail } from "../../js/core/dom.js";
 import { followStatus, loadCoach } from "../ia/coach.js";
-import { openAddModal } from "../ajout/form.js";
+import { openAddModal, openReading } from "../ajout/form.js";
 import { loadReflections } from "./reflections.js";
 import { loadWorks } from "../liste/library.js";
 import { state } from "../../js/core/state.js";
@@ -214,6 +214,8 @@ document.getElementById("form-quick-progress").addEventListener("submit", async 
     rating: Number(document.getElementById("quick-rating").value) || 0,
   };
   const before = state.activeWork;
+  // De « À découvrir » à « Terminé » : souvent déjà vue ou lue. On demande quand, au lieu de dater d'aujourd'hui.
+  if (before.status === "a_voir" && updated.status === "termine") return openReading(updated);
   try {
     const { work: saved, finished } = await save(updated, before);
     state.activeWork = { ...state.activeWork, status: updated.status, progress: saved.progress, data_json: JSON.stringify(saved) };

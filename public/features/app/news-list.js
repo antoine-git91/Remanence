@@ -4,7 +4,7 @@ export const NEWS = [
     version: "2.9",
     date: "2 janvier",
     items: [
-      ["check", "Ajouter une œuvre terminée", "D'abord l'œuvre, puis la date, ta note et ton impression. « Passer » l'ajoute sans rien remplir."],
+      ["check", "Ajouter une œuvre terminée", "D'abord l'œuvre, puis la date, ta note et ton impression. « Passer » l'ajoute sans rien remplir. Pareil quand une œuvre à découvrir passe en « Terminé »."],
       ["camera", "Une photo, une date", "Une seule œuvre ajoutée par photo en « Terminé » : tu choisis quand tu l'as finie."],
     ],
   },

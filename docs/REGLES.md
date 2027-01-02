@@ -33,6 +33,7 @@ le vérifier : après une modification, lire leur sortie. « — » : rien ne la
 | Règle | Test |
 |---|---|
 | Un résultat de catalogue ne se modifie pas avant l'ajout | `ecran/ajout_fiche` (vérifié) |
+| De « À découvrir » à « Terminé » depuis la fiche, la date, la note et l'impression sont demandées ; pas depuis « En cours » | `ecran/ajout_deux_temps` (vérifié) |
 | « Terminé » s'ajoute en deux temps ; « Passer » n'enregistre ni note ni date, et n'apparaît plus après une saisie ; un double toucher sur « Suivant » n'ajoute rien | `ecran/ajout_deux_temps` (vérifié) |
 | La liste des résultats est rendue au retour ; confirmation seulement après une saisie | `ecran/ajout_fiche` (vérifié) |
 | La discussion « est-ce pour moi ? » n'est pas enregistrée et ne repropose pas l'œuvre | `ecran/ajout_fiche` (vérifié) |
@@ -62,9 +63,10 @@ Depuis : l'ajout, les propositions, l'IA, le coach, le cadeau du bilan, la page 
 ### Terminer
 | Depuis | Progression mise au total | Date | Invitation du coach |
 |---|---|---|---|
-| Fiche (mise à jour rapide) | oui | aujourd'hui | oui |
+| Fiche, depuis « En cours » | oui | aujourd'hui | oui |
+| Fiche, depuis « À découvrir » | oui | celle du champ (aujourd'hui proposé) | oui |
 | « Modifier » ou l'ajout | oui | celle du champ (aujourd'hui proposé) | oui |
-| Ajout, « Passer » | oui | inconnue | non |
+| Ajout ou fiche, « Passer » | oui | inconnue | non |
 | Sélection multiple | oui | demandée : aujourd'hui ou inconnue | non |
 | Photo, une seule œuvre gardée | oui | celle du champ (aujourd'hui proposé) | non |
 | Photo, plusieurs œuvres | oui | inconnue | non |

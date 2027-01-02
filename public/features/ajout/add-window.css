@@ -9,6 +9,7 @@
 .add-preview img { width: 4.5rem; aspect-ratio: 2 / 3; object-fit: cover; border-radius: var(--radius-s); flex: none; }
 .add-preview div { display: flex; flex-direction: column; min-width: 0; }
 .add-preview.hidden, .add-preview img.hidden { display: none; }
+.add-preview__nocover:disabled { opacity: 1; cursor: default; }
 .add-preview__nocover { width: 4.5rem; aspect-ratio: 2 / 3; flex: none; }
 .field__label { font-size: var(--text-s); }
 /* L'ajout d'une œuvre terminée se fait en deux temps (form.js) : l'œuvre, puis ce qu'on en garde. */

@@ -95,7 +95,9 @@ function showExtras() {
 }
 
 // --- L'ajout d'une œuvre terminée, en deux temps : l'œuvre, puis la date, la note et l'impression ---
+// Une œuvre de la liste qui passe de « À découvrir » à « Terminé » n'a que le second (`reading`).
 let step = 1;
+let reading = false;
 let steppedAt = 0;
 let proposed = ""; // la date proposée d'office : la garder n'est pas une saisie
 const twoSteps = () => !document.getElementById("work-id").value && ratable();
@@ -108,13 +110,14 @@ function showStep() {
   const adding = !document.getElementById("work-id").value;
   const film = addUniverseSelect.value === "film";
   const second = step === 2;
-  if (adding) form.dataset.step = step;
+  if (adding || reading) form.dataset.step = step;
   else delete form.dataset.step;
-  document.getElementById("modal-add-title").textContent = second
-    ? film ? "Ton film" : "Ta lecture"
-    : `${adding ? "Ajouter un" : "Modifier le"} ${film ? "film" : "livre"}`;
+  const title = second ? (film ? "Ton film" : "Ta lecture") : `${adding ? "Ajouter un" : "Modifier le"} ${film ? "film" : "livre"}`;
+  for (const id of ["modal-add-title", "edit-head"]) document.getElementById(id).textContent = title;
   document.getElementById("btn-add-back").setAttribute("aria-label", second ? "Retour à l'œuvre" : "Retour à la recherche");
   form.querySelector('[type="submit"]').textContent = !adding ? "Valider" : twoSteps() && !second ? "Suivant" : "Ajouter";
+  // L'image s'ajoute au premier temps, ou avec le crayon de la fiche.
+  document.getElementById("add-preview-nocover").disabled = second;
   // Une fois quelque chose rempli, passer le ferait perdre.
   document.getElementById("btn-add-skip").classList.toggle("hidden", !second || filled());
 }
@@ -223,7 +226,7 @@ for (const type of ["cancel", "submit", "sheet-dismiss"]) {
     if ((type === "submit" && e.target === form) || (!editing() && step === 1 && values() === initial)) return;
     e.preventDefault();
     // Échap ou retour du téléphone, au second temps : on revient à l'œuvre.
-    if (type === "cancel" && step === 2) return goStep(1);
+    if (type === "cancel" && step === 2 && !reading) return goStep(1);
     giveUp();
   });
 }
@@ -242,7 +245,7 @@ function closeForm() {
 export function setFound(value) {
   found = value;
   touched = uncovered = false;
-  step = 1;
+  step = reading ? 2 : 1;
   // Sans résultat à résumer, titre et auteur se saisissent en premier.
   if (found) more.querySelector("summary").after(identity);
   else document.getElementById("status-label").closest(".field").before(identity, document.getElementById("cover-note"));
@@ -445,11 +448,9 @@ document.getElementById("btn-add-skip").addEventListener("click", () => {
 
 document.getElementById("form-add-work").addEventListener("submit", async (e) => {
   e.preventDefault();
-  if (twoSteps()) {
-    if (step === 1) return goStep(2);
-    // Un double toucher sur « Suivant » ne doit pas ajouter l'œuvre.
-    if (Date.now() - steppedAt < 400) return (skipping = false);
-  }
+  if (twoSteps() && step === 1) return goStep(2);
+  // Un double toucher sur le bouton d'avant ne doit pas enregistrer l'œuvre.
+  if (step === 2 && Date.now() - steppedAt < 400) return (skipping = false);
   const submit = form.querySelector('[type="submit"]');
   if (submit.disabled) return;
   submit.disabled = true;
@@ -570,7 +571,7 @@ function toggleFinishedField(propose) {
   input.closest(".field").classList.toggle("hidden", !done);
   // En modification, les impressions s'écrivent depuis la fiche.
   const editing = Boolean(document.getElementById("work-id").value);
-  document.getElementById("work-reflection").closest(".field").classList.toggle("hidden", !done || editing);
+  document.getElementById("work-reflection").closest(".field").classList.toggle("hidden", !done || (editing && !reading));
   // Aujourd'hui est proposé : le jour reste enregistré si on n'y touche pas.
   if (done && propose && !input.value) {
     proposed = new Intl.DateTimeFormat("fr-CA").format(new Date());
@@ -611,15 +612,18 @@ function toggleSearchBlocks() {
   document.getElementById("btn-open-search").classList.add("hidden");
   modalAdd.dataset.tone = addUniverseSelect.value;
   document.getElementById("btn-add-back").classList.remove("hidden");
-  document.getElementById("btn-cancel-edit").classList.toggle("hidden", !editing);
-  form.classList.toggle("is-editing", editing);
+  document.getElementById("btn-cancel-edit").classList.toggle("hidden", !editing || reading);
+  form.classList.toggle("is-editing", editing && !reading);
   more.open = false;
-  document.getElementById("edit-head").textContent = `Modifier le ${isFilm ? "film" : "livre"}`;
 }
 
-export function openAddModal(data = {}) {
+// « Ta lecture » pour une œuvre de la liste : souvent déjà vue ou lue, la date du jour serait fausse.
+export const openReading = (data) => openAddModal({ ...data, status: "termine" }, true);
+
+export function openAddModal(data = {}, onlyReading = false) {
   leaveEdit(true);
-  step = 1;
+  reading = onlyReading;
+  steppedAt = Date.now();
   proposed = "";
   document.getElementById("form-add-work").reset();
   document.getElementById("work-id").value = data.id || "";
@@ -638,11 +642,11 @@ export function openAddModal(data = {}) {
   toggleRatingField();
   // À l'ajout, la date d'abord : proposée d'office, elle doit se voir. En modification, la note reste devant.
   const [rating, date] = ["work-rating", "work-finished"].map((id) => document.getElementById(id).closest(".field"));
-  if (data.id) date.before(rating);
+  if (data.id && !reading) date.before(rating);
   else rating.before(date);
   setFinished(data.finishedAt);
   // Nouvel ajout directement « Terminé » : la date du jour est proposée, modifiable.
-  toggleFinishedField(!data.id);
+  toggleFinishedField(!data.id || reading);
   document.getElementById("work-progress").value = data.progress ?? 0;
   document.getElementById("work-total").value = data.total ?? 0;
   document.getElementById("work-tmdb-id").value = data.tmdbId || "";

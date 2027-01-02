@@ -19,10 +19,11 @@ async function keptList(env, work, name) {
   return Array.isArray(list) && list.length ? list.slice(-20) : undefined;
 }
 
-async function keptOwned(env, work) {
-  if (typeof work.owned === "boolean") return work.owned || undefined;
+// Une case cochée (« Chez moi », « J'ai aimé ») est gardée quand l'appli enregistre sans la citer.
+async function keptFlag(env, work, name) {
+  if (typeof work[name] === "boolean") return work[name] || undefined;
   const prior = work.id ? await env.DB.prepare("SELECT data_json FROM works WHERE id = ?").bind(work.id).first() : null;
-  return JSON.parse(prior?.data_json || "{}").owned || undefined;
+  return JSON.parse(prior?.data_json || "{}")[name] || undefined;
 }
 
 // « Ce qu'il faut savoir », écrit par l'IA : gardé quand l'appli enregistre sans le citer.
@@ -135,7 +136,8 @@ export async function works(request, env, url, user) {
     const finishedAt = await finishDate(env, work);
     const history = await keptList(env, work, "history");
     const editions = await keptList(env, work, "editions");
-    const owned = await keptOwned(env, work);
+    const owned = await keptFlag(env, work, "owned");
+    const liked = await keptFlag(env, work, "liked");
     const about = await keptAbout(env, work);
     const addedAt = addedDate(existing, work);
     await env.DB.prepare(
@@ -157,7 +159,7 @@ export async function works(request, env, url, user) {
         work.posterUrl || null,
         Number(work.progress) || 0,
         Number(work.total) || 0,
-        JSON.stringify({ ...work, id, posterUrl: undefined, finishedAt, history, editions, owned, about, addedAt })
+        JSON.stringify({ ...work, id, posterUrl: undefined, finishedAt, history, editions, owned, liked, about, addedAt })
       )
       .run();
     return Response.json({ ok: true, id });

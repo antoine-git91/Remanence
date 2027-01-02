@@ -30,6 +30,9 @@ with sync_playwright() as pw:
     c=pg.locator('#coach-ideas .coach-ideas__up').bounding_box(); l=pg.locator('#coach-ideas').bounding_box(); assert l['x']+l['width']-(c['x']+c['width'])<20, ('chevron au bout',c,l)
     pg.screenshot(path=SORTIE+'coach-ligne.png'); pg.click('#coach-ideas'); pg.wait_for_timeout(700)
     assert pg.locator('#ideas-list .pcard__num').all_inner_texts()==['1','2','3']
+    # Même fiche depuis les propositions du coach, avec ses trois rangements.
+    pg.locator('#ideas-list .pcard strong').first.click(); pg.wait_for_timeout(900); assert pg.is_visible('#preview-about .about-card') and pg.locator('#preview-actions button span').all_inner_texts()[:3]==['À découvrir','En cours','Déjà lu'], pg.locator('#preview-actions').inner_text()
+    pg.screenshot(path=SORTIE+'coach-fiche.png'); pg.keyboard.press('Escape'); pg.wait_for_timeout(700)
     pg.screenshot(path=SORTIE+'coach-feuille.png')
     card=lambda title:pg.locator('#ideas-list .pcard',has_text=title)
     card('Les Dépossédés').locator('text=À découvrir').click(); pg.wait_for_timeout(300)

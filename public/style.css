@@ -951,3 +951,4 @@ dialog.modal.sheet.preview[open] { height: 90vh; height: 90dvh; max-height: 90vh
 img.pcard__image { object-fit: cover; height: auto; }
 .pcard__pic .cover { border: 1px solid var(--border); }
 .pcard.book-result { cursor: pointer; }
+.pcard--open { cursor: pointer; }

@@ -74,11 +74,48 @@ export function showDraftAbout(work, into) {
   write(work, into, aboutKey(work), (written) => drafts.set(aboutKey(work), written));
 }
 
+// Le texte lu sur une proposition suit l'œuvre qu'on ajoute, même si le catalogue a précisé son auteur.
+export function aboutFor(work) {
+  const by = work.creators?.director || work.creators?.author || "";
+  for (const [key, about] of drafts) {
+    const [universe, title, creator] = key.split("|");
+    if (universe === work.universe && title === work.title && (!creator || !by || creator === by)) {
+      return { ...about, key: [universe, title, by].join("|") };
+    }
+  }
+}
+
+const card = () => {
+  const button = Object.assign(document.createElement("button"), { type: "button", className: "btn btn--ai about-card" });
+  button.innerHTML = `${icon("sparkle")}<span>Ce qu’il faut savoir<small>Histoire, ton, contexte</small></span><span class="muted" aria-hidden="true">›</span>`;
+  return button;
+};
+
+// Sur une proposition : le bouton, puis le texte à sa place. Rien n'est demandé à l'IA avant le toucher.
+// `complete` : la promesse de l'œuvre retrouvée dans les catalogues.
+export function offerAbout(complete, into) {
+  const mark = Symbol();
+  into.offered = mark;
+  delete into.dataset.about;
+  const read = async () => {
+    const { universe, title, creators, year, genre, synopsis } = await complete;
+    if (into.offered === mark) showDraftAbout({ universe, title, data_json: JSON.stringify({ creators, year, genre, synopsis }) }, into);
+  };
+  const button = card();
+  button.addEventListener("click", () => {
+    button.disabled = true;
+    read();
+  });
+  into.replaceChildren(button);
+  // Déjà écrit pendant cette séance : on le montre tout de suite.
+  complete.then((work) => into.offered === mark && aboutFor(work) && read());
+}
+
 // `open` montre l'écran dans la fiche.
 export function aboutBlock(work, open) {
   box().replaceChildren();
-  const button = Object.assign(document.createElement("button"), { type: "button", id: "btn-about", className: "btn btn--ai about-card" });
-  button.innerHTML = `${icon("sparkle")}<span>Ce qu’il faut savoir<small>Histoire, ton, contexte</small></span><span class="muted" aria-hidden="true">›</span>`;
+  const button = card();
+  button.id = "btn-about";
   button.addEventListener("click", () => {
     open();
     fill(state.activeWork || work);

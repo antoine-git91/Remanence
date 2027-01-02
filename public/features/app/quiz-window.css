@@ -1,0 +1,89 @@
+/* Le bandeau « Pour commencer », aux couleurs de l'onglet ouvert. */
+.start { position: relative; display: flex; align-items: center; gap: 0.8rem; width: min(34rem, calc(100% - 2rem)); margin: 0 auto 0.75rem; padding: 1rem 2.4rem 1rem 1.1rem; border: 1px solid var(--accent); border-radius: var(--radius); background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 24%, var(--surface)), var(--surface) 72%); box-shadow: 0 0 18px color-mix(in srgb, var(--accent) 28%, transparent); }
+.start.hidden { display: none; }
+.start h2 { margin: 0; font-size: var(--text-m); }
+.start p { margin: 0.2rem 0 0; }
+/* Tout le bandeau se touche ; la croix reste au-dessus. */
+.start__go { position: absolute; inset: 0; display: flex; align-items: flex-end; justify-content: flex-end; padding: 0 0.9rem 0.6rem; border: 0; border-radius: inherit; background: none; color: var(--accent); font: inherit; cursor: pointer; }
+.start #start-close { position: absolute; top: 0.3rem; right: 0.3rem; }
+
+/* Les quatre icônes, posées de travers : elles flottent à l'ouverture, puis se posent. */
+.start__art { flex: none; position: relative; width: 4.2rem; height: 3.8rem; }
+.start__art .ico { position: absolute; margin: 0; }
+.start__art .start__film { left: 0; top: 0.1rem; width: 1.9rem; height: 1.9rem; color: var(--film); rotate: -16deg; }
+.start__art .start__livre { left: 2.35rem; top: 0.65rem; width: 1.7rem; height: 1.7rem; color: var(--livre); rotate: 12deg; }
+.start__art .start__heart { left: 0.55rem; top: 2.25rem; width: 1.35rem; height: 1.35rem; color: var(--accent); rotate: -8deg; }
+.start__art .start__ai { left: 2.3rem; top: 2.55rem; width: 1.15rem; height: 1.15rem; stroke: url(#ai-grad); rotate: 10deg; }
+.start--alive .start__art .ico { animation: start-float 1.5s ease-in-out 2; }
+.start--alive .start__art .start__livre { animation-delay: 0.2s; }
+.start--alive .start__art .start__ai { animation-delay: 0.35s; }
+.start--alive .start__art .start__heart { animation: start-beat 1s ease-in-out 3; }
+@keyframes start-float { 25% { translate: 0 -0.22rem; transform: rotate(7deg); } 75% { translate: 0 0.22rem; transform: rotate(-7deg); } }
+@keyframes start-beat { 30% { scale: 1.2; } 60% { scale: 1; } }
+@media (prefers-reduced-motion: reduce) { .start--alive .start__art .ico { animation: none !important; } }
+
+/* La flèche, à gauche du numéro et de la question. */
+.quiz .sheet__head button.sheet__back:not(.hidden) { top: 1.4rem; left: 0.4rem; }
+.quiz .sheet__head:has(.sheet__back:not(.hidden)) > div { padding-left: 2rem; }
+.quiz .sheet__head:has(.sheet__back:not(.hidden)) h2 { margin-left: 0; }
+.quiz #quiz-count { margin: 0 0 0.3rem; }
+.quiz #quiz-count:empty { display: none; }
+.quiz #quiz-sub { margin: 0.5rem 0 0; color: var(--accent); font-weight: 600; font-size: var(--text-s); }
+.quiz #quiz-sub:empty { display: none; }
+.quiz .first__actions .hidden { display: none; }
+.quiz .btn:disabled { opacity: 0.4; cursor: default; }
+.quiz .first__body { display: flex; flex-direction: column; gap: 0.75rem; padding-top: 0.75rem; }
+.quiz .first__body > * { margin: 0; flex: none; }
+
+/* Films, livres ou les deux : un bouton par ligne, au premier tiers de la fenêtre. */
+.quiz__types { display: flex; flex-direction: column; gap: 0.6rem; margin-top: 8vh !important; }
+.quiz__types .btn { display: flex; align-items: center; gap: 1rem; min-height: 3.5rem; padding: 0.6rem 1.2rem; font-weight: 600; }
+.quiz__types .quiz__icons { display: flex; gap: 0.3rem; width: 3.8rem; }
+.quiz__types i { line-height: 0; }
+.quiz__types .ico { width: 1.7rem; height: 1.7rem; margin: 0; }
+.quiz__types .quiz__film { color: var(--film); }
+.quiz__types .quiz__livre { color: var(--livre); }
+.quiz__types span { color: var(--text); }
+
+/* Les genres : des puces compactes, une famille après l'autre. */
+.quiz__chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.quiz__chips + .quiz__chips { border-top: 1px solid var(--border); padding-top: 0.75rem; }
+.quiz__chips h3 { flex-basis: 100%; margin: 0; font-size: var(--text-m); }
+.quiz__chips .btn { border-radius: var(--radius-pill); min-height: 2rem; height: 2rem; padding: 0 0.65rem; font-size: var(--text-xs); }
+.quiz__chips .btn[aria-pressed="true"] { background: var(--accent); color: var(--night); }
+.quiz__chips .btn.quiz__last { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px color-mix(in srgb, var(--accent) 60%, transparent), 0 0 8px 3px color-mix(in srgb, var(--accent) 22%, transparent); }
+
+/* La flèche de suite, posée au bas de ce qui défile. */
+.quiz__down { flex: none; display: flex; justify-content: center; align-items: center; height: 0; }
+.quiz__down.quiz__down--on { height: 2.5rem; }
+.quiz__down button { display: grid; place-items: center; width: 2rem; height: 2rem; padding: 0; border: 1px solid var(--accent); border-radius: 50%; background: var(--surface-2); color: var(--accent); cursor: pointer; }
+.quiz__down button.hidden { display: none; }
+.quiz__down .ico { width: 1.1rem; height: 1.1rem; margin: 0; }
+
+/* Dis-le à l'IA : le style de l'IA. Le champ rétrécit pour laisser puces et boutons au-dessus du clavier. */
+dialog.modal.sheet.quiz--ai { border-top-color: transparent; background: linear-gradient(var(--surface), var(--surface)) padding-box, var(--ai-line) border-box; }
+.quiz--ai .first__title .ico { stroke: url(#ai-grad); width: 1.5rem; height: 1.5rem; margin-right: 0.5rem; }
+.quiz .first__body > textarea { flex: 1 1 8rem; min-height: 3rem; resize: none; }
+.quiz__starts { display: flex; gap: 0.3rem; flex-wrap: wrap; }
+.quiz__starts .btn { flex: 1 1 auto; justify-content: center; padding-inline: 0.25rem; font-size: var(--text-xs); white-space: nowrap; border: 2px solid transparent; border-radius: var(--radius-pill); background: linear-gradient(var(--surface-2), var(--surface-2)) padding-box, var(--ai-line) border-box; }
+
+/* Les couvertures, trois par ligne. */
+.quiz__grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.6rem; align-content: start; }
+.quiz__tile { position: relative; display: flex; flex-direction: column; padding: 0; border: 3px solid transparent; border-radius: var(--radius-s); background: var(--surface-2); color: var(--text); font: inherit; overflow: hidden; }
+button.quiz__tile { cursor: pointer; }
+.quiz__tile[aria-pressed="true"] { border-color: var(--accent); }
+.quiz__tile .quiz__cover { width: 100%; height: auto; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 0; }
+.quiz__cart { height: 4rem; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.15rem; padding: 0 0.25rem; border-top: 1px solid var(--border); text-align: center; }
+.quiz__name { font-size: var(--text-xs); line-height: 1.2; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; }
+.quiz__genre { color: var(--muted); font-size: 0.65rem; line-height: 1.15; }
+.quiz__tile .quiz__kind { position: absolute; top: 0.25rem; left: 0.25rem; padding: 0.15rem; border-radius: var(--radius-s); background: var(--night); color: var(--white); }
+.quiz__tile .quiz__kind .ico { display: block; width: 1rem; height: 1rem; margin: 0; }
+.quiz__liked { position: absolute; top: 0.25rem; right: 0.25rem; padding: 0.2rem 0.35rem; border-radius: var(--radius-s); background: var(--accent); color: var(--night); font-weight: 600; font-size: 0.65rem; }
+.quiz__grid { gap: 0.5rem; }
+.quiz .pcards { margin: 0; padding: 0; }
+/* Les places des titres qu'on cherche. */
+.quiz__wait { position: relative; align-self: start; min-width: 0; overflow-anchor: none; display: flex; flex-direction: column; box-sizing: border-box; padding: 2px 2px calc(4rem + 2px); border: 1px dashed var(--border); border-radius: var(--radius-s); }
+.quiz__wait::before { content: ""; aspect-ratio: 3 / 4; }
+.quiz__wait .import__spinner { position: absolute; inset: 0; margin: auto; }
+/* Étape 1 : ce qui va se passer. */
+.quiz__intro { margin: 0; color: var(--muted); line-height: 1.5; }

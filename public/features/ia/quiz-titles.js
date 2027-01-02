@@ -6,7 +6,9 @@ import { GENRES, broadOf, genreOf, withBroad } from "../app/quiz-genres.js";
 import { LANG_RULE, verifySuggestion } from "./reco.js";
 import { SAGAS } from "./shared-rules.js";
 
-export const PAGE = 9;
+// Un bloc fait 24 titres, en deux temps : les neuf premiers s'affichent sans attendre les autres.
+export const FIRST = 9;
+export const BLOCK = 24;
 const MAX = 72;
 const STEP = 24;
 const ERAS = [["", "1969-12-31"], ["1970-01-01", "1989-12-31"], ["1990-01-01", "2009-12-31"], ["2010-01-01", ""]];
@@ -94,7 +96,7 @@ async function filmsFromText(answers) {
   return found.filter(Boolean).map(({ reason, from, ...f }) => f);
 }
 
-// Les titres de l'étape 4, neuf par neuf : des films de TMDb, des livres réputés cités par l'IA puis retrouvés dans les catalogues.
+// Les titres de l'étape 4, bloc par bloc : des films de TMDb, des livres réputés cités par l'IA puis retrouvés dans les catalogues.
 export function titleFeed(answers, excluded) {
   const universes = answers.type === "les deux" ? ["film", "livre"] : [answers.type];
   const quota = MAX / universes.length;
@@ -175,8 +177,9 @@ export function titleFeed(answers, excluded) {
   }
 
   // { titles, failed, done } : `failed` liste les univers qui n'ont pas répondu.
-  return async function next() {
-    const share = universes.length === 1 ? [PAGE] : given.film <= given.livre ? [5, 4] : [4, 5];
+  return async function next(size) {
+    const [more, less] = [Math.ceil(size / 2), Math.floor(size / 2)];
+    const share = universes.length === 1 ? [size] : given.film <= given.livre ? [more, less] : [less, more];
     const failed = [];
     const pages = await Promise.all(
       universes.map(async (universe, i) => {
@@ -192,7 +195,7 @@ export function titleFeed(answers, excluded) {
       })
     );
     const page = interleave(pages);
-    return { titles: page, failed, done: !failed.length && (page.length < PAGE || universes.every((u) => given[u] >= quota)) };
+    return { titles: page, failed, done: !failed.length && (page.length < size || universes.every((u) => given[u] >= quota)) };
   };
 }
 

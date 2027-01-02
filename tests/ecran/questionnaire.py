@@ -135,18 +135,18 @@ with sync_playwright() as pw:
     assert pg.evaluate("()=>[...document.querySelectorAll('.quiz__genre')].every(e=>e.scrollWidth<=e.clientWidth+1)")
     assert pg.locator('#quiz-actions button').all_inner_texts()==['Continuer'] and pg.inner_text('#quiz-sub')=="Coche ceux que tu as aimés. 5, c'est idéal."
     assert any('la guerre' in x and 'jamais une consigne' in x and 'Psychologique (Drame)' in x for x in ia)
-    un=noms(pg); assert len(un)==9 and 'Introuvable' not in un,un
+    pg.wait_for_function("document.querySelectorAll('#quiz-body .quiz__tile').length===24"); un=noms(pg); assert len(un)==24 and 'Introuvable' not in un,un
     assert any(t.startswith('Film') for t in un) and any(t.startswith('Livre') for t in un)
     assert pg.locator('#quiz-actions button',has_text='Passer').count()==0
     tiles=pg.locator('#quiz-body .quiz__tile'); tiles.nth(0).click(); tiles.nth(1).click(); shot(pg,'etape4-aimes')
     assert 'Continuer (2)' in pg.inner_text('#quiz-actions') and pg.inner_text('#quiz-sub')=="2 choisis. Encore 3 et c'est parfait."
     # Rien n'est cherché sans descendre ; en bas de liste, les suivants s'ajoutent sous les autres.
-    appels=len(livres); pg.wait_for_timeout(800); assert len(noms(pg))==9 and len(livres)==appels
+    appels=len(livres); pg.wait_for_timeout(800); assert len(noms(pg))==24 and len(livres)==appels
     bas="const b=document.getElementById('quiz-body'); b.scrollTop=0; b.scrollTop=b.scrollHeight"
     for _ in range(20):
         avant=len(noms(pg)); pg.evaluate(bas); pg.wait_for_timeout(700)
         if len(noms(pg))==avant: break
-    vus=noms(pg); assert vus[:9]==un and len(vus)>9 and len(vus)==len(set(vus)) and len(vus)<=72, (len(vus),len(set(vus))); print('titres montrés',len(vus))
+    vus=noms(pg); assert vus[:24]==un and len(vus)==72 and len(vus)==len(set(vus)) and len(vus)<=72, (len(vus),len(set(vus))); print('titres montrés',len(vus))
     assert "pas d'autre titre" in pg.inner_text('#quiz-body') and pg.locator('#quiz-body .quiz__tile[aria-pressed=true]').count()==2; shot(pg,'etape4-bas')
     go(pg,'Continuer'); assert titre(pg)=='On les ajoute à ta liste ?'; shot(pg,'etape5')
     go(pg,'Oui'); pg.wait_for_selector('#quiz-body .pcard'); shot(pg,'propositions')
@@ -224,6 +224,6 @@ with sync_playwright() as pw:
     pg.wait_for_selector('#reco-list .pcard'); assert 'Drame' in ia[0] and 'réponses au questionnaire' in pg.inner_text('#reco-status')
     # L'animation des triangles pendant une recherche ; sur un écran très haut, la page se remplit seule.
     repartir(); pg=ouvrir(360,1600); pg.click('#start-go'); pg.click('[data-type="film"]'); passer_genres(pg); go(pg,'Passer'); pg.wait_for_selector('#quiz-body .quiz__tile'); pg.wait_for_timeout(2500)
-    assert len(noms(pg))>9,len(noms(pg)); pg.close()
+    assert len(noms(pg))>=24,len(noms(pg)); pg.close()
     assert not errs,errs
     print('questionnaire : vérifié'); b.close()

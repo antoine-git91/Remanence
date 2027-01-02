@@ -2,7 +2,7 @@
 import "./quiz-window.js";
 import { preferences, savePreference } from "./preferences.js";
 import { GENRES, MAX_GENRES, broadOf, toggleGenre } from "./quiz-genres.js";
-import { quizIdeas, titleFeed } from "../ia/quiz-titles.js";
+import { BLOCK, FIRST, quizIdeas, titleFeed } from "../ia/quiz-titles.js";
 import { ideaRow, ideasOf, keepIdeas } from "../ia/reco.js";
 import { enrich } from "../ajout/enrich.js";
 import { loadWorks } from "../liste/library.js";
@@ -307,7 +307,7 @@ async function askLiked() {
   // Les couvertures s'enchaînent : les nouvelles s'ajoutent sous les autres, sans rien déplacer.
   function draw() {
     status.replaceChildren();
-    grid.append(...mine.page.slice(grid.childElementCount).map(tile));
+    addNew();
     const { failed, done } = mine.last;
     if (failed.length) {
       const what = failed.length > 1 ? "les titres" : failed[0] === "film" ? "les films" : "les livres";
@@ -320,16 +320,33 @@ async function askLiked() {
     }
   }
 
-  // Une recherche en cours n'est pas relancée si l'on revient sur cette étape avant sa fin.
-  async function load() {
-    const here = view;
-    status.replaceChildren(waiting(mine.page.length ? "Je cherche d'autres titres…" : "Je cherche des titres…"));
-    mine.pending ||= mine.next().then((result) => {
-      mine.pending = null;
+  const addNew = () => grid.append(...mine.page.slice(grid.childElementCount).map(tile));
+
+  // Le bloc, en deux temps. Une panne ou la fin des titres l'arrête là.
+  async function fetchBlock() {
+    for (const size of [FIRST, BLOCK - FIRST]) {
+      const result = await mine.next(size);
       mine.last = result;
       mine.page = [...mine.page, ...mine.before, ...result.titles];
       if (result.titles.length) mine.before = [];
-    });
+      mine.shown?.();
+      if (result.failed.length || result.done) break;
+    }
+    mine.pending = null;
+  }
+
+  // Une recherche en cours n'est pas relancée si l'on revient sur cette étape avant sa fin.
+  async function load() {
+    const here = view;
+    const wait = () => status.replaceChildren(waiting(mine.page.length ? "Je cherche d'autres titres…" : "Je cherche des titres…"));
+    wait();
+    // Les premiers arrivés s'affichent, l'attente reste en dessous.
+    mine.shown = () => {
+      if (here !== view) return;
+      addNew();
+      wait();
+    };
+    mine.pending ||= fetchBlock();
     await mine.pending;
     if (here !== view) return;
     draw();
@@ -345,7 +362,7 @@ async function askLiked() {
   body.onscroll = more;
   label();
   // Revenu sur l'étape, on retrouve tout ce qui a été montré.
-  grid.append(...mine.page.map(tile));
+  addNew();
   if (mine.last && !mine.pending) draw();
   else load();
 }

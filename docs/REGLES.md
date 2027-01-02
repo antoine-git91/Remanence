@@ -156,6 +156,7 @@ Les clés et mots de passe restent dans les secrets Cloudflare, jamais dans le d
 - Les genres et le texte gardés avec le compte sont des données pour l'IA, et sont supprimés avec lui (`serveur/jai_aime`, `ecran/questionnaire`).
 - Des propositions en place ne sont pas effacées par une demande qui échoue (`ecran/questionnaire`).
 - Les numéros d'urgence de la bienvenue se voient sans faire défiler (`ecran/visite`).
+- La visite montre une image fixe, puis l'animation une fois chargée ; rien ne bouge si l'appareil demande moins d'animations, et l'écran montré tient en entier sur un petit téléphone (`ecran/visite`).
 - Les œuvres ajoutées vont dans « Terminés », sans date ni note, avec « J'ai aimé » ; refusées, elles n'entrent pas dans la liste (`ecran/questionnaire`, `serveur/preferences`).
 
 ## Connexion

@@ -53,6 +53,10 @@ with sync_playwright() as pw:
         assert pg.inner_text('#tour-count')==f'{n+1} sur 4' and pg.is_visible('#tour-prev')==(n>0)
         assert pg.evaluate("document.getElementById('tour-img').naturalWidth>0"), n
         assert pg.inner_text('#tour-skip')=='Quitter'; dans_l_ecran(pg,'#tour-next','#tour-skip')
+        # L'image fixe, puis l'animation ; l'écran montré tient en entier au-dessus des boutons.
+        nom=['ajouter','suivre','coach','proposer'][n]; pg.wait_for_function("n=>document.getElementById('tour-img').src.endsWith(`/img/visite-${n}-anime.webp`)",arg=nom)
+        vue=pg.locator('#tour-img').bounding_box(); scene=pg.locator('.tour__stage').bounding_box()
+        assert vue['width']>120 and vue['y']+vue['height']<=scene['y']+scene['height']+1,(n,vue,scene)
         pg.screenshot(path=SORTIE+f'visite-{n+1}.png')
         if n==0: assert 'toute une étagère' in pg.inner_text('#tour-text')
         if n==1: pg.click('#tour-prev'); pg.wait_for_timeout(200); assert pg.inner_text('#tour-count')=='1 sur 4'; pg.click('#tour-next')
@@ -92,6 +96,9 @@ with sync_playwright() as pw:
     # Ancien compte qui a tout vu : rien. Qui n'en a vu qu'une partie : bienvenue, puis la visite reproposée.
     compte(tour='oui',ai_notice='oui'); pg=ouvrir(); pg.wait_for_timeout(3000); assert 'modal-welcome' not in ouvert(pg) and 'modal-offer' not in ouvert(pg) and reglages['welcome']=='non'; pg.close()
     compte(tour='oui'); pg=ouvrir(); pg.wait_for_selector('#modal-welcome[open]'); pg.click('#welcome-ok'); pg.wait_for_selector('#modal-offer[open]'); pg.close()
+    # Moins d'animations demandées : l'image fixe reste.
+    compte(tour='oui',ai_notice='oui',welcome='oui'); pg=ouvrir(); pg.emulate_media(reduced_motion='reduce'); pg.wait_for_timeout(2500); pg.evaluate("import('/features/app/tour.js').then(m=>{m.showTour()})"); pg.wait_for_timeout(1500)
+    assert pg.evaluate("document.getElementById('tour-img').src").endswith('/img/visite-ajouter.webp'); pg.close()
     # Grand téléphone.
     compte(); pg=ouvrir(412,915); pg.wait_for_selector('#modal-welcome[open]'); pg.click('#welcome-ok'); pg.wait_for_selector('#modal-offer[open]'); pg.click('#offer-see'); pg.wait_for_timeout(900); pg.screenshot(path=SORTIE+'visite-grand.png')
     assert not ia and not errs, (ia,errs)

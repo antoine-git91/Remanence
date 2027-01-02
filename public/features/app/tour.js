@@ -1,10 +1,10 @@
 // Visite guidée : quatre écrans, proposés à la première connexion, puis depuis l'Aide.
-// Les captures (données inventées) se refont avec tests/captures_visite.py.
+// Les images et leurs animations (données inventées) se refont avec tests/animations_visite.py.
 import "./first-run-window.js";
 
 const SLIDES = [
   ["ajouter", "Ajoute tes œuvres", "Touche + : cherche un titre, photographie une couverture ou toute une étagère, ou saisis à la main."],
-  ["suivre", "Suis ta lecture", "Sur la fiche, mets à jour ta page. Une fois terminée, note l'œuvre. Tes impressions gardent ce qui t'a marqué."],
+  ["suivre", "Suis ta lecture", "Mets à jour ta page, puis écris ce qui te marque. Tes impressions restent sur la fiche."],
   ["coach", "Parle avec le coach", "Il débat avec toi et t'aide quand tu bloques, sans dévoiler la suite. Il peut se tromper."],
   ["proposer", "Découvre la suite", "Dans À découvrir, « Me proposer » s'appuie sur tes notes et impressions."],
 ];
@@ -12,13 +12,22 @@ const SLIDES = [
 const modal = document.getElementById("modal-tour");
 const el = (id) => document.getElementById(`tour-${id}`);
 let index = 0;
+const still = matchMedia("(prefers-reduced-motion: reduce)");
+
+// L'image fixe d'abord ; l'animation la remplace une fois chargée, si l'on est encore sur cet écran.
+function picture(image) {
+  el("img").src = `/img/visite-${image}.webp`;
+  if (still.matches) return;
+  const animated = new Image();
+  animated.src = `/img/visite-${image}-anime.webp`;
+  animated.decode().then(() => modal.open && SLIDES[index][0] === image && (el("img").src = animated.src)).catch(() => {});
+}
 
 function show(i) {
   index = Math.max(0, Math.min(SLIDES.length - 1, i));
   const [image, title, text] = SLIDES[index];
-  el("img").src = `/img/visite-${image}.webp`;
+  picture(image);
   el("img").alt = `Capture : ${title}`;
-  el("img").parentElement.classList.toggle("tour__phone--bottom", image === "suivre");
   el("count").textContent = `${index + 1} sur ${SLIDES.length}`;
   el("title").textContent = title;
   el("text").textContent = text;
@@ -42,7 +51,7 @@ modal.addEventListener("touchend", (e) => {
 
 // Se termine quand la visite est fermée.
 export function showTour() {
-  show(0);
   modal.showModal();
+  show(0);
   return new Promise((resolve) => modal.addEventListener("close", resolve, { once: true }));
 }

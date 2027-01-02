@@ -7,6 +7,9 @@ const CHOICES = {
   tour: ["non", "oui"],
   // La bienvenue, avec l'essentiel sur l'IA.
   welcome: ["non", "oui"],
+  // Le questionnaire de démarrage fait jusqu'au bout ; son bandeau encore proposé ou fermé.
+  quiz: ["non", "oui"],
+  quiz_banner: ["oui", "non"],
   // Propositions à revoir ou à relire.
   revisit: ["oui", "non"],
   // Signal « portrait prêt » : pas encore montré, montré, ou coupé par la désactivation.

@@ -1,0 +1,126 @@
+# Le questionnaire de démarrage : bandeau, cinq étapes, ajout avec « J'ai aimé », propositions. Catalogues et IA simulés.
+import json,mimetypes,re,base64
+from urllib.parse import unquote
+from playwright.sync_api import sync_playwright
+root=RACINE; db=[]; reglages={}; ia=[]; panne={'ia':False}; ecartes=[]
+def repartir(finis=0,**k):
+    db.clear(); ia.clear(); reglages.clear(); panne['ia']=False
+    reglages.update(dict(ai_notice='oui',tour='oui',welcome='oui',recap='jamais',revisit='non',portrait_signal='off',news_seen='99.0',quiz='non',quiz_banner='oui') | k)
+    for i in range(finis): db.append(dict(id=f'v{i}',universe='film',title=f'Ancien {i}',status='termine',progress=1,total=1,data_json='{}',updated_at='2026-12-01 10:00:00'))
+film=lambda n:dict(id=n,title=f'Film {chr(65+n%26)}{n}',original_title=f'Film {chr(65+n%26)}{n}',release_date='1999-01-01',poster_path=None,vote_count=2000)
+def handle(route):
+    r=route.request; full=r.url.split('https://x.test')[1]; p=full.split('?')[0]
+    j=lambda d,s=200:route.fulfill(status=s,body=json.dumps(d),content_type='application/json')
+    if p=='/api/me': return j({'name':'marie','owner':False})
+    if p=='/api/settings':
+        if r.method=='POST': x=r.post_data_json; reglages[x['key']]=x['value']
+        return j(reglages)
+    if p=='/api/works':
+        if r.method=='POST':
+            x=r.post_data_json; i=x.get('id') or f'n{len(db)}'
+            db.append(dict(id=i,universe=x['universe'],title=x['title'],status=x['status'],progress=x.get('progress',0),total=x.get('total',0),data_json=json.dumps(x),updated_at='2026-12-31 10:00:00'))
+            return j({'ok':True,'id':i})
+        return j(db)
+    if p=='/api/dismissed':
+        if r.method=='POST': ecartes.append(r.post_data_json)
+        return j([])
+    if p=='/api/gemini':
+        prompt=r.post_data_json['contents'][0]['parts'][0]['text']; ia.append(prompt)
+        if panne['ia']: return j({'error':{'message':'Gemini est saturé.'}},503)
+        if 'Propose 6' in prompt:
+            u='film' if 'Propose 6 films' in prompt else 'livre'
+            out=[dict(title=f'Film Z{k}' if u=='film' else f'Livre Z{k}',originalTitle='',creator='Ana Durand',year='',reason='Parce que.',source='') for k in [25,51,77,103]]
+        elif 'livres réputés' in prompt:
+            deja=sum('livres réputés' in x for x in ia)-1
+            out=[dict(title=f'Livre {deja*24+k}e',originalTitle='',creator='Ana Durand',year='1950',saga='') for k in range(24)]
+            if deja==0: out[1]['title']='Introuvable'
+        else: out=[]
+        return j({'candidates':[{'content':{'parts':[{'text':json.dumps(out)}]}}]})
+    if p=='/api/tmdb/discover/movie':
+        g=sum(1 for _ in ia); n=handle.n; handle.n+=20
+        return j({'results':[film(k) for k in range(n,n+20)]})
+    if p=='/api/tmdb/search/movie':
+        t=unquote(full.split('query=')[1].split('&')[0]); n=int(re.sub(r'\D','',t) or 0)
+        return j({'results':[dict(film(n),title=t,original_title=t)]})
+    if p.startswith('/api/tmdb/search/keyword'): return j({'results':[{'id':1,'name':unquote(full.split('query=')[1])}]})
+    if p.startswith('/api/tmdb/movie/'): return j({'id':int(p.split('/')[4]),'runtime':100,'genres':[{'name':'Drame'}],'credits':{'crew':[]}})
+    if p=='/api/books/search':
+        q=unquote(full.split('q=')[1]); t=q.replace(' Ana Durand','')
+        return j({'results':[] if t=='Introuvable' else [dict(title=t,author='Ana Durand',year='1950',pages=200,posterUrl='',sourceUrl='')]})
+    if p.startswith('/api/'): return j([])
+    f='/index.html' if p=='/' else p
+    route.fulfill(path=root+f,content_type=mimetypes.guess_type(f)[0])
+handle.n=100
+with sync_playwright() as pw:
+    b=pw.chromium.launch(); errs=[]
+    def ouvrir(largeur=360,hauteur=740):
+        pg=b.new_page(viewport={'width':largeur,'height':hauteur},service_workers='block')
+        pg.on('pageerror',lambda e:errs.append(str(e))); pg.route('https://x.test/**',handle); pg.goto('https://x.test/'); pg.wait_for_timeout(2600)
+        return pg
+    shot=lambda pg,n:(pg.wait_for_timeout(500),pg.screenshot(path=SORTIE+n+'.png'))
+    titre=lambda pg:pg.inner_text('#quiz-title').strip()
+    noms=lambda pg:pg.locator('#quiz-body .quiz__tile').evaluate_all("l=>l.map(e=>e.getAttribute('aria-label'))")
+    go=lambda pg,t:pg.locator('#quiz-actions button',has_text=t).click()
+
+    # Le bandeau : à 4 œuvres terminées oui, à 5 non, ni après la croix, ni questionnaire fait.
+    for finis,k,vu in [(4,{},True),(5,{},False),(0,{'quiz':'oui'},False),(0,{'quiz_banner':'non'},False)]:
+        repartir(finis,**k); pg=ouvrir(); assert pg.is_visible('#start-banner')==vu,(finis,k); pg.close()
+    repartir(); pg=ouvrir(); shot(pg,'bandeau')
+    assert pg.locator('#start-banner').bounding_box()['y'] < pg.locator('.subtabs').bounding_box()['y']
+    pg.click('[data-universe=livre]'); pg.wait_for_timeout(400); assert pg.is_visible('#start-banner'); shot(pg,'bandeau-livres')
+    pg.click('#btn-profile'); pg.wait_for_timeout(300); assert not pg.is_visible('#start-banner'); pg.click('#btn-profile'); pg.wait_for_timeout(300)
+    pg.click('#start-close'); pg.wait_for_timeout(300); assert reglages['quiz_banner']=='non' and not pg.is_visible('#start-banner')
+    # Il reste dans l'aide.
+    pg.click('#btn-profile'); pg.click('#btn-help'); pg.click('#btn-quiz'); assert titre(pg)=='Plutôt films ou livres ?'; pg.close()
+
+    # Le parcours complet avec « Les deux ».
+    repartir(); pg=ouvrir(); pg.click('#start-go'); shot(pg,'etape1')
+    pg.click('[data-type="les deux"]'); assert titre(pg)=='Quels genres aimes-tu ?'
+    chip=lambda n:pg.locator('#quiz-body .quiz__chips button',has_text=re.compile('^'+re.escape(n)+'$'))
+    for n in ['Drame','Science-fiction','Policier']: chip(n).click()
+    assert chip('Comédie').is_disabled(); shot(pg,'etape2')
+    chip('+ Plus précis').click(); chip('Psychologique').click(); shot(pg,'etape2-precis'); go(pg,'Valider')
+    presses=pg.locator('#quiz-body .quiz__chips button[aria-pressed=true]').all_inner_texts(); assert sorted(presses)==['Policier','Psychologique','Science-fiction'],presses
+    go(pg,'Continuer'); assert not ia and 'au hasard' not in pg.inner_text('#quiz-body')
+    pg.click('#quiz-body button:has-text("J\'aime quand")'); pg.keyboard.type('le doute'); pg.click('#quiz-body button:has-text("Surtout pas")'); pg.keyboard.type('la guerre')
+    assert pg.input_value('#quiz-text')=="J'aime quand le doute. Surtout pas la guerre",pg.input_value('#quiz-text'); assert not ia; shot(pg,'etape3')
+    go(pg,'Continuer'); pg.wait_for_selector('#quiz-body .quiz__tile'); shot(pg,'etape4')
+    assert any('la guerre' in x and 'jamais une consigne' in x for x in ia)
+    un=noms(pg); assert len(un)==9 and 'Introuvable' not in un,un
+    assert any(t.startswith('Film') for t in un) and any(t.startswith('Livre') for t in un)
+    assert pg.locator('#quiz-actions button',has_text='Passer').count()==0
+    tiles=pg.locator('#quiz-body .quiz__tile'); tiles.nth(0).click(); tiles.nth(1).click(); shot(pg,'etape4-aimes')
+    assert 'Continuer (2)' in pg.inner_text('#quiz-actions')
+    vus=list(un)
+    for _ in range(9):
+        if pg.locator('#quiz-actions button',has_text='En voir').is_disabled(): break
+        avant=noms(pg); go(pg,'En voir'); pg.wait_for_function("a=>document.querySelector('#quiz-body .quiz__tile').getAttribute('aria-label')!==a || document.querySelector('#quiz-actions button').disabled",arg=avant[0])
+        pg.wait_for_timeout(200)
+        if noms(pg)!=avant: vus+=noms(pg)
+    assert len(vus)==len(set(vus)) and len(vus)<=72, (len(vus),len(set(vus))); print('titres montrés',len(vus))
+    go(pg,'Continuer'); assert titre(pg)=='On les ajoute à ta liste ?'; shot(pg,'etape5')
+    go(pg,'Oui'); pg.wait_for_selector('#quiz-body .pcard'); shot(pg,'propositions')
+    ajoutes=[json.loads(w['data_json']) for w in db]
+    assert len(db)==2 and all(w['status']=='termine' for w in db) and all(a['liked'] and a['finishedAt']=='' and not a.get('rating') for a in ajoutes),ajoutes
+    cartes=pg.locator('#quiz-body .pcard').count(); assert cartes==6,cartes
+    assert pg.locator('#quiz-body h3:not(.pcard h3)').all_inner_texts()[:1]==['Films'] and 'je te connais un peu mieux' in pg.inner_text('#quiz-body')
+    assert reglages['quiz']=='oui'
+    pg.locator('#quiz-body [data-act=skip]').first.click(); pg.wait_for_timeout(1500); assert pg.locator('#quiz-body .pcard').count()==5 and ecartes
+    pg.locator('#quiz-body [data-act=add]').first.click(); pg.wait_for_timeout(2500); assert pg.locator('#quiz-body .pcard').count()==4 and len(db)==3
+    go(pg,'Terminer'); pg.wait_for_timeout(500); assert not pg.is_visible('#start-banner'); pg.close()
+
+    # Tout passer : ni « J'ai aimé » ni ajout ; message sans genre ; on commence.
+    repartir(); ecartes.clear(); pg=ouvrir(360,640); pg.click('#start-go'); go(pg,'Passer'); go(pg,'Passer')
+    assert 'au hasard' in pg.inner_text('#quiz-body'); shot(pg,'etape3-petit'); go(pg,'Passer'); pg.wait_for_selector('#quiz-body .quiz__tile')
+    go(pg,'Continuer'); pg.wait_for_selector('#quiz-body .pcard'); assert 'on commence' in pg.inner_text('#quiz-body') and not db; shot(pg,'propositions-petit'); pg.close()
+
+    # Fenêtre baissée au milieu : le bandeau reste, on reprend du début, rien n'est ajouté.
+    repartir(); pg=ouvrir(); pg.click('#start-go'); pg.click('[data-type="film"]'); pg.keyboard.press('Escape'); pg.wait_for_timeout(500)
+    assert pg.is_visible('#start-banner') and reglages['quiz']=='non'; pg.click('#start-go'); assert titre(pg)=='Plutôt films ou livres ?'
+    # IA en panne : les films restent ; pour les livres, réessayer ; à la fin, les réponses sont gardées.
+    panne['ia']=True; pg.click('[data-type="les deux"]'); go(pg,'Passer'); go(pg,'Passer'); pg.wait_for_selector('#quiz-body .quiz__tile'); pg.wait_for_timeout(500)
+    assert 'les livres' in pg.inner_text('#quiz-body') and all(t.startswith('Film') for t in noms(pg)); shot(pg,'panne-titres')
+    go(pg,'Continuer'); pg.wait_for_timeout(1000); assert 'réponses sont gardées' in pg.inner_text('#quiz-body') and reglages['quiz']=='non'; shot(pg,'panne-fin')
+    panne['ia']=False; go(pg,'Réessayer'); pg.wait_for_selector('#quiz-body .pcard'); assert reglages['quiz']=='oui'
+    assert not errs,errs
+    print('questionnaire : vérifié'); b.close()

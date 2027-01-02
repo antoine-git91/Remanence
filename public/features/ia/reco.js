@@ -88,82 +88,96 @@ export function renderReco() {
   const list = document.getElementById("reco-list");
   list.innerHTML = "";
   for (const [index, item] of box.items.entries()) {
-    const button = (text, className = "btn msg__action") =>
-      Object.assign(document.createElement("button"), { type: "button", className, textContent: text });
-    const add = button("+ À découvrir", "btn msg__action btn--go");
-    const dismiss = button("Pas intéressé");
-    // Déjà vu ou lu : la fiche s'ouvre en « Terminé », avec la place pour une impression.
-    const seen = button(universe === "film" ? "Déjà vu" : "Déjà lu");
-    seen.addEventListener("click", async () => {
-      seen.disabled = true;
-      const { reason, from, ...data } = item;
-      const work = universe === "film" ? await enrich(data) : data;
-      openAddModal({ ...work, status: "termine", progress: work.total || 0 });
-      seen.disabled = false;
-    });
-    const shop = shopButton({ universe, title: item.title, year: item.year, author: item.creators.author, tmdbId: item.tmdbId }, "");
-    const trailer =
-      universe === "film" ? trailerButton({ universe, title: item.title, year: item.year, tmdbId: item.tmdbId }, "") : null;
-    shop.classList.add("msg__action");
-    trailer?.classList.add("msg__action");
-    add.dataset.act = "add";
-    seen.dataset.act = "seen";
-    dismiss.dataset.act = "skip";
-    const li = ideaCard(
-      {
-        universe,
-        title: item.title,
-        creator: item.creators.author || item.creators.director,
-        year: item.year,
-        posterUrl: item.posterUrl,
-        reason: item.reason || "Aucune raison précise donnée.",
-        note: item.from || "Aucune œuvre précise de ta bibliothèque derrière ce choix.",
-        number: index + 1,
-      },
-      [add, seen, dismiss, shop, trailer]
-    );
-    li.classList.add("reco__item");
-    // Toucher la carte, hors de ses boutons, montre l'œuvre en entier.
-    li.addEventListener("click", (e) => !e.target.closest("button, a") && openPreview(universe, item, li));
-    li.querySelector("strong").tabIndex = 0;
-    li.querySelector("strong").addEventListener("keydown", (e) => e.key === "Enter" && openPreview(universe, item, li));
-    const act = async (action) => {
-      add.disabled = dismiss.disabled = true;
-      try {
-        await action();
-        box.items = box.items.filter((x) => x !== item);
-        await loadWorks();
-        renderReco();
-        if (!box.items.length) sheet.close();
-      } catch (err) {
-        add.disabled = dismiss.disabled = false;
-        notify(err.message, true);
-      }
-    };
-    add.addEventListener("click", () =>
-      act(async () => {
-        const { reason, from, ...data } = item;
-        const found = universe === "film" ? await enrich(data) : data;
-        const work = { ...found, why: reason, whyFrom: from };
-        const saved = await addWork(work);
-        arrive(saved.work.id);
-        add.textContent = "✓ Ajouté";
-        notify("Ajouté à découvrir");
-        // La carte s'en va avant que la liste ne se recharge.
-        await leave(li);
-      })
-    );
-    dismiss.addEventListener("click", () =>
-      act(() =>
-        fetchJson("/api/dismissed", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ universe, title: item.title }),
-        })
-      )
-    );
-    list.appendChild(li);
+    list.appendChild(ideaRow(universe, item, index, () => !box.items.length && sheet.close()));
   }
+}
+
+// La carte d'une proposition et ses actions. `done` : après qu'elle a quitté la liste.
+export function ideaRow(universe, item, index, done) {
+  const box = reco[universe];
+  const button = (text, className = "btn msg__action") =>
+    Object.assign(document.createElement("button"), { type: "button", className, textContent: text });
+  const add = button("+ À découvrir", "btn msg__action btn--go");
+  const dismiss = button("Pas intéressé");
+  // Déjà vu ou lu : la fiche s'ouvre en « Terminé », avec la place pour une impression.
+  const seen = button(universe === "film" ? "Déjà vu" : "Déjà lu");
+  seen.addEventListener("click", async () => {
+    seen.disabled = true;
+    const { reason, from, ...data } = item;
+    const work = universe === "film" ? await enrich(data) : data;
+    openAddModal({ ...work, status: "termine", progress: work.total || 0 });
+    seen.disabled = false;
+  });
+  const shop = shopButton({ universe, title: item.title, year: item.year, author: item.creators.author, tmdbId: item.tmdbId }, "");
+  const trailer =
+    universe === "film" ? trailerButton({ universe, title: item.title, year: item.year, tmdbId: item.tmdbId }, "") : null;
+  shop.classList.add("msg__action");
+  trailer?.classList.add("msg__action");
+  add.dataset.act = "add";
+  seen.dataset.act = "seen";
+  dismiss.dataset.act = "skip";
+  const li = ideaCard(
+    {
+      universe,
+      title: item.title,
+      creator: item.creators.author || item.creators.director,
+      year: item.year,
+      posterUrl: item.posterUrl,
+      reason: item.reason || "Aucune raison précise donnée.",
+      note: item.from || "Aucune œuvre précise de ta bibliothèque derrière ce choix.",
+      number: index + 1,
+    },
+    [add, seen, dismiss, shop, trailer]
+  );
+  li.classList.add("reco__item");
+  // Toucher la carte, hors de ses boutons, montre l'œuvre en entier.
+  li.addEventListener("click", (e) => !e.target.closest("button, a") && openPreview(universe, item, li));
+  li.querySelector("strong").tabIndex = 0;
+  li.querySelector("strong").addEventListener("keydown", (e) => e.key === "Enter" && openPreview(universe, item, li));
+  const act = async (action) => {
+    add.disabled = dismiss.disabled = true;
+    try {
+      await action();
+      box.items = box.items.filter((x) => x !== item);
+      await loadWorks();
+      renderReco();
+      done();
+    } catch (err) {
+      add.disabled = dismiss.disabled = false;
+      notify(err.message, true);
+    }
+  };
+  add.addEventListener("click", () =>
+    act(async () => {
+      const { reason, from, ...data } = item;
+      const found = universe === "film" ? await enrich(data) : data;
+      const work = { ...found, why: reason, whyFrom: from };
+      const saved = await addWork(work);
+      arrive(saved.work.id);
+      add.textContent = "✓ Ajouté";
+      notify("Ajouté à découvrir");
+      // La carte s'en va avant que la liste ne se recharge.
+      await leave(li);
+    })
+  );
+  dismiss.addEventListener("click", () =>
+    act(() =>
+      fetchJson("/api/dismissed", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ universe, title: item.title }),
+      })
+    )
+  );
+  return li;
+}
+
+export const ideasOf = (universe) => reco[universe].items;
+
+// Les propositions venues d'ailleurs (le questionnaire) attendent aussi dans « Me proposer ».
+export function keepIdeas(universe, items, message) {
+  reco[universe] = { items: [...items], message };
+  renderReco();
 }
 
 // Gemini peut inventer : une proposition n'est gardée que si TMDb ou Open Library la connaît.
@@ -286,6 +300,7 @@ async function suggest(universe) {
       titre: w.title,
       statut: statusLabel(w.status),
       note: meta.rating || undefined,
+      aime: meta.liked || undefined,
       auteur: meta.creators.author || meta.creators.director || undefined,
       genre: meta.genre || undefined,
       serie: meta.series.name || undefined,
@@ -297,7 +312,7 @@ async function suggest(universe) {
 
   const prompt =
     `Propose 6 ${universe === "film" ? "films" : "livres"} à cette personne pour la faire réfléchir et enrichir sa culture. ` +
-    "Appuie-toi d'abord sur ses impressions et ses notes, tous univers confondus. " +
+    "Appuie-toi d'abord sur ses impressions, ses notes et les œuvres marquées « aime », tous univers confondus. " +
     "Dans une impression « Synthèse d'un échange », seules les idées attribuées à « Tu » sont les siennes. " +
     "Quand une œuvre n'a pas d'impression, appuie-toi sur son histoire (situation de départ, thèmes, cadre, époque, ton), à partir de « resume » ou de ce que tu sais d'elle, et pas seulement sur son genre ou son auteur. " +
     "Si tu ne connais pas avec certitude l'histoire d'une œuvre et qu'elle n'a pas de « resume », ne l'invente pas. " +
@@ -330,7 +345,7 @@ async function suggest(universe) {
   }
   return {
     items,
-    thin: !reflections.length && !state.allWorks.some((w) => parseMeta(w).rating),
+    thin: !reflections.length && !state.allWorks.some((w) => parseMeta(w).rating || parseMeta(w).liked),
     base: `Appuyé sur ton compte seulement : ${state.allWorks.length} œuvre(s), ${reflections.length} impression(s).`,
   };
 }

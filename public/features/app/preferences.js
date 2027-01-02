@@ -2,7 +2,7 @@
 import { fetchJson } from "../../js/data/api.js";
 import { notify } from "../../ui/messages.js";
 
-export const preferences = { cheer: "sobre", coach: "complice", recap: "6", revisit: "oui" };
+export const preferences = { cheer: "sobre", coach: "complice", recap: "6", revisit: "oui", quiz: "oui", quiz_banner: "non" };
 
 export const loadPreferences = () =>
   fetchJson("/api/settings")

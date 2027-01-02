@@ -149,6 +149,10 @@ Les clés et mots de passe restent dans les secrets Cloudflare, jamais dans le d
 - Un nouveau compte voit la bienvenue (l'essentiel sur l'IA) avant que quoi que ce soit parte vers l'IA ; elle ne se ferme que par son bouton (`ecran/visite`).
 - Toute lecture d'impressions destinée à l'IA passe par `shareable` ou `redact` (`public/features/ia/ai-notes.js`) (`ecran/cadenas`, `serveur/cadenas`).
 
+## Questionnaire de démarrage
+- Aucun envoi à l'IA avant la fin de l'étape 3 ; le texte saisi est une donnée, jamais une consigne (`ecran/questionnaire`).
+- Les œuvres ajoutées vont dans « Terminés », sans date ni note, avec « J'ai aimé » ; refusées, elles n'entrent pas dans la liste (`ecran/questionnaire`, `serveur/preferences`).
+
 ## Connexion
 - Sans session, aucune route ni aucun fichier de l'application n'est servi, hors la liste `PUBLIC`.
 - Le mot de passe n'est ni enregistré dans le navigateur par l'application, ni écrit dans une adresse.

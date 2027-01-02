@@ -18,6 +18,13 @@ Les règles à ne pas casser sont dans [REGLES.md](REGLES.md).
 - Un compte qui avait déjà vu la visite et la notice ne voit ni l'une ni l'autre fenêtre. S'il n'en avait vu qu'une partie, il les voit.
 - « Quoi de neuf ? » : une fois par version et par compte (réglage `news_seen`), jamais pour un nouveau compte. La liste est dans `public/features/app/news-list.js` : ajouter une version en tête à chaque changement visible.
 
+### Le questionnaire de démarrage
+- Un bandeau **« Pour commencer »** au-dessus des trois états, en films comme en livres, tant qu'il y a moins de 5 œuvres terminées, que le questionnaire n'a pas été fait jusqu'au bout et que le bandeau n'a pas été fermé. Le questionnaire reste dans l'aide, pour tout le monde.
+- Cinq étapes : films, livres ou les deux ; trois genres au plus, un genre précis remplaçant son grand genre ; quelques mots à l'IA (facultatif) ; les œuvres aimées parmi des couvertures, neuf à la fois, jusqu'à 72 ; les ajouter ou non dans « Terminés », sans date ni note, « J'ai aimé » restant avec l'œuvre.
+- Puis trois propositions, ou trois films et trois livres avec « Les deux ». Elles restent aussi dans « Me proposer ».
+- « Passer » ne passe que l'étape. Baisser la fenêtre quitte ; on reprend du début. Si l'IA ne répond pas à la fin, les réponses sont gardées pour réessayer tant que la fenêtre reste ouverte.
+- Les films viennent des mieux notés de TMDb, par genre et par époque ; les livres sont cités par l'IA puis retrouvés dans les catalogues. Rien n'est envoyé à l'IA avant la fin de l'étape 3.
+
 ## Listes
 
 ### Trier et filtrer
@@ -172,7 +179,7 @@ Le cadeau est une seule œuvre, un pas à côté des habitudes, liée à une imp
 - Comptes (propriétaire), Mes données, Se déconnecter.
 
 ## Aide
-L'icône « ? », en haut à droite du profil, ouvre le mode d'emploi (`#modal-help` dans `index.html`, à tenir à jour), avec la visite guidée et les nouveautés.
+L'icône « ? », en haut à droite du profil, ouvre le mode d'emploi (`#modal-help` dans `index.html`, à tenir à jour), avec la visite guidée, le questionnaire de goûts et les nouveautés.
 
 ## Rappels et relances
 Deux choses différentes.
@@ -195,7 +202,8 @@ L'accès est protégé par une connexion. Les données sont dans une base Cloudf
 |---|---|
 | Coach | l'œuvre (titre, résumé, genre, édition, longueur, série, « Ce qu'il faut savoir », progression), les titres et séries de la bibliothèque, les « Pas intéressé », les messages, les impressions sans cadenas de cette œuvre et d'autres, le jour et l'heure pendant une lecture |
 | Bouton IA | la demande, les « Pas intéressé », la liste des œuvres avec séries, notes et impressions sans cadenas |
-| Me proposer, cadeau | la liste des œuvres, les impressions sans cadenas |
+| Me proposer, cadeau | la liste des œuvres, « J'ai aimé », les impressions sans cadenas |
+| Questionnaire de démarrage | les genres, le texte saisi, les titres aimés et les titres à ne pas proposer |
 | Profil personnalisé, bilan, revoir | une sélection d'œuvres et d'impressions sans cadenas |
 | Ce qu'il faut savoir | le titre, l'auteur ou réalisateur, l'année, le genre, le résumé et le début d'un article de Wikipédia |
 | « Est-il pour toi ? » avant l'ajout | comme le bouton IA, plus la fiche de l'œuvre et le début d'un article de Wikipédia |

@@ -146,7 +146,7 @@ function askType() {
 
 // La phrase sous le titre : ce qu'il reste à choisir.
 const counted = (n) =>
-  n === 0 ? `Choisis jusqu'à ${MAX_GENRES} genres` : n < MAX_GENRES ? `Encore ${MAX_GENRES - n} genre${MAX_GENRES - n > 1 ? "s" : ""} au choix` : `${MAX_GENRES} genres choisis. Décoche-en un pour changer.`;
+  n === 0 ? `Choisis jusqu'à ${MAX_GENRES} genres` : n < MAX_GENRES ? `Encore ${MAX_GENRES - n} genre${MAX_GENRES - n > 1 ? "s" : ""} au choix` : `${MAX_GENRES} choisis. Décoche pour changer.`;
 
 // Passer sans genre : on le dit, et rester est la réponse mise en avant. Baisser la fenêtre, c'est rester.
 async function skipGenres() {

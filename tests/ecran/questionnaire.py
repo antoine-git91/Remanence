@@ -93,13 +93,17 @@ with sync_playwright() as pw:
     pg.click('#quiz-actions button:has-text("Passer")'); pg.click('#modal-quiz-genres button:has-text("Choisir des genres")'); pg.wait_for_timeout(300); assert titre(pg)=='Quels genres aimes-tu ?'
     chip=lambda n:pg.locator('#quiz-body .quiz__chips button',has_text=re.compile('^'+re.escape(n)+'$'))
     tout=lambda n:pg.locator('#quiz-body .quiz__chips button[aria-label="Tout : '+n+'"]')
+    places=lambda:pg.evaluate("()=>[...document.querySelectorAll('#quiz-body .quiz__chips button')].map(b=>[b.offsetLeft,b.offsetWidth,Math.round(b.getBoundingClientRect().y+document.getElementById('quiz-body').scrollTop)])")
+    avant=places()
     for n in ['Drame','Science-fiction','Policier']: tout(n).click()
     chip('Survie').click(); chip('Espionnage').click()
+    assert places()==avant,[(a,b) for a,b in zip(avant,places()) if a!=b][:4]
     assert tout('Comédie').is_disabled() and chip('Espionnage').get_attribute('class').count('quiz__last')==1; shot(pg,'etape2')
     sous=lambda:pg.inner_text('#quiz-sub')
-    assert sous()=='5 genres choisis. Décoche-en un pour changer.' and not pg.locator('#quiz-actions button',has_text='Passer').is_visible()
+    assert sous()=='5 choisis. Décoche pour changer.' and not pg.locator('#quiz-actions button',has_text='Passer').is_visible()
     # Tout est là d'un coup, sans bouton à déplier ; la flèche dit qu'il reste des familles plus bas.
     assert chip('+ Plus précis').count()==0 and pg.locator('#quiz-body .quiz__chips').count()==6 and chip('Cyberpunk').count()==1
+    pg.evaluate("document.getElementById('quiz-body').scrollTop=0"); pg.wait_for_timeout(200)
     assert pg.locator('#quiz-body h3').all_inner_texts()==['Drame','Policier','Science-fiction','Fantastique','Comédie','Aventure'] and tout('Drame').bounding_box()['height']<=34 and pg.locator('#quiz-down').is_visible()
     assert pg.locator('#quiz-down').bounding_box()['y']>=sum(pg.locator('#quiz-body').bounding_box()[k] for k in ('y','height'))-1
     chip('Psychologique').click(); shot(pg,'etape2-precis'); assert tout('Drame').get_attribute('aria-pressed')=='false'

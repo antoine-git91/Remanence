@@ -50,7 +50,7 @@
 .quiz__chips + .quiz__chips { border-top: 1px solid var(--border); padding-top: 0.75rem; }
 .quiz__chips h3 { flex-basis: 100%; margin: 0; font-size: var(--text-m); }
 .quiz__chips .btn { border-radius: var(--radius-pill); min-height: 2rem; height: 2rem; padding: 0 0.65rem; font-size: var(--text-xs); }
-.quiz__chips .btn[aria-pressed="true"] { background: var(--accent); color: var(--night); font-weight: 600; }
+.quiz__chips .btn[aria-pressed="true"] { background: var(--accent); color: var(--night); }
 .quiz__chips .btn.quiz__last { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px color-mix(in srgb, var(--accent) 60%, transparent), 0 0 8px 3px color-mix(in srgb, var(--accent) 22%, transparent); }
 
 /* La flèche de suite, posée au bas de ce qui défile. */

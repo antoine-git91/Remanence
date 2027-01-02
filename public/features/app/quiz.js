@@ -161,7 +161,7 @@ async function skipGenres() {
   if (skip && modal.open) askText();
 }
 
-// Tous les genres d'un coup, une famille après l'autre, le grand genre en tête.
+// Tous les genres d'un coup : le grand genre en titre, « Tout » pour la famille entière, puis les précis.
 function askGenres() {
   remember(2);
   const chips = [];
@@ -169,8 +169,8 @@ function askGenres() {
   let last = "";
   const skip = button("Passer", skipGenres);
   const next = button("Continuer", askText, true);
-  const chip = (name) => {
-    const node = button(escapeHtml(name), () => {
+  const chip = (name, label = name) => {
+    const node = button(escapeHtml(label), () => {
       last = answers.genres.includes(name) ? "" : name;
       answers.genres = toggleGenre(answers.genres, name);
       keep();
@@ -181,9 +181,9 @@ function askGenres() {
   };
   const families = GENRES.map((g) => {
     const family = element("div", "quiz__chips");
-    const broad = chip(g.name);
-    broad.classList.add("quiz__broad");
-    family.append(broad, element("span", "quiz__break"), ...g.precise.map((p) => chip(p.name)));
+    const whole = chip(g.name, "Tout");
+    whole.setAttribute("aria-label", `Tout : ${g.name}`);
+    family.append(element("h3", "", g.name), whole, ...g.precise.map((p) => chip(p.name)));
     return family;
   });
   const draw = () => {
@@ -464,7 +464,13 @@ async function askQuit(e) {
 back.addEventListener("click", () => ({ 2: askType, 3: askGenres, 4: askText, 5: askLiked })[step]?.());
 // La petite flèche : il reste quelque chose en dessous.
 const down = document.getElementById("quiz-down");
-const below = () => down.classList.toggle("hidden", body.scrollHeight - body.scrollTop - body.clientHeight < 12);
+const band = down.parentElement;
+// La flèche a sa bande, gardée tant que l'écran défile : rien n'est caché dessous, rien ne saute en bas de liste.
+const below = () => {
+  const long = body.scrollHeight - body.clientHeight - band.offsetHeight > 12;
+  band.classList.toggle("quiz__down--on", long);
+  down.classList.toggle("hidden", !long || body.scrollHeight - body.scrollTop - body.clientHeight < 12);
+};
 body.addEventListener("scroll", below, { passive: true });
 body.addEventListener("load", below, true);
 new ResizeObserver(below).observe(body);

@@ -92,20 +92,22 @@ with sync_playwright() as pw:
     pg.keyboard.press('Escape'); pg.wait_for_timeout(500); assert titre(pg)=='Quels genres aimes-tu ?' and pg.locator('#modal-quiz-genres').count()==0
     pg.click('#quiz-actions button:has-text("Passer")'); pg.click('#modal-quiz-genres button:has-text("Choisir des genres")'); pg.wait_for_timeout(300); assert titre(pg)=='Quels genres aimes-tu ?'
     chip=lambda n:pg.locator('#quiz-body .quiz__chips button',has_text=re.compile('^'+re.escape(n)+'$'))
-    for n in ['Drame','Science-fiction','Policier']: chip(n).click()
-    assert chip('Comédie').is_disabled() and pg.locator('#quiz-body .quiz__last').all_inner_texts()==['Policier']; shot(pg,'etape2')
+    tout=lambda n:pg.locator('#quiz-body .quiz__chips button[aria-label="Tout : '+n+'"]')
+    for n in ['Drame','Science-fiction','Policier']: tout(n).click()
+    assert tout('Comédie').is_disabled() and tout('Policier').get_attribute('class').count('quiz__last')==1; shot(pg,'etape2')
     sous=lambda:pg.inner_text('#quiz-sub')
     assert sous()=='3 genres choisis. Décoche-en un pour changer.' and not pg.locator('#quiz-actions button',has_text='Passer').is_visible()
     # Tout est là d'un coup, sans bouton à déplier ; la flèche dit qu'il reste des familles plus bas.
     assert chip('+ Plus précis').count()==0 and pg.locator('#quiz-body .quiz__chips').count()==6 and chip('Cyberpunk').count()==1
-    assert chip('Drame').bounding_box()['height']<=34 and pg.locator('#quiz-down').is_visible()
-    chip('Psychologique').click(); shot(pg,'etape2-precis'); assert chip('Drame').get_attribute('aria-pressed')=='false'
+    assert pg.locator('#quiz-body h3').all_inner_texts()==['Drame','Policier','Science-fiction','Fantastique','Comédie','Aventure'] and tout('Drame').bounding_box()['height']<=34 and pg.locator('#quiz-down').is_visible()
+    assert pg.locator('#quiz-down').bounding_box()['y']>=sum(pg.locator('#quiz-body').bounding_box()[k] for k in ('y','height'))-1
+    chip('Psychologique').click(); shot(pg,'etape2-precis'); assert tout('Drame').get_attribute('aria-pressed')=='false'
     assert pg.locator('#quiz-body .quiz__last').all_inner_texts()==['Psychologique']
     for _ in range(8):
         if not pg.locator('#quiz-down').is_visible(): break
         pg.click('#quiz-down'); pg.wait_for_timeout(600)
-    assert not pg.locator('#quiz-down').is_visible() and chip('Espionnage').is_visible(); shot(pg,'etape2-bas')
-    presses=pg.locator('#quiz-body .quiz__chips button[aria-pressed=true]').all_inner_texts(); assert sorted(presses)==['Policier','Psychologique','Science-fiction'],presses
+    assert not pg.locator('#quiz-down').is_visible() and pg.locator('.quiz__down--on').count()==1 and chip('Espionnage').is_visible(); shot(pg,'etape2-bas')
+    presses=pg.locator('#quiz-body .quiz__chips button[aria-pressed=true]').all_inner_texts(); assert sorted(presses)==['Psychologique','Tout','Tout'],presses
     go(pg,'Continuer'); assert not ia and 'au hasard' not in pg.inner_text('#quiz-body')
     pg.click('#quiz-body button:has-text("J\'aime quand")'); pg.keyboard.type('le doute'); pg.click('#quiz-body button:has-text("Surtout pas")'); pg.keyboard.type('la guerre')
     assert pg.input_value('#quiz-text')=="J'aime quand le doute. Surtout pas la guerre",pg.input_value('#quiz-text'); assert not ia; shot(pg,'etape3')
@@ -152,7 +154,7 @@ with sync_playwright() as pw:
     repartir(); pg=ouvrir(); pg.click('#start-go'); quitter(pg)
     assert 'Déjà fini' in pg.inner_text('#modal-quiz-quit') and pg.locator('#modal-quiz-quit button:visible').all_inner_texts()[-2:]==['Rester','Quitter']; shot(pg,'quitter1')
     pg.click('#modal-quiz-quit button:has-text("Rester")'); pg.wait_for_timeout(500); assert ouverte(pg)
-    pg.click('[data-type="film"]'); chip('Drame').click(); go(pg,'Continuer'); pg.fill('#quiz-text','la mer')
+    pg.click('[data-type="film"]'); tout('Drame').click(); go(pg,'Continuer'); pg.fill('#quiz-text','la mer')
     pg.mouse.click(5,5); pg.wait_for_selector('#modal-quiz-quit[open]'); pg.wait_for_timeout(500); assert 'conservées' in pg.inner_text('#modal-quiz-quit'); shot(pg,'quitter2')
     pg.click('#modal-quiz-quit button:has-text("Quitter")'); pg.wait_for_timeout(800); assert not ouverte(pg) and pg.is_visible('#start-banner') and reglages['quiz']=='non'
     pg.reload(); pg.wait_for_timeout(2600); pg.click('#start-go'); assert titre(pg).endswith("Dis-le à l'IA") and pg.input_value('#quiz-text')=='la mer',titre(pg)
@@ -175,13 +177,13 @@ with sync_playwright() as pw:
     pg.close()
     # Flèche de retour : les choix, le texte et les mêmes couvertures sont là.
     repartir(); pg=ouvrir(); pg.click('#start-go'); fleche=pg.locator('#quiz-back'); assert not fleche.is_visible()
-    pg.click('[data-type="film"]'); chip('Drame').click(); go(pg,'Continuer'); pg.fill('#quiz-text',"Surtout pas d'horreur"); assert 'tastes' not in reglages
+    pg.click('[data-type="film"]'); tout('Drame').click(); go(pg,'Continuer'); pg.fill('#quiz-text',"Surtout pas d'horreur"); assert 'tastes' not in reglages
     go(pg,'Continuer'); pg.wait_for_selector('#quiz-body .quiz__tile'); pg.wait_for_timeout(500); page=noms(pg); appels=len(ia)
     assert json.loads(reglages['tastes'])=={'genres':['Drame'],'text':"Surtout pas d'horreur"}
     pg.locator('#quiz-body .quiz__tile').first.click(); shot(pg,'retour-etape4'); go(pg,'Continuer'); shot(pg,'retour-etape5')
     fleche.click(); pg.wait_for_timeout(300); assert noms(pg)==page and 'Continuer (1)' in pg.inner_text('#quiz-actions') and len(ia)==appels
     fleche.click(); assert pg.input_value('#quiz-text')=="Surtout pas d'horreur"
-    fleche.click(); assert chip('Drame').get_attribute('aria-pressed')=='true'; fleche.click(); assert titre(pg)=='Plutôt films ou livres ?' and not fleche.is_visible()
+    fleche.click(); assert tout('Drame').get_attribute('aria-pressed')=='true'; fleche.click(); assert titre(pg)=='Plutôt films ou livres ?' and not fleche.is_visible()
     pg.click('[data-type="film"]'); go(pg,'Continuer'); go(pg,'Continuer'); pg.wait_for_selector('#quiz-body .quiz__tile'); assert noms(pg)==page and len(ia)==appels
     # « Non, merci » : rien dans la liste, et « Nouvelles propositions » marche avec les réponses gardées.
     go(pg,'Continuer'); go(pg,'Non'); pg.wait_for_selector('#quiz-body .pcard'); go(pg,'plus tard'); pg.wait_for_timeout(600); assert not db and reglages['quiz']=='oui'

@@ -48,15 +48,15 @@
 /* Les genres : des puces compactes, une famille après l'autre. */
 .quiz__chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .quiz__chips + .quiz__chips { border-top: 1px solid var(--border); padding-top: 0.75rem; }
-.quiz__break { flex-basis: 100%; }
+.quiz__chips h3 { flex-basis: 100%; margin: 0; font-size: var(--text-m); }
 .quiz__chips .btn { border-radius: var(--radius-pill); min-height: 2rem; height: 2rem; padding: 0 0.65rem; font-size: var(--text-xs); }
-.quiz__chips .quiz__broad { font-weight: 700; }
 .quiz__chips .btn[aria-pressed="true"] { background: var(--accent); color: var(--night); font-weight: 600; }
 .quiz__chips .btn.quiz__last { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px color-mix(in srgb, var(--accent) 60%, transparent), 0 0 8px 3px color-mix(in srgb, var(--accent) 22%, transparent); }
 
 /* La flèche de suite, posée au bas de ce qui défile. */
-.quiz__down { position: relative; height: 0; z-index: 2; }
-.quiz__down button { position: absolute; left: 50%; bottom: 0.25rem; translate: -50% 0; display: grid; place-items: center; width: 2rem; height: 2rem; padding: 0; border: 1px solid var(--accent); border-radius: 50%; background: var(--surface-2); color: var(--accent); cursor: pointer; }
+.quiz__down { flex: none; display: flex; justify-content: center; align-items: center; height: 0; }
+.quiz__down.quiz__down--on { height: 2.5rem; }
+.quiz__down button { display: grid; place-items: center; width: 2rem; height: 2rem; padding: 0; border: 1px solid var(--accent); border-radius: 50%; background: var(--surface-2); color: var(--accent); cursor: pointer; }
 .quiz__down button.hidden { display: none; }
 .quiz__down .ico { width: 1.1rem; height: 1.1rem; margin: 0; }
 

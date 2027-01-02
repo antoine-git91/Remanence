@@ -49,7 +49,7 @@ Il disparaît seul à la cinquième œuvre terminée. Les comptes existants qui 
    - Oui : elles vont dans « Terminés », sans date ni note. « J'ai aimé » est gardé avec l'œuvre, à part de la note, pour que « Me proposer » en tienne compte aussi plus tard.
    - Non : elles servent aux propositions qui suivent, puis sont oubliées.
 
-Puis **les propositions**, faites avec le type, les genres (précis compris), le texte et les « J'ai aimé ». L'IA sert à deux moments, jamais avant : après l'étape 3 pour les titres, et ici. **Trois idées en tout** ; avec « Les deux », au moins un film et au moins un livre.
+Puis **les propositions**, faites avec le type, les genres (précis compris), le texte et les « J'ai aimé ». L'IA sert à deux moments, jamais avant : après l'étape 3 pour les titres, et ici. **Trois idées**, ou trois films et trois livres avec « Les deux ».
 
 « Passer » passe l'étape seulement. Baisser la fenêtre quitte le questionnaire ; le bandeau reste pour reprendre. Fermé avec sa croix, le bandeau ne revient pas : le questionnaire se retrouve dans l'aide.
 
@@ -79,6 +79,23 @@ Pas de liste prédéfinie. Des titres larges, d'**époques différentes**, selon
 ### Sans genre choisi
 L'étape 3 commence par ce message, au-dessus du champ : « Sans genre, mes idées seront un peu au hasard. Quelques mots ici m'aideraient beaucoup. » Pas de fenêtre en plus.
 
+## Corrections après relecture du parcours
+Relecture faite le 2 janvier 2027 sur la branche `claude/demarrage-questionnaire`. Antoine a validé ces corrections.
+
+1. **« Me proposer » avec une liste vide.** Aujourd'hui : « Ajoute d'abord quelques œuvres », une impasse juste sous le bandeau. À la place, il ouvre le questionnaire. Si le questionnaire est déjà fait, il propose d'après les réponses gardées.
+2. **Les genres et le texte sont gardés avec le compte**, et servent à chaque demande de « Me proposer », pas seulement à la fin du questionnaire. « Surtout pas… » reste respecté. Refaire le questionnaire les remplace.
+   - Après « Non, merci », « Nouvelles propositions » marche donc aussi, et n'efface pas les idées en place si la demande échoue.
+   - Les titres aimés mais refusés à l'ajout restent oubliés, comme prévu.
+   - La notice dit que ces réponses sont gardées ; elles sont supprimées avec le compte.
+3. **Une flèche de retour** à chaque étape, sauf la première, sans perdre ses réponses. Fenêtre baissée puis reprise : les réponses déjà données sont encore là.
+4. **Le 3114 visible sans faire défiler** sur l'écran de bienvenue (déjà en ligne) : raccourcir la présentation du haut. Vérifier sur un petit téléphone.
+
+À tester en plus :
+- liste vide, avec et sans questionnaire fait ;
+- « Surtout pas d'horreur », puis « Nouvelles propositions » : le texte est bien envoyé ;
+- « Non, merci », puis « Nouvelles propositions » ; la même chose avec l'IA en panne : les idées restent ;
+- retour depuis chaque étape : les choix sont encore là.
+
 ## À respecter
 - Aucun envoi à l'IA avant que l'écran de bienvenue ait été vu.
 - Propositions vérifiées dans les catalogues, comme « Me proposer » (`public/features/ia/reco.js`). « Surtout pas… » est respecté.
@@ -97,7 +114,7 @@ Le même questionnaire quand « Me proposer » manque de données.
 - Chaque étape passée seule ; tout passé ; fenêtre baissée au milieu.
 - Un genre précis remplace son grand genre ; jamais plus de trois.
 - Ajout accepté : « Terminés », sans date ni note, avec « J'ai aimé » gardé, encore là après une modification de la fiche, et transmis à « Me proposer ». Refusé : rien dans la liste.
-- « Les deux » : au moins un film et un livre parmi les trois idées.
+- « Les deux » : trois films et trois livres.
 - Bandeau fermé : il ne revient pas, le questionnaire est dans l'aide.
 - Aucun appel à l'IA avant la fin de l'étape 3.
 - Aucun genre choisi : le message est à l'étape 3 ; avec un genre, il n'y est pas.

@@ -24,8 +24,8 @@ with sync_playwright() as pw:
     assert pg.locator('#finish-stars button.on').count()==3
     pg.click('#finish-close'); finir('Ubik')
     assert not pg.is_visible('#finish-stars'), 'étoiles affichées malgré la note'
-    # La note du formulaire apparaît dès qu'on choisit « Terminé ».
+    # La note du formulaire est au second temps de l'ajout, pour « Terminé » seulement.
     pg.click('#finish-close'); pg.click('[data-view=en_cours]'); pg.click('#btn-open-add'); pg.click('#btn-add-manual')
     pg.click('[data-status-pick=a_voir]'); assert not pg.is_visible('#modal-add .starpick')
-    pg.click('[data-status-pick=termine]'); assert pg.is_visible('#modal-add .starpick')
+    pg.click('[data-status-pick=termine]'); pg.fill('#work-title','Silo'); pg.click('#form-add-work [type=submit]'); assert pg.is_visible('#modal-add .starpick')
     print('notes : vérifiées'); b.close()

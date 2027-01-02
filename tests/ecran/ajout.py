@@ -31,10 +31,11 @@ with sync_playwright() as pw:
     assert v('#add-preview') and not v('#work-title') and not v('#work-series') and not v('#work-rating')
     assert pg.inner_text('#add-preview-title')=='Dune' and '928 pages' in pg.inner_text('#add-preview-meta')
     assert v('#work-progress') and not v('#modal-add .starpick')
-    pg.click('[data-status-pick=termine]'); assert v('#modal-add .starpick') and v('#work-reflection') and not v('#work-progress')
+    pg.click('[data-status-pick=termine]'); assert not v('#work-progress')
+    pg.click('#work-more summary'); assert v('#work-title') and v('#work-series')
+    pg.click('#form-add-work [type=submit]'); t(); assert v('#modal-add .starpick') and v('#work-reflection')
     pg.click('[data-star="4"] svg'); assert pg.input_value('#work-rating')=='4'
     pg.screenshot(path=SORTIE+'ajout-fiche.png')
-    pg.click('#work-more summary'); assert v('#work-title') and v('#work-series')
     pg.click('#form-add-work [type=submit]'); t()
     assert saved[-1]['title']=='Dune' and saved[-1]['status']=='termine' and saved[-1]['rating']==4 and saved[-1]['total']==928
     # Saisie à la main : ce qui a été tapé devient le titre.

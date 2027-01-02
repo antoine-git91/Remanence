@@ -26,7 +26,11 @@ with sync_playwright() as pw:
     print(pg.inner_text('#finish-banner'))
     pg.click('#finish-stars [data-rating="4"]'); pg.wait_for_timeout(400); print('notes',ratings, pg.inner_text('#finish-stars'))
     pg.screenshot(path=SORTIE+'fn.png')
-    pg.click('#finish-starters button >> nth=1'); pg.wait_for_timeout(800)
+    text=pg.inner_text('#finish-banner')
+    assert 'Tu es allé au bout' in text and '« Dune »' in text and "Envie d'en parler ?" in text and 'Voir la série' in text, text
+    assert not pg.locator('.cheer').count() and not pg.locator('#finish-banner .chips').count(), 'un seul message à la fin'
+    pg.click('#finish-talk'); pg.wait_for_timeout(800); assert 'À chaud' in msgs[0]['content'] and not gem, msgs
+    pg.fill('#coach-input','La fin me travaille'); pg.click('#form-coach button'); pg.wait_for_timeout(500)
     print('typing',pg.is_visible('.msg--typing'), pg.is_disabled('#form-coach button'), [m['content'] for m in msgs]); pg.screenshot(path=SORTIE+'fn2.png')
     gem.pop().fulfill(status=200,body=json.dumps({'candidates':[{'content':{'parts':[{'text':'Laquelle ?'}]}}]}),content_type='application/json'); pg.wait_for_timeout(600)
     print('après',pg.is_visible('.msg--typing'), pg.is_disabled('#form-coach button'), pg.inner_text('#coach-messages'))
@@ -38,5 +42,8 @@ with sync_playwright() as pw:
         for uni in ['livre','film']:
             pg=page()
             pg.evaluate("d=>document.dispatchEvent(new CustomEvent('work-finished',{detail:d}))",{'id':'absent','universe':uni,'title':'Dune','finishedAt':date})
-            print(repr(date), pg.inner_text('#finish-title'),'|',pg.inner_text('#finish-sub')); pg.close()
-    print(errs); b.close()
+            title=pg.inner_text('#finish-title'); recent=bool(date) and date>=(datetime.date.today()-datetime.timedelta(days=30)).isoformat()
+            # Un mot de bravo seulement pour une œuvre finie depuis moins de 30 jours.
+            assert (title!='« Dune » est dans tes terminés')==recent, (date,title)
+            print(repr(date), title,'|',pg.inner_text('#finish-sub')); pg.close()
+    assert not errs, errs; b.close()

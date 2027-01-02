@@ -94,6 +94,38 @@ function showExtras() {
   document.getElementById("btn-add-coach").classList.toggle("hidden", !wanted);
 }
 
+// --- L'ajout d'une œuvre terminée, en deux temps : l'œuvre, puis la date, la note et l'impression ---
+let step = 1;
+let steppedAt = 0;
+let proposed = ""; // la date proposée d'office : la garder n'est pas une saisie
+const twoSteps = () => !document.getElementById("work-id").value && ratable();
+const filled = () =>
+  document.getElementById("work-rating").value !== "0" ||
+  document.getElementById("work-finished").value !== proposed ||
+  Boolean(document.getElementById("work-reflection").value.trim());
+
+function showStep() {
+  const adding = !document.getElementById("work-id").value;
+  const film = addUniverseSelect.value === "film";
+  const second = step === 2;
+  if (adding) form.dataset.step = step;
+  else delete form.dataset.step;
+  document.getElementById("modal-add-title").textContent = second
+    ? film ? "Ton film" : "Ta lecture"
+    : `${adding ? "Ajouter un" : "Modifier le"} ${film ? "film" : "livre"}`;
+  document.getElementById("btn-add-back").setAttribute("aria-label", second ? "Retour à l'œuvre" : "Retour à la recherche");
+  form.querySelector('[type="submit"]').textContent = !adding ? "Valider" : twoSteps() && !second ? "Suivant" : "Ajouter";
+  // Une fois quelque chose rempli, passer le ferait perdre.
+  document.getElementById("btn-add-skip").classList.toggle("hidden", !second || filled());
+}
+
+function goStep(next) {
+  step = next;
+  steppedAt = Date.now();
+  refreshSheet();
+  body.scrollTop = 0;
+}
+
 document.getElementById("btn-add-about").addEventListener("click", () => {
   const work = draft();
   document.getElementById("draft-about-work").textContent = work.title;
@@ -109,10 +141,13 @@ export function refreshSheet() {
   const value = (id) => document.getElementById(id).value.trim();
   const film = addUniverseSelect.value === "film";
   const total = Number(value("work-total"));
-  document.getElementById("add-preview").classList.toggle("hidden", !found);
+  // Au second temps, l'œuvre est toujours rappelée en haut, même saisie à la main.
+  const shown = found || step === 2;
+  document.getElementById("add-preview").classList.toggle("hidden", !shown);
   showAddTrailer(found && film);
   showExtras();
-  if (!found) return;
+  showStep();
+  if (!shown) return;
   const img = document.getElementById("add-preview-img");
   document.getElementById("add-preview-nocover").classList.toggle("hidden", Boolean(value("work-poster-url")));
   img.classList.toggle("hidden", !value("work-poster-url"));
@@ -185,8 +220,10 @@ async function giveUp() {
 // ✕, Échap, retour du téléphone, fenêtre baissée ou touche à côté valent « Annuler ».
 for (const type of ["cancel", "submit", "sheet-dismiss"]) {
   modalAdd.addEventListener(type, (e) => {
-    if ((type === "submit" && e.target === form) || (!editing() && values() === initial)) return;
+    if ((type === "submit" && e.target === form) || (!editing() && step === 1 && values() === initial)) return;
     e.preventDefault();
+    // Échap ou retour du téléphone, au second temps : on revient à l'œuvre.
+    if (type === "cancel" && step === 2) return goStep(1);
     giveUp();
   });
 }
@@ -205,9 +242,11 @@ function closeForm() {
 export function setFound(value) {
   found = value;
   touched = uncovered = false;
+  step = 1;
   // Sans résultat à résumer, titre et auteur se saisissent en premier.
   if (found) more.querySelector("summary").after(identity);
-  else document.getElementById("status-label").closest(".field").before(identity);
+  else document.getElementById("status-label").closest(".field").before(identity, document.getElementById("cover-note"));
+  if (found) document.getElementById("btn-add-about").after(document.getElementById("cover-note"));
   refreshSheet();
 }
 
@@ -225,7 +264,10 @@ form.addEventListener("invalid", () => {
   more.classList.remove("hidden");
   more.open = true;
 }, true);
-form.addEventListener("input", () => (touched = true));
+form.addEventListener("input", () => {
+  touched = true;
+  showStep();
+});
 
 // Le statut et la note se choisissent d'un toucher ; les listes cachées gardent la valeur.
 function syncPicks() {
@@ -394,8 +436,20 @@ function askDuplicate(owned) {
   });
 }
 
+// « Passer » : terminée, sans note ni date. On n'invente pas qu'elle l'a été aujourd'hui.
+let skipping = false;
+document.getElementById("btn-add-skip").addEventListener("click", () => {
+  skipping = true;
+  form.requestSubmit();
+});
+
 document.getElementById("form-add-work").addEventListener("submit", async (e) => {
   e.preventDefault();
+  if (twoSteps()) {
+    if (step === 1) return goStep(2);
+    // Un double toucher sur « Suivant » ne doit pas ajouter l'œuvre.
+    if (Date.now() - steppedAt < 400) return (skipping = false);
+  }
   const submit = form.querySelector('[type="submit"]');
   if (submit.disabled) return;
   submit.disabled = true;
@@ -423,7 +477,7 @@ document.getElementById("form-add-work").addEventListener("submit", async (e) =>
       rating: !document.getElementById("work-id").value && !ratable() ? 0 : Number(document.getElementById("work-rating").value) || 0,
       owned: document.getElementById("work-owned").checked,
       status: document.getElementById("work-status").value,
-      finishedAt: document.getElementById("work-status").value === "termine" ? document.getElementById("work-finished").value : undefined,
+      finishedAt: !ratable() ? undefined : skipping ? "" : document.getElementById("work-finished").value,
       progress: Number(document.getElementById("work-progress").value) || 0,
       total: Number(document.getElementById("work-total").value) || 0,
       tmdbId: Number(document.getElementById("work-tmdb-id").value) || null,
@@ -471,7 +525,8 @@ document.getElementById("form-add-work").addEventListener("submit", async (e) =>
       await shareTotal(seriesKey({ universe: payload.universe, data_json: JSON.stringify(payload) }), payload.series.total);
       await loadWorks();
     }
-    const after = followUp(thought ? { ...saved, thought } : saved, before, finished);
+    // Après « Passer », le bandeau de fin redemanderait la note : il ne s'affiche pas.
+    const after = followUp(thought ? { ...saved, thought } : saved, before, finished && !skipping);
     const edited = after ? null : state.allWorks.find((w) => w.id === editedId);
     if (edited) {
       // La fiche se met à jour dessous avant qu'on la découvre.
@@ -483,7 +538,7 @@ document.getElementById("form-add-work").addEventListener("submit", async (e) =>
   } catch (err) {
     notify(err.message, true);
   } finally {
-    submit.disabled = false;
+    submit.disabled = skipping = false;
   }
 });
 
@@ -517,7 +572,10 @@ function toggleFinishedField(propose) {
   const editing = Boolean(document.getElementById("work-id").value);
   document.getElementById("work-reflection").closest(".field").classList.toggle("hidden", !done || editing);
   // Aujourd'hui est proposé : le jour reste enregistré si on n'y touche pas.
-  if (done && propose && !input.value) setFinished(new Intl.DateTimeFormat("fr-CA").format(new Date()));
+  if (done && propose && !input.value) {
+    proposed = new Intl.DateTimeFormat("fr-CA").format(new Date());
+    setFinished(proposed);
+  }
 }
 document.getElementById("work-status").addEventListener("change", () => toggleFinishedField(true));
 
@@ -554,16 +612,15 @@ function toggleSearchBlocks() {
   modalAdd.dataset.tone = addUniverseSelect.value;
   document.getElementById("btn-add-back").classList.remove("hidden");
   document.getElementById("btn-cancel-edit").classList.toggle("hidden", !editing);
-  form.querySelector('[type="submit"]').textContent = editing ? "Valider" : "Ajouter";
   form.classList.toggle("is-editing", editing);
   more.open = false;
-  document.getElementById("modal-add-title").textContent =
-    `${editing ? "Modifier le" : "Ajouter un"} ${isFilm ? "film" : "livre"}`;
   document.getElementById("edit-head").textContent = `Modifier le ${isFilm ? "film" : "livre"}`;
 }
 
 export function openAddModal(data = {}) {
   leaveEdit(true);
+  step = 1;
+  proposed = "";
   document.getElementById("form-add-work").reset();
   document.getElementById("work-id").value = data.id || "";
   addUniverseSelect.value = data.universe || state.universe;
@@ -579,6 +636,10 @@ export function openAddModal(data = {}) {
   document.getElementById("work-owned").checked = Boolean(data.owned);
   document.getElementById("work-status").value = data.status || "en_cours";
   toggleRatingField();
+  // À l'ajout, la date d'abord : proposée d'office, elle doit se voir. En modification, la note reste devant.
+  const [rating, date] = ["work-rating", "work-finished"].map((id) => document.getElementById(id).closest(".field"));
+  if (data.id) date.before(rating);
+  else rating.before(date);
   setFinished(data.finishedAt);
   // Nouvel ajout directement « Terminé » : la date du jour est proposée, modifiable.
   toggleFinishedField(!data.id);
@@ -616,7 +677,7 @@ export function openAddModal(data = {}) {
 
 onMenu({ add: () => openAddModal({ universe: state.universe, status: STATUS_LABELS[state.view] ? state.view : "en_cours" }) });
 document.getElementById("btn-add-back").addEventListener("click", () =>
-  canReturn() ? reopenResults(!touched) : openSearch({ direct: true, adding: true })
+  step === 2 ? goStep(1) : canReturn() ? reopenResults(!touched) : openSearch({ direct: true, adding: true })
 );
 addUniverseSelect.addEventListener("change", () => {
   toggleSearchBlocks();

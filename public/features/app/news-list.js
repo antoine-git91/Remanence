@@ -1,6 +1,14 @@
 // Ce qui change d'une version à l'autre, la plus récente d'abord. N'y mettre que ce qui se voit ou s'utilise.
 export const NEWS = [
   {
+    version: "2.9",
+    date: "2 janvier",
+    items: [
+      ["check", "Ajouter une œuvre terminée", "D'abord l'œuvre, puis la date, ta note et ton impression. « Passer » l'ajoute sans rien remplir."],
+      ["camera", "Une photo, une date", "Une seule œuvre ajoutée par photo en « Terminé » : tu choisis quand tu l'as finie."],
+    ],
+  },
+  {
     version: "2.8",
     date: "2 janvier",
     items: [

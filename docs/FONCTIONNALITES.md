@@ -56,7 +56,7 @@ Trois titres de « À découvrir » à commencer d'un toucher (ou, si la liste e
 Un appui long (ou un clic droit) sur une carte active la sélection : « Tout cocher », changer le statut, « Chez moi », « Même série », « Même livre » ou « Même film » (fusion), « Supprimer ».
 
 ## Ajouter une œuvre
-Le **+** ouvre la recherche, dans l'onglet ouvert, avec « Photo ou image » et « Saisir à la main » à côté. Un résultat choisi ouvre une fiche courte : statut, puis note, date et impression si l'œuvre est terminée, ou page actuelle pour un livre en cours. Le reste est sous « Plus de détails ». Fermer une fiche commencée demande confirmation ; refermer la recherche rouverte depuis la fiche y ramène.
+Le **+** ouvre la recherche, dans l'onglet ouvert, avec « Photo ou image » et « Saisir à la main » à côté. Un résultat choisi ouvre une fiche courte, avec « Où en es-tu ? » juste sous le titre. « À découvrir » et « En cours » (avec la page actuelle pour un livre) s'ajoutent directement. « Terminé » se fait en deux temps : « Suivant » mène à « Ta lecture » ou « Ton film », avec la date (aujourd'hui proposé), la note et l'impression. « Passer » ajoute sans note ni date, et disparaît dès qu'on a rempli quelque chose ; la flèche ramène à l'œuvre sans perdre les réponses. Le reste est sous « Plus de détails ». Fermer une fiche commencée demande confirmation ; refermer la recherche rouverte depuis la fiche y ramène.
 Illustrateur et coloriste n'apparaissent que pour une BD, un manga ou des comics ; l'auteur s'appelle alors scénariste.
 
 ### Recherche
@@ -67,7 +67,7 @@ Illustrateur et coloriste n'apparaissent que pour une BD, un manga ou des comics
 - La recherche signale « Déjà dans ta liste » ; une loupe agrandit une vignette sans la choisir.
 
 ### Par photo
-- L'IA (Gemini) identifie les œuvres visibles. S'il y en a plusieurs, on choisit lesquelles ajouter et le statut de chacune (ou « pour toutes »), avec la note pour une œuvre terminée.
+- L'IA (Gemini) identifie les œuvres visibles. S'il y en a plusieurs, on choisit lesquelles ajouter et le statut de chacune (ou « pour toutes »), avec la note pour une œuvre terminée. Si une seule œuvre est gardée, en « Terminé », « Terminé en » est demandé aussi, avec la date du jour proposée ; à plusieurs, aucune date.
 - Choix automatique seulement si le titre et l'auteur concordent. « Voir les n éditions » ouvre une grille numérotée.
 - Un bandeau montre l'avancement et les œuvres trouvées, sans bloquer l'appli ; « Voir » mène aux œuvres ajoutées. Fermer ou recharger la page interrompt l'import.
 
@@ -105,11 +105,11 @@ Des notes datées, à débattre avec le coach. « Garder pour moi » (cadenas) :
 « Mes impressions », depuis le profil, les réunit toutes par univers.
 
 ## Fin d'une œuvre
-- Depuis la fiche ou le formulaire, un bandeau propose une note en un toucher (si l'œuvre n'est pas notée), des amorces pour le coach (ou, si une impression vient d'être écrite dans le formulaire, « Discuter de mon impression ») et, pour une série, d'aller à la suite. Le détail selon le chemin est dans [REGLES.md](REGLES.md).
+- Depuis la fiche ou le formulaire, un seul bandeau : un mot de bravo (œuvre finie depuis moins de 30 jours, selon le réglage des encouragements), une note en un toucher (si l'œuvre n'est pas notée), « Envie d'en parler ? » (ou, si une impression vient d'être écrite dans le formulaire, « Discuter de mon impression ») et, pour une série, d'aller à la suite. Rien après « Passer ». Le détail selon le chemin est dans [REGLES.md](REGLES.md).
 - La date « Terminé en » est modifiable : mois facultatif et année ; le jour n'est gardé que si l'appli date elle-même. Les imports n'en inventent pas ; un changement groupé demande « Terminées aujourd'hui ? ».
 
 ## Encouragements
-Un message animé, sans chiffres, au début d'une œuvre, à la reprise après deux semaines, au quart, à la moitié, vers la fin, après 100 pages d'un coup et à la fin. Réglables (sobre, motivant, aucun).
+Un message animé, sans chiffres, au début d'une œuvre, à la reprise après deux semaines, au quart, à la moitié, vers la fin, après 100 pages d'un coup. À la fin, le mot est dans le bandeau. Réglables (sobre, motivant, aucun).
 
 ## Coach
 Une IA (Gemini) qui parle comme un ami de lecture ou de cinéma. L'œuvre est le centre, mais la conversation peut s'élargir à tout ce qui touche aux films et aux livres.

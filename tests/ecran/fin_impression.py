@@ -16,7 +16,7 @@ def handle(route):
         if r.method=='POST': d=json.loads(r.post_data); msgs.append({'role':d['role'],'content':d['content']}); return j({'ok':True})
         return j(msgs)
     if p=='/api/gemini': gem.append(1); return j({'candidates':[{'content':{'parts':[{'text':'Pourquoi cette idée ?'}]}}]})
-    if p=='/api/settings': return j({'news_seen':'2.8','ai_notice':'oui','tour_seen':'oui'})
+    if p=='/api/settings': return j({'news_seen':'2.9','ai_notice':'oui','tour_seen':'oui'})
     if p.startswith('/api/'): return j([])
     f='/index.html' if p=='/' else p
     route.fulfill(path=root+f,content_type=mimetypes.guess_type(f)[0])
@@ -27,10 +27,10 @@ with sync_playwright() as pw:
     # Le formulaire est rempli sans passer par la recherche.
     pg.evaluate("async()=>{const m=await import('/features/ajout/form.js'); m.openAddModal({universe:'film',title:'Inception',status:'termine'})}"); wait()
     pg.evaluate("t=>{document.getElementById('work-reflection').value=t}",'Nolan a dû voir Paprika.')
-    pg.evaluate("document.getElementById('form-add-work').requestSubmit()"); wait(); wait()
+    pg.click('#form-add-work [type=submit]'); wait(); pg.click('#form-add-work [type=submit]'); wait(); wait()
     text=pg.inner_text('#finish-banner')
-    assert 'est dans tes terminés' in text and 'Discuter de mon impression' in text, text
-    assert pg.locator('#finish-starters button').count()==0 and notes
+    assert '« Inception »' in text and 'Ton impression est gardée' in text and 'Discuter de mon impression' in text and "Envie d'en parler" not in text, text
+    assert notes
     assert 't’en reste' not in pg.inner_text('body') and 'reste ?' not in pg.inner_text('body')
     pg.screenshot(path=SORTIE+'fi-carte.png')
     pg.click('#finish-talk'); wait(); wait()

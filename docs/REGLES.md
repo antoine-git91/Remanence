@@ -12,7 +12,7 @@ le vérifier : après une modification, lire leur sortie. « — » : rien ne la
 | Le coach ne propose pas de conclure au premier message, fait le point après six, et attend après « Continuer » (la consigne le demande ; l'IA peut s'en écarter) | `serveur/coach_consigne_regles` (vérifié) |
 | L'interdiction de spoiler ouvre et ferme toute consigne | `serveur/coach_consigne_regles` (vérifié) |
 | Question précise : réponse courte sans relance ; suites et influences vérifiées ; aucun titre sans lien (la consigne le demande) | `serveur/coach_consigne_regles` (vérifié) |
-| Après un ajout avec impression, la carte propose de la discuter, sans amorces | `ecran/fin_impression` (vérifié) |
+| Après un ajout avec impression, le bandeau de fin propose de la discuter | `ecran/fin_impression` (vérifié) |
 | La réponse suit le ton du message ; un mot d'accueil seulement quand il y a de quoi (la consigne le demande) | `serveur/coach_consigne_regles` (vérifié) |
 | Une synthèse dit qui a dit quoi et n'ajoute aucune idée | — (dépend de l'IA) |
 | La discussion n'est effacée qu'après l'enregistrement de la synthèse | `ecran/coach_synthese` |
@@ -33,6 +33,7 @@ le vérifier : après une modification, lire leur sortie. « — » : rien ne la
 | Règle | Test |
 |---|---|
 | Un résultat de catalogue ne se modifie pas avant l'ajout | `ecran/ajout_fiche` (vérifié) |
+| « Terminé » s'ajoute en deux temps ; « Passer » n'enregistre ni note ni date, et n'apparaît plus après une saisie ; un double toucher sur « Suivant » n'ajoute rien | `ecran/ajout_deux_temps` (vérifié) |
 | La liste des résultats est rendue au retour ; confirmation seulement après une saisie | `ecran/ajout_fiche` (vérifié) |
 | La discussion « est-ce pour moi ? » n'est pas enregistrée et ne repropose pas l'œuvre | `ecran/ajout_fiche` (vérifié) |
 
@@ -63,11 +64,13 @@ Depuis : l'ajout, les propositions, l'IA, le coach, le cadeau du bilan, la page 
 |---|---|---|---|
 | Fiche (mise à jour rapide) | oui | aujourd'hui | oui |
 | « Modifier » ou l'ajout | oui | celle du champ (aujourd'hui proposé) | oui |
+| Ajout, « Passer » | oui | inconnue | non |
 | Sélection multiple | oui | demandée : aujourd'hui ou inconnue | non |
-| Import par photo | oui | inconnue | non |
+| Photo, une seule œuvre gardée | oui | celle du champ (aujourd'hui proposé) | non |
+| Photo, plusieurs œuvres | oui | inconnue | non |
 
 - L'invitation du coach ferme la fiche et n'apparaît qu'au passage en « Terminé », pas si l'œuvre l'était déjà.
-- Le message de félicitation n'apparaît que si la date de fin a moins de 30 jours.
+- Un seul message à la fin : le mot de bravo est dans le bandeau, et seulement si la date de fin a moins de 30 jours (`ecran/fin_invitation`, vérifié).
 - Les étoiles de l'invitation n'apparaissent pas si l'œuvre est déjà notée.
 - Une œuvre qui quitte « Terminé » perd sa date de fin ; sa note est gardée, seulement masquée.
 - La progression est mise au total quel que soit le chemin (`js/actions/works.js`) ; `ecran/terminer` le vérifie (vérifié).

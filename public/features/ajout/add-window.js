@@ -31,6 +31,18 @@ document.body.insertAdjacentHTML(
         <button id="add-preview-nocover" class="btn add-preview__nocover" type="button" aria-label="Ajouter une image"><svg class="ico" aria-hidden="true"><use href="#i-image"></use></svg></button>
         <div><strong id="add-preview-title"></strong><span id="add-preview-by" class="muted"></span><span id="add-preview-meta" class="muted"></span></div>
       </div>
+      <div class="field">
+        <span id="status-label" class="field__label">Où en es-tu ?</span>
+        <div class="segmented" role="group" aria-labelledby="status-label"><button type="button" class="btn" data-status-pick="a_voir" aria-pressed="false">À découvrir</button><button type="button" class="btn" data-status-pick="en_cours" aria-pressed="false">En cours</button><button type="button" class="btn" data-status-pick="termine" aria-pressed="false">Terminé</button></div>
+        <select id="work-status" class="hidden">
+          <option value="en_cours">En cours</option>
+          <option value="a_voir">À découvrir</option>
+          <option value="termine">Terminé</option>
+        </select>
+      </div>
+
+      <label class="owned-check"><input type="checkbox" id="work-owned" /> Je l'ai chez moi</label>
+
       <div id="add-trailer"></div>
       <div id="add-summary" class="tech-sheet__synopsis hidden">
         <strong></strong>
@@ -63,19 +75,16 @@ document.body.insertAdjacentHTML(
 
       </div>
       </div>
-      <div class="field">
-        <span id="status-label" class="field__label">Où en es-tu ?</span>
-        <div class="segmented" role="group" aria-labelledby="status-label"><button type="button" class="btn" data-status-pick="a_voir" aria-pressed="false">À découvrir</button><button type="button" class="btn" data-status-pick="en_cours" aria-pressed="false">En cours</button><button type="button" class="btn" data-status-pick="termine" aria-pressed="false">Terminé</button></div>
-        <select id="work-status" class="hidden">
-          <option value="en_cours">En cours</option>
-          <option value="a_voir">À découvrir</option>
-          <option value="termine">Terminé</option>
-        </select>
+      <div class="field reading">
+        <label for="finished-year">Terminé en</label>
+        <div class="row finished-when">
+          <select id="finished-month" aria-label="Mois de fin (facultatif)"></select>
+          <select id="finished-year" aria-label="Année de fin"></select>
+        </div>
+        <input id="work-finished" type="hidden" />
       </div>
 
-      <label class="owned-check"><input type="checkbox" id="work-owned" /> Je l'ai chez moi</label>
-
-      <div class="field">
+      <div class="field reading">
         <span id="rating-label" class="field__label">Ta note</span>
         <div class="starpick" role="group" aria-labelledby="rating-label"><button type="button" data-star="1" aria-label="1 sur 5"><svg class="ico" aria-hidden="true"><use href="#i-star"></use></svg></button><button type="button" data-star="2" aria-label="2 sur 5"><svg class="ico" aria-hidden="true"><use href="#i-star"></use></svg></button><button type="button" data-star="3" aria-label="3 sur 5"><svg class="ico" aria-hidden="true"><use href="#i-star"></use></svg></button><button type="button" data-star="4" aria-label="4 sur 5"><svg class="ico" aria-hidden="true"><use href="#i-star"></use></svg></button><button type="button" data-star="5" aria-label="5 sur 5"><svg class="ico" aria-hidden="true"><use href="#i-star"></use></svg></button></div>
         <select id="work-rating" class="hidden">
@@ -88,16 +97,7 @@ document.body.insertAdjacentHTML(
         </select>
       </div>
 
-      <div class="field">
-        <label for="finished-year">Terminé en</label>
-        <div class="row finished-when">
-          <select id="finished-month" aria-label="Mois de fin (facultatif)"></select>
-          <select id="finished-year" aria-label="Année de fin"></select>
-        </div>
-        <input id="work-finished" type="hidden" />
-      </div>
-
-      <div class="field">
+      <div class="field reading">
         <label for="work-reflection">Ton impression (facultatif)</label>
         <textarea id="work-reflection" rows="3" placeholder="Ce qui te reste : une idée, une scène, une gêne…"></textarea>
       </div>
@@ -193,6 +193,7 @@ document.body.insertAdjacentHTML(
       <button id="btn-delete-work" class="btn btn--danger hidden" type="button">Supprimer</button>
       <div class="row form-actions form-actions--sticky">
         <button id="btn-cancel-edit" class="btn" type="button">Annuler</button>
+        <button id="btn-add-skip" class="btn hidden" type="button">Passer</button>
         <button id="btn-add-coach" class="btn btn--ai coach-btn hidden" type="button"><span><svg class="ico" aria-hidden="true"><use href="#i-sparkle"></use></svg> Coach</span><small>Est-il pour toi ?</small></button>
         <button class="btn btn--primary" type="submit">Valider</button>
       </div>

@@ -1,8 +1,8 @@
-// Une œuvre passe en Terminé : le coach propose d'en parler, avec des mots adaptés à son ancienneté.
+// Une œuvre passe en Terminé : un seul bandeau, avec un mot de bravo, la note, et de quoi en parler au coach.
 import { rate } from "../../js/actions/works.js";
 import { setIcon } from "../../js/core/icons.js";
 import { fetchJson } from "../../js/data/api.js";
-import { cheerFinished } from "../app/cheer.js";
+import { finishWord } from "../app/cheer.js";
 import { askCoach } from "../ia/coach.js";
 import { openDetail } from "./detail.js";
 import { openSeries, seriesKey } from "../liste/series.js";
@@ -15,50 +15,19 @@ const el = (id) => document.getElementById(id);
 const banner = el("finish-banner");
 let finished = null;
 
-// Ce que le bandeau et le coach disent, selon le temps écoulé depuis la fin.
-function wording(work, date) {
+// La question d'ouverture du coach, selon le temps écoulé depuis la fin.
+function opening(work, date) {
   const film = work.universe === "film";
   const title = `« ${work.title} »`;
   const seen = film ? "vu" : "lu";
   const days = daysSince(finishedDay(date));
-  const recent = [film ? "Un truc m'a marqué pendant le film" : "Un truc m'a marqué dans ce livre", "La fin me travaille", "Ça m'a déçu"];
-  const old = ["Une image m'est restée", "J'ai presque tout oublié", "Mon avis a changé depuis"];
-
-  if (days === null) {
-    return {
-      title: `Tu as déjà ${seen} ${title}`,
-      sub: "Qu'est-ce qu'il t'en reste ?",
-      opening: `Tu as déjà ${seen} ${title}. Qu'est-ce qu'il t'en reste : une scène, une idée, un personnage ?`,
-      starters: old,
-    };
-  }
-  if (days <= 1) {
-    const done = film ? "voir" : "terminer";
-    return {
-      title: `Tu viens de ${done} ${title}`,
-      sub: "À chaud, qu'est-ce qui te reste ?",
-      opening: `Tu viens de ${done} ${title}. À chaud, qu'est-ce qui te reste : une scène, une idée, un personnage, ou une gêne ?`,
-      starters: recent,
-    };
-  }
+  if (days === null) return `Tu as déjà ${seen} ${title}. Qu'est-ce qu'il t'en reste : une scène, une idée, un personnage ?`;
+  if (days <= 1) return `Tu viens de ${film ? "voir" : "terminer"} ${title}. À chaud, qu'est-ce qui te reste : une scène, une idée, un personnage, ou une gêne ?`;
   const age = finishAge(days);
-  if (days <= 30) {
-    return {
-      title: `${title}, ${seen} il y a ${age}`,
-      sub: "Qu'est-ce qui te revient encore ?",
-      opening: `Ça fait ${age} que tu as ${seen} ${title}. Qu'est-ce qui te revient encore ?`,
-      starters: recent,
-    };
-  }
-  return {
-    title: `Tu as ${seen} ${title} il y a ${age}`,
-    sub: days < 365 ? "Avec le recul, qu'est-ce qui a tenu ?" : "Ce qui reste après tout ce temps compte souvent le plus.",
-    opening:
-      days < 365
-        ? `Tu as ${seen} ${title} il y a ${age}. Avec le recul, qu'est-ce qui a tenu : une scène, une idée, un personnage ?`
-        : `Il y a ${age} que tu as ${seen} ${title}. Quelle est la première chose qui te revient : une image, une phrase, une impression ?`,
-    starters: old,
-  };
+  if (days <= 30) return `Ça fait ${age} que tu as ${seen} ${title}. Qu'est-ce qui te revient encore ?`;
+  return days < 365
+    ? `Tu as ${seen} ${title} il y a ${age}. Avec le recul, qu'est-ce qui a tenu : une scène, une idée, un personnage ?`
+    : `Il y a ${age} que tu as ${seen} ${title}. Quelle est la première chose qui te revient : une image, une phrase, une impression ?`;
 }
 
 // L'œuvre enregistrée fait foi : la date du jour est ajoutée côté serveur.
@@ -80,26 +49,20 @@ function showStars(rating) {
 document.addEventListener("work-finished", (e) => {
   finished = e.detail;
   const work = current();
-  const words = wording(finished, dateOf(work, finished));
+  const title = `« ${finished.title} »`;
   const days = daysSince(finishedDay(dateOf(work, finished)));
-  if (days !== null && days <= 30) cheerFinished(work || finished, Boolean(finished.thought));
-  // Il vient d'écrire son impression : on ne lui redemande pas ce qu'il lui en reste.
+  // Le mot de bravo ne vaut que pour une œuvre finie depuis peu, et suit le réglage des encouragements.
+  const bravo = days !== null && days <= 30 ? finishWord(work || finished) : "";
   const { thought } = finished;
-  el("finish-title").textContent = thought ? `« ${finished.title} » est dans tes terminés` : words.title;
-  el("finish-sub").textContent = thought ? "Ton impression est gardée." : words.sub;
-  el("finish-talk").textContent = thought ? "Discuter de mon impression" : "En parler";
+  el("finish-title").textContent = bravo || `${title} est dans tes terminés`;
+  el("finish-sub").textContent = [bravo && title, thought && "Ton impression est gardée."].filter(Boolean).join(" · ");
+  // Il vient d'écrire son impression : on part d'elle.
+  el("finish-talk").textContent = thought ? "Discuter de mon impression" : "Envie d'en parler ?";
   // Déjà notée : on ne redemande pas.
   const rating = Number((work ? parseMeta(work) : finished).rating) || 0;
   showStars(rating);
   el("finish-stars").classList.toggle("hidden", rating > 0);
 
-  el("finish-starters").replaceChildren(
-    ...(thought ? [] : words.starters).map((text) => {
-      const button = Object.assign(document.createElement("button"), { type: "button", className: "btn", textContent: text });
-      button.addEventListener("click", () => open(text));
-      return button;
-    })
-  );
   el("finish-series").classList.toggle("hidden", !work || !seriesKey(work));
   setIcon(el("finish-series"), "books", `Voir ${finished.universe === "film" ? "la saga" : "la série"}`);
   banner.classList.remove("hidden");
@@ -133,17 +96,17 @@ el("finish-series").addEventListener("click", () => {
 // `ask` remplace la question d'ouverture : c'est lui qui parle en premier.
 export async function talkAbout(work, fresh = false, ask = false) {
   const meta = parseMeta(work);
-  const opening =
+  const question =
     work.status === "termine"
-      ? wording(work, meta.finishedAt ?? "").opening
+      ? opening(work, meta.finishedAt ?? "")
       : `Avec le recul, qu'est-ce qui te reste de « ${work.title} » : une scène, une idée, un personnage, ou une gêne ?`;
   try {
     const history = await fetchJson(`/api/coach?workId=${encodeURIComponent(work.id)}`);
-    if (!ask && (!history.length || (fresh && history.at(-1).content !== opening))) {
+    if (!ask && (!history.length || (fresh && history.at(-1).content !== question))) {
       await fetchJson("/api/coach", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ workId: work.id, role: "model", content: opening }),
+        body: JSON.stringify({ workId: work.id, role: "model", content: question }),
       });
     }
     if (el("modal-detail").open) el("modal-detail").close();
@@ -155,13 +118,12 @@ export async function talkAbout(work, fresh = false, ask = false) {
   }
 }
 
-// « En parler », ou une amorce qui sert de première réponse.
-async function open(starter) {
+async function open() {
   const work = current();
   if (!work) return notify("Œuvre introuvable", true);
   banner.classList.add("hidden");
-  const said = finished.thought ? `Débattons de cette impression : « ${finished.thought} »` : starter;
+  const said = finished.thought && `Débattons de cette impression : « ${finished.thought} »`;
   if ((await talkAbout(work, true, Boolean(finished.thought))) && said && state.activeWork?.id === work.id) askCoach(said);
 }
 
-el("finish-talk").addEventListener("click", () => open());
+el("finish-talk").addEventListener("click", open);

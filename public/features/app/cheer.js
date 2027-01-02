@@ -2,7 +2,7 @@ import { state } from "../../js/core/state.js";
 import { parseMeta } from "../../js/core/utils.js";
 import { preferences } from "./preferences.js";
 
-// Encouragements animés, en haut de l'écran : au début d'une œuvre, aux caps franchis et à la fin.
+// Encouragements animés, en haut de l'écran : au début d'une œuvre et aux caps franchis. Le mot de la fin est dans le bandeau (finished.js).
 
 // Dessins au trait : pathLength="1" permet à la feuille de style de les tracer.
 const line = (d, extra = "") => `<path pathLength="1" d="${d}"${extra}/>`;
@@ -13,7 +13,6 @@ const drawing = (shapes) =>
 const ART = {
   livre: line("M32 18C26 13 18 13 12 16v28c6-3 14-3 20 2V18") + line("M32 18c6-5 14-5 20-2v28c-6-3-14-3-20 2"),
   film: line("M12 24h40v22H12z") + `<g class="cheer__clap">${line("M12 24l-2-8 39-8 2 8zM20 14l5 7M32 12l5 7")}</g>`,
-  done: line("M32 10a20 20 0 1 1-.1 0") + line("M22 31l7 7 14-15", ' class="cheer__tick"'),
 };
 
 // Le contexte de l'œuvre : saga, longueur. Accepte une fiche enregistrée ou les données qu'on vient de saisir.
@@ -43,8 +42,8 @@ const WORDS = {
     quarter: { livre: ["Te voilà installé dans l'histoire", "Belle lancée."], film: ["Te voilà dedans", "Laisse-toi porter."] },
     half: { livre: ["La moitié du chemin", "Continue comme tu le sens."], film: ["Déjà la moitié", "Profite."] },
     near: { livre: ["La fin approche", "Savoure."], film: ["La fin approche", "Savoure."] },
-    done: { livre: ["Tu es allé au bout", "Qu'est-ce qu'il t'en reste ?"], film: ["Une histoire de plus", "Qu'est-ce qu'il t'en reste ?"] },
-    sagaDone: { livre: ["Toute la saga", "Ça, c'est un beau parcours."], film: ["Toute la saga", "Ça, c'est un beau parcours."] },
+    done: { livre: "Tu es allé au bout", film: "Une histoire de plus" },
+    sagaDone: { livre: "Toute la saga", film: "Toute la saga" },
   },
   motivant: {
     start: { livre: ["Bonne lecture", "Fais-toi plaisir !"], film: ["Bonne séance", "Profite bien !"] },
@@ -55,8 +54,8 @@ const WORDS = {
     quarter: { livre: ["Te voilà bien installé", "Continue !"], film: ["Tu es dedans", "Laisse-toi porter !"] },
     half: { livre: ["La moitié, bravo", "Ne lâche rien !"], film: ["Déjà la moitié", "Savoure !"] },
     near: { livre: ["Tu y es presque", "Encore un effort !"], film: ["La fin approche", "Profite jusqu'au bout !"] },
-    done: { livre: ["Tu es allé au bout, bravo", "Au prochain !"], film: ["Encore une belle histoire", "Au prochain !"] },
-    sagaDone: { livre: ["Toute la saga, quel exploit", "Chapeau !"], film: ["Toute la saga, quel exploit", "Chapeau !"] },
+    done: { livre: "Tu es allé au bout, bravo", film: "Encore une belle histoire" },
+    sagaDone: { livre: "Toute la saga, quel exploit", film: "Toute la saga, quel exploit" },
   },
 };
 
@@ -129,9 +128,5 @@ export function followUp(work, before, finished) {
   };
 }
 
-// `written` : son impression est déjà là, on ne la lui redemande pas.
-export function cheerFinished(work, written = false) {
-  let words = wordsFor(work, sagaComplete(work) ? "sagaDone" : "done");
-  if (words && written && !sagaComplete(work)) words = [words[0], "C'est noté."];
-  if (words) show("done", words);
-}
+// Le mot de bravo du bandeau de fin ; vide si les encouragements sont coupés.
+export const finishWord = (work) => wordsFor(work, sagaComplete(work) ? "sagaDone" : "done") || "";

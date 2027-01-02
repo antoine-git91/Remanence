@@ -42,7 +42,7 @@ with sync_playwright() as pw:
 
     pg=page([fiche()]); pg.click('.card'); pg.click('[data-quick-status=termine]'); pg.click('#quick-submit'); note('fiche',pg)
     pg=page([fiche()]); pg.click('.card'); pg.click('#btn-edit-work'); pg.wait_for_timeout(500); pg.click('[data-status-pick=termine]'); pg.click('#form-add-work button[type=submit]'); note('modifier',pg)
-    pg=page([fiche()]); pg.click('#btn-open-add'); pg.click('#btn-add-manual'); pg.wait_for_timeout(500); pg.fill('#work-title','Silo'); pg.click('[data-status-pick=termine]'); pg.fill('#work-total','500') if pg.is_visible('#work-total') else pg.evaluate("document.getElementById('work-total').value='500'"); pg.click('#form-add-work button[type=submit]'); note('ajout',pg)
+    pg=page([fiche()]); pg.click('#btn-open-add'); pg.click('#btn-add-manual'); pg.wait_for_timeout(500); pg.fill('#work-title','Silo'); pg.click('[data-status-pick=termine]'); pg.fill('#work-total','500') if pg.is_visible('#work-total') else pg.evaluate("document.getElementById('work-total').value='500'"); pg.click('#form-add-work button[type=submit]'); pg.wait_for_timeout(500); pg.click('#form-add-work button[type=submit]'); note('ajout',pg)
     for nom,choix in (("sélection, aujourd'hui",'today'),('sélection, date inconnue','unknown')):
         pg=page([fiche()]); pg.click('.card',button='right'); pg.select_option('#selection-status','termine'); pg.click(f'#modal-when [value={choix}]'); note(nom,pg)
     pg=page([fiche()]); pg.set_input_files('#photo-upload-input',SORTIE+'t.png'); pg.wait_for_selector('#import-body:not(.hidden)'); pg.locator('#detected-list select[data-status]').select_option('termine'); pg.click('#btn-add-detected'); pg.wait_for_selector('#import-action:not(.hidden)'); note('photo',pg)

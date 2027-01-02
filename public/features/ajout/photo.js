@@ -2,6 +2,7 @@
 import { cover } from "../../ui/cover.js";
 import { own, save } from "../../js/actions/works.js";
 import { readJsonSafe } from "../../js/data/api.js";
+import { finishedDate } from "../../ui/finished-date.js";
 import { onPhoto } from "../../ui/photo-choice.js";
 import { enrich } from "./enrich.js";
 import { addEdition, duplicateOf, groupEditions, isSure, withEdition } from "./match-rules.js";
@@ -217,6 +218,7 @@ function showProposals(i) {
     row.dataset.owned = owned;
     row.querySelector("[data-dupbox]").innerHTML = duplicateBlock(shown, i);
     row.querySelector("input[type=checkbox]").checked = !owned;
+    toggleDate();
   }
   const toggle = row.querySelector("[data-toggle]");
   const count = list.length;
@@ -298,6 +300,25 @@ const toggleNotes = () => {
 };
 detectedListEl.addEventListener("change", toggleNotes);
 
+// Une seule œuvre gardée, en « Terminé » : on demande quand, comme à l'ajout. À plusieurs, on ne devine pas.
+const dateBox = Object.assign(document.createElement("div"), { className: "detected__date" });
+dateBox.innerHTML = `<label for="detected-year">Terminé en</label><input type="hidden" /><div class="row finished-when">
+  <select id="detected-month" aria-label="Mois de fin (facultatif)"></select><select id="detected-year" aria-label="Année de fin"></select></div>`;
+const dateInput = dateBox.querySelector("input");
+const setDate = finishedDate(dateInput, ...dateBox.querySelectorAll("select"));
+function toggleDate() {
+  const kept = detectedListEl.querySelectorAll("input[type=checkbox]:checked");
+  const row = kept.length === 1 && kept[0].closest("li");
+  // Une œuvre déjà dans la liste garde ses dates.
+  if (!row || row.querySelector("[data-dup]") || row.querySelector("select[data-status]").value !== "termine") return dateBox.remove();
+  if (dateBox.parentElement === row) return;
+  row.querySelector("select[data-note]").after(dateBox);
+  setDate(new Intl.DateTimeFormat("fr-CA").format(new Date()));
+  // La liste est courte : la date ne doit pas rester cachée dessous.
+  dateBox.scrollIntoView({ block: "nearest" });
+}
+detectedListEl.addEventListener("change", toggleDate);
+
 const showList = (title, sub) => showBanner({ title, sub, list: true, closable: true });
 
 // Raccourci pour une longue liste : il préremplit, chaque ligne reste modifiable.
@@ -306,6 +327,7 @@ el("detected-all").addEventListener("change", (e) => {
   for (const select of detectedListEl.querySelectorAll("select[data-status]:not(:disabled)")) select.value = e.target.value;
   e.target.value = "";
   toggleNotes();
+  toggleDate();
 });
 
 el("import-body").addEventListener("submit", async (e) => {
@@ -319,6 +341,7 @@ el("import-body").addEventListener("submit", async (e) => {
   let universe = state.universe;
   let view = "";
   const counts = {};
+  const finishedAt = dateBox.isConnected ? dateInput.value : "";
   const failed = [];
   for (const [index, box] of boxes.entries()) {
     const item = detected[Number(box.value)];
@@ -349,8 +372,8 @@ el("import-body").addEventListener("submit", async (e) => {
         else if (mine) await own([owned.id], true);
         shownStatus = owned.status;
       } else {
-        // Import en lot : on ne devine pas quand ces œuvres ont été terminées.
-        await save({ ...work, owned: mine, status, rating, progress: 0, total: work.total || 0, finishedAt: "" });
+        // Import en lot : pas de date, on ne devine pas quand ces œuvres ont été terminées.
+        await save({ ...work, owned: mine, status, rating, progress: 0, total: work.total || 0, finishedAt });
       }
       // « Voir » mènera à la première œuvre ajoutée.
       if (!view) [universe, view] = [work.universe, shownStatus];

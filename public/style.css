@@ -430,7 +430,6 @@ dialog.modal { border-color: var(--border); box-shadow: 0 1.5rem 4rem var(--shad
 .cheer strong, .cheer span { display: block; }
 .cheer__art { flex: none; width: 4rem; height: 3.5rem; fill: none; stroke: var(--neutral-accent); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
 .cheer__art path[pathLength] { stroke-dasharray: 1; animation: cheer-draw 0.9s ease-out both; }
-.cheer__art .cheer__tick { animation-delay: 0.6s; }
 .cheer__clap { transform-origin: 12px 24px; animation: cheer-clap 0.6s 0.9s ease-in-out both; }
 .cheer__spark { transform-box: fill-box; transform-origin: center; animation: cheer-spark 0.7s ease-out both; animation-delay: 0.9s; }
 .cheer__spark--2 { animation-delay: 1.15s; }
@@ -661,6 +660,11 @@ html[data-splash~="welcome"] #splash .splash__figures { display: block; animatio
 .detected__name { flex: 1; min-width: 0; }
 .detected__cover img, .detected__none { width: 2.6rem; height: 3.8rem; object-fit: cover; border-radius: var(--radius-s); }
 .detected__cover img { display: block; }
+.detected__date { margin: 0.5rem 0 0 2rem; }
+/* Une seule œuvre : sa note et sa date tiennent sans faire défiler la liste. */
+.detected:has(> li:only-child) { max-height: none; }
+.detected .detected__date label { padding: 0 0 0.25rem; }
+.detected .detected__date select { margin-left: 0; }
 .detected__dup { margin: 0 0 0.3rem 2rem; color: var(--accent); font-size: var(--text-s); }
 .detected select[data-dup] { margin-bottom: 0.35rem; }
 .detected__toggle { display: block; margin: 0.35rem 0 0 2rem; text-align: left; }

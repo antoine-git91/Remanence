@@ -11,6 +11,15 @@
 .add-preview.hidden, .add-preview img.hidden { display: none; }
 .add-preview__nocover { width: 4.5rem; aspect-ratio: 2 / 3; flex: none; }
 .field__label { font-size: var(--text-s); }
+/* L'ajout d'une œuvre terminée se fait en deux temps (form.js) : l'œuvre, puis ce qu'on en garde. */
+[data-step] #status-label, [data-step] .reading :is(label, .field__label) { font-size: var(--text-l); font-weight: 700; }
+[data-step="1"] .reading { display: none; }
+[data-step="2"] > :not(.reading, #add-preview, .form-actions) { display: none; }
+#form-add-work[data-step="2"] { gap: 1rem; }
+/* Les boutons restent en bas, à la même place d'un temps à l'autre. */
+#modal-add > .modal__body:has([data-step]) { display: flex; flex-direction: column; }
+#form-add-work[data-step] { flex: 1 0 auto; }
+[data-step] .form-actions { margin-top: auto; }
 .form-actions--sticky { position: sticky; bottom: -1.25rem; margin: 0 -1.25rem -1.25rem; padding: 0.75rem 1.25rem calc(0.75rem + env(safe-area-inset-bottom)); background: var(--surface); border-top: 1px solid var(--border); }
 .form-actions--sticky .btn { min-height: var(--tap); }
 .finished-when select { flex: 1; min-width: 0; }

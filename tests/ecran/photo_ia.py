@@ -17,7 +17,7 @@ def handle(route):
         else:
             asked.append(r.post_data); said=json.dumps({'reply':'(réponse simulée) Un grand récit de désert, à tenter si tu aimes les mondes construits.','ideas':[]})
         return j({'candidates':[{'content':{'parts':[{'text':said}]}}]})
-    if p=='/api/settings': return j({'news_seen':'2.8','ai_notice':'oui','tour_seen':'oui'})
+    if p=='/api/settings': return j({'news_seen':'2.9','ai_notice':'oui','tour_seen':'oui'})
     if p.startswith('/api/'): return j([])
     f='/index.html' if p=='/' else p
     route.fulfill(path=root+f,content_type=mimetypes.guess_type(f)[0])

@@ -15,7 +15,7 @@ def handle(route):
         sent.append(r.post_data)
         said=json.dumps(about) if 'quelqu\\u0027un qui ne' in r.post_data or "quelqu'un qui ne" in r.post_data else json.dumps({'reply':'Ça peut te plaire.','ideas':[{'universe':'livre','title':'Dune','creator':'Frank Herbert','reason':'x'}]})
         return j({'candidates':[{'content':{'parts':[{'text':said}]}}]})
-    if p=='/api/settings': return j({'news_seen':'2.6','ai_notice':'oui','tour_seen':'oui'})
+    if p=='/api/settings': return j({'news_seen':'2.7','ai_notice':'oui','tour_seen':'oui'})
     if p.startswith('/api/'): return j([])
     f='/index.html' if p=='/' else p
     route.fulfill(path=root+f,content_type=mimetypes.guess_type(f)[0])

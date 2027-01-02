@@ -546,14 +546,6 @@ dialog.modal a:not(.btn) { color: var(--accent); }
 .account-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.75rem; }
 .account-bar p { margin: 0; }
 .account-bar strong { text-transform: capitalize; }
-.tour__body { display: flex; flex-direction: column; gap: 0.6rem; text-align: center; }
-.tour__body img { display: block; margin: 0 auto; max-width: 100%; max-height: min(48vh, 26rem); width: auto; height: auto; border: 1px solid var(--border); border-radius: var(--radius); }
-.tour__body h2, .tour__body p { margin: 0; }
-.tour__body p { min-height: 4.4em; line-height: 1.45; }
-.tour__dots { display: flex; justify-content: center; gap: 0.4rem; }
-.tour__dots span { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--border); }
-.tour__dots span.on { background: var(--accent); }
-.tour__actions { display: flex; justify-content: space-between; gap: 0.5rem; }
 
 /* Profil personnalisé */
 .persona { margin-bottom: 0.9rem; }

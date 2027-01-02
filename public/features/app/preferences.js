@@ -9,6 +9,12 @@ export const loadPreferences = () =>
     .then((saved) => Object.assign(preferences, saved))
     .catch(() => {}); // les valeurs par défaut suffisent
 
+// Un réglage sans formulaire : retenu tout de suite, envoyé au compte sans bloquer.
+export function savePreference(key, value) {
+  preferences[key] = value;
+  return fetchJson("/api/settings", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ key, value }) }).catch(() => {});
+}
+
 const FIELDS = [
   {
     key: "cheer",

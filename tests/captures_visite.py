@@ -57,15 +57,15 @@ with sync_playwright() as pw:
         page.click(".tabs__btn[data-universe=livre]")
         return page
 
-    def garder(page, nom, haut, bas):
-        # On ne garde que la partie utile, pour qu'elle reste lisible sur un petit écran.
-        page.wait_for_timeout(500)
-        image = Image.open(io.BytesIO(page.screenshot())).convert("RGB").resize((390, 700), Image.LANCZOS).crop((0, haut, 390, bas))
+    def garder(page, nom):
+        # L'écran entier du téléphone : la visite le montre dans un cadre.
+        page.wait_for_timeout(900)
+        image = Image.open(io.BytesIO(page.screenshot())).convert("RGB")
         image.save(RACINE / "img" / f"visite-{nom}.webp", quality=80, method=6)
         page.close()
 
-    page = ouvrir(); page.click("#btn-open-add"); garder(page, "ajouter", 0, 400)
-    page = ouvrir(); page.click(".card"); garder(page, "suivre", 200, 700)
-    page = ouvrir(); page.click(".card"); page.click("#btn-open-coach"); garder(page, "coach", 130, 700)
-    page = ouvrir(); page.click("[data-view=a_voir]"); garder(page, "proposer", 70, 540)
+    page = ouvrir(); page.click("#btn-open-add"); garder(page, "ajouter")
+    page = ouvrir(); page.click(".card"); garder(page, "suivre")
+    page = ouvrir(); page.click(".card"); page.click("#btn-open-coach"); garder(page, "coach")
+    page = ouvrir(); page.click("[data-view=a_voir]"); garder(page, "proposer")
     navigateur.close()

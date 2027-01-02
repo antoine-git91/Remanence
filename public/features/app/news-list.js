@@ -1,6 +1,14 @@
 // Ce qui change d'une version à l'autre, la plus récente d'abord. N'y mettre que ce qui se voit ou s'utilise.
 export const NEWS = [
   {
+    version: "2.7",
+    date: "2 janvier",
+    items: [
+      ["sparkle", "Une visite plus lisible", "Des images à jour, dans un téléphone. Elle se revoit depuis l'aide."],
+      ["bell", "La notice sur l'IA", "Nouveau compte : l'essentiel dès l'arrivée, le texte complet dans la cloche."],
+    ],
+  },
+  {
     version: "2.6",
     date: "1 janvier",
     items: [

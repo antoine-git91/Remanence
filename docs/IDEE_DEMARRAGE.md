@@ -1,6 +1,6 @@
 # Démarrage d'un nouvel utilisateur : la tâche
 
-Rien n'est codé. Avant de coder : lire ce fichier et [REGLES.md](REGLES.md), dire ce qui est compris, ce qui paraît risqué, proposer un plan, puis attendre son « go ».
+La première mise en ligne (accueil et visite) est faite depuis le 2 janvier 2027. Reste la seconde : le questionnaire. Avant de coder : lire ce fichier et [REGLES.md](REGLES.md), dire ce qui est compris, ce qui paraît risqué, proposer un plan, puis attendre son « go ».
 
 Les maquettes, à regarder avant le plan (couvertures inventées). Si l'une contredit ce fichier, le fichier a raison.
 - [L'accueil et la visite](maquettes/demarrage-accueil.png) : première mise en ligne
@@ -9,7 +9,7 @@ Les maquettes, à regarder avant le plan (couvertures inventées). Si l'une cont
 ## But
 Qu'un nouveau comprenne l'appli, sache ce que fait l'IA et reçoive de vraies propositions dès le premier jour. À mettre en ligne vite, en deux fois.
 
-## Ce qui ne va pas aujourd'hui
+## Ce qui n'allait pas avant la première mise en ligne
 - La visite s'ouvre sans être annoncée.
 - Ses captures ont le même fond sombre que la fenêtre : le texte se confond avec l'image.
 - Ses captures montrent une ancienne version de l'appli. Les refaire avec `tests/captures_visite.py`, à adapter.
@@ -19,7 +19,7 @@ Qu'un nouveau comprenne l'appli, sache ce que fait l'IA et reçoive de vraies pr
 - **Une question par étape.**
 - **La même taille partout, la plus grande possible** (environ 93 % de la hauteur). Les boutons restent en bas, à la même place.
 
-## Première mise en ligne : l'accueil et la visite
+## Première mise en ligne : l'accueil et la visite (faite)
 1. **Bienvenue**, à la première connexion, avant tout le reste. Une phrase sur l'appli, puis l'essentiel sur l'IA :
    - c'est Gemini, de Google : il reçoit les œuvres, les messages, les photos et les impressions ;
    - le cadenas garde une impression pour soi, elle n'est alors jamais envoyée ;

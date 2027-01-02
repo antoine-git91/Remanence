@@ -92,7 +92,8 @@ public/                 site (servi tel quel)
     coach.js              discussion avec le coach
     proposals.js          Les résultats de catalogue proposés pour une œuvre lue sur une photo.
     reader-profile.js     profil de lecteur et de spectateur (règles)
-    reco.js               propositions
+    quiz-titles.js        Le questionnaire : les titres à reconnaître, puis les propositions.
+    reco.js               propositions, et leur carte avec ses actions
     shared-rules.js       règles communes au coach, au bouton IA et à « Me proposer » : détresse, sagas, synthèses
   features/profil/        statistiques, portrait, bilans
     journal.js            mes impressions
@@ -116,6 +117,9 @@ public/                 site (servi tel quel)
     preferences.js        préférences du compte et thème
     first-run.js          Première connexion : la bienvenue, puis la visite proposée.
     first-run-window.js, .css  leurs fenêtres et celle de la visite
+    quiz.js               Questionnaire de démarrage : le bandeau et les cinq étapes.
+    quiz-window.js, .css  sa fenêtre et son bandeau
+    quiz-genres.js        ses genres, et leur équivalent TMDb
     tour.js               Visite guidée : quatre écrans, à la première connexion ou depuis l'Aide.
     welcome.js            Juste après la connexion : la caméra, le livre puis le crayon, en entier, pendant que tout arrive.
 src/                    worker

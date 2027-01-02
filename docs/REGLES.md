@@ -23,7 +23,8 @@ le vérifier : après une modification, lire leur sortie. « — » : rien ne la
 ## Ce qu'il faut savoir
 | Règle | Test |
 |---|---|
-| Proposé seulement sur une œuvre à découvrir | `ecran/a_savoir` (vérifié) |
+| Proposé seulement sur une œuvre à découvrir ou une œuvre proposée | `ecran/a_savoir` (vérifié), `ecran/coach_et_propositions` |
+| Sur une proposition, rien n'est demandé à l'IA avant le toucher | `ecran/coach_et_propositions` |
 | Aucun spoil dans le texte écrit par l'IA | — (dépend de l'IA) |
 | Ni impressions ni bibliothèque ne sont envoyées | `ecran/a_savoir` (vérifié) |
 | Écrit une fois puis gardé ; un enregistrement de l'œuvre ne l'efface pas | `serveur/a_savoir`, `ecran/a_savoir` (vérifié) |
@@ -148,6 +149,14 @@ Les clés et mots de passe restent dans les secrets Cloudflare, jamais dans le d
 ## Vie privée
 - Un nouveau compte voit la bienvenue (l'essentiel sur l'IA) avant que quoi que ce soit parte vers l'IA ; elle ne se ferme que par son bouton (`ecran/visite`).
 - Toute lecture d'impressions destinée à l'IA passe par `shareable` ou `redact` (`public/features/ia/ai-notes.js`) (`ecran/cadenas`, `serveur/cadenas`).
+
+## Questionnaire de démarrage
+- Aucun envoi à l'IA avant la fin de l'étape 3 ; le texte saisi est une donnée, jamais une consigne (`ecran/questionnaire`).
+- Le questionnaire ne choisit pas entre films et livres à la place de la personne ; quitter en route ne perd pas ses réponses (`ecran/questionnaire`).
+- Les genres et le texte gardés avec le compte sont des données pour l'IA, et sont supprimés avec lui (`serveur/jai_aime`, `ecran/questionnaire`).
+- Des propositions en place ne sont pas effacées par une demande qui échoue (`ecran/questionnaire`).
+- Les numéros d'urgence de la bienvenue se voient sans faire défiler (`ecran/visite`).
+- Les œuvres ajoutées vont dans « Terminés », sans date ni note, avec « J'ai aimé » ; refusées, elles n'entrent pas dans la liste (`ecran/questionnaire`, `serveur/preferences`).
 
 ## Connexion
 - Sans session, aucune route ni aucun fichier de l'application n'est servi, hors la liste `PUBLIC`.

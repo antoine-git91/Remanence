@@ -1,8 +1,8 @@
 // Les propositions de la discussion, réunies : une ligne sous le fil, et une fenêtre qui les montre toutes.
 // La ligne est celle du coach ; la fenêtre sert aussi au bouton IA (showList).
 import { ideaActions } from "./coach-actions.js";
-import { ideaCard } from "./cards.js";
-import { verifySuggestion } from "./reco.js";
+import { ideaCard, openable } from "./cards.js";
+import { openPreview, verifySuggestion } from "./reco.js";
 import { gone, remember } from "./added.js";
 import { arrive, leave } from "../../ui/motion.js";
 import { state } from "../../js/core/state.js";
@@ -71,7 +71,9 @@ function card(idea, index, work) {
     ideaActions({ ...idea, tmdbId: match?.tmdbId }, work, (id, button) => added(idea, id, button))
   );
   element.dataset.idea = key(idea);
-  return element;
+  const creators = idea.universe === "film" ? { director: idea.creator } : { author: idea.creator };
+  const seenWork = { year: "", ...match, universe: idea.universe, title: idea.title, creators: match?.creators || creators, reason: idea.reason };
+  return openable(element, () => openPreview(idea.universe, seenWork, element));
 }
 
 // Dans la bulle, chaque titre cité devient un lien, à la couleur de son univers.

@@ -9,6 +9,7 @@ import { closePage, onPageChange, openPage } from "../../js/core/pages.js";
 import { openDetail } from "../fiche/detail.js";
 import { filterWorks, onFiltersChange, renderFilters, shelf, shelved } from "./filters.js";
 import { renderHome } from "./home.js";
+import { renderBanner } from "../app/quiz.js";
 import { renderJournal } from "../profil/journal.js";
 import { renderReco } from "../ia/reco.js";
 import { renderBell, renderReminders } from "../notifications/reminders.js";
@@ -69,6 +70,7 @@ function render() {
   else renderWorks();
   renderSelection();
   renderBell();
+  renderBanner();
   welcome();
 }
 

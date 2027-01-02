@@ -30,6 +30,8 @@ with sync_playwright() as pw:
     compte(); pg=ouvrir(); pg.wait_for_selector('#modal-welcome[open]'); pg.wait_for_timeout(600)
     texte=pg.inner_text('#modal-welcome'); assert all(m in texte for m in ['Gemini','se tromper','cadenas','médical','3114','112','reconnaître une couverture','dans la cloche']), texte
     assert pg.locator('#welcome-logo polygon').count()==4
+    # Le 3114 se voit à l'ouverture, sans faire défiler.
+    assert pg.inner_text('#modal-welcome .first__help')=='Si tu vas mal : 3114. Urgence : 112.'; dans_l_ecran(pg,'#modal-welcome .first__help')
     # Sur un petit téléphone elle défile jusqu'à la dernière ligne, le bouton restant en bas.
     fin=pg.locator('#modal-welcome .first__body > p.muted'); fin.scroll_into_view_if_needed(); dans_l_ecran(pg,'#modal-welcome .first__body > p.muted','#welcome-ok')
     pg.screenshot(path=SORTIE+'bienvenue-bas.png'); pg.evaluate("document.querySelector('#modal-welcome .first__body').scrollTop=0")

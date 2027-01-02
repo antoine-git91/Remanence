@@ -20,6 +20,7 @@ export function parseMeta(work) {
       format: parsed.format || "",
       synopsis: parsed.synopsis || "",
       owned: Boolean(parsed.owned),
+      liked: Boolean(parsed.liked),
       genre: parsed.genre || "",
       publisher: parsed.publisher || "",
       isbn: parsed.isbn || "",

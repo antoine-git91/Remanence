@@ -55,12 +55,13 @@ function byRelevance(results, q) {
 async function allCatalogs(env, fields, notes) {
   const { year, ...others } = fields;
   const [library, bnf, google] = await Promise.allSettled([
-    searchOpenLibrary(others, year ? 20 : 6),
+    // En français seulement : Open Library range les éditions de toutes les langues sous le titre d'origine.
+    fields.lang === "fr" ? [] : searchOpenLibrary(others, year ? 20 : 6),
     searchBnf(fields, 8),
     searchGoogle(env, fields),
   ]);
   if (google.status === "rejected") notes.add(google.reason.message);
-  if (library.status === "rejected" && bnf.status === "rejected" && !google.value?.length) return null;
+  if ((library.status === "rejected" || fields.lang === "fr") && bnf.status === "rejected" && !google.value?.length) return null;
 
   // Les deux listes en alternance, sans les rééditions identiques.
   const lists = [(library.value || []).filter((b) => !year || String(b.year) === year).slice(0, 6), bnf.value || [], google.value || []];
@@ -78,7 +79,7 @@ async function allCatalogs(env, fields, notes) {
 
 export async function searchBooks(url, env) {
   const read = (name) => (url.searchParams.get(name) || "").trim();
-  const fields = { q: read("q"), author: read("author"), publisher: read("publisher"), year: read("year") };
+  const fields = { q: read("q"), author: read("author"), publisher: read("publisher"), year: read("year"), lang: read("lang") === "fr" ? "fr" : "" };
   if (!fields.q && !fields.author && !fields.publisher) {
     return Response.json({ error: "Paramètre q manquant" }, { status: 400 });
   }

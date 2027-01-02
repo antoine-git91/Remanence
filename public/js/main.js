@@ -26,6 +26,7 @@ import { showNews } from "../features/app/news.js";
 import { loadPreferences, preferences as chosen } from "../features/app/preferences.js";
 import { firstRun } from "../features/app/first-run.js";
 import { showTour } from "../features/app/tour.js";
+import { renderBanner } from "../features/app/quiz.js";
 import { renderReminders } from "../features/notifications/reminders.js";
 import { checkPortrait } from "../features/profil/portrait-signal.js";
 import { checkRevisit } from "../features/notifications/revisit.js";
@@ -49,6 +50,7 @@ async function start() {
   const newcomer = chosen.tour === "non";
   // La notice pas encore lue attend dans la cloche.
   renderReminders();
+  renderBanner();
   await firstRun();
   checkPortrait();
   // Les nouveautés d'abord ; ce jour-là, pas d'autre fenêtre derrière. Ouvert depuis un rappel, on les garde pour plus tard.

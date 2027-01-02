@@ -13,10 +13,25 @@ Les règles à ne pas casser sont dans [REGLES.md](REGLES.md).
 
 ## Ouverture et première visite
 - Au lancement et au rechargement, le R s'assemble et reste jusqu'à l'arrivée des œuvres (1,5 s au moins). Après la connexion, la caméra, le livre et le crayon passent en entier (2,5 s au moins). Rien ne bouge si le téléphone demande moins d'animations.
-- À la première connexion, une **bienvenue** dit à quoi sert l'IA (en parler, trouver quoi découvrir, reconnaître une photo), puis l'essentiel (Gemini et ses erreurs, cadenas, rien de personnel, pas d'avis médical ni psychologique, 3114 et 112). Elle ne se ferme que par « J'ai compris ».
+- À la première connexion, une **bienvenue** dit à quoi sert l'IA (en parler, trouver quoi découvrir, reconnaître une photo), puis l'essentiel (Gemini et ses erreurs, cadenas, rien de personnel, pas d'avis médical ni psychologique, 3114 et 112), ces deux numéros restant en vue au-dessus du bouton. Elle ne se ferme que par « J'ai compris ».
 - Puis **« Une petite visite ? »** : « Plus tard » (ou la fenêtre baissée) ou « Voir la visite ». Quatre écrans (ajouter, suivre, coach, propositions), l'image à part dans un téléphone, avec « Quitter », « Précédent » et « Suivant ». Captures dans `public/img/`, refaites par `python3 tests/captures_visite.py`.
 - Un compte qui avait déjà vu la visite et la notice ne voit ni l'une ni l'autre fenêtre. S'il n'en avait vu qu'une partie, il les voit.
 - « Quoi de neuf ? » : une fois par version et par compte (réglage `news_seen`), jamais pour un nouveau compte. La liste est dans `public/features/app/news-list.js` : ajouter une version en tête à chaque changement visible.
+
+### Le questionnaire de démarrage
+- Un bandeau **« Pour commencer »** au-dessus des trois états, en films comme en livres, tant qu'il y a moins de 5 œuvres terminées, que le questionnaire n'a pas été fait jusqu'au bout et que le bandeau n'a pas été fermé. Tout le bandeau se touche pour commencer ; il annonce « Tes goûts en 5 questions, et des idées à voir et à lire ! ». Ses quatre icônes bougent quelques secondes, une fois à l'ouverture de l'appli, sauf si le téléphone demande moins d'animations. Le questionnaire reste dans l'aide, pour tout le monde.
+- Cinq étapes : films, livres ou les deux (un bouton par ligne, sous une phrase qui dit ce qui va se passer) ; cinq genres au plus, un genre précis remplaçant son grand genre (tous affichés d'un coup, le grand genre en titre, « Tout » pour la famille entière ou ses genres précis ; le dernier coché est repéré ; une phrase sous le titre dit ce qu'il reste à choisir ; passer sans genre demande confirmation ; à l'IA, un genre précis part avec son grand genre) ; quelques mots à l'IA (facultatif) ; les œuvres aimées parmi des couvertures, par blocs de 24 (des cartes vides en pointillés se remplissent une à une, dans l'ordre d'arrivée ; les triangles de l'appli marquent la prochaine), le bloc suivant cherché quand on arrive en bas de liste, jusqu'à 72, avec sous le titre un repère de cinq (sans minimum), chacune avec sous l'image son titre et son genre quand il est connu ; les ajouter ou non dans « Terminés », sans date ni note, « J'ai aimé » restant avec l'œuvre.
+- Les livres proposés par l'IA, ici et par « Me proposer », ne sont retenus qu'avec une édition française (BnF ou Google Books), sauf si la personne demande la version originale ou une autre langue.
+- Sur les adresses de test seulement, l'aide a « Refaire depuis le début (test) » (à retirer).
+- Puis trois propositions, ou trois films et trois livres avec « Les deux ». 
+- Les genres et le texte sont gardés avec le compte après l'étape 3 (pas dans la sauvegarde) et servent à chaque demande de « Me proposer », après les impressions et les notes. Refaire le questionnaire les remplace.
+- Quand un écran du questionnaire continue plus bas, une petite flèche le dit ; la toucher fait descendre.
+- Une flèche ramène à la question précédente ; les réponses et les couvertures sont gardées.
+- Liste vide : « Me proposer » ouvre le questionnaire, ou, s'il est fait et qu'il reste des réponses, propose d'après elles.
+- La première question ne se passe pas. Ensuite, « Passer » ne passe que l'étape.
+- Quitter en route (fenêtre baissée, retour) demande confirmation. Les réponses sont gardées sur le téléphone, pour le compte, jusqu'à la fin : on reprend où l'on s'était arrêté, même après avoir fermé l'appli ou si l'IA n'a pas répondu.
+- À la fin, tant que rien n'est choisi : « Aucune ne me tente » (rien n'est gardé) ou « Je verrai plus tard » (gardées dans « Me proposer », comme en baissant la fenêtre). Dès un choix : « Terminer », les autres restent dans « Me proposer ».
+- Les films viennent des mieux notés de TMDb, par genre et par époque ; les livres sont cités par l'IA puis retrouvés dans les catalogues. Rien n'est envoyé à l'IA avant la fin de l'étape 3.
 
 ## Listes
 
@@ -120,7 +135,7 @@ Appareil photo à côté de la saisie, pour prendre une photo ou importer une im
 ## Propositions
 - **Me proposer**, première case de « À découvrir » : jusqu'à trois œuvres, vérifiées dans TMDb ou les catalogues de livres, chacune avec sa raison et l'œuvre ou la note sur laquelle elle s'appuie. Sans impression, c'est l'histoire des œuvres qui compte, pas seulement le genre.
 - Elles restent sur l'appareil, pour le compte, jusqu'à la demande suivante. « Pas intéressé » est mémorisé.
-- Toucher une proposition ouvre son aperçu : À découvrir, Déjà vu ou lu, Me le procurer, Pas intéressé, bande-annonce.
+- Toucher une proposition (« Me proposer », questionnaire, coach, bouton IA) ouvre son aperçu, avec les mêmes actions que sa carte (À découvrir, En cours, Déjà vu ou lu, Me le procurer, Pas intéressé, bande-annonce, selon d'où elle vient). « Ce qu'il faut savoir » y est proposé : écrit au toucher seulement, et gardé avec l'œuvre si on l'ajoute.
 - Le coach, l'IA et « Me proposer » utilisent la même carte.
 - Une proposition ajoutée l'indique un instant, puis sa carte s'en va (discussion IA, « Propositions », « Me proposer »). Dans la liste, l'œuvre arrivée s'éclaire brièvement, une fois les fenêtres fermées.
 - « C'est celui-ci » : les autres cartes s'en vont, celle choisie remonte et s'éclaire avec la réponse. Avec « animations réduites » sur l'appareil, rien ne bouge.
@@ -172,7 +187,7 @@ Le cadeau est une seule œuvre, un pas à côté des habitudes, liée à une imp
 - Comptes (propriétaire), Mes données, Se déconnecter.
 
 ## Aide
-L'icône « ? », en haut à droite du profil, ouvre le mode d'emploi (`#modal-help` dans `index.html`, à tenir à jour), avec la visite guidée et les nouveautés.
+L'icône « ? », en haut à droite du profil, ouvre le mode d'emploi (`#modal-help` dans `index.html`, à tenir à jour), avec la visite guidée, le questionnaire de goûts et les nouveautés.
 
 ## Rappels et relances
 Deux choses différentes.
@@ -195,7 +210,9 @@ L'accès est protégé par une connexion. Les données sont dans une base Cloudf
 |---|---|
 | Coach | l'œuvre (titre, résumé, genre, édition, longueur, série, « Ce qu'il faut savoir », progression), les titres et séries de la bibliothèque, les « Pas intéressé », les messages, les impressions sans cadenas de cette œuvre et d'autres, le jour et l'heure pendant une lecture |
 | Bouton IA | la demande, les « Pas intéressé », la liste des œuvres avec séries, notes et impressions sans cadenas |
-| Me proposer, cadeau | la liste des œuvres, les impressions sans cadenas |
+| Me proposer | la liste des œuvres, « J'ai aimé », les impressions sans cadenas, les genres et le texte du questionnaire |
+| Cadeau | la liste des œuvres, les impressions sans cadenas |
+| Questionnaire de démarrage | les genres, le texte saisi, les titres aimés et les titres à ne pas proposer |
 | Profil personnalisé, bilan, revoir | une sélection d'œuvres et d'impressions sans cadenas |
 | Ce qu'il faut savoir | le titre, l'auteur ou réalisateur, l'année, le genre, le résumé et le début d'un article de Wikipédia |
 | « Est-il pour toi ? » avant l'ajout | comme le bouton IA, plus la fiche de l'œuvre et le début d'un article de Wikipédia |

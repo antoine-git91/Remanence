@@ -29,6 +29,8 @@ with sync_playwright() as pw:
     pg.fill('#ai-input','Des romans comme ceux de Colleen Hoover'); pg.click('#form-ai [type=submit]'); pg.wait_for_timeout(1200)
     assert pg.locator('#ai-thread .pcard').count()==1 and 'donc écarté : Livre inventé.' in pg.inner_text('#ai-thread')
     pg.screenshot(path=SORTIE+'ia-reponse.png')
+    # Toucher la carte d'une proposition de l'IA ouvre sa fiche, avec « Ce qu'il faut savoir ».
+    pg.click('#ai-thread .pcard strong'); t(); assert pg.is_visible('#modal-preview') and pg.is_visible('#preview-about .about-card') and pg.is_visible('#preview-actions [data-do=plus]'); pg.screenshot(path=SORTIE+'ia-fiche.png'); pg.keyboard.press('Escape'); t()
     pg.click('#ai-thread >> text=+ À découvrir'); t(); assert added[0]['title']=='Une île' and added[0]['status']=='a_voir'
     pg.fill('#ai-input','Je pensais à la fin du Phare'); pg.click('#form-ai [type=submit]'); pg.wait_for_timeout(1200)
     assert 'secret' not in json.dumps(asked,ensure_ascii=False)

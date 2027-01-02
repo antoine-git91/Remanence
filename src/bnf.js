@@ -94,6 +94,7 @@ export function searchBnf(fields, limit = 6) {
   const criteria = Object.entries(INDEXES)
     .filter(([key]) => clean(fields[key] || ""))
     .map(([key, index]) => `bib.${index} "${clean(fields[key])}"`);
+  if (fields.lang === "fr") criteria.push('bib.language any "fre"');
   return query([...criteria, 'bib.doctype any "a"'].join(" and "), limit);
 }
 export const searchBnfByAuthor = (name) => query(`bib.author all "${clean(name)}" and bib.doctype any "a"`, 25);

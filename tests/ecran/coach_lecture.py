@@ -10,7 +10,7 @@ def handle(route):
         if r.method=='POST': msgs.append({'id':str(len(msgs)),**{k:r.post_data_json[k] for k in ('role','content')}}); return j({'ok':True})
         return j(msgs)
     if p=='/api/gemini': return j({'candidates':[{'content':{'parts':[{'text':'Une longue réponse, ligne après ligne.\n'*60}]}}]})
-    if p=='/api/settings': return j({'news_seen':'2.7','ai_notice':'oui','tour_seen':'oui'})
+    if p=='/api/settings': return j({'news_seen':'2.8','ai_notice':'oui','tour_seen':'oui'})
     if p.startswith('/api/'): return j([])
     f='/index.html' if p=='/' else p
     route.fulfill(path=root+f,content_type=mimetypes.guess_type(f)[0])

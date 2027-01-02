@@ -19,6 +19,7 @@ def handle(route):
         return j(dismissed)
     if p=='/api/gemini':
         b=r.post_data_json; calls.append(b)
+        if b.get('systemInstruction',{}).get('parts',[{}])[0].get('text','').startswith('Tu présentes'): return j({'candidates':[{'content':{'parts':[{'text':json.dumps({'histoire':'Un savant quitte sa lune.','ton':'Posé.','contexte':'1974.','entrer':'','article':False})}]}}]})
         if 'systemInstruction' in b: return j({'candidates':[{'content':{'parts':[{'text':'Pas si sûr.'}]}}]})
         ideas=[{'title':t,'originalTitle':t,'creator':'Ursula Le Guin','year':'1974','reason':'Lien avec ta note sur le pouvoir.'} for t in ['Livre inventé','Les Dépossédés','La Main gauche de la nuit','Dune']]
         return j({'candidates':[{'content':{'parts':[{'text':json.dumps(ideas)}]}}]})
@@ -44,7 +45,11 @@ with sync_playwright() as pw:
     pg.click('[data-universe=film]'); pg.wait_for_timeout(300); assert 'Me proposer' in pg.inner_text('#btn-reco')
     pg.click('[data-universe=livre]'); pg.click('#btn-reco'); pg.wait_for_timeout(600); assert pg.locator('.reco__item').count()>0 and len(calls)==n
     pg.locator('.reco__item >> text=Pas intéressé').first.click(); pg.wait_for_timeout(300)
-    pg.locator('.reco__item >> text=À découvrir').first.click(); pg.wait_for_timeout(400)
+    # La fiche d'une proposition : « Ce qu'il faut savoir » n'est demandé qu'au toucher, et suit l'œuvre ajoutée.
+    n=len(calls); pg.locator('.reco__item strong').first.click(); pg.wait_for_selector('#preview-about .about-card'); assert len(calls)==n
+    pg.click('#preview-about .about-card'); pg.wait_for_selector('#preview-about >> text=Un savant quitte sa lune.'); pg.screenshot(path=SORTIE+'fiche_savoir.png')
+    pg.click('#preview-actions [data-do=plus]'); pg.wait_for_timeout(400)
+    assert json.loads(works[-1]['data_json'])['about']['histoire']=='Un savant quitte sa lune.', works[-1]
     # « ✓ Ajouté » reste un instant avant que la carte s'en aille.
     assert 'Ajouté' in pg.locator('.reco__item').first.inner_text()
     pg.wait_for_timeout(1500); assert not pg.is_visible('#modal-reco') and 'Me proposer' in pg.inner_text('#btn-reco')

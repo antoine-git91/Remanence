@@ -144,7 +144,8 @@ function askType() {
     return node;
   };
   types.append(choice("film", "Films", "film"), choice("livre", "Livres", "livre"), choice("les deux", "Les deux", "film", "livre"));
-  screen(1, "Plutôt films ou livres ?", [types]);
+  const intro = element("p", "quiz__intro", "En 5 étapes : tes genres, quelques mots, les œuvres que tu as aimées. À la fin, je te propose des idées rien que pour toi.");
+  screen(1, "Plutôt films ou livres ?", [intro, types]);
 }
 
 // La phrase sous le titre : ce qu'il reste à choisir.

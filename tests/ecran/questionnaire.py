@@ -160,12 +160,13 @@ with sync_playwright() as pw:
     cartes=pg.locator('#quiz-body .pcard').count(); assert cartes==6,cartes
     assert pg.locator('#quiz-body h3:not(.pcard h3)').all_inner_texts()[:1]==['Films'] and 'je te connais un peu mieux' in pg.inner_text('#quiz-body')
     assert reglages['quiz']=='oui'
+    pg.locator('#quiz-body .pcard strong').first.click(); pg.wait_for_timeout(900); assert pg.is_visible('#preview-about .about-card'); shot(pg,'fiche-proposition'); pg.keyboard.press('Escape'); pg.wait_for_timeout(600)
     pg.locator('#quiz-body [data-act=skip]').first.click(); pg.wait_for_timeout(1500); assert pg.locator('#quiz-body .pcard').count()==5 and ecartes
     pg.locator('#quiz-body [data-act=add]').first.click(); pg.wait_for_timeout(2500); assert pg.locator('#quiz-body .pcard').count()==4 and len(db)==3
     assert 'Les autres t' in pg.inner_text('#quiz-body'); go(pg,'Terminer'); pg.wait_for_timeout(500); assert not pg.is_visible('#start-banner') and pg.evaluate("localStorage.getItem('quiz:marie')") is None; pg.close()
 
     # Tout passer : ni « J'ai aimé » ni ajout ; message sans genre ; on commence.
-    repartir(); ecartes.clear(); pg=ouvrir(360,640); pg.click('#start-go'); assert pg.locator('#quiz-actions button').count()==0; shot(pg,'etape1-petit'); pg.click('[data-type="les deux"]'); passer_genres(pg)
+    repartir(); ecartes.clear(); pg=ouvrir(360,640); pg.click('#start-go'); assert pg.locator('#quiz-actions button').count()==0; assert 'En 5 étapes' in pg.inner_text('#quiz-body'); shot(pg,'etape1-petit'); pg.click('[data-type="les deux"]'); passer_genres(pg)
     assert 'au hasard' in pg.inner_text('#quiz-body'); shot(pg,'etape3-petit'); go(pg,'Passer'); pg.wait_for_selector('#quiz-body .quiz__tile')
     go(pg,'Continuer'); pg.wait_for_selector('#quiz-body .pcard'); assert 'on commence' in pg.inner_text('#quiz-body') and not db; shot(pg,'propositions-petit')
     # Rien choisi : « Aucune ne me tente » ne garde rien.

@@ -18,3 +18,13 @@ export function ideaCard({ universe, title, creator = "", year = "", posterUrl =
     tone: universe,
   });
 }
+
+// Toucher la carte, hors de ses boutons, ou son titre au clavier, ouvre la fiche.
+export function openable(li, open) {
+  li.classList.add("pcard--open");
+  li.addEventListener("click", (e) => !e.target.closest("button, a") && open());
+  const title = li.querySelector("strong");
+  title.tabIndex = 0;
+  title.addEventListener("keydown", (e) => e.key === "Enter" && open());
+  return li;
+}

@@ -16,13 +16,14 @@ import { choosePhoto } from "../../ui/photo-choice.js";
 import { onMenu } from "../../ui/menu.js";
 import { AI_HISTORY, aiInstruction, parseAnswer } from "./ai-rules.js";
 import { libraryList } from "./shared-rules.js";
-import { ideaCard } from "./cards.js";
+import { ideaCard, openable } from "./cards.js";
+import { aboutFor } from "../fiche/about.js";
 import { showList } from "./coach-ideas.js";
 import { gone, remember } from "./added.js";
 import { arrive, keepOnly, leave } from "../../ui/motion.js";
 import { openDetail } from "../fiche/detail.js";
 import { enrich } from "../ajout/enrich.js";
-import { verifySuggestion } from "./reco.js";
+import { openPreview, verifySuggestion } from "./reco.js";
 import { trailerButton } from "../fiche/trailer.js";
 
 const modal = document.getElementById("modal-chat-ai");
@@ -74,12 +75,12 @@ async function addSuggestion(item, element) {
   try {
     // Un livre photographié : on garde la fiche du catalogue telle quelle.
     let saved;
-    if (item.catalog) saved = await add(item.catalog);
+    if (item.catalog) saved = await add({ ...item.catalog, about: aboutFor(item.catalog) });
     else {
       const creators = item.universe === "film" ? { director: item.creator } : { author: item.creator };
       const found = await enrich({ universe: item.universe, title: item.title, year: item.year, creators, tmdbId: item.tmdbId });
       const complete = found.tmdbId || found.tmdbUrl ? found : { ...found, posterUrl: item.posterUrl, total: item.total };
-      saved = await add(complete, { why: item.reason, whyFrom: "Proposé par l'IA à ta demande." });
+      saved = await add(complete, { why: item.reason, whyFrom: "Proposé par l'IA à ta demande.", about: aboutFor(complete) });
     }
     arrive(saved.work.id);
     const added = Object.assign(document.createElement("span"), { className: "owned fade-in", textContent: "✓ Ajouté" });
@@ -114,7 +115,12 @@ function card(item, index, asked) {
     trailer.classList.add("msg__action");
     actions.push(trailer);
   }
-  return ideaCard({ ...item, number: index + 1 }, actions);
+  if (work) actions[1].dataset.act = "talk";
+  else actions[0].dataset.act = "add";
+  const li = ideaCard({ ...item, number: index + 1 }, actions);
+  const creators = item.universe === "film" ? { director: item.creator } : { author: item.creator };
+  const seenWork = { ...item.catalog, universe: item.universe, title: item.title, creators: item.catalog?.creators || creators, year: item.year, posterUrl: item.posterUrl, tmdbId: item.tmdbId, reason: item.reason };
+  return openable(li, () => openPreview(item.universe, seenWork, li));
 }
 
 // Une œuvre du catalogue devient celle dont on parle : sa fiche accompagne la suite de l'échange.

@@ -8,7 +8,8 @@ import { enrich } from "../ajout/enrich.js";
 import { loadWorks } from "../liste/library.js";
 import { shopButton } from "../fiche/shop.js";
 import { trailerButton } from "../fiche/trailer.js";
-import { ideaCard } from "./cards.js";
+import { ideaCard, openable } from "./cards.js";
+import { aboutFor, offerAbout } from "../fiche/about.js";
 import { openAddModal } from "../ajout/form.js";
 import { state } from "../../js/core/state.js";
 import { shareable } from "./ai-notes.js";
@@ -132,10 +133,7 @@ export function ideaRow(universe, item, index, done) {
     [add, seen, dismiss, shop, trailer]
   );
   li.classList.add("reco__item");
-  // Toucher la carte, hors de ses boutons, montre l'œuvre en entier.
-  li.addEventListener("click", (e) => !e.target.closest("button, a") && openPreview(universe, item, li));
-  li.querySelector("strong").tabIndex = 0;
-  li.querySelector("strong").addEventListener("keydown", (e) => e.key === "Enter" && openPreview(universe, item, li));
+  openable(li, () => openPreview(universe, { ...item, from: item.from || "Aucune œuvre précise de ta bibliothèque derrière ce choix." }, li));
   const act = async (action) => {
     add.disabled = dismiss.disabled = true;
     try {
@@ -153,7 +151,7 @@ export function ideaRow(universe, item, index, done) {
     act(async () => {
       const { reason, from, ...data } = item;
       const found = universe === "film" ? await enrich(data) : data;
-      const work = { ...found, why: reason, whyFrom: from };
+      const work = { ...found, why: reason, whyFrom: from, about: aboutFor(found) };
       const saved = await addWork(work);
       arrive(saved.work.id);
       add.textContent = "✓ Ajouté";
@@ -245,25 +243,30 @@ export async function verifySuggestion(s, universe, from, { french = false } = {
   return null;
 }
 
-// La fiche d'aperçu : rien n'est ajouté tant qu'on n'a pas choisi.
-function openPreview(universe, item, card) {
+// La fiche d'aperçu : rien n'est ajouté tant qu'on n'a pas choisi. La même pour toutes les propositions.
+export function openPreview(universe, item, card) {
   const preview = document.getElementById("modal-preview");
   const el = (id) => document.getElementById(`preview-${id}`);
   preview.dataset.tone = universe;
-  el("title").textContent = item.title;
-  el("creator").textContent = item.creators.author || item.creators.director || "";
-  el("cover").classList.toggle("hidden", !item.posterUrl);
-  el("cover").src = item.posterUrl || "";
   const film = universe === "film";
-  const facts = [["Année", item.year], [film ? "Durée" : "Pages", item.total ? `${item.total}${film ? " min" : ""}` : ""], ["Genre", item.genre]];
-  el("facts").innerHTML = facts.map(([label, value]) => `<div class="fact"><strong>${label}</strong> ${escapeHtml(value || "—")}</div>`).join("");
+  const show = (work) => {
+    el("creator").textContent = work.creators.author || work.creators.director || "";
+    el("cover").classList.toggle("hidden", !work.posterUrl);
+    el("cover").src = work.posterUrl || "";
+    const facts = [["Année", work.year], [film ? "Durée" : "Pages", work.total ? `${work.total}${film ? " min" : ""}` : ""], ["Genre", work.genre]];
+    el("facts").innerHTML = facts.map(([label, value]) => `<div class="fact"><strong>${label}</strong> ${escapeHtml(value || "—")}</div>`).join("");
+    el("synopsis").textContent = work.synopsis || "";
+  };
+  el("title").textContent = item.title;
+  show(item);
   el("label").textContent = film ? "Synopsis" : "Résumé";
-  el("synopsis").textContent = item.synopsis || "";
   el("why").textContent = item.reason || "Aucune raison précise donnée.";
-  el("from").textContent = item.from || "Aucune œuvre précise de ta bibliothèque derrière ce choix.";
+  el("from").textContent = item.from || "";
   // Les actions sont celles de la carte : l'aperçu actionne ses boutons, sans refaire leur travail.
   const actions = [
     ['[data-act="add"]', "plus", "À découvrir"],
+    ['[data-act="start"]', film ? "film" : "book", "En cours"],
+    ['[data-act="talk"]', "chat", "En parler"],
     ['[data-act="seen"]', "check", film ? "Déjà vu" : "Déjà lu"],
     [".shop__open", "cart", "Me le procurer"],
     ['[data-act="skip"]', "ban", "Pas intéressé"],
@@ -286,13 +289,13 @@ function openPreview(universe, item, card) {
     })
   );
   preview.showModal();
-  // Le synopsis d'un film ne vient qu'à la demande.
-  if (film && !item.synopsis) {
-    enrich({ ...item }).then((full) => {
-      if (el("title").textContent !== item.title) return;
-      el("synopsis").textContent = full.synopsis || "";
-    }).catch(() => {});
-  }
+  // Ce qui manque (synopsis d'un film, fiche d'une œuvre citée en discussion) ne vient qu'à l'ouverture.
+  const known = film ? item.synopsis : item.tmdbUrl;
+  const { reason, from, ...data } = item;
+  const complete = known ? Promise.resolve(data) : enrich(data).then((full) => ({ ...full, title: item.title }), () => data);
+  const token = (preview.shown = Symbol());
+  complete.then((work) => preview.shown === token && show(work));
+  offerAbout(complete, el("about"));
 }
 
 async function suggest(universe) {

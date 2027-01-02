@@ -85,3 +85,5 @@ button.quiz__tile { cursor: pointer; }
 .quiz__wait { position: relative; align-self: start; min-width: 0; overflow-anchor: none; display: flex; flex-direction: column; box-sizing: border-box; padding: 2px 2px calc(4rem + 2px); border: 1px dashed var(--border); border-radius: var(--radius-s); }
 .quiz__wait::before { content: ""; aspect-ratio: 3 / 4; }
 .quiz__wait .import__spinner { position: absolute; inset: 0; margin: auto; }
+/* Étape 1 : ce qui va se passer. */
+.quiz__intro { margin: 0; color: var(--muted); line-height: 1.5; }

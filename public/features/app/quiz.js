@@ -2,7 +2,7 @@
 import "./quiz-window.js";
 import { preferences, savePreference } from "./preferences.js";
 import { GENRES, MAX_GENRES, broadOf, toggleGenre } from "./quiz-genres.js";
-import { PAGE, quizIdeas, titleFeed } from "../ia/quiz-titles.js";
+import { quizIdeas, titleFeed } from "../ia/quiz-titles.js";
 import { ideaRow, ideasOf, keepIdeas } from "../ia/reco.js";
 import { enrich } from "../ajout/enrich.js";
 import { loadWorks } from "../liste/library.js";
@@ -17,6 +17,8 @@ import { ask } from "../../ui/ask.js";
 import { escapeHtml, normalize } from "../../js/core/utils.js";
 
 const FINISHED = 5;
+// Le nombre d'œuvres aimées qui donne de bonnes propositions.
+const GOAL = 5;
 const modal = document.getElementById("modal-quiz");
 const banner = document.getElementById("start-banner");
 const body = document.getElementById("quiz-body");
@@ -109,6 +111,7 @@ function screen(step, title, content, buttons = []) {
   count.textContent = step ? `${step} sur 5` : "";
   heading.innerHTML = title;
   sub.textContent = "";
+  body.onscroll = null;
   modal.classList.toggle("quiz--ai", step === 3);
   body.replaceChildren(...content);
   body.scrollTop = 0;
@@ -266,14 +269,19 @@ async function askLiked() {
   const mine = feed;
   const grid = element("div", "quiz__grid");
   const status = element("div", "");
-  const others = button(`${icon("plus")}<span>Plus de titres</span>`, () => load());
-  others.classList.add("quiz__add");
   const go = button("Continuer", () => {
     answers.liked = [...chosen.values()];
     if (answers.liked.length) askAdd();
     else showIdeas();
   }, true);
-  const label = () => (go.textContent = chosen.size ? `Continuer (${chosen.size})` : "Continuer");
+  // L'objectif sous le titre : un repère, jamais une obligation.
+  const label = () => {
+    const n = chosen.size;
+    go.textContent = n ? `Continuer (${n})` : "Continuer";
+    sub.textContent = !n
+      ? `Coche ceux que tu as aimés. ${GOAL}, c'est idéal.`
+      : `${n} choisi${n > 1 ? "s" : ""}. ${n < GOAL ? `Encore ${GOAL - n} et c'est parfait.` : "C'est parfait !"}`;
+  };
 
   function tile(item) {
     const node = element("button", "quiz__tile", `${picture(item)}${kind(item)}${genreTag(item)}`);
@@ -296,41 +304,48 @@ async function askLiked() {
     return node;
   }
 
-  // La page de couvertures, et ce que la dernière recherche a donné.
+  // Les couvertures s'enchaînent : les nouvelles s'ajoutent sous les autres, sans rien déplacer.
   function draw() {
     status.replaceChildren();
-    grid.replaceChildren(...mine.page.map(tile));
-    const { titles, failed, done } = mine.last;
+    grid.append(...mine.page.slice(grid.childElementCount).map(tile));
+    const { failed, done } = mine.last;
     if (failed.length) {
       const what = failed.length > 1 ? "les titres" : failed[0] === "film" ? "les films" : "les livres";
       status.append(note(`Je n'arrive pas à trouver ${what} pour le moment.`), button("Réessayer", load));
-    } else if (!titles.length) {
+    } else if (done) {
       status.append(note("Je n'ai pas d'autre titre à te montrer."));
+    } else if (body.scrollHeight <= body.clientHeight) {
+      // Grand écran : tout tient, on ne pourrait pas descendre. On remplit.
+      load();
     }
-    others.disabled = done;
   }
 
   // Une recherche en cours n'est pas relancée si l'on revient sur cette étape avant sa fin.
   async function load() {
     const here = view;
-    others.disabled = true;
-    status.replaceChildren(waiting("Je cherche des titres…"));
-    if (!mine.page.length) status.scrollIntoView({ block: "nearest" });
+    status.replaceChildren(waiting(mine.page.length ? "Je cherche d'autres titres…" : "Je cherche des titres…"));
     mine.pending ||= mine.next().then((result) => {
       mine.pending = null;
       mine.last = result;
-      const page = [...mine.before, ...result.titles].slice(0, Math.max(PAGE, mine.before.length));
-      if (page.length) mine.page = page;
+      mine.page = [...mine.page, ...mine.before, ...result.titles];
       if (result.titles.length) mine.before = [];
     });
     await mine.pending;
     if (here !== view) return;
     draw();
-    body.scrollTop = 0;
   }
 
-  screen(4, "Lesquels as-tu aimés ?", [element("p", "", "Touche ceux que tu connais et que tu as aimés."), status, grid], [others, go]);
+  // Une nouvelle recherche seulement quand on descend. Après une panne, c'est « Réessayer » qui relance.
+  const more = () => {
+    if (mine.pending || !mine.last || mine.last.done || mine.last.failed.length) return;
+    if (body.scrollHeight - body.scrollTop - body.clientHeight < 240) load();
+  };
+
+  screen(4, "Lesquels as-tu aimés ?", [grid, status], [go]);
+  body.onscroll = more;
   label();
+  // Revenu sur l'étape, on retrouve tout ce qui a été montré.
+  grid.append(...mine.page.map(tile));
   if (mine.last && !mine.pending) draw();
   else load();
 }

@@ -9,8 +9,10 @@ def repartir(finis=0,**k):
     for i in range(finis): db.append(dict(id=f'v{i}',universe='film',title=f'Ancien {i}',status='termine',progress=1,total=1,data_json='{}',updated_at='2026-12-01 10:00:00'))
 film=lambda n:dict(id=n,title=f'Film {chr(65+n%26)}{n}',original_title=f'Film {chr(65+n%26)}{n}',release_date='1999-01-01',poster_path=None,vote_count=2000)
 livres=[]
+retenir={'on':False}; retenus=[]
 def handle(route):
     r=route.request; full=r.url.split('://',1)[1]; full=full[full.index('/'):]; p=full.split('?')[0]
+    if retenir['on'] and p.startswith('/api/tmdb/movie/'): retenus.append(route); return
     j=lambda d,s=200:route.fulfill(status=s,body=json.dumps(d),content_type='application/json')
     if p=='/api/me': return j({'name':'marie','owner':False})
     if p=='/api/settings':
@@ -222,6 +224,17 @@ with sync_playwright() as pw:
     # Fait, avec des réponses : il propose d'après elles.
     repartir(quiz='oui',tastes=json.dumps({'genres':['Drame'],'text':''})); pg=ouvrir(); pg.click('[data-view=a_voir]'); pg.wait_for_timeout(300); pg.click('#btn-reco')
     pg.wait_for_selector('#reco-list .pcard'); assert 'Drame' in ia[0] and 'réponses au questionnaire' in pg.inner_text('#reco-status')
+    # Pendant la recherche : des cartes vides, qui se remplissent une à une sans rien déplacer.
+    repartir(); pg=ouvrir(); pg.click('#start-go'); pg.click('[data-type="les deux"]'); passer_genres(pg); retenir['on']=True; go(pg,'Passer'); pg.wait_for_selector('#quiz-body .quiz__wait'); pg.wait_for_timeout(1200)
+    vides=lambda:pg.locator('#quiz-body .quiz__wait').count()
+    avant=noms(pg); assert len(avant)+vides()==24 and all(t.startswith('Livre') for t in avant),(avant,vides())
+    assert pg.locator('#quiz-body .quiz__wait svg.figures').count()==1 and pg.locator('#quiz-body .quiz__wait:first-of-type').count()<=1
+    assert pg.evaluate("document.querySelector('#quiz-body .quiz__wait').querySelector('svg.figures')!==null"); shot(pg,'etape4-attente')
+    # En haut, colonnes égales : les cartes vides ne déforment pas la grille et ne font pas défiler.
+    assert pg.evaluate("document.getElementById('quiz-body').scrollTop")==0 and len({round(x.bounding_box()['width']) for x in pg.locator('#quiz-body .quiz__grid > *').all()})==1
+    retenir['on']=False
+    for x in retenus: handle(x)
+    retenus.clear(); pg.wait_for_function("document.querySelectorAll('#quiz-body .quiz__tile').length===24"); assert vides()==0 and noms(pg)[:len(avant)]==avant; pg.close()
     # L'animation des triangles pendant une recherche ; sur un écran très haut, la page se remplit seule.
     repartir(); pg=ouvrir(360,1600); pg.click('#start-go'); pg.click('[data-type="film"]'); passer_genres(pg); go(pg,'Passer'); pg.wait_for_selector('#quiz-body .quiz__tile'); pg.wait_for_timeout(2500)
     assert len(noms(pg))>=24,len(noms(pg)); pg.close()

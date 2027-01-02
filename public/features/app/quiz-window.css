@@ -85,3 +85,5 @@ button.quiz__tile { cursor: pointer; }
 /* La couverture est en 3/4 de la largeur de la tuile : la pastille se cale sur son bas. */
 .quiz__tile { container-type: inline-size; }
 .quiz__genre { top: calc(100cqw * 4 / 3 - 0.25rem); translate: 0 -100%; }
+/* Les places des titres qu'on cherche. */
+.quiz__wait { align-self: start; min-width: 0; overflow-anchor: none; display: grid; place-items: center; aspect-ratio: 3 / 4; box-sizing: border-box; border: 1px dashed var(--border); border-radius: var(--radius-s); }

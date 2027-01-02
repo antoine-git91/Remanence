@@ -307,52 +307,64 @@ async function askLiked() {
   // Les couvertures s'enchaînent : les nouvelles s'ajoutent sous les autres, sans rien déplacer.
   function draw() {
     status.replaceChildren();
-    addNew();
+    sync();
     const { failed, done } = mine.last;
     if (failed.length) {
       const what = failed.length > 1 ? "les titres" : failed[0] === "film" ? "les films" : "les livres";
       status.append(note(`Je n'arrive pas à trouver ${what} pour le moment.`), button("Réessayer", load));
     } else if (done) {
       status.append(note("Je n'ai pas d'autre titre à te montrer."));
-    } else if (body.scrollHeight <= body.clientHeight) {
-      // Grand écran : tout tient, on ne pourrait pas descendre. On remplit.
-      load();
+    } else {
+      // Déjà tout en bas (grand écran, ou descendu pendant la recherche) : on continue.
+      more();
     }
   }
 
-  const addNew = () => grid.append(...mine.page.slice(grid.childElementCount).map(tile));
+  // Les titres reçus, puis les cartes vides de ceux qui manquent au bloc.
+  // Les triangles restent dans la première carte vide : la prochaine à se remplir.
+  function sync(live = false) {
+    const shown = grid.querySelectorAll(".quiz__tile").length;
+    for (const item of mine.page.slice(shown)) {
+      const node = tile(item);
+      if (live) node.classList.add("arrive");
+      grid.insertBefore(node, grid.querySelector(".quiz__wait"));
+    }
+    const missing = mine.pending ? Math.max(0, BLOCK - mine.got) : 0;
+    const empty = [...grid.querySelectorAll(".quiz__wait")];
+    empty.slice(missing).forEach((node) => node.remove());
+    for (let i = empty.length; i < missing; i++) grid.append(element("div", "quiz__wait", i ? "" : `<span class="import__spinner"></span>`));
+    grid.setAttribute("aria-busy", String(missing > 0));
+  }
 
   // Le bloc, en deux temps. Une panne ou la fin des titres l'arrête là.
   async function fetchBlock() {
-    for (const size of [FIRST, BLOCK - FIRST]) {
-      const result = await mine.next(size);
-      mine.last = result;
-      mine.page = [...mine.page, ...mine.before, ...result.titles];
-      if (result.titles.length) mine.before = [];
+    mine.got = 0;
+    mine.page.push(...mine.before.splice(0));
+    const add = (item) => {
+      mine.page.push(item);
+      mine.got++;
       mine.shown?.();
-      if (result.failed.length || result.done) break;
+    };
+    for (const size of [FIRST, BLOCK - FIRST]) {
+      mine.last = await mine.next(size, add);
+      if (mine.last.failed.length || mine.last.done) break;
     }
     mine.pending = null;
   }
 
-  // Une recherche en cours n'est pas relancée si l'on revient sur cette étape avant sa fin.
   async function load() {
     const here = view;
-    const wait = () => status.replaceChildren(waiting(mine.page.length ? "Je cherche d'autres titres…" : "Je cherche des titres…"));
-    wait();
-    // Les premiers arrivés s'affichent, l'attente reste en dessous.
+    status.replaceChildren(element("p", "sr-only", "Je cherche des titres…"));
     mine.shown = () => {
-      if (here !== view) return;
-      addNew();
-      wait();
+      if (here === view) sync(true);
     };
     mine.pending ||= fetchBlock();
+    sync();
     await mine.pending;
     if (here !== view) return;
     draw();
   }
 
-  // Une nouvelle recherche seulement quand on descend. Après une panne, c'est « Réessayer » qui relance.
   const more = () => {
     if (mine.pending || !mine.last || mine.last.done || mine.last.failed.length) return;
     if (body.scrollHeight - body.scrollTop - body.clientHeight < 240) load();
@@ -362,7 +374,7 @@ async function askLiked() {
   body.onscroll = more;
   label();
   // Revenu sur l'étape, on retrouve tout ce qui a été montré.
-  addNew();
+  sync();
   if (mine.last && !mine.pending) draw();
   else load();
 }

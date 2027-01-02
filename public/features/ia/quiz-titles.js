@@ -127,25 +127,29 @@ export function titleFeed(answers, excluded) {
     queue.film = [...mine, ...best];
   }
 
-  async function filmPage(wanted) {
-    await moreFilms();
-    const page = [];
-    while (page.length < wanted && queue.film.length) {
-      const batch = queue.film.splice(0, wanted - page.length).filter(fresh);
-      const details = await Promise.all(batch.map((f) => fetchJson(`/api/tmdb/movie/${f.tmdbId}`).catch(() => ({}))));
-      batch.forEach((f, i) => {
-        const saga = details[i].belongs_to_collection?.id;
-        if (saga && collections.has(saga)) return;
-        if (saga) collections.add(saga);
-        page.push({ ...f, tag: f.tag || broadTag(details[i], answers.genres) });
-      });
-    }
-    return page;
+  // Des demandes lancées ensemble, traitées dans l'ordre dès que chacune répond.
+  async function inOrder(requests, use) {
+    for (let i = 0; i < requests.length; i++) use(await requests[i], i);
   }
 
-  async function bookPage(wanted) {
-    const page = [];
-    while (page.length < wanted) {
+  async function filmPage(wanted, emit) {
+    await moreFilms();
+    let count = 0;
+    while (count < wanted && queue.film.length) {
+      const batch = queue.film.splice(0, wanted - count).filter(fresh);
+      await inOrder(batch.map((f) => fetchJson(`/api/tmdb/movie/${f.tmdbId}`).catch(() => ({}))), (detail, i) => {
+        const saga = detail.belongs_to_collection?.id;
+        if (saga && collections.has(saga)) return;
+        if (saga) collections.add(saga);
+        count++;
+        emit({ ...batch[i], tag: batch[i].tag || broadTag(detail, answers.genres) });
+      });
+    }
+  }
+
+  async function bookPage(wanted, emit) {
+    let count = 0;
+    while (count < wanted) {
       if (!queue.livre.length) {
         if (booksAsked >= quota + STEP) break;
         const ideas = await ask(
@@ -167,35 +171,41 @@ export function titleFeed(answers, excluded) {
         asked.push(...kept.map((i) => i.title));
         queue.livre.push(...kept);
       }
-      const batch = queue.livre.splice(0, wanted - page.length);
-      const found = await Promise.all(batch.map((i) => verifySuggestion(i, "livre", "", { french: true }).catch(() => null)));
+      const batch = queue.livre.splice(0, wanted - count);
       // Le genre annoncé par l'IA n'est gardé que s'il est dans la liste.
       const tag = (i) => (genreNames(answers.genres).includes(i.genre) ? i.genre : "");
-      page.push(...found.flatMap((book, i) => (book ? [{ ...book, reason: undefined, from: undefined, tag: tag(batch[i]) }] : [])));
+      await inOrder(batch.map((i) => verifySuggestion(i, "livre", "", { french: true }).catch(() => null)), (book, i) => {
+        if (!book) return;
+        count++;
+        emit({ ...book, reason: undefined, from: undefined, tag: tag(batch[i]) });
+      });
     }
-    return page;
   }
 
-  // { titles, failed, done } : `failed` liste les univers qui n'ont pas répondu.
-  return async function next(size) {
+  // Chaque titre est donné à `onTitle` dès qu'il est prêt, dans l'ordre d'arrivée.
+  // Renvoie { titles, failed, done } : `failed` liste les univers qui n'ont pas répondu.
+  return async function next(size, onTitle) {
     const [more, less] = [Math.ceil(size / 2), Math.floor(size / 2)];
     const share = universes.length === 1 ? [size] : given.film <= given.livre ? [more, less] : [less, more];
     const failed = [];
-    const pages = await Promise.all(
+    const titlesFound = [];
+    await Promise.all(
       universes.map(async (universe, i) => {
         const wanted = Math.min(share[i], quota - given[universe]);
+        const emit = (item) => {
+          given[universe]++;
+          titlesFound.push(item);
+          onTitle?.(item);
+        };
         try {
-          const page = await (universe === "film" ? filmPage(wanted) : bookPage(wanted));
-          given[universe] += page.length;
-          return page;
+          await (universe === "film" ? filmPage(wanted, emit) : bookPage(wanted, emit));
         } catch {
           failed.push(universe);
-          return [];
         }
       })
     );
-    const page = interleave(pages);
-    return { titles: page, failed, done: !failed.length && (page.length < size || universes.every((u) => given[u] >= quota)) };
+    const done = !failed.length && (titlesFound.length < size || universes.every((u) => given[u] >= quota));
+    return { titles: titlesFound, failed, done };
   };
 }
 

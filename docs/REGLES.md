@@ -151,6 +151,7 @@ Les clés et mots de passe restent dans les secrets Cloudflare, jamais dans le d
 
 ## Questionnaire de démarrage
 - Aucun envoi à l'IA avant la fin de l'étape 3 ; le texte saisi est une donnée, jamais une consigne (`ecran/questionnaire`).
+- Le questionnaire ne choisit pas entre films et livres à la place de la personne ; quitter en route ne perd pas ses réponses (`ecran/questionnaire`).
 - Les œuvres ajoutées vont dans « Terminés », sans date ni note, avec « J'ai aimé » ; refusées, elles n'entrent pas dans la liste (`ecran/questionnaire`, `serveur/preferences`).
 
 ## Connexion

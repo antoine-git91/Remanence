@@ -11,8 +11,10 @@ import { fetchJson } from "../../js/data/api.js";
 import { state } from "../../js/core/state.js";
 import { icon } from "../../js/core/icons.js";
 import { cover } from "../../ui/cover.js";
+import { lower } from "../../ui/sheet.js";
 import { notify } from "../../ui/messages.js";
-import { escapeHtml } from "../../js/core/utils.js";
+import { ask } from "../../ui/ask.js";
+import { escapeHtml, normalize } from "../../js/core/utils.js";
 
 const FINISHED = 5;
 const modal = document.getElementById("modal-quiz");
@@ -30,6 +32,42 @@ export function renderBanner() {
 
 let run = 0;
 let answers;
+// L'étape où l'on est : 1 à 5, puis « ideas » (préparation) et « done » (propositions affichées).
+let step;
+
+// Les réponses sont gardées sur ce téléphone, pour ce compte, jusqu'à la fin du questionnaire.
+let store = "";
+fetchJson("/api/me")
+  .then((me) => (store = `quiz:${me.name || ""}`))
+  .catch(() => {});
+
+function keep() {
+  if (!store || step === "done") return;
+  try {
+    localStorage.setItem(store, JSON.stringify({ step, answers }));
+  } catch {
+    // Sans stockage, elles durent le temps de la page.
+  }
+}
+function forget() {
+  try {
+    localStorage.removeItem(store);
+  } catch {
+    // Rien à oublier.
+  }
+}
+function saved() {
+  try {
+    const found = JSON.parse(localStorage.getItem(store) || "null");
+    return found?.answers && Array.isArray(found.answers.genres) && Array.isArray(found.answers.liked) ? found : null;
+  } catch {
+    return null;
+  }
+}
+const remember = (where) => {
+  step = where;
+  keep();
+};
 
 const button = (label, onClick, primary = false) => {
   const node = document.createElement("button");
@@ -56,14 +94,19 @@ function screen(step, title, content, buttons = []) {
   if (modal.open) heading.focus();
 }
 
+// On reprend là où l'on s'était arrêté.
 export function openQuiz() {
   run += 1;
-  answers = { type: "les deux", genres: [], text: "", liked: [] };
-  askType();
+  const found = saved();
+  answers = found?.answers || { type: "les deux", genres: [], text: "", liked: [] };
+  const resume = { 2: askGenres, 3: askText, 4: askLiked, 5: answers.liked.length ? askAdd : askLiked, ideas: showIdeas };
+  modal.style.cssText = "";
   modal.showModal();
+  (resume[found?.step] || askType)();
 }
 
 function askType() {
+  remember(1);
   const types = element("div", "quiz__types");
   const choice = (type, label, ...universes) => {
     const marks = universes.map((u) => `<i class="quiz__${u}">${icon(u === "film" ? "film" : "book")}</i>`).join("");
@@ -75,7 +118,7 @@ function askType() {
     return node;
   };
   types.append(choice("film", "Films", "film"), choice("livre", "Livres", "livre"), choice("les deux", "Les deux", "film", "livre"));
-  screen(1, "Plutôt films ou livres ?", [types], [button("Passer", askGenres)]);
+  screen(1, "Plutôt films ou livres ?", [types]);
 }
 
 function chip(name, chosen, onClick) {
@@ -87,6 +130,7 @@ function chip(name, chosen, onClick) {
 }
 
 function askGenres() {
+  remember(2);
   const chips = element("div", "quiz__chips");
   const draw = () => {
     const chosen = answers.genres;
@@ -97,6 +141,7 @@ function askGenres() {
       ...names.map((name) =>
         chip(name, chosen, () => {
           answers.genres = toggleGenre(answers.genres, name);
+          keep();
           draw();
         })
       ),
@@ -156,15 +201,22 @@ function askPrecise() {
 }
 
 function askText() {
+  remember(3);
   const field = element("textarea", "");
   Object.assign(field, { id: "quiz-text", maxLength: 500, placeholder: "Un thème, une ambiance, un titre adoré…", value: answers.text });
   field.setAttribute("aria-label", "Tes goûts, en quelques mots");
+  const write = () => {
+    answers.text = field.value.trim();
+    keep();
+  };
+  field.addEventListener("input", write);
   const starts = element("div", "quiz__starts");
   for (const start of ["J'aime quand", "Un peu comme", "Surtout pas"]) {
     const node = button(`${start}…`, () => {
       const before = field.value.trimEnd();
       field.value = `${before}${before ? `${/[.!?]$/.test(before) ? "" : "."} ` : ""}${start} `;
       field.focus();
+      write();
     });
     // Le toucher ne doit pas baisser le clavier.
     node.addEventListener("pointerdown", (e) => e.preventDefault());
@@ -192,9 +244,12 @@ const picture = (item) =>
 const kind = (item) => `<span class="quiz__kind">${icon(item.universe === "film" ? "film" : "book")}</span>`;
 
 async function askLiked() {
+  remember(4);
   const mine = run;
-  const next = titleFeed(answers, state.allWorks.map((w) => w.title));
-  const chosen = new Map();
+  // Ceux déjà touchés avant une reprise restent en tête de la première page.
+  const chosen = new Map(answers.liked.map((item) => [key(item), item]));
+  let before = [...chosen.values()];
+  const next = titleFeed(answers, [...state.allWorks, ...before].map((w) => w.title));
   const grid = element("div", "quiz__grid");
   const status = element("div", "");
   const others = button("En voir d'autres", () => load());
@@ -217,6 +272,8 @@ async function askLiked() {
     };
     node.addEventListener("click", () => {
       if (!chosen.delete(key(item))) chosen.set(key(item), item);
+      answers.liked = [...chosen.values()];
+      keep();
       mark();
       label();
     });
@@ -232,10 +289,12 @@ async function askLiked() {
     const { titles, failed, done } = await next();
     if (mine !== run) return;
     status.replaceChildren();
-    if (titles.length) {
-      grid.replaceChildren(...titles.slice(0, PAGE).map(tile));
+    const page = [...before, ...titles].slice(0, Math.max(PAGE, before.length));
+    if (page.length) {
+      grid.replaceChildren(...page.map(tile));
       body.scrollTop = 0;
     }
+    if (titles.length) before = [];
     if (failed.length) {
       const what = failed.length > 1 ? "les titres" : failed[0] === "film" ? "les films" : "les livres";
       status.append(note(`Je n'arrive pas à trouver ${what} pour le moment.`), button("Réessayer", load));
@@ -246,10 +305,12 @@ async function askLiked() {
   }
 
   screen(4, "Lesquels as-tu aimés ?", [element("p", "", "Touche ceux que tu connais et que tu as aimés."), status, grid], [others, go]);
+  label();
   load();
 }
 
 function askAdd() {
+  remember(5);
   const grid = element("div", "quiz__grid");
   grid.append(...answers.liked.map((item) => element("div", "quiz__tile", `${picture(item)}${kind(item)}`)));
   const no = button("Non, merci", showIdeas);
@@ -270,6 +331,7 @@ function askAdd() {
         const found = await enrich(item, choice);
         await add(found, { liked: true, finishedAt: "" }, "termine");
         item.added = true;
+        keep();
       }
       await loadWorks();
       if (mine === run) showIdeas();
@@ -286,6 +348,8 @@ let ideas = null;
 // Les propositions restées après un ajout ou « Pas intéressé ».
 function drawIdeas() {
   if (!ideas) return;
+  const titles = new Set(state.allWorks.map((w) => normalize(w.title)));
+  ideas.chosen ||= ideas.titles.some((t) => titles.has(t));
   const blocks = [element("p", "", ideas.words)];
   for (const universe of ideas.universes) {
     const list = element("ul", "pcards");
@@ -293,13 +357,31 @@ function drawIdeas() {
     if (ideas.universes.length > 1) blocks.push(element("h3", "", universe === "film" ? "Films" : "Livres"));
     blocks.push(list.children.length ? list : note("Rien d'autre ici."));
   }
-  blocks.push(note("Tu les retrouveras dans « À découvrir », avec « Me proposer »."));
+  if (ideas.chosen) blocks.push(note("Les autres t'attendent dans « À découvrir », avec « Me proposer »."));
   const top = body.scrollTop;
   body.replaceChildren(...blocks);
   body.scrollTop = top;
+  endButtons();
+}
+
+// Tant que rien n'est choisi, on dit ce que deviennent les propositions ; ensuite, « Terminer » suffit.
+function endButtons() {
+  const { universes, chosen } = ideas;
+  const buttons = chosen
+    ? [button("Terminer", () => modal.close(), true)]
+    : [
+        button("Aucune ne me tente", () => {
+          for (const universe of universes) keepIdeas(universe, [], "");
+          modal.close();
+        }),
+        button("Je verrai plus tard", () => modal.close(), true),
+      ];
+  actions.replaceChildren(...buttons);
+  actions.classList.remove("hidden");
 }
 
 async function showIdeas() {
+  remember("ideas");
   const mine = run;
   ideas = null;
   screen(0, "Pour toi", [waiting("Je prépare tes propositions…")]);
@@ -320,15 +402,47 @@ async function showIdeas() {
   // Fenêtre baissée entre-temps : le questionnaire n'est pas fait, le bandeau reste.
   if (mine !== run || !modal.open) return;
   universes.forEach((u, i) => keepIdeas(u, found[i], "D'après tes réponses au questionnaire."));
+  step = "done";
+  forget();
   savePreference("quiz", "oui");
   renderBanner();
   const answered = answers.genres.length || answers.text || answers.liked.length;
-  ideas = { universes, words: answered ? "Top, je te connais un peu mieux. Voici des propositions qui peuvent te plaire." : "Super, on commence ! Voici quelques propositions." };
-  screen(0, "Pour toi", [], [button("Terminer", () => modal.close(), true)]);
+  ideas = {
+    universes,
+    titles: found.flat().map((item) => normalize(item.title)),
+    chosen: false,
+    words: answered ? "Top, je te connais un peu mieux. Voici des propositions qui peuvent te plaire." : "Super, on commence ! Voici quelques propositions.",
+  };
+  screen(0, "Pour toi", []);
   drawIdeas();
 }
 
-// Baisser la fenêtre quitte le questionnaire : ce qui charge encore n'y écrit plus.
+// Quitter en route se confirme ; une fois les propositions là, baisser la fenêtre les garde pour plus tard.
+let asking = false;
+async function askQuit(e) {
+  if (step === "done") return;
+  e.preventDefault();
+  if (asking) return;
+  asking = true;
+  const first = step === 1;
+  const quit = await ask({
+    id: "modal-quiz-quit",
+    title: first ? "Déjà fini ?" : "Tu t'arrêtes là ?",
+    text: first
+      ? "C'est un moyen rapide de commencer à remplir ta bibliothèque et d'avoir de meilleures propositions."
+      : "Tes réponses sont conservées : tu reprendras où tu t'es arrêté.",
+    choices: [{ value: "quit", label: "Quitter" }],
+    cancel: "Rester",
+    stay: true,
+  });
+  asking = false;
+  if (quit) lower(modal);
+}
+modal.addEventListener("sheet-dismiss", askQuit);
+modal.addEventListener("cancel", askQuit);
+modal.querySelector(".sheet__head button").addEventListener("click", askQuit);
+
+// La fenêtre fermée, ce qui charge encore n'y écrit plus.
 modal.addEventListener("close", () => {
   run += 1;
   ideas = null;

@@ -21,8 +21,10 @@ Les règles à ne pas casser sont dans [REGLES.md](REGLES.md).
 ### Le questionnaire de démarrage
 - Un bandeau **« Pour commencer »** au-dessus des trois états, en films comme en livres, tant qu'il y a moins de 5 œuvres terminées, que le questionnaire n'a pas été fait jusqu'au bout et que le bandeau n'a pas été fermé. Le questionnaire reste dans l'aide, pour tout le monde.
 - Cinq étapes : films, livres ou les deux ; trois genres au plus, un genre précis remplaçant son grand genre ; quelques mots à l'IA (facultatif) ; les œuvres aimées parmi des couvertures, neuf à la fois, jusqu'à 72 ; les ajouter ou non dans « Terminés », sans date ni note, « J'ai aimé » restant avec l'œuvre.
-- Puis trois propositions, ou trois films et trois livres avec « Les deux ». Elles restent aussi dans « Me proposer ».
-- « Passer » ne passe que l'étape. Baisser la fenêtre quitte ; on reprend du début. Si l'IA ne répond pas à la fin, les réponses sont gardées pour réessayer tant que la fenêtre reste ouverte.
+- Puis trois propositions, ou trois films et trois livres avec « Les deux ». 
+- La première question ne se passe pas. Ensuite, « Passer » ne passe que l'étape.
+- Quitter en route (fenêtre baissée, retour) demande confirmation. Les réponses sont gardées sur le téléphone, pour le compte, jusqu'à la fin : on reprend où l'on s'était arrêté, même après avoir fermé l'appli ou si l'IA n'a pas répondu.
+- À la fin, tant que rien n'est choisi : « Aucune ne me tente » (rien n'est gardé) ou « Je verrai plus tard » (gardées dans « Me proposer », comme en baissant la fenêtre). Dès un choix : « Terminer », les autres restent dans « Me proposer ».
 - Les films viennent des mieux notés de TMDb, par genre et par époque ; les livres sont cités par l'IA puis retrouvés dans les catalogues. Rien n'est envoyé à l'IA avant la fin de l'étape 3.
 
 ## Listes

@@ -108,16 +108,35 @@ with sync_playwright() as pw:
     assert reglages['quiz']=='oui'
     pg.locator('#quiz-body [data-act=skip]').first.click(); pg.wait_for_timeout(1500); assert pg.locator('#quiz-body .pcard').count()==5 and ecartes
     pg.locator('#quiz-body [data-act=add]').first.click(); pg.wait_for_timeout(2500); assert pg.locator('#quiz-body .pcard').count()==4 and len(db)==3
-    go(pg,'Terminer'); pg.wait_for_timeout(500); assert not pg.is_visible('#start-banner'); pg.close()
+    assert 'Les autres t' in pg.inner_text('#quiz-body'); go(pg,'Terminer'); pg.wait_for_timeout(500); assert not pg.is_visible('#start-banner') and pg.evaluate("localStorage.getItem('quiz:marie')") is None; pg.close()
 
     # Tout passer : ni « J'ai aimé » ni ajout ; message sans genre ; on commence.
-    repartir(); ecartes.clear(); pg=ouvrir(360,640); pg.click('#start-go'); go(pg,'Passer'); go(pg,'Passer')
+    repartir(); ecartes.clear(); pg=ouvrir(360,640); pg.click('#start-go'); assert pg.locator('#quiz-actions button').count()==0; shot(pg,'etape1-petit'); pg.click('[data-type="les deux"]'); go(pg,'Passer')
     assert 'au hasard' in pg.inner_text('#quiz-body'); shot(pg,'etape3-petit'); go(pg,'Passer'); pg.wait_for_selector('#quiz-body .quiz__tile')
-    go(pg,'Continuer'); pg.wait_for_selector('#quiz-body .pcard'); assert 'on commence' in pg.inner_text('#quiz-body') and not db; shot(pg,'propositions-petit'); pg.close()
+    go(pg,'Continuer'); pg.wait_for_selector('#quiz-body .pcard'); assert 'on commence' in pg.inner_text('#quiz-body') and not db; shot(pg,'propositions-petit')
+    # Rien choisi : « Aucune ne me tente » ne garde rien.
+    assert pg.locator('#quiz-actions button').all_inner_texts()==['Aucune ne me tente','Je verrai plus tard']
+    go(pg,'Aucune'); pg.wait_for_timeout(600); assert pg.evaluate("JSON.parse(localStorage.getItem('reco:marie')).film.items.length")==0; pg.close()
+    # « Je verrai plus tard » les garde.
+    repartir(); pg=ouvrir(); pg.click('#start-go'); pg.click('[data-type="film"]'); go(pg,'Passer'); go(pg,'Passer'); pg.wait_for_selector('#quiz-body .quiz__tile'); go(pg,'Continuer'); pg.wait_for_selector('#quiz-body .pcard')
+    go(pg,'plus tard'); pg.wait_for_timeout(600); assert pg.evaluate("JSON.parse(localStorage.getItem('reco:marie')).film.items.length")==3; pg.close()
 
-    # Fenêtre baissée au milieu : le bandeau reste, on reprend du début, rien n'est ajouté.
-    repartir(); pg=ouvrir(); pg.click('#start-go'); pg.click('[data-type="film"]'); pg.keyboard.press('Escape'); pg.wait_for_timeout(500)
-    assert pg.is_visible('#start-banner') and reglages['quiz']=='non'; pg.click('#start-go'); assert titre(pg)=='Plutôt films ou livres ?'
+    # Quitter en route se confirme ; on reprend où l'on en était, même après fermeture de l'appli.
+    quitter=lambda pg:(pg.keyboard.press('Escape'),pg.wait_for_selector('#modal-quiz-quit[open]'),pg.wait_for_timeout(500))
+    ouverte=lambda pg:pg.evaluate("document.getElementById('modal-quiz').open")
+    repartir(); pg=ouvrir(); pg.click('#start-go'); quitter(pg)
+    assert 'Déjà fini' in pg.inner_text('#modal-quiz-quit') and pg.locator('#modal-quiz-quit button:visible').all_inner_texts()[-2:]==['Rester','Quitter']; shot(pg,'quitter1')
+    pg.click('#modal-quiz-quit button:has-text("Rester")'); pg.wait_for_timeout(500); assert ouverte(pg)
+    pg.click('[data-type="film"]'); chip('Drame').click(); go(pg,'Continuer'); pg.fill('#quiz-text','la mer')
+    pg.mouse.click(5,5); pg.wait_for_selector('#modal-quiz-quit[open]'); pg.wait_for_timeout(500); assert 'conservées' in pg.inner_text('#modal-quiz-quit'); shot(pg,'quitter2')
+    pg.click('#modal-quiz-quit button:has-text("Quitter")'); pg.wait_for_timeout(800); assert not ouverte(pg) and pg.is_visible('#start-banner') and reglages['quiz']=='non'
+    pg.reload(); pg.wait_for_timeout(2600); pg.click('#start-go'); assert titre(pg).endswith("Dis-le à l'IA") and pg.input_value('#quiz-text')=='la mer',titre(pg)
+    go(pg,'Continuer'); pg.wait_for_selector('#quiz-body .quiz__tile'); aime=noms(pg)[0]; pg.locator('#quiz-body .quiz__tile').first.click()
+    quitter(pg); pg.click('#modal-quiz-quit button:has-text("Quitter")'); pg.wait_for_timeout(800)
+    pg.reload(); pg.wait_for_timeout(2600); pg.click('#start-go'); pg.wait_for_selector('#quiz-body .quiz__tile'); pg.wait_for_timeout(500)
+    assert titre(pg)=='Lesquels as-tu aimés ?' and noms(pg)[0]==aime and noms(pg).count(aime)==1 and 'Continuer (1)' in pg.inner_text('#quiz-actions')
+    go(pg,'Continuer'); assert titre(pg)=='On les ajoute à ta liste ?'; pg.close()
+    repartir(); pg=ouvrir(); pg.click('#start-go')
     # IA en panne : les films restent ; pour les livres, réessayer ; à la fin, les réponses sont gardées.
     panne['ia']=True; pg.click('[data-type="les deux"]'); go(pg,'Passer'); go(pg,'Passer'); pg.wait_for_selector('#quiz-body .quiz__tile'); pg.wait_for_timeout(500)
     assert 'les livres' in pg.inner_text('#quiz-body') and all(t.startswith('Film') for t in noms(pg)); shot(pg,'panne-titres')

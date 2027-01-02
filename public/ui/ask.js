@@ -2,7 +2,7 @@
 // Elle répond la valeur du bouton touché, ou "" si on renonce (Annuler, fenêtre baissée, à côté, retour).
 const make = (tag, props) => Object.assign(document.createElement(tag), props);
 
-export function ask({ id = "modal-confirm", title, text = "", choices, cancel = "Annuler" }) {
+export function ask({ id = "modal-confirm", title, text = "", choices, cancel = "Annuler", stay = false }) {
   document.getElementById(id)?.remove();
   const dialog = make("dialog", { id, className: "modal sheet ask" });
   dialog.setAttribute("aria-labelledby", `${id}-title`);
@@ -15,7 +15,13 @@ export function ask({ id = "modal-confirm", title, text = "", choices, cancel = 
     body.append(make("button", { className: look, value, textContent: label }));
   }
   // Devant une action définitive, la touche Entrée tombe sur « Annuler ».
-  body.append(make("button", { className: "btn btn--ghost", value: "", textContent: cancel, autofocus: choices.some((c) => c.danger) }));
+  const back = make("button", { className: "btn btn--ghost", value: "", textContent: cancel, autofocus: choices.some((c) => c.danger) });
+  // `stay` : rester est la réponse mise en avant, en premier.
+  if (stay) {
+    for (const node of body.querySelectorAll("button")) node.className = "btn";
+    back.className = "btn btn--primary";
+    body.querySelector("button").before(back);
+  } else body.append(back);
   dialog.append(head, body);
   document.body.append(dialog);
   dialog.returnValue = "";

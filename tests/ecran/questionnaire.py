@@ -61,6 +61,8 @@ with sync_playwright() as pw:
     titre=lambda pg:pg.inner_text('#quiz-title').strip()
     noms=lambda pg:pg.locator('#quiz-body .quiz__tile').evaluate_all("l=>l.map(e=>e.getAttribute('aria-label'))")
     go=lambda pg,t:pg.locator('#quiz-actions button',has_text=t).click()
+    def passer_genres(pg):
+        go(pg,'Passer'); pg.click('#modal-quiz-genres button:has-text("Passer quand même")'); pg.wait_for_selector('#quiz-text')
 
     # Le bandeau : à 4 œuvres terminées oui, à 5 non, ni après la croix, ni questionnaire fait.
     for finis,k,vu in [(4,{},True),(5,{},False),(0,{'quiz':'oui'},False),(0,{'quiz_banner':'non'},False)]:
@@ -84,10 +86,21 @@ with sync_playwright() as pw:
     boites=[pg.locator('.quiz__types .btn').nth(i).bounding_box() for i in range(3)]
     assert len({round(x['y']) for x in boites})==1 and boites[0]['x']<boites[1]['x']<boites[2]['x'] and boites[0]['height']<130 and boites[0]['y']<pg.viewport_size['height']/2,boites
     pg.click('[data-type="les deux"]'); assert titre(pg)=='Quels genres aimes-tu ?'
+    assert pg.inner_text('#quiz-sub')=="Choisis jusqu'à 3 genres" and pg.locator('#quiz-actions button',has_text='Continuer').is_disabled(); shot(pg,'etape2-vide')
+    # Passer sans genre : on prévient ; baisser ou « Choisir » garde à l'étape 2.
+    pg.click('#quiz-actions button:has-text("Passer")'); pg.wait_for_selector('#modal-quiz-genres[open]'); shot(pg,'etape2-sans')
+    pg.keyboard.press('Escape'); pg.wait_for_timeout(500); assert titre(pg)=='Quels genres aimes-tu ?' and pg.locator('#modal-quiz-genres').count()==0
+    pg.click('#quiz-actions button:has-text("Passer")'); pg.click('#modal-quiz-genres button:has-text("Choisir des genres")'); pg.wait_for_timeout(300); assert titre(pg)=='Quels genres aimes-tu ?'
     chip=lambda n:pg.locator('#quiz-body .quiz__chips button',has_text=re.compile('^'+re.escape(n)+'$'))
     for n in ['Drame','Science-fiction','Policier']: chip(n).click()
     assert chip('Comédie').is_disabled(); shot(pg,'etape2')
-    chip('+ Plus précis').click(); chip('Psychologique').click(); shot(pg,'etape2-precis'); go(pg,'Valider')
+    sous=lambda:pg.inner_text('#quiz-sub')
+    assert sous()=='3 genres choisis. Décoche-en un pour changer.' and not pg.locator('#quiz-actions button',has_text='Passer').is_visible()
+    # « Plus précis » déplie sur place : même étape, mêmes boutons.
+    chip('+ Plus précis').click(); assert titre(pg)=='Quels genres aimes-tu ?' and pg.locator('#quiz-body h3').all_inner_texts()==['Drame','Policier','Science-fiction']
+    chip('Psychologique').click(); shot(pg,'etape2-precis'); assert sous()=='3 genres choisis. Décoche-en un pour changer.' and chip('Psychologique').count()==1
+    chip('+ Voir les autres genres').click(); assert pg.locator('#quiz-body h3').count()==6
+    chip('− Moins précis').click(); assert pg.locator('#quiz-body h3').count()==0 and chip('Psychologique').count()==1
     presses=pg.locator('#quiz-body .quiz__chips button[aria-pressed=true]').all_inner_texts(); assert sorted(presses)==['Policier','Psychologique','Science-fiction'],presses
     go(pg,'Continuer'); assert not ia and 'au hasard' not in pg.inner_text('#quiz-body')
     pg.click('#quiz-body button:has-text("J\'aime quand")'); pg.keyboard.type('le doute'); pg.click('#quiz-body button:has-text("Surtout pas")'); pg.keyboard.type('la guerre')
@@ -119,14 +132,14 @@ with sync_playwright() as pw:
     assert 'Les autres t' in pg.inner_text('#quiz-body'); go(pg,'Terminer'); pg.wait_for_timeout(500); assert not pg.is_visible('#start-banner') and pg.evaluate("localStorage.getItem('quiz:marie')") is None; pg.close()
 
     # Tout passer : ni « J'ai aimé » ni ajout ; message sans genre ; on commence.
-    repartir(); ecartes.clear(); pg=ouvrir(360,640); pg.click('#start-go'); assert pg.locator('#quiz-actions button').count()==0; shot(pg,'etape1-petit'); pg.click('[data-type="les deux"]'); go(pg,'Passer')
+    repartir(); ecartes.clear(); pg=ouvrir(360,640); pg.click('#start-go'); assert pg.locator('#quiz-actions button').count()==0; shot(pg,'etape1-petit'); pg.click('[data-type="les deux"]'); passer_genres(pg)
     assert 'au hasard' in pg.inner_text('#quiz-body'); shot(pg,'etape3-petit'); go(pg,'Passer'); pg.wait_for_selector('#quiz-body .quiz__tile')
     go(pg,'Continuer'); pg.wait_for_selector('#quiz-body .pcard'); assert 'on commence' in pg.inner_text('#quiz-body') and not db; shot(pg,'propositions-petit')
     # Rien choisi : « Aucune ne me tente » ne garde rien.
     assert pg.locator('#quiz-actions button').all_inner_texts()==['Aucune ne me tente','Je verrai plus tard']
     go(pg,'Aucune'); pg.wait_for_timeout(600); assert pg.evaluate("JSON.parse(localStorage.getItem('reco:marie')).film.items.length")==0; pg.close()
     # « Je verrai plus tard » les garde.
-    repartir(); pg=ouvrir(); pg.click('#start-go'); pg.click('[data-type="film"]'); go(pg,'Passer'); go(pg,'Passer'); pg.wait_for_selector('#quiz-body .quiz__tile'); go(pg,'Continuer'); pg.wait_for_selector('#quiz-body .pcard')
+    repartir(); pg=ouvrir(); pg.click('#start-go'); pg.click('[data-type="film"]'); passer_genres(pg); go(pg,'Passer'); pg.wait_for_selector('#quiz-body .quiz__tile'); go(pg,'Continuer'); pg.wait_for_selector('#quiz-body .pcard')
     go(pg,'plus tard'); pg.wait_for_timeout(600); assert pg.evaluate("JSON.parse(localStorage.getItem('reco:marie')).film.items.length")==3; pg.close()
 
     # Quitter en route se confirme ; on reprend où l'on en était, même après fermeture de l'appli.
@@ -146,13 +159,13 @@ with sync_playwright() as pw:
     go(pg,'Continuer'); assert titre(pg)=='On les ajoute à ta liste ?'; pg.close()
     repartir(); pg=ouvrir(); pg.click('#start-go')
     # IA en panne : les films restent ; pour les livres, réessayer ; à la fin, les réponses sont gardées.
-    panne['ia']=True; pg.click('[data-type="les deux"]'); go(pg,'Passer'); go(pg,'Passer'); pg.wait_for_selector('#quiz-body .quiz__tile'); pg.wait_for_timeout(500)
+    panne['ia']=True; pg.click('[data-type="les deux"]'); passer_genres(pg); go(pg,'Passer'); pg.wait_for_selector('#quiz-body .quiz__tile'); pg.wait_for_timeout(500)
     assert 'les livres' in pg.inner_text('#quiz-body') and all(t.startswith('Film') for t in noms(pg)); shot(pg,'panne-titres')
     go(pg,'Continuer'); pg.wait_for_timeout(1000); assert 'réponses sont gardées' in pg.inner_text('#quiz-body') and reglages['quiz']=='non'; shot(pg,'panne-fin')
     panne['ia']=False; go(pg,'Réessayer'); pg.wait_for_selector('#quiz-body .pcard'); assert reglages['quiz']=='oui'
     pg.close()
     # Baissée pendant la préparation : pas « fait », le bandeau reste.
-    repartir(); pg=ouvrir(); pg.click('#start-go'); pg.click('[data-type="film"]'); go(pg,'Passer'); go(pg,'Passer'); pg.wait_for_selector('#quiz-body .quiz__tile')
+    repartir(); pg=ouvrir(); pg.click('#start-go'); pg.click('[data-type="film"]'); passer_genres(pg); go(pg,'Passer'); pg.wait_for_selector('#quiz-body .quiz__tile')
     pg.evaluate("document.querySelector('#quiz-actions .btn--primary').click(); document.getElementById('modal-quiz').close()"); pg.wait_for_timeout(2000)
     assert reglages['quiz']=='non' and pg.is_visible('#start-banner')
     pg.close()

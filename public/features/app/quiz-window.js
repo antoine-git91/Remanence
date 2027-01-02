@@ -4,7 +4,7 @@ document.body.insertAdjacentHTML(
   `<dialog id="modal-quiz" class="modal sheet first quiz" aria-labelledby="quiz-title">
   <form method="dialog" class="sheet__head">
     <button id="quiz-back" class="btn btn--ghost sheet__back hidden" type="button" aria-label="Question précédente"><svg class="ico" aria-hidden="true"><use href="#i-back"></use></svg></button>
-    <div><p id="quiz-count" class="muted"></p><h2 id="quiz-title" tabindex="-1" autofocus class="first__title"></h2></div>
+    <div><p id="quiz-count" class="muted"></p><h2 id="quiz-title" tabindex="-1" autofocus class="first__title"></h2><p id="quiz-sub" aria-live="polite"></p></div>
     <button value="cancel" aria-label="Fermer"></button>
   </form>
   <div id="quiz-body" class="first__body"></div>

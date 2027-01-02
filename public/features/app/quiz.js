@@ -23,6 +23,7 @@ const body = document.getElementById("quiz-body");
 const actions = document.getElementById("quiz-actions");
 const count = document.getElementById("quiz-count");
 const heading = document.getElementById("quiz-title");
+const sub = document.getElementById("quiz-sub");
 const back = document.getElementById("quiz-back");
 
 // Les trois à la fois : peu d'œuvres terminées, questionnaire pas fini, bandeau pas fermé.
@@ -107,6 +108,7 @@ function screen(step, title, content, buttons = []) {
   back.classList.toggle("hidden", !(step > 1));
   count.textContent = step ? `${step} sur 5` : "";
   heading.innerHTML = title;
+  sub.textContent = "";
   modal.classList.toggle("quiz--ai", step === 3);
   body.replaceChildren(...content);
   body.scrollTop = 0;
@@ -150,75 +152,79 @@ function chip(name, chosen, onClick) {
   return node;
 }
 
+// La phrase sous le titre : ce qu'il reste à choisir.
+const counted = (n) =>
+  n === 0 ? `Choisis jusqu'à ${MAX_GENRES} genres` : n < MAX_GENRES ? `Encore ${MAX_GENRES - n} genre${MAX_GENRES - n > 1 ? "s" : ""} au choix` : `${MAX_GENRES} genres choisis. Décoche-en un pour changer.`;
+
+// Passer sans genre : on le dit, et rester est la réponse mise en avant. Baisser la fenêtre, c'est rester.
+async function skipGenres() {
+  const skip = await ask({
+    id: "modal-quiz-genres",
+    title: "Sans genre ?",
+    text: "Le but est de te connaître. Sans genre, les propositions seront moins précises.",
+    choices: [{ value: "skip", label: "Passer quand même" }],
+    cancel: "Choisir des genres",
+    stay: true,
+  });
+  if (skip && modal.open) askText();
+}
+
 function askGenres() {
   remember(2);
   const chips = element("div", "quiz__chips");
+  const groups = element("div", "quiz__groups");
+  const skip = button("Passer", skipGenres);
+  const next = button("Continuer", askText, true);
+  // Les genres précis se déplient sur place : ceux des grands genres cochés, sinon tous.
+  let shown = null;
+  let all = false;
+  const pick = (name) => {
+    answers.genres = toggleGenre(answers.genres, name);
+    keep();
+    draw();
+  };
+  const mine = () => GENRES.filter((g) => answers.genres.some((n) => broadOf(n) === g));
+  const group = (g) => {
+    const list = element("div", "quiz__chips");
+    list.append(...g.precise.map((p) => chip(p.name, answers.genres, () => pick(p.name))));
+    return [element("h3", "", g.name), list];
+  };
+  const drawGroups = () => {
+    if (!shown) return groups.replaceChildren();
+    // Un groupe affiché reste là : rien ne saute sous le doigt. Un genre coché ajoute le sien.
+    for (const g of mine()) if (!shown.includes(g)) shown.push(g);
+    if (all) shown = [...shown, ...GENRES.filter((g) => !shown.includes(g))];
+    groups.replaceChildren(...shown.flatMap(group));
+    if (shown.length === GENRES.length) return;
+    const others = button("+ Voir les autres genres", () => {
+      all = true;
+      draw();
+    });
+    others.classList.add("quiz__more");
+    const line = element("div", "quiz__chips");
+    line.append(others);
+    groups.append(line);
+  };
   const draw = () => {
     const chosen = answers.genres;
-    const names = [...GENRES.map((g) => g.name), ...chosen.filter((n) => !GENRES.some((g) => g.name === n))];
-    const more = button("+ Plus précis", askPrecise);
+    // Replié, un genre précis choisi se voit à côté des grands ; déplié, dans sa liste.
+    const names = [...GENRES.map((g) => g.name), ...(shown ? [] : chosen.filter((n) => !GENRES.some((g) => g.name === n)))];
+    const more = button(shown ? "− Moins précis" : "+ Plus précis", () => {
+      shown = shown ? null : mine().length ? mine() : [...GENRES];
+      all = false;
+      draw();
+    });
     more.classList.add("quiz__more");
-    chips.replaceChildren(
-      ...names.map((name) =>
-        chip(name, chosen, () => {
-          answers.genres = toggleGenre(answers.genres, name);
-          keep();
-          draw();
-        })
-      ),
-      more
-    );
+    more.setAttribute("aria-expanded", String(Boolean(shown)));
+    chips.replaceChildren(...names.map((name) => chip(name, chosen, () => pick(name))), more);
+    drawGroups();
+    sub.textContent = counted(chosen.length);
+    // Avec un choix, « Passer » l'effacerait : il disparaît.
+    skip.classList.toggle("hidden", chosen.length > 0);
+    next.disabled = !chosen.length;
   };
+  screen(2, "Quels genres aimes-tu ?", [chips, groups], [skip, next]);
   draw();
-  screen(2, "Quels genres aimes-tu ?", [element("p", "", `${["Un", "Deux", "Trois"][MAX_GENRES - 1]} au plus.`), chips], [
-    button("Passer", () => {
-      answers.genres = [];
-      askText();
-    }),
-    button("Continuer", askText, true),
-  ]);
-}
-
-function askPrecise() {
-  let chosen = answers.genres;
-  let all = false;
-  const holder = element("div", "quiz__groups");
-  const draw = () => {
-    const mine = GENRES.filter((g) => chosen.some((n) => broadOf(n) === g));
-    const others = GENRES.filter((g) => !mine.includes(g));
-    const group = (g) => {
-      const chips = element("div", "quiz__chips");
-      chips.append(
-        ...g.precise.map((p) =>
-          chip(p.name, chosen, () => {
-            chosen = toggleGenre(chosen, p.name);
-            draw();
-          })
-        )
-      );
-      return [element("h3", "", g.name), chips];
-    };
-    const shown = mine.length && !all ? mine : [...mine, ...others];
-    holder.replaceChildren(...shown.flatMap(group));
-    if (shown.length < GENRES.length) {
-      const more = button("+ Voir les autres genres", () => {
-        all = true;
-        draw();
-      });
-      more.classList.add("quiz__more");
-      const line = element("div", "quiz__chips");
-      line.append(more);
-      holder.append(line);
-    }
-  };
-  draw();
-  screen(0, "Plus précis", [element("p", "", "Un genre précis remplace son grand genre."), holder], [
-    button("Retour", askGenres),
-    button("Valider", () => {
-      answers.genres = chosen;
-      askGenres();
-    }, true),
-  ]);
 }
 
 function askText() {

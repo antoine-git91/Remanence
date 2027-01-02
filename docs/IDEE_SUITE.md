@@ -40,6 +40,20 @@ Il faut les trois à la fois :
 - « Une seule » se compte sur ce qu'on ajoute, pas sur ce que la photo montre : trois livres reconnus et un seul gardé, c'est une seule œuvre.
 - Plusieurs œuvres d'un coup : rien ne change, ni champ ni date.
 
+## L'ajout en deux temps pour une œuvre terminée
+Pourquoi : « Où en es-tu ? » se voit mal, et la note et la date sont cachées plus bas. Comme la date du jour est proposée d'office, un vieux livre ajouté sans regarder passerait pour fini aujourd'hui, et la cloche s'activerait à tort.
+
+La maquette : [ajout-en-etapes.png](maquettes/ajout-en-etapes.png).
+
+1. **L'œuvre.** « Où en es-tu ? » juste sous le titre, en plus gros, puis « Je l'ai chez moi », puis le résumé. « À découvrir » et « En cours » s'ajoutent directement. Avec « Terminé », le bouton devient « Suivant ».
+2. **« Ta lecture »** (ou « Ton film ») : « Terminé en », « Ta note », « Ton impression », puis « Ajouter ».
+
+- **« Passer »** ajoute l'œuvre en « Terminé » sans note et **sans date**, jamais avec la date du jour. Il disparaît dès que quelque chose est rempli.
+- Après « Passer », le bandeau de fin ne s'affiche pas : il redemanderait la note.
+- Si une note a été mise pendant l'ajout, le bandeau de fin ne montre pas les étoiles.
+- La flèche ramène à l'œuvre sans perdre les réponses.
+- « Modifier » ne change pas : tous les champs sur un seul écran.
+
 ## Le bouton « Et après ? »
 - Dans la fiche d'une œuvre terminée dont la note enregistrée est de 4 ou 5. Pas dans le bandeau de fin.
 - Rien ne part vers l'IA tant qu'on ne le touche pas. Il part de cette œuvre, alors que « Me proposer » part de toute la liste.
@@ -54,7 +68,7 @@ Il faut les trois à la fois :
 |---|---|
 | un mot de bravo, dans le bandeau | le message de félicitation à part (`cheerFinished`) |
 | les étoiles, si l'œuvre n'est pas notée | les amorces pour le coach |
-| une ligne « Envie d'en parler ? » | |
+| une ligne « Envie d'en parler ? », ou « Discuter de mon impression » si on vient d'en écrire une | |
 | la série, s'il y en a une | |
 
 Les encouragements au début et pendant une œuvre ne changent pas.
@@ -95,7 +109,21 @@ Les encouragements au début et pendant une œuvre ne changent pas.
 - Pas de deuxième titre, pas de choix à faire.
 - Pas d'idée dans le bandeau de fin.
 
+## Points ouverts
+Proposés le 2 janvier 2027, à trancher avec Antoine avant les étapes 2 et 3.
+- **Le nom « Et après ? »** existe déjà dans le coach (propositions à partir de la discussion). En trouver un autre.
+- **Idée absente de la liste** : elle n'a pas de fiche. Proposé : l'aperçu de « Me proposer », avec « À découvrir » et « Pas intéressé », qui retirent l'idée de la cloche.
+- **Œuvre à relire ou à revoir** : l'encadré « Pourquoi cette proposition » n'existe que pour « À découvrir ». Proposé : le montrer aussi ici, sans effacer une raison déjà gardée.
+- **La notice sur l'IA** est en haut des rappels. Proposé : l'idée juste en dessous.
+- **Un thème ne se vérifie pas** par l'appli, contrairement à une phrase citée. Proposé : demander un thème précis, montré dans les deux œuvres, et refuser les mots vagues.
+
+## Étapes
+1. L'ajout en deux temps, le bandeau allégé, la date pour une seule photo. Sans IA.
+2. « Et après ? » dans la fiche : la recherche et ses vérifications.
+3. La cloche, le réglage et la notice.
+
 ## À tester
+- Ajout terminé : « Suivant », puis « Ajouter » ; « Passer » donne ni note ni date, et pas de bandeau ; « Passer » absent après une saisie ; la flèche garde les réponses ; « À découvrir » et « En cours » sans étape en plus.
 - Chaque ligne du tableau « Quand la cloche s'active ».
 - Note baissée après coup : l'idée reste.
 - Date avec l'année seule : la cloche ne s'active pas.

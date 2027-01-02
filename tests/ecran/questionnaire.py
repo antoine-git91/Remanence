@@ -84,7 +84,7 @@ with sync_playwright() as pw:
     # Le parcours complet avec « Les deux ».
     repartir(); pg=ouvrir(); pg.click('#start-go'); shot(pg,'etape1')
     boites=[pg.locator('.quiz__types .btn').nth(i).bounding_box() for i in range(3)]
-    assert len({round(x['y']) for x in boites})==1 and boites[0]['x']<boites[1]['x']<boites[2]['x'] and boites[0]['height']<130 and boites[0]['y']<pg.viewport_size['height']/2,boites
+    assert len({round(x['x']) for x in boites})==1 and boites[0]['y']<boites[1]['y']<boites[2]['y'] and boites[0]['width']>280 and boites[0]['height']<80 and boites[0]['y']<pg.viewport_size['height']/2,boites
     pg.click('[data-type="les deux"]'); assert titre(pg)=='Quels genres aimes-tu ?'
     assert pg.inner_text('#quiz-sub')=="Choisis jusqu'à 3 genres" and pg.locator('#quiz-actions button',has_text='Continuer').is_disabled(); shot(pg,'etape2-vide')
     # Passer sans genre : on prévient ; baisser ou « Choisir » garde à l'étape 2.

@@ -5,6 +5,10 @@
 .start p { margin: 0.25rem 0 0; }
 .start__go { grid-column: 1 / -1; justify-content: center; min-height: var(--tap-l); background: var(--accent); color: var(--night); font-weight: 600; }
 
+/* La flèche, à gauche du numéro et de la question. */
+.quiz .sheet__head button.sheet__back:not(.hidden) { top: 1.4rem; left: 0.4rem; }
+.quiz .sheet__head:has(.sheet__back:not(.hidden)) > div { padding-left: 2rem; }
+.quiz .sheet__head:has(.sheet__back:not(.hidden)) h2 { margin-left: 0; }
 .quiz #quiz-count { margin: 0 0 0.3rem; }
 .quiz #quiz-count:empty { display: none; }
 .quiz .first__body { display: flex; flex-direction: column; gap: 0.75rem; padding-top: 0.75rem; }
@@ -41,6 +45,8 @@ button.quiz__tile { cursor: pointer; }
 .quiz__tile .quiz__name { font-size: var(--text-s); padding: 0.25rem; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; }
 .quiz__tile .quiz__kind { position: absolute; top: 0.25rem; left: 0.25rem; padding: 0.15rem; border-radius: var(--radius-s); background: var(--night); color: var(--white); }
 .quiz__tile .quiz__kind .ico { display: block; width: 1rem; height: 1rem; margin: 0; }
+/* Sans image, le titre reste lisible au-dessus de « J'ai aimé ». */
+.quiz__tile[aria-pressed="true"] .quiz__name { margin-bottom: 1.6rem; }
 .quiz__liked { position: absolute; left: 0; right: 0; bottom: 0; background: var(--accent); color: var(--night); font-weight: 600; font-size: var(--text-s); padding: 0.2rem 0; text-align: center; }
 .quiz__grid { gap: 0.5rem; }
 .quiz .pcards { margin: 0; padding: 0; }

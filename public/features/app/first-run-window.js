@@ -27,6 +27,7 @@ document.body.insertAdjacentHTML(
     </div>
     <p class="muted">Le texte complet t'attend dans la cloche.</p>
   </div>
+  <p class="first__help">Si tu vas mal : 3114. Urgence : 112.</p>
   <div class="first__actions"><button id="welcome-ok" class="btn btn--primary" type="button">J'ai compris</button></div>
 </dialog>
 <dialog id="modal-offer" class="modal sheet first" aria-labelledby="offer-title">

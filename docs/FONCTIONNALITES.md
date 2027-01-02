@@ -13,7 +13,7 @@ Les règles à ne pas casser sont dans [REGLES.md](REGLES.md).
 
 ## Ouverture et première visite
 - Au lancement et au rechargement, le R s'assemble et reste jusqu'à l'arrivée des œuvres (1,5 s au moins). Après la connexion, la caméra, le livre et le crayon passent en entier (2,5 s au moins). Rien ne bouge si le téléphone demande moins d'animations.
-- À la première connexion, une **bienvenue** dit à quoi sert l'IA (en parler, trouver quoi découvrir, reconnaître une photo), puis l'essentiel (Gemini et ses erreurs, cadenas, rien de personnel, pas d'avis médical ni psychologique, 3114 et 112). Elle ne se ferme que par « J'ai compris ».
+- À la première connexion, une **bienvenue** dit à quoi sert l'IA (en parler, trouver quoi découvrir, reconnaître une photo), puis l'essentiel (Gemini et ses erreurs, cadenas, rien de personnel, pas d'avis médical ni psychologique, 3114 et 112), ces deux numéros restant en vue au-dessus du bouton. Elle ne se ferme que par « J'ai compris ».
 - Puis **« Une petite visite ? »** : « Plus tard » (ou la fenêtre baissée) ou « Voir la visite ». Quatre écrans (ajouter, suivre, coach, propositions), l'image à part dans un téléphone, avec « Quitter », « Précédent » et « Suivant ». Captures dans `public/img/`, refaites par `python3 tests/captures_visite.py`.
 - Un compte qui avait déjà vu la visite et la notice ne voit ni l'une ni l'autre fenêtre. S'il n'en avait vu qu'une partie, il les voit.
 - « Quoi de neuf ? » : une fois par version et par compte (réglage `news_seen`), jamais pour un nouveau compte. La liste est dans `public/features/app/news-list.js` : ajouter une version en tête à chaque changement visible.
@@ -22,6 +22,9 @@ Les règles à ne pas casser sont dans [REGLES.md](REGLES.md).
 - Un bandeau **« Pour commencer »** au-dessus des trois états, en films comme en livres, tant qu'il y a moins de 5 œuvres terminées, que le questionnaire n'a pas été fait jusqu'au bout et que le bandeau n'a pas été fermé. Le questionnaire reste dans l'aide, pour tout le monde.
 - Cinq étapes : films, livres ou les deux ; trois genres au plus, un genre précis remplaçant son grand genre ; quelques mots à l'IA (facultatif) ; les œuvres aimées parmi des couvertures, neuf à la fois, jusqu'à 72 ; les ajouter ou non dans « Terminés », sans date ni note, « J'ai aimé » restant avec l'œuvre.
 - Puis trois propositions, ou trois films et trois livres avec « Les deux ». 
+- Les genres et le texte sont gardés avec le compte après l'étape 3 (pas dans la sauvegarde) et servent à chaque demande de « Me proposer », après les impressions et les notes. Refaire le questionnaire les remplace.
+- Une flèche ramène à la question précédente ; les réponses et les couvertures sont gardées.
+- Liste vide : « Me proposer » ouvre le questionnaire, ou, s'il est fait et qu'il reste des réponses, propose d'après elles.
 - La première question ne se passe pas. Ensuite, « Passer » ne passe que l'étape.
 - Quitter en route (fenêtre baissée, retour) demande confirmation. Les réponses sont gardées sur le téléphone, pour le compte, jusqu'à la fin : on reprend où l'on s'était arrêté, même après avoir fermé l'appli ou si l'IA n'a pas répondu.
 - À la fin, tant que rien n'est choisi : « Aucune ne me tente » (rien n'est gardé) ou « Je verrai plus tard » (gardées dans « Me proposer », comme en baissant la fenêtre). Dès un choix : « Terminer », les autres restent dans « Me proposer ».
@@ -204,7 +207,8 @@ L'accès est protégé par une connexion. Les données sont dans une base Cloudf
 |---|---|
 | Coach | l'œuvre (titre, résumé, genre, édition, longueur, série, « Ce qu'il faut savoir », progression), les titres et séries de la bibliothèque, les « Pas intéressé », les messages, les impressions sans cadenas de cette œuvre et d'autres, le jour et l'heure pendant une lecture |
 | Bouton IA | la demande, les « Pas intéressé », la liste des œuvres avec séries, notes et impressions sans cadenas |
-| Me proposer, cadeau | la liste des œuvres, « J'ai aimé », les impressions sans cadenas |
+| Me proposer | la liste des œuvres, « J'ai aimé », les impressions sans cadenas, les genres et le texte du questionnaire |
+| Cadeau | la liste des œuvres, les impressions sans cadenas |
 | Questionnaire de démarrage | les genres, le texte saisi, les titres aimés et les titres à ne pas proposer |
 | Profil personnalisé, bilan, revoir | une sélection d'œuvres et d'impressions sans cadenas |
 | Ce qu'il faut savoir | le titre, l'auteur ou réalisateur, l'année, le genre, le résumé et le début d'un article de Wikipédia |

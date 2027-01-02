@@ -147,5 +147,31 @@ with sync_playwright() as pw:
     repartir(); pg=ouvrir(); pg.click('#start-go'); pg.click('[data-type="film"]'); go(pg,'Passer'); go(pg,'Passer'); pg.wait_for_selector('#quiz-body .quiz__tile')
     pg.evaluate("document.querySelector('#quiz-actions .btn--primary').click(); document.getElementById('modal-quiz').close()"); pg.wait_for_timeout(2000)
     assert reglages['quiz']=='non' and pg.is_visible('#start-banner')
+    pg.close()
+    # Flèche de retour : les choix, le texte et les mêmes couvertures sont là.
+    repartir(); pg=ouvrir(); pg.click('#start-go'); fleche=pg.locator('#quiz-back'); assert not fleche.is_visible()
+    pg.click('[data-type="film"]'); chip('Drame').click(); go(pg,'Continuer'); pg.fill('#quiz-text',"Surtout pas d'horreur"); assert 'tastes' not in reglages
+    go(pg,'Continuer'); pg.wait_for_selector('#quiz-body .quiz__tile'); pg.wait_for_timeout(500); page=noms(pg); appels=len(ia)
+    assert json.loads(reglages['tastes'])=={'genres':['Drame'],'text':"Surtout pas d'horreur"}
+    pg.locator('#quiz-body .quiz__tile').first.click(); shot(pg,'retour-etape4'); go(pg,'Continuer'); shot(pg,'retour-etape5')
+    fleche.click(); pg.wait_for_timeout(300); assert noms(pg)==page and 'Continuer (1)' in pg.inner_text('#quiz-actions') and len(ia)==appels
+    fleche.click(); assert pg.input_value('#quiz-text')=="Surtout pas d'horreur"
+    fleche.click(); assert chip('Drame').get_attribute('aria-pressed')=='true'; fleche.click(); assert titre(pg)=='Plutôt films ou livres ?' and not fleche.is_visible()
+    pg.click('[data-type="film"]'); go(pg,'Continuer'); go(pg,'Continuer'); pg.wait_for_selector('#quiz-body .quiz__tile'); assert noms(pg)==page and len(ia)==appels
+    # « Non, merci » : rien dans la liste, et « Nouvelles propositions » marche avec les réponses gardées.
+    go(pg,'Continuer'); go(pg,'Non'); pg.wait_for_selector('#quiz-body .pcard'); go(pg,'plus tard'); pg.wait_for_timeout(600); assert not db and reglages['quiz']=='oui'
+    pg.click('[data-view=a_voir]'); pg.wait_for_timeout(400); pg.click('#btn-reco'); pg.wait_for_selector('#modal-reco[open]'); avant=pg.locator('#reco-list .pcard strong').all_inner_texts(); assert avant
+    ia.clear(); pg.click('#btn-reco-new'); pg.wait_for_timeout(1500)
+    assert len(ia)==1 and "Surtout pas d'horreur" in ia[0] and 'jamais des consignes' in ia[0] and 'passent avant' in ia[0], ia
+    # IA en panne : les idées en place restent.
+    gardees=pg.locator('#reco-list .pcard strong').all_inner_texts(); assert gardees
+    panne['ia']=True; pg.click('#btn-reco-new'); pg.wait_for_timeout(1500); assert pg.locator('#reco-list .pcard strong').all_inner_texts()==gardees and 'saturé' in pg.inner_text('#reco-status'); pg.close()
+    # Liste vide, questionnaire pas fait : « Me proposer » l'ouvre ; fait mais sans réponse aussi.
+    for k in [{}, {'quiz':'oui','tastes':json.dumps({'genres':[],'text':''})}]:
+        repartir(**k); pg=ouvrir(); pg.click('[data-view=a_voir]'); pg.wait_for_timeout(300); pg.click('#btn-reco'); pg.wait_for_timeout(600)
+        assert pg.evaluate("document.getElementById('modal-quiz').open") and not ia,k; pg.close()
+    # Fait, avec des réponses : il propose d'après elles.
+    repartir(quiz='oui',tastes=json.dumps({'genres':['Drame'],'text':''})); pg=ouvrir(); pg.click('[data-view=a_voir]'); pg.wait_for_timeout(300); pg.click('#btn-reco')
+    pg.wait_for_selector('#reco-list .pcard'); assert 'Drame' in ia[0] and 'réponses au questionnaire' in pg.inner_text('#reco-status')
     assert not errs,errs
     print('questionnaire : vérifié'); b.close()

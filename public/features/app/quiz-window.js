@@ -3,6 +3,7 @@ document.body.insertAdjacentHTML(
   "beforeend",
   `<dialog id="modal-quiz" class="modal sheet first quiz" aria-labelledby="quiz-title">
   <form method="dialog" class="sheet__head">
+    <button id="quiz-back" class="btn btn--ghost sheet__back hidden" type="button" aria-label="Question précédente"><svg class="ico" aria-hidden="true"><use href="#i-back"></use></svg></button>
     <div><p id="quiz-count" class="muted"></p><h2 id="quiz-title" tabindex="-1" autofocus class="first__title"></h2></div>
     <button value="cancel" aria-label="Fermer"></button>
   </form>

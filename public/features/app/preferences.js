@@ -9,6 +9,16 @@ export const loadPreferences = () =>
     .then((saved) => Object.assign(preferences, saved))
     .catch(() => {}); // les valeurs par défaut suffisent
 
+// Genres et texte donnés au questionnaire ; null tant qu'il n'y a rien.
+export function savedTastes() {
+  try {
+    const { genres, text } = JSON.parse(preferences.tastes || "null");
+    return genres.length || text ? { genres, text } : null;
+  } catch {
+    return null;
+  }
+}
+
 // Un réglage sans formulaire : retenu tout de suite, envoyé au compte sans bloquer.
 export function savePreference(key, value) {
   preferences[key] = value;

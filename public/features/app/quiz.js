@@ -23,6 +23,7 @@ const body = document.getElementById("quiz-body");
 const actions = document.getElementById("quiz-actions");
 const count = document.getElementById("quiz-count");
 const heading = document.getElementById("quiz-title");
+const back = document.getElementById("quiz-back");
 
 // Les trois à la fois : peu d'œuvres terminées, questionnaire pas fini, bandeau pas fermé.
 export function renderBanner() {
@@ -31,6 +32,10 @@ export function renderBanner() {
 }
 
 let run = 0;
+// Change à chaque écran : ce qui charge encore pour un écran quitté n'y écrit plus.
+let view = 0;
+// Les couvertures déjà cherchées, gardées tant que les réponses qui les ont choisies ne changent pas.
+let feed = null;
 let answers;
 // L'étape où l'on est : 1 à 5, puis « ideas » (préparation) et « done » (propositions affichées).
 let step;
@@ -84,6 +89,9 @@ const waiting = (text) =>
 
 // Une étape : son numéro, sa question, son contenu et ses boutons, toujours à la même place.
 function screen(step, title, content, buttons = []) {
+  view += 1;
+  // Pas de retour à la première étape, ni hors des étapes.
+  back.classList.toggle("hidden", !(step > 1));
   count.textContent = step ? `${step} sur 5` : "";
   heading.innerHTML = title;
   modal.classList.toggle("quiz--ai", step === 3);
@@ -227,14 +235,19 @@ function askText() {
   screen(3, `${icon("sparkle")}Dis-le à l'IA`, content, [
     button("Passer", () => {
       answers.text = "";
+      saveTastes();
       askLiked();
     }),
     button("Continuer", () => {
       answers.text = field.value.trim();
+      saveTastes();
       askLiked();
     }, true),
   ]);
 }
+
+// Après l'étape 3 : les genres et le texte vont avec le compte, pour « Me proposer ».
+const saveTastes = () => savePreference("tastes", JSON.stringify({ genres: answers.genres, text: answers.text }));
 
 const key = (item) => `${item.universe}:${item.title}`;
 const picture = (item) =>
@@ -245,11 +258,14 @@ const kind = (item) => `<span class="quiz__kind">${icon(item.universe === "film"
 
 async function askLiked() {
   remember(4);
-  const mine = run;
   // Ceux déjà touchés avant une reprise restent en tête de la première page.
   const chosen = new Map(answers.liked.map((item) => [key(item), item]));
-  let before = [...chosen.values()];
-  const next = titleFeed(answers, [...state.allWorks, ...before].map((w) => w.title));
+  const wanted = JSON.stringify([answers.type, answers.genres, answers.text]);
+  if (feed?.wanted !== wanted) {
+    const before = [...chosen.values()];
+    feed = { wanted, before, page: [], last: null, pending: null, next: titleFeed(answers, [...state.allWorks, ...before].map((w) => w.title)) };
+  }
+  const mine = feed;
   const grid = element("div", "quiz__grid");
   const status = element("div", "");
   const others = button("En voir d'autres", () => load());
@@ -281,20 +297,11 @@ async function askLiked() {
     return node;
   }
 
-  async function load() {
-    others.disabled = true;
-    status.replaceChildren(waiting("Je cherche des titres…"));
-    const shown = [...grid.children];
-    if (!shown.length) status.scrollIntoView({ block: "nearest" });
-    const { titles, failed, done } = await next();
-    if (mine !== run) return;
+  // La page de couvertures, et ce que la dernière recherche a donné.
+  function draw() {
     status.replaceChildren();
-    const page = [...before, ...titles].slice(0, Math.max(PAGE, before.length));
-    if (page.length) {
-      grid.replaceChildren(...page.map(tile));
-      body.scrollTop = 0;
-    }
-    if (titles.length) before = [];
+    grid.replaceChildren(...mine.page.map(tile));
+    const { titles, failed, done } = mine.last;
     if (failed.length) {
       const what = failed.length > 1 ? "les titres" : failed[0] === "film" ? "les films" : "les livres";
       status.append(note(`Je n'arrive pas à trouver ${what} pour le moment.`), button("Réessayer", load));
@@ -304,9 +311,29 @@ async function askLiked() {
     others.disabled = done;
   }
 
+  // Une recherche en cours n'est pas relancée si l'on revient sur cette étape avant sa fin.
+  async function load() {
+    const here = view;
+    others.disabled = true;
+    status.replaceChildren(waiting("Je cherche des titres…"));
+    if (!mine.page.length) status.scrollIntoView({ block: "nearest" });
+    mine.pending ||= mine.next().then((result) => {
+      mine.pending = null;
+      mine.last = result;
+      const page = [...mine.before, ...result.titles].slice(0, Math.max(PAGE, mine.before.length));
+      if (page.length) mine.page = page;
+      if (result.titles.length) mine.before = [];
+    });
+    await mine.pending;
+    if (here !== view) return;
+    draw();
+    body.scrollTop = 0;
+  }
+
   screen(4, "Lesquels as-tu aimés ?", [element("p", "", "Touche ceux que tu connais et que tu as aimés."), status, grid], [others, go]);
   label();
-  load();
+  if (mine.last && !mine.pending) draw();
+  else load();
 }
 
 function askAdd() {
@@ -403,6 +430,7 @@ async function showIdeas() {
   if (mine !== run || !modal.open) return;
   universes.forEach((u, i) => keepIdeas(u, found[i], "D'après tes réponses au questionnaire."));
   step = "done";
+  feed = null;
   forget();
   savePreference("quiz", "oui");
   renderBanner();
@@ -438,9 +466,10 @@ async function askQuit(e) {
   asking = false;
   if (quit) lower(modal);
 }
+back.addEventListener("click", () => ({ 2: askType, 3: askGenres, 4: askText, 5: askLiked })[step]?.());
 modal.addEventListener("sheet-dismiss", askQuit);
 modal.addEventListener("cancel", askQuit);
-modal.querySelector(".sheet__head button").addEventListener("click", askQuit);
+modal.querySelector('.sheet__head button[value="cancel"]').addEventListener("click", askQuit);
 
 // La fenêtre fermée, ce qui charge encore n'y écrit plus.
 modal.addEventListener("close", () => {
@@ -458,6 +487,7 @@ function fit() {
 window.visualViewport?.addEventListener("resize", fit);
 
 document.getElementById("start-go").addEventListener("click", openQuiz);
+document.addEventListener("quiz-open", openQuiz);
 document.getElementById("start-close").addEventListener("click", () => {
   savePreference("quiz_banner", "non");
   renderBanner();

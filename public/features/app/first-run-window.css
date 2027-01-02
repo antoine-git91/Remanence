@@ -40,8 +40,7 @@ dialog.sheet#modal-welcome::before { display: none; }
 /* La visite : le texte en haut, l'image à part, sur un fond plus clair, dans un téléphone. */
 .tour #tour-count { margin: 0 0 0.3rem; }
 .tour__text { margin: 0; padding: 0.4rem 1.25rem 0.75rem; min-height: 4.4em; line-height: 1.45; }
-.tour__stage { flex: 1; min-height: 0; display: flex; justify-content: center; align-items: flex-start; overflow: hidden; padding-top: 1rem; background: color-mix(in srgb, var(--text) 22%, var(--surface)); }
-.tour__phone { width: min(68%, 17rem); max-height: 100%; display: flex; flex-direction: column; overflow: hidden; border: 0.4rem solid var(--night); border-bottom: 0; border-radius: var(--radius-l) var(--radius-l) 0 0; background: var(--night); }
-.tour__phone img { display: block; width: 100%; min-height: 0; object-fit: cover; object-position: top; }
-/* Ce qui compte est en bas de l'écran montré : le bas reste visible. */
-.tour__phone--bottom img { object-position: bottom; }
+.tour__stage { flex: 1; min-height: 0; display: flex; justify-content: center; align-items: flex-start; overflow: hidden; container-type: size; background: color-mix(in srgb, var(--text) 22%, var(--surface)); }
+/* L'écran montré (390 × 665) tient toujours en entier : sa largeur suit la hauteur libre. */
+.tour__phone { margin-top: 1rem; overflow: hidden; border: 0.4rem solid var(--night); border-bottom: 0; border-radius: var(--radius-l) var(--radius-l) 0 0; background: var(--night); }
+.tour__phone img { display: block; width: min(80cqw, (100cqh - 1.4rem) * 390 / 665); aspect-ratio: 390 / 665; }

@@ -8,6 +8,9 @@ Carnet personnel de films et de livres, avec une IA. Antoine décide, toi tu pro
 - Ne décide rien à sa place et ne déforme pas ses idées. S'il manque une information, demande.
 - Quand tu attends une décision, propose des réponses à toucher (AskUserQuestion). Si l'outil n'est pas disponible, pose la question en texte avec les mots attendus.
 
+## Une idée = une conversation
+Réfléchir, noter, coder et publier se font dans la même conversation. Ne demande pas à Antoine de copier un texte dans une autre. Pour une autre idée, conseille une nouvelle conversation : tout ce qui compte est dans docs/.
+
 ## Ses mots
 - « note » : écrire dans docs/IDEES.md, docs/IDEE_*.md et docs/maquettes.
 - « go » : coder l'étape qui vient d'être présentée, rien de plus.

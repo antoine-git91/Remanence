@@ -190,7 +190,7 @@ function askGenres() {
     const chosen = answers.genres;
     for (const [name, node] of chips) {
       node.setAttribute("aria-pressed", String(chosen.includes(name)));
-      // Trois au plus : un autre genre attend qu'on en retire un.
+      // Cinq au plus : un autre genre attend qu'on en retire un.
       node.disabled = !chosen.includes(name) && toggleGenre(chosen, name) === chosen;
       node.classList.toggle("quiz__last", name === last);
     }

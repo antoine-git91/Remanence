@@ -86,7 +86,7 @@ with sync_playwright() as pw:
     boites=[pg.locator('.quiz__types .btn').nth(i).bounding_box() for i in range(3)]
     assert len({round(x['x']) for x in boites})==1 and boites[0]['y']<boites[1]['y']<boites[2]['y'] and boites[0]['width']>280 and boites[0]['height']<80 and boites[0]['y']<pg.viewport_size['height']/2,boites
     pg.click('[data-type="les deux"]'); assert titre(pg)=='Quels genres aimes-tu ?'
-    assert pg.inner_text('#quiz-sub')=="Choisis jusqu'à 3 genres" and pg.locator('#quiz-actions button',has_text='Continuer').is_disabled(); shot(pg,'etape2-vide')
+    assert pg.inner_text('#quiz-sub')=="Choisis jusqu'à 5 genres" and pg.locator('#quiz-actions button',has_text='Continuer').is_disabled(); shot(pg,'etape2-vide')
     # Passer sans genre : on prévient ; baisser ou « Choisir » garde à l'étape 2.
     pg.click('#quiz-actions button:has-text("Passer")'); pg.wait_for_selector('#modal-quiz-genres[open]'); shot(pg,'etape2-sans')
     pg.keyboard.press('Escape'); pg.wait_for_timeout(500); assert titre(pg)=='Quels genres aimes-tu ?' and pg.locator('#modal-quiz-genres').count()==0
@@ -94,9 +94,10 @@ with sync_playwright() as pw:
     chip=lambda n:pg.locator('#quiz-body .quiz__chips button',has_text=re.compile('^'+re.escape(n)+'$'))
     tout=lambda n:pg.locator('#quiz-body .quiz__chips button[aria-label="Tout : '+n+'"]')
     for n in ['Drame','Science-fiction','Policier']: tout(n).click()
-    assert tout('Comédie').is_disabled() and tout('Policier').get_attribute('class').count('quiz__last')==1; shot(pg,'etape2')
+    chip('Survie').click(); chip('Espionnage').click()
+    assert tout('Comédie').is_disabled() and chip('Espionnage').get_attribute('class').count('quiz__last')==1; shot(pg,'etape2')
     sous=lambda:pg.inner_text('#quiz-sub')
-    assert sous()=='3 genres choisis. Décoche-en un pour changer.' and not pg.locator('#quiz-actions button',has_text='Passer').is_visible()
+    assert sous()=='5 genres choisis. Décoche-en un pour changer.' and not pg.locator('#quiz-actions button',has_text='Passer').is_visible()
     # Tout est là d'un coup, sans bouton à déplier ; la flèche dit qu'il reste des familles plus bas.
     assert chip('+ Plus précis').count()==0 and pg.locator('#quiz-body .quiz__chips').count()==6 and chip('Cyberpunk').count()==1
     assert pg.locator('#quiz-body h3').all_inner_texts()==['Drame','Policier','Science-fiction','Fantastique','Comédie','Aventure'] and tout('Drame').bounding_box()['height']<=34 and pg.locator('#quiz-down').is_visible()
@@ -107,7 +108,7 @@ with sync_playwright() as pw:
         if not pg.locator('#quiz-down').is_visible(): break
         pg.click('#quiz-down'); pg.wait_for_timeout(600)
     assert not pg.locator('#quiz-down').is_visible() and pg.locator('.quiz__down--on').count()==1 and chip('Espionnage').is_visible(); shot(pg,'etape2-bas')
-    presses=pg.locator('#quiz-body .quiz__chips button[aria-pressed=true]').all_inner_texts(); assert sorted(presses)==['Psychologique','Tout','Tout'],presses
+    presses=pg.locator('#quiz-body .quiz__chips button[aria-pressed=true]').all_inner_texts(); assert sorted(presses)==['Espionnage','Psychologique','Survie','Tout','Tout'],presses
     go(pg,'Continuer'); assert not ia and 'au hasard' not in pg.inner_text('#quiz-body')
     pg.click('#quiz-body button:has-text("J\'aime quand")'); pg.keyboard.type('le doute'); pg.click('#quiz-body button:has-text("Surtout pas")'); pg.keyboard.type('la guerre')
     assert pg.input_value('#quiz-text')=="J'aime quand le doute. Surtout pas la guerre",pg.input_value('#quiz-text'); assert not ia; shot(pg,'etape3')

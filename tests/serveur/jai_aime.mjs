@@ -29,7 +29,7 @@ assert.deepStrictEqual([saved.quiz, saved.quiz_banner], ["oui", "non"]);
 const tastes = JSON.stringify({ genres: ["Drame"], text: "surtout pas d'horreur" });
 assert.deepStrictEqual(await post(settings, { key: "tastes", value: tastes }), { ok: true });
 assert.strictEqual((await (await settings(new Request("https://x/"), env, null, user)).json()).tastes, tastes);
-for (const value of ["x", "{}", JSON.stringify({ genres: ["a", "b", "c", "d"], text: "" }), JSON.stringify({ genres: [], text: "a".repeat(501) }), JSON.stringify({ genres: [], text: "", liked: [] })]) {
+for (const value of ["x", "{}", JSON.stringify({ genres: ["a", "b", "c", "d", "e", "f"], text: "" }), JSON.stringify({ genres: [], text: "a".repeat(501) }), JSON.stringify({ genres: [], text: "", liked: [] })]) {
   assert.ok((await post(settings, { key: "tastes", value })).error, value);
 }
 

@@ -21,7 +21,7 @@ function validTastes(value) {
   try {
     const { genres, text, ...rest } = JSON.parse(value);
     const short = (t, max) => typeof t === "string" && t.length <= max;
-    return !Object.keys(rest).length && Array.isArray(genres) && genres.length <= 3 && genres.every((g) => short(g, 40)) && short(text, 500);
+    return !Object.keys(rest).length && Array.isArray(genres) && genres.length <= 5 && genres.every((g) => short(g, 40)) && short(text, 500);
   } catch {
     return false;
   }

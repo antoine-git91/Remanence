@@ -50,7 +50,7 @@ export const GENRES = [
   ] },
 ];
 
-export const MAX_GENRES = 3;
+export const MAX_GENRES = 5;
 
 export const broadOf = (name) => GENRES.find((g) => g.name === name || g.precise.some((p) => p.name === name));
 // Pour l'IA, un genre précis part avec son grand genre, sans que l'écran le montre.
@@ -64,7 +64,7 @@ export const genreOf = (name) => {
   return broad.name === name ? broad : broad.precise.find((p) => p.name === name);
 };
 
-// Touche un genre : le retire, ou l'ajoute (trois au plus). Un genre précis remplace son grand genre, et inversement.
+// Touche un genre : le retire, ou l'ajoute (cinq au plus). Un genre précis remplace son grand genre, et inversement.
 export function toggleGenre(chosen, name) {
   if (chosen.includes(name)) return chosen.filter((n) => n !== name);
   const broad = broadOf(name);

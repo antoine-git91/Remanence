@@ -8,6 +8,7 @@ document.body.insertAdjacentHTML(
     <button value="cancel" aria-label="Fermer"></button>
   </form>
   <div id="quiz-body" class="first__body"></div>
+  <div class="quiz__down"><button id="quiz-down" class="hidden" type="button" aria-label="Voir la suite"><svg class="ico" aria-hidden="true"><use href="#i-down"></use></svg></button></div>
   <div id="quiz-actions" class="first__actions"></div>
 </dialog>`
 );

@@ -12,16 +12,16 @@ export const GENRES = [
   { name: "Drame", ids: DRAMA, precise: [
     precise("Psychologique", DRAMA, "psychological drama"),
     precise("Drame familial", DRAMA, "family relationships"),
-    precise("Histoire d'amour", [10749]),
+    precise("Histoire d'amour", [18, 10749]),
     precise("Passage à l'âge adulte", DRAMA, "coming of age"),
-    precise("Historique", [36]),
+    precise("Historique", [18, 36]),
     precise("Social", DRAMA, "social drama"),
   ] },
   { name: "Policier", ids: CRIME, precise: [
-    precise("Thriller psychologique", [53], "psychological thriller"),
+    precise("Thriller psychologique", [80, 53], "psychological thriller"),
     precise("Polar nordique", CRIME, "nordic noir"),
     precise("Roman noir", CRIME, "film noir"),
-    precise("Enquête", [9648]),
+    precise("Enquête", [80, 9648]),
     precise("Braquage", CRIME, "heist"),
   ] },
   { name: "Science-fiction", ids: SF, precise: [
@@ -53,6 +53,12 @@ export const GENRES = [
 export const MAX_GENRES = 3;
 
 export const broadOf = (name) => GENRES.find((g) => g.name === name || g.precise.some((p) => p.name === name));
+// Pour l'IA, un genre précis part avec son grand genre, sans que l'écran le montre.
+export const withBroad = (names) =>
+  names.map((name) => {
+    const broad = broadOf(name);
+    return !broad || broad.name === name ? name : `${name} (${broad.name})`;
+  });
 export const genreOf = (name) => {
   const broad = broadOf(name);
   return broad.name === name ? broad : broad.precise.find((p) => p.name === name);

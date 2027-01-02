@@ -144,14 +144,6 @@ function askType() {
   screen(1, "Plutôt films ou livres ?", [types]);
 }
 
-function chip(name, chosen, onClick) {
-  const node = button(escapeHtml(name), onClick);
-  node.setAttribute("aria-pressed", String(chosen.includes(name)));
-  // Trois au plus : un autre genre attend qu'on en retire un.
-  node.disabled = !chosen.includes(name) && toggleGenre(chosen, name) === chosen;
-  return node;
-}
-
 // La phrase sous le titre : ce qu'il reste à choisir.
 const counted = (n) =>
   n === 0 ? `Choisis jusqu'à ${MAX_GENRES} genres` : n < MAX_GENRES ? `Encore ${MAX_GENRES - n} genre${MAX_GENRES - n > 1 ? "s" : ""} au choix` : `${MAX_GENRES} genres choisis. Décoche-en un pour changer.`;
@@ -169,61 +161,45 @@ async function skipGenres() {
   if (skip && modal.open) askText();
 }
 
+// Tous les genres d'un coup, une famille après l'autre, le grand genre en tête.
 function askGenres() {
   remember(2);
-  const chips = element("div", "quiz__chips");
-  const groups = element("div", "quiz__groups");
+  const chips = [];
+  // Le dernier coché est repéré jusqu'au choix suivant.
+  let last = "";
   const skip = button("Passer", skipGenres);
   const next = button("Continuer", askText, true);
-  // Les genres précis se déplient sur place : ceux des grands genres cochés, sinon tous.
-  let shown = null;
-  let all = false;
-  const pick = (name) => {
-    answers.genres = toggleGenre(answers.genres, name);
-    keep();
-    draw();
-  };
-  const mine = () => GENRES.filter((g) => answers.genres.some((n) => broadOf(n) === g));
-  const group = (g) => {
-    const list = element("div", "quiz__chips");
-    list.append(...g.precise.map((p) => chip(p.name, answers.genres, () => pick(p.name))));
-    return [element("h3", "", g.name), list];
-  };
-  const drawGroups = () => {
-    if (!shown) return groups.replaceChildren();
-    // Un groupe affiché reste là : rien ne saute sous le doigt. Un genre coché ajoute le sien.
-    for (const g of mine()) if (!shown.includes(g)) shown.push(g);
-    if (all) shown = [...shown, ...GENRES.filter((g) => !shown.includes(g))];
-    groups.replaceChildren(...shown.flatMap(group));
-    if (shown.length === GENRES.length) return;
-    const others = button("+ Voir les autres genres", () => {
-      all = true;
+  const chip = (name) => {
+    const node = button(escapeHtml(name), () => {
+      last = answers.genres.includes(name) ? "" : name;
+      answers.genres = toggleGenre(answers.genres, name);
+      keep();
       draw();
     });
-    others.classList.add("quiz__more");
-    const line = element("div", "quiz__chips");
-    line.append(others);
-    groups.append(line);
+    chips.push([name, node]);
+    return node;
   };
+  const families = GENRES.map((g) => {
+    const family = element("div", "quiz__chips");
+    const broad = chip(g.name);
+    broad.classList.add("quiz__broad");
+    family.append(broad, element("span", "quiz__break"), ...g.precise.map((p) => chip(p.name)));
+    return family;
+  });
   const draw = () => {
     const chosen = answers.genres;
-    // Replié, un genre précis choisi se voit à côté des grands ; déplié, dans sa liste.
-    const names = [...GENRES.map((g) => g.name), ...(shown ? [] : chosen.filter((n) => !GENRES.some((g) => g.name === n)))];
-    const more = button(shown ? "− Moins précis" : "+ Plus précis", () => {
-      shown = shown ? null : mine().length ? mine() : [...GENRES];
-      all = false;
-      draw();
-    });
-    more.classList.add("quiz__more");
-    more.setAttribute("aria-expanded", String(Boolean(shown)));
-    chips.replaceChildren(...names.map((name) => chip(name, chosen, () => pick(name))), more);
-    drawGroups();
+    for (const [name, node] of chips) {
+      node.setAttribute("aria-pressed", String(chosen.includes(name)));
+      // Trois au plus : un autre genre attend qu'on en retire un.
+      node.disabled = !chosen.includes(name) && toggleGenre(chosen, name) === chosen;
+      node.classList.toggle("quiz__last", name === last);
+    }
     sub.textContent = counted(chosen.length);
     // Avec un choix, « Passer » l'effacerait : il disparaît.
     skip.classList.toggle("hidden", chosen.length > 0);
     next.disabled = !chosen.length;
   };
-  screen(2, "Quels genres aimes-tu ?", [chips, groups], [skip, next]);
+  screen(2, "Quels genres aimes-tu ?", families, [skip, next]);
   draw();
 }
 
@@ -486,6 +462,18 @@ async function askQuit(e) {
   if (quit) lower(modal);
 }
 back.addEventListener("click", () => ({ 2: askType, 3: askGenres, 4: askText, 5: askLiked })[step]?.());
+// La petite flèche : il reste quelque chose en dessous.
+const down = document.getElementById("quiz-down");
+const below = () => down.classList.toggle("hidden", body.scrollHeight - body.scrollTop - body.clientHeight < 12);
+body.addEventListener("scroll", below, { passive: true });
+body.addEventListener("load", below, true);
+new ResizeObserver(below).observe(body);
+new MutationObserver(below).observe(body, { childList: true, subtree: true });
+down.addEventListener("click", () => {
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  body.scrollBy({ top: body.clientHeight * 0.8, behavior: still ? "auto" : "smooth" });
+});
+
 modal.addEventListener("sheet-dismiss", askQuit);
 modal.addEventListener("cancel", askQuit);
 modal.querySelector('.sheet__head button[value="cancel"]').addEventListener("click", askQuit);

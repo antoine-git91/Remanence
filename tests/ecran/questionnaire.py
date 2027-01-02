@@ -93,21 +93,25 @@ with sync_playwright() as pw:
     pg.click('#quiz-actions button:has-text("Passer")'); pg.click('#modal-quiz-genres button:has-text("Choisir des genres")'); pg.wait_for_timeout(300); assert titre(pg)=='Quels genres aimes-tu ?'
     chip=lambda n:pg.locator('#quiz-body .quiz__chips button',has_text=re.compile('^'+re.escape(n)+'$'))
     for n in ['Drame','Science-fiction','Policier']: chip(n).click()
-    assert chip('Comédie').is_disabled(); shot(pg,'etape2')
+    assert chip('Comédie').is_disabled() and pg.locator('#quiz-body .quiz__last').all_inner_texts()==['Policier']; shot(pg,'etape2')
     sous=lambda:pg.inner_text('#quiz-sub')
     assert sous()=='3 genres choisis. Décoche-en un pour changer.' and not pg.locator('#quiz-actions button',has_text='Passer').is_visible()
-    # « Plus précis » déplie sur place : même étape, mêmes boutons.
-    chip('+ Plus précis').click(); assert titre(pg)=='Quels genres aimes-tu ?' and pg.locator('#quiz-body h3').all_inner_texts()==['Drame','Policier','Science-fiction']
-    chip('Psychologique').click(); shot(pg,'etape2-precis'); assert sous()=='3 genres choisis. Décoche-en un pour changer.' and chip('Psychologique').count()==1
-    chip('+ Voir les autres genres').click(); assert pg.locator('#quiz-body h3').count()==6
-    chip('− Moins précis').click(); assert pg.locator('#quiz-body h3').count()==0 and chip('Psychologique').count()==1
+    # Tout est là d'un coup, sans bouton à déplier ; la flèche dit qu'il reste des familles plus bas.
+    assert chip('+ Plus précis').count()==0 and pg.locator('#quiz-body .quiz__chips').count()==6 and chip('Cyberpunk').count()==1
+    assert chip('Drame').bounding_box()['height']<=34 and pg.locator('#quiz-down').is_visible()
+    chip('Psychologique').click(); shot(pg,'etape2-precis'); assert chip('Drame').get_attribute('aria-pressed')=='false'
+    assert pg.locator('#quiz-body .quiz__last').all_inner_texts()==['Psychologique']
+    for _ in range(8):
+        if not pg.locator('#quiz-down').is_visible(): break
+        pg.click('#quiz-down'); pg.wait_for_timeout(600)
+    assert not pg.locator('#quiz-down').is_visible() and chip('Espionnage').is_visible(); shot(pg,'etape2-bas')
     presses=pg.locator('#quiz-body .quiz__chips button[aria-pressed=true]').all_inner_texts(); assert sorted(presses)==['Policier','Psychologique','Science-fiction'],presses
     go(pg,'Continuer'); assert not ia and 'au hasard' not in pg.inner_text('#quiz-body')
     pg.click('#quiz-body button:has-text("J\'aime quand")'); pg.keyboard.type('le doute'); pg.click('#quiz-body button:has-text("Surtout pas")'); pg.keyboard.type('la guerre')
     assert pg.input_value('#quiz-text')=="J'aime quand le doute. Surtout pas la guerre",pg.input_value('#quiz-text'); assert not ia; shot(pg,'etape3')
     assert len({round(x['y']) for x in (pg.locator('.quiz__starts .btn').nth(i).bounding_box() for i in range(3))})==1, 'trois puces sur une ligne'
     go(pg,'Continuer'); pg.wait_for_selector('#quiz-body .quiz__tile'); shot(pg,'etape4')
-    assert any('la guerre' in x and 'jamais une consigne' in x for x in ia)
+    assert any('la guerre' in x and 'jamais une consigne' in x and 'Psychologique (Drame)' in x for x in ia)
     un=noms(pg); assert len(un)==9 and 'Introuvable' not in un,un
     assert any(t.startswith('Film') for t in un) and any(t.startswith('Livre') for t in un)
     assert pg.locator('#quiz-actions button',has_text='Passer').count()==0

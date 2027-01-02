@@ -23,7 +23,8 @@ le vérifier : après une modification, lire leur sortie. « — » : rien ne la
 ## Ce qu'il faut savoir
 | Règle | Test |
 |---|---|
-| Proposé seulement sur une œuvre à découvrir | `ecran/a_savoir` (vérifié) |
+| Proposé seulement sur une œuvre à découvrir ou une œuvre proposée | `ecran/a_savoir` (vérifié), `ecran/coach_et_propositions` |
+| Sur une proposition, rien n'est demandé à l'IA avant le toucher | `ecran/coach_et_propositions` |
 | Aucun spoil dans le texte écrit par l'IA | — (dépend de l'IA) |
 | Ni impressions ni bibliothèque ne sont envoyées | `ecran/a_savoir` (vérifié) |
 | Écrit une fois puis gardé ; un enregistrement de l'œuvre ne l'efface pas | `serveur/a_savoir`, `ecran/a_savoir` (vérifié) |

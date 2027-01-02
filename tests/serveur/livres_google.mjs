@@ -14,3 +14,9 @@ console.log(await S("q=tuee&year=2025", K)); console.log(await S("q=tuee&publish
 console.log(await I(K)); console.log(await I({}));
 mode = 403; console.log(await S("q=tuee", K), await I(K));
 console.log(urls.filter((u) => u.includes("googleapis")).map(decodeURIComponent).slice(0, 3));
+// En français seulement : ni Open Library ni les éditions étrangères, et la BnF filtrée sur la langue.
+mode = 200; urls.length = 0;
+const fr = await S("q=tuee&lang=fr", K);
+const asked = urls.map((u) => decodeURIComponent(u).replaceAll("+", " "));
+if (asked.some((u) => u.includes("openlibrary.org/search")) || !asked.some((u) => u.includes("langRestrict=fr")) || !asked.some((u) => u.includes('bib.language any "fre"'))) throw new Error(asked.join("\n"));
+if (fr.results.length) throw new Error("un livre sans langue française est passé");

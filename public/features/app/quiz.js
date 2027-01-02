@@ -251,6 +251,9 @@ const picture = (item) =>
     : `${cover("", { universe: item.universe, cls: "quiz__cover" })}<span class="quiz__name">${escapeHtml(item.title)}</span>`;
 const kind = (item) => `<span class="quiz__kind">${icon(item.universe === "film" ? "film" : "book")}</span>`;
 
+// La pastille du genre, posée au bas de la couverture.
+const genreTag = (item) => (item.tag ? `<span class="quiz__genre">${escapeHtml(item.tag)}</span>` : "");
+
 async function askLiked() {
   remember(4);
   // Ceux déjà touchés avant une reprise restent en tête de la première page.
@@ -263,7 +266,8 @@ async function askLiked() {
   const mine = feed;
   const grid = element("div", "quiz__grid");
   const status = element("div", "");
-  const others = button("En voir d'autres", () => load());
+  const others = button(`${icon("plus")}<span>Plus de titres</span>`, () => load());
+  others.classList.add("quiz__add");
   const go = button("Continuer", () => {
     answers.liked = [...chosen.values()];
     if (answers.liked.length) askAdd();
@@ -272,7 +276,7 @@ async function askLiked() {
   const label = () => (go.textContent = chosen.size ? `Continuer (${chosen.size})` : "Continuer");
 
   function tile(item) {
-    const node = element("button", "quiz__tile", `${picture(item)}${kind(item)}`);
+    const node = element("button", "quiz__tile", `${picture(item)}${kind(item)}${genreTag(item)}`);
     node.type = "button";
     node.setAttribute("aria-label", item.title);
     const mark = () => {
@@ -334,7 +338,7 @@ async function askLiked() {
 function askAdd() {
   remember(5);
   const grid = element("div", "quiz__grid");
-  grid.append(...answers.liked.map((item) => element("div", "quiz__tile", `${picture(item)}${kind(item)}`)));
+  grid.append(...answers.liked.map((item) => element("div", "quiz__tile", `${picture(item)}${kind(item)}${genreTag(item)}`)));
   const no = button("Non, merci", showIdeas);
   const yes = button("Oui, les ajouter", addLiked, true);
   screen(5, "On les ajoute à ta liste ?", [element("p", "", "Ils iront dans « Terminés ». Tu pourras les noter plus tard."), grid, note("Dans les deux cas, je m'en sers pour mes propositions.")], [no, yes]);
@@ -505,6 +509,20 @@ document.getElementById("start-close").addEventListener("click", () => {
   savePreference("quiz_banner", "non");
   renderBanner();
 });
+// Pour essayer plusieurs fois (à supprimer ensuite) : jamais sur le vrai site, seulement sur les adresses de branche.
+if (location.hostname.endsWith("-remanence-back.louchardantoine.workers.dev")) {
+  const again = button("Refaire depuis le début (test)", () => {
+    forget();
+    feed = null;
+    savePreference("quiz", "non");
+    savePreference("quiz_banner", "oui");
+    renderBanner();
+    document.getElementById("modal-help").close();
+    openQuiz();
+  });
+  again.id = "btn-quiz-again";
+  document.getElementById("btn-quiz").after(again);
+}
 document.getElementById("btn-quiz").addEventListener("click", () => {
   document.getElementById("modal-help").close();
   openQuiz();

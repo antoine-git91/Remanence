@@ -81,3 +81,9 @@ button.quiz__tile { cursor: pointer; }
 .quiz__liked { position: absolute; left: 0; right: 0; bottom: 0; background: var(--accent); color: var(--night); font-weight: 600; font-size: var(--text-s); padding: 0.2rem 0; text-align: center; }
 .quiz__grid { gap: 0.5rem; }
 .quiz .pcards { margin: 0; padding: 0; }
+.quiz__genre { position: absolute; left: 0.2rem; max-width: calc(100% - 0.4rem); box-sizing: border-box; padding: 0.2rem 0.35rem; border-radius: var(--radius-s); background: var(--night); color: var(--white); font-size: 0.65rem; line-height: 1.15; text-align: left; }
+/* La couverture est en 3/4 de la largeur de la tuile : la pastille se cale sur son bas. */
+.quiz__tile { container-type: inline-size; }
+.quiz__genre { top: calc(100cqw * 4 / 3 - 0.25rem); translate: 0 -100%; }
+.quiz__add { display: flex; align-items: center; justify-content: center; gap: 0.4rem; }
+.quiz__add .ico { margin: 0; }

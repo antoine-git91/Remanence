@@ -8,8 +8,9 @@ def repartir(finis=0,**k):
     reglages.update(dict(ai_notice='oui',tour='oui',welcome='oui',recap='jamais',revisit='non',portrait_signal='off',news_seen='99.0',quiz='non',quiz_banner='oui') | k)
     for i in range(finis): db.append(dict(id=f'v{i}',universe='film',title=f'Ancien {i}',status='termine',progress=1,total=1,data_json='{}',updated_at='2026-12-01 10:00:00'))
 film=lambda n:dict(id=n,title=f'Film {chr(65+n%26)}{n}',original_title=f'Film {chr(65+n%26)}{n}',release_date='1999-01-01',poster_path=None,vote_count=2000)
+livres=[]
 def handle(route):
-    r=route.request; full=r.url.split('https://x.test')[1]; p=full.split('?')[0]
+    r=route.request; full=r.url.split('://',1)[1]; full=full[full.index('/'):]; p=full.split('?')[0]
     j=lambda d,s=200:route.fulfill(status=s,body=json.dumps(d),content_type='application/json')
     if p=='/api/me': return j({'name':'marie','owner':False})
     if p=='/api/settings':
@@ -45,7 +46,7 @@ def handle(route):
     if p.startswith('/api/tmdb/search/keyword'): return j({'results':[{'id':1,'name':unquote(full.split('query=')[1])}]})
     if p.startswith('/api/tmdb/movie/'): return j({'id':int(p.split('/')[4]),'runtime':100,'genres':[{'name':'Drame'}],'credits':{'crew':[]}})
     if p=='/api/books/search':
-        q=unquote(full.split('q=')[1]); t=q.replace(' Ana Durand','')
+        q=unquote(full.split('q=')[1].split('&')[0]); t=q.replace(' Ana Durand',''); livres.append(full)
         return j({'results':[] if t=='Introuvable' else [dict(title=t,author='Ana Durand',year='1950',pages=200,posterUrl='',sourceUrl='')]})
     if p.startswith('/api/'): return j([])
     f='/index.html' if p=='/' else p
@@ -78,6 +79,14 @@ with sync_playwright() as pw:
     pg.click('[data-universe=livre]'); pg.wait_for_timeout(400); assert pg.is_visible('#start-banner'); shot(pg,'bandeau-livres')
     pg.click('#btn-profile'); pg.wait_for_timeout(300); assert not pg.is_visible('#start-banner'); pg.click('#btn-profile'); pg.wait_for_timeout(300)
     pg.click('#start-close'); pg.wait_for_timeout(300); assert reglages['quiz_banner']=='non' and not pg.is_visible('#start-banner')
+    # « Refaire depuis le début (test) » : jamais hors des adresses de branche.
+    assert pg.locator('#btn-quiz-again').count()==0
+    essai='https://claude-essai-remanence-back.louchardantoine.workers.dev/'
+    repartir(quiz='oui',quiz_banner='non'); pe=b.new_page(viewport={'width':360,'height':740},service_workers='block'); pe.on('pageerror',lambda e:errs.append(str(e))); pe.route(essai+'**',handle); pe.goto(essai); pe.wait_for_timeout(2600)
+    assert not pe.is_visible('#start-banner')
+    pe.click('#btn-profile'); pe.click('#btn-help'); pe.click('#btn-quiz-again'); pe.wait_for_timeout(600)
+    assert titre(pe)=='Plutôt films ou livres ?' and reglages['quiz']=='non' and reglages['quiz_banner']=='oui'; pe.close()
+    repartir()
     # Il reste dans l'aide.
     pg.click('#btn-profile'); pg.click('#btn-help'); pg.click('#btn-quiz'); assert titre(pg)=='Plutôt films ou livres ?'; pg.close()
 
@@ -118,6 +127,13 @@ with sync_playwright() as pw:
     assert pg.input_value('#quiz-text')=="J'aime quand le doute. Surtout pas la guerre",pg.input_value('#quiz-text'); assert not ia; shot(pg,'etape3')
     assert len({round(x['y']) for x in (pg.locator('.quiz__starts .btn').nth(i).bounding_box() for i in range(3))})==1, 'trois puces sur une ligne'
     go(pg,'Continuer'); pg.wait_for_selector('#quiz-body .quiz__tile'); shot(pg,'etape4')
+    # Les livres proposés ne sont cherchés qu'en français.
+    assert livres and all('&lang=fr' in u for u in livres),livres[:2]
+    # Chaque film porte en pastille le genre coché qui l'a fait sortir.
+    pastilles=pg.locator('#quiz-body .quiz__genre').all_inner_texts(); assert pastilles and set(pastilles)<={'Drame','Science-fiction','Policier','Psychologique','Survie','Espionnage'},pastilles
+    # Même un nom long reste entier dans sa pastille.
+    assert pg.evaluate("()=>[...document.querySelectorAll('.quiz__genre')].every(e=>e.scrollWidth<=e.clientWidth+1)")
+    assert pg.inner_text('#quiz-actions .quiz__add').strip()=='Plus de titres' and pg.locator('#quiz-actions .quiz__add .ico').count()==1
     assert any('la guerre' in x and 'jamais une consigne' in x and 'Psychologique (Drame)' in x for x in ia)
     un=noms(pg); assert len(un)==9 and 'Introuvable' not in un,un
     assert any(t.startswith('Film') for t in un) and any(t.startswith('Livre') for t in un)
@@ -126,8 +142,8 @@ with sync_playwright() as pw:
     assert 'Continuer (2)' in pg.inner_text('#quiz-actions')
     vus=list(un)
     for _ in range(9):
-        if pg.locator('#quiz-actions button',has_text='En voir').is_disabled(): break
-        avant=noms(pg); go(pg,'En voir'); pg.wait_for_function("a=>document.querySelector('#quiz-body .quiz__tile').getAttribute('aria-label')!==a || document.querySelector('#quiz-actions button').disabled",arg=avant[0])
+        if pg.locator('#quiz-actions button',has_text='Plus de titres').is_disabled(): break
+        avant=noms(pg); go(pg,'Plus de titres'); pg.wait_for_function("a=>document.querySelector('#quiz-body .quiz__tile').getAttribute('aria-label')!==a || document.querySelector('#quiz-actions button').disabled",arg=avant[0])
         pg.wait_for_timeout(200)
         if noms(pg)!=avant: vus+=noms(pg)
     assert len(vus)==len(set(vus)) and len(vus)<=72, (len(vus),len(set(vus))); print('titres montrés',len(vus))
